@@ -1,0 +1,564 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from ultralytics import YOLO
+
+yaml: Any = importlib.import_module("yaml")
+PROJECT_ROOT = Path(__file__).resolve().parent
+MEMORY_PATH = PROJECT_ROOT / "记忆.md"
+
+
+def _configure_console_output() -> None:
+    os.environ["PYTHONUTF8"] = "1"
+    os.environ["PYTHONIOENCODING"] = "utf-8"
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+    try:
+        from ultralytics.utils import LOGGER
+
+        for handler in LOGGER.handlers:
+            if hasattr(handler, "setStream"):
+                try:
+                    handler.setStream(sys.stdout)
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    try:
+        from ultralytics.utils.tqdm import TQDM
+    except Exception:
+        return
+    if getattr(TQDM, "_ascii_console_patch", False):
+        return
+
+    def _generate_ascii_bar(self: Any, width: int = 12) -> str:
+        if self.total is None:
+            return "=" * width if self.closed else "-" * width
+        frac = min(1.0, self.n / self.total)
+        filled = int(frac * width)
+        bar = "#" * filled + "-" * (width - filled)
+        if filled < width and frac * width - filled > 0.5:
+            bar = f"{bar[:filled]}>{bar[filled + 1:]}"
+        return bar
+
+    TQDM._generate_bar = _generate_ascii_bar
+    TQDM._ascii_console_patch = True
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(payload, file, ensure_ascii=False, indent=2)
+
+
+def _write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+def _extract_metric(results: Any) -> float:
+    if hasattr(results, "results_dict"):
+        metrics = getattr(results, "results_dict", {})
+        if isinstance(metrics, dict):
+            for key in ("metrics/mAP50-95(B)", "metrics/mAP50(B)"):
+                if key in metrics:
+                    return float(metrics[key])
+    box_obj = getattr(results, "box", None)
+    if box_obj is not None and hasattr(box_obj, "map"):
+        return float(box_obj.map)
+    return 0.0
+
+
+def _patch_ultralytics_csv_write_retry() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current = getattr(base_trainer, "save_metrics", None)
+    if current is None or getattr(current, "_csv_retry_patch", False):
+        return
+
+    def save_metrics(self: Any, metrics: dict[str, Any]) -> None:
+        keys, vals = list(metrics.keys()), list(metrics.values())
+        n = len(metrics) + 2
+        t = time.time() - self.train_time_start
+        self.csv.parent.mkdir(parents=True, exist_ok=True)
+        header = "" if self.csv.exists() else ("%s," * n % ("epoch", "time", *keys)).rstrip(",") + "\n"
+        row = header + ("%.6g," * n % (self.epoch + 1, t, *vals)).rstrip(",") + "\n"
+        last_error: PermissionError | None = None
+        for _ in range(30):
+            try:
+                with open(self.csv, "a", encoding="utf-8") as file:
+                    file.write(row)
+                return
+            except PermissionError as exc:
+                last_error = exc
+                time.sleep(1.0)
+        if last_error is not None:
+            raise last_error
+
+    save_metrics._csv_retry_patch = True
+    base_trainer.save_metrics = save_metrics
+
+
+def _hash_config(config: dict[str, Any]) -> str:
+    raw = json.dumps(config, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha1(raw).hexdigest()[:10]
+
+
+def _memory_template() -> str:
+    return """# 训练记忆
+
+## 使用约定
+- 每次运行训练前，先读取本文件，再开始新的实验。
+- 每次训练开始和结束后，都要把关键信息写回这里。
+- 每次训练记录同步保存到本地 git 仓库，只跟踪文本记录，不跟踪大体积权重文件。
+
+## 当前状态
+- 项目目录：E:\\biyesheji
+- 数据集：E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data.yaml
+- 当前基座模型：E:\\biyesheji\\models\\yolo26\\yolo26l.pt
+- 历史 runs 已丢失，当前改为从预训练基座重新训练并保留可追溯记录。
+
+## 已完成工作
+- 重建 train_yolo_detection_v1.py
+- 修复控制台 UTF-8 与 ASCII 进度条
+- 加入训练 manifest 与 summary 记录
+- 重新建立 E:\\biyesheji\\runs 目录
+
+## 训练记录
+"""
+
+
+def _ensure_memory_file() -> None:
+    if not MEMORY_PATH.exists():
+        _write_text(MEMORY_PATH, _memory_template())
+
+
+def _read_memory_text() -> str:
+    _ensure_memory_file()
+    text = MEMORY_PATH.read_text(encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "stage": "load_memory",
+                "memory_file": str(MEMORY_PATH),
+                "memory_chars": len(text),
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
+    return text
+
+
+def _append_memory_entry(
+    *,
+    prepared: dict[str, Any],
+    stage: str,
+    model_source: str,
+    save_dir: Path,
+    summary: dict[str, Any] | None = None,
+    error: str | None = None,
+) -> None:
+    _ensure_memory_file()
+    lines = [
+        f"### {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | {stage}",
+        f"- run_name: {prepared['name']}",
+        f"- save_dir: {save_dir}",
+        f"- resolved_model_source: {model_source}",
+        f"- data: {prepared['data']}",
+        f"- epochs/imgsz/batch: {prepared['epochs']} / {prepared['imgsz']} / {prepared['batch']}",
+        f"- lr0/lrf/weight_decay: {prepared['lr0']} / {prepared['lrf']} / {prepared['weight_decay']}",
+        f"- box/cls/dfl: {prepared['box']} / {prepared['cls']} / {prepared['dfl']}",
+    ]
+    if summary is not None:
+        lines.append(f"- metric: {summary.get('metric')}")
+        lines.append(f"- best_path: {summary.get('best_path')}")
+    if error:
+        lines.append(f"- error: {error}")
+    with MEMORY_PATH.open("a", encoding="utf-8") as file:
+        file.write("\n" + "\n".join(lines) + "\n")
+
+
+def _run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        check=False,
+        text=True,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if check and result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"git {' '.join(args)} failed")
+    return result
+
+
+def _ensure_local_git_repo(project_root: Path) -> None:
+    if not (project_root / ".git").exists():
+        _run_git(["init"], cwd=project_root)
+    _run_git(["config", "user.name", "biyesheji-local"], cwd=project_root)
+    _run_git(["config", "user.email", "local@biyesheji.local"], cwd=project_root)
+
+
+def _git_commit_training_record(
+    *,
+    prepared: dict[str, Any],
+    save_dir: Path,
+    stage: str,
+) -> None:
+    _ensure_local_git_repo(PROJECT_ROOT)
+    tracked_paths = [
+        PROJECT_ROOT / ".gitignore",
+        PROJECT_ROOT / "train_yolo_detection_v1.py",
+        MEMORY_PATH,
+        save_dir / "args.yaml",
+        save_dir / "results.csv",
+        save_dir / "experiment_manifest.json",
+        save_dir / "experiment_summary.json",
+    ]
+    existing_paths = [path for path in tracked_paths if path.exists()]
+    if not existing_paths:
+        return
+    rel_paths = [str(path.relative_to(PROJECT_ROOT)) for path in existing_paths]
+    _run_git(["add", "--", *rel_paths], cwd=PROJECT_ROOT)
+    status = _run_git(["status", "--short", "--", *rel_paths], cwd=PROJECT_ROOT, check=False)
+    if not status.stdout.strip():
+        return
+    _run_git(
+        ["commit", "-m", f"train-record: {prepared['name']} {stage}"],
+        cwd=PROJECT_ROOT,
+    )
+
+
+def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
+    candidates = [
+        str(prepared["model"]),
+        str(prepared["fallback_model"]),
+    ]
+    for candidate in candidates:
+        if candidate and Path(candidate).exists():
+            source = "resume_weights" if candidate == str(prepared["model"]) else "base_pretrained"
+            return candidate, source
+    raise FileNotFoundError(f"未找到可用模型权重: {candidates}")
+
+
+def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
+    data_yaml_path = Path(data_yaml)
+    with data_yaml_path.open("r", encoding="utf-8") as file:
+        data_cfg = yaml.safe_load(file) or {}
+    return {
+        "data_yaml": str(data_yaml_path),
+        "path": str(data_cfg.get("path", data_yaml_path.parent)),
+        "train": data_cfg.get("train"),
+        "val": data_cfg.get("val"),
+        "test": data_cfg.get("test"),
+        "nc": data_cfg.get("nc"),
+        "names": data_cfg.get("names"),
+    }
+
+
+def _default_train_config() -> dict[str, Any]:
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    return {
+        "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data.yaml",
+        "model": r"E:\biyesheji\runs\detect\train_v1_gp_opt_20260329_111056_final_continue52\weights\best.pt",
+        "fallback_model": r"E:\biyesheji\models\yolo26\yolo26l.pt",
+        "project": r"E:\biyesheji\runs\detect",
+        "name": f"train_v1_from_scratch_currentparams_{timestamp}",
+        "device": "0",
+        "workers": 8,
+        "imgsz": 1024,
+        "batch": 7,
+        "seed": 42,
+        "patience": 18,
+        "cache": "disk",
+        "plots": True,
+        "epochs": 36,
+        "fraction": 1.0,
+        "optimizer": "AdamW",
+        "cos_lr": True,
+        "close_mosaic": 8,
+        "freeze": None,
+        "amp": True,
+        "save_json": True,
+        "exist_ok": True,
+        "deterministic": True,
+        "lr0": 7.5e-05,
+        "lrf": 0.12,
+        "weight_decay": 0.0015,
+        "warmup_epochs": 0.5,
+        "box": 6.3,
+        "cls": 1.05,
+        "dfl": 2.15,
+        "hsv_h": 0.012,
+        "hsv_s": 0.45,
+        "hsv_v": 0.12,
+        "degrees": 0.2,
+        "translate": 0.02,
+        "scale": 0.18,
+        "mosaic": 0.35,
+        "mixup": 0.04,
+        "copy_paste": 0.02,
+        "fliplr": 0.08,
+        "erasing": 0.0,
+        "auto_augment": "randaugment",
+        "single_cls": False,
+        "rect": False,
+        "val": True,
+        "save": True,
+        "advanced_flags": {
+            "utf8_console": True,
+            "ascii_progress_bar": True,
+            "csv_retry_patch": True,
+            "automatic_weight_fallback": True,
+            "full_manifest_logging": True,
+        },
+    }
+
+
+def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, Any]:
+    _configure_console_output()
+    _patch_ultralytics_csv_write_retry()
+    prepared = _default_train_config()
+    if config:
+        prepared.update(config)
+
+    _read_memory_text()
+    model_path, model_source = _resolve_model_path(prepared)
+    save_dir = Path(str(prepared["project"])) / str(prepared["name"])
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    dataset_meta = _read_dataset_meta(str(prepared["data"]))
+    manifest = {
+        "mode": "detection_train",
+        "created_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
+        "config_hash": _hash_config(prepared),
+        "model_source": model_source,
+        "resolved_model": model_path,
+        "requested_model": prepared["model"],
+        "fallback_model": prepared["fallback_model"],
+        "project": prepared["project"],
+        "name": prepared["name"],
+        "dataset": dataset_meta,
+        "hyperparameters": {
+            key: prepared[key]
+            for key in (
+                "epochs",
+                "fraction",
+                "imgsz",
+                "batch",
+                "workers",
+                "patience",
+                "cache",
+                "optimizer",
+                "cos_lr",
+                "close_mosaic",
+                "freeze",
+                "amp",
+                "lr0",
+                "lrf",
+                "weight_decay",
+                "warmup_epochs",
+                "box",
+                "cls",
+                "dfl",
+                "hsv_h",
+                "hsv_s",
+                "hsv_v",
+                "degrees",
+                "translate",
+                "scale",
+                "mosaic",
+                "mixup",
+                "copy_paste",
+                "fliplr",
+                "erasing",
+                "auto_augment",
+            )
+        },
+        "advanced_flags": prepared["advanced_flags"],
+    }
+    _write_json(save_dir / "experiment_manifest.json", manifest)
+    _append_memory_entry(
+        prepared=prepared,
+        stage="training_started",
+        model_source=model_source,
+        save_dir=save_dir,
+    )
+    _git_commit_training_record(
+        prepared=prepared,
+        save_dir=save_dir,
+        stage="started",
+    )
+    print(json.dumps({"stage": "launch_train", "name": prepared["name"], "model_source": model_source, "model": model_path}, ensure_ascii=False), flush=True)
+    print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
+
+    model = YOLO(model_path)
+    train_kwargs = {
+        "data": str(prepared["data"]),
+        "epochs": int(prepared["epochs"]),
+        "imgsz": int(prepared["imgsz"]),
+        "batch": int(prepared["batch"]),
+        "device": str(prepared["device"]),
+        "workers": int(prepared["workers"]),
+        "project": str(prepared["project"]),
+        "name": str(prepared["name"]),
+        "optimizer": str(prepared["optimizer"]),
+        "cos_lr": bool(prepared["cos_lr"]),
+        "patience": int(prepared["patience"]),
+        "seed": int(prepared["seed"]),
+        "deterministic": bool(prepared["deterministic"]),
+        "pretrained": True,
+        "exist_ok": bool(prepared["exist_ok"]),
+        "amp": bool(prepared["amp"]),
+        "cache": str(prepared["cache"]),
+        "close_mosaic": int(prepared["close_mosaic"]),
+        "plots": bool(prepared["plots"]),
+        "save": bool(prepared["save"]),
+        "save_json": bool(prepared["save_json"]),
+        "val": bool(prepared["val"]),
+        "fraction": float(prepared["fraction"]),
+        "erasing": float(prepared["erasing"]),
+        "auto_augment": str(prepared["auto_augment"]),
+        "single_cls": bool(prepared["single_cls"]),
+        "rect": bool(prepared["rect"]),
+        "lr0": float(prepared["lr0"]),
+        "lrf": float(prepared["lrf"]),
+        "weight_decay": float(prepared["weight_decay"]),
+        "warmup_epochs": float(prepared["warmup_epochs"]),
+        "box": float(prepared["box"]),
+        "cls": float(prepared["cls"]),
+        "dfl": float(prepared["dfl"]),
+        "hsv_h": float(prepared["hsv_h"]),
+        "hsv_s": float(prepared["hsv_s"]),
+        "hsv_v": float(prepared["hsv_v"]),
+        "degrees": float(prepared["degrees"]),
+        "translate": float(prepared["translate"]),
+        "scale": float(prepared["scale"]),
+        "mosaic": float(prepared["mosaic"]),
+        "mixup": float(prepared["mixup"]),
+        "copy_paste": float(prepared["copy_paste"]),
+        "fliplr": float(prepared["fliplr"]),
+    }
+    if prepared["freeze"] is not None:
+        train_kwargs["freeze"] = int(prepared["freeze"])
+
+    try:
+        results = model.train(**train_kwargs)
+        metric = _extract_metric(results)
+        summary = {
+            "mode": "detection_train",
+            "completed_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
+            "config_hash": manifest["config_hash"],
+            "run_name": prepared["name"],
+            "save_dir": str(save_dir),
+            "model_source": model_source,
+            "resolved_model": model_path,
+            "data": prepared["data"],
+            "metric": metric,
+            "best_path": str(save_dir / "weights" / "best.pt"),
+            "last_path": str(save_dir / "weights" / "last.pt"),
+        }
+        _write_json(save_dir / "experiment_summary.json", summary)
+        _append_memory_entry(
+            prepared=prepared,
+            stage="training_completed",
+            model_source=model_source,
+            save_dir=save_dir,
+            summary=summary,
+        )
+        _git_commit_training_record(
+            prepared=prepared,
+            save_dir=save_dir,
+            stage="completed",
+        )
+        print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+        return summary
+    except Exception as exc:
+        failure_summary = {
+            "mode": "detection_train",
+            "failed_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
+            "config_hash": manifest["config_hash"],
+            "run_name": prepared["name"],
+            "save_dir": str(save_dir),
+            "model_source": model_source,
+            "resolved_model": model_path,
+            "data": prepared["data"],
+            "error": str(exc),
+        }
+        _write_json(save_dir / "experiment_summary.json", failure_summary)
+        _append_memory_entry(
+            prepared=prepared,
+            stage="training_failed",
+            model_source=model_source,
+            save_dir=save_dir,
+            error=str(exc),
+        )
+        _git_commit_training_record(
+            prepared=prepared,
+            save_dir=save_dir,
+            stage="failed",
+        )
+        raise
+
+
+def main() -> None:
+    defaults = _default_train_config()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default=defaults["data"])
+    parser.add_argument("--model", default=defaults["model"])
+    parser.add_argument("--fallback-model", dest="fallback_model", default=defaults["fallback_model"])
+    parser.add_argument("--project", default=defaults["project"])
+    parser.add_argument("--name", default=defaults["name"])
+    parser.add_argument("--device", default=defaults["device"])
+    parser.add_argument("--workers", type=int, default=defaults["workers"])
+    parser.add_argument("--imgsz", type=int, default=defaults["imgsz"])
+    parser.add_argument("--batch", type=int, default=defaults["batch"])
+    parser.add_argument("--seed", type=int, default=defaults["seed"])
+    parser.add_argument("--patience", type=int, default=defaults["patience"])
+    parser.add_argument("--epochs", type=int, default=defaults["epochs"])
+    parser.add_argument("--close-mosaic", dest="close_mosaic", type=int, default=defaults["close_mosaic"])
+    parser.add_argument("--cache", default=defaults["cache"])
+    parser.add_argument("--fraction", type=float, default=defaults["fraction"])
+    parser.add_argument("--lr0", type=float, default=defaults["lr0"])
+    parser.add_argument("--lrf", type=float, default=defaults["lrf"])
+    parser.add_argument("--weight-decay", dest="weight_decay", type=float, default=defaults["weight_decay"])
+    parser.add_argument("--warmup-epochs", dest="warmup_epochs", type=float, default=defaults["warmup_epochs"])
+    parser.add_argument("--box", type=float, default=defaults["box"])
+    parser.add_argument("--cls", type=float, default=defaults["cls"])
+    parser.add_argument("--dfl", type=float, default=defaults["dfl"])
+    parser.add_argument("--hsv-h", dest="hsv_h", type=float, default=defaults["hsv_h"])
+    parser.add_argument("--hsv-s", dest="hsv_s", type=float, default=defaults["hsv_s"])
+    parser.add_argument("--hsv-v", dest="hsv_v", type=float, default=defaults["hsv_v"])
+    parser.add_argument("--degrees", type=float, default=defaults["degrees"])
+    parser.add_argument("--translate", type=float, default=defaults["translate"])
+    parser.add_argument("--scale", type=float, default=defaults["scale"])
+    parser.add_argument("--mosaic", type=float, default=defaults["mosaic"])
+    parser.add_argument("--mixup", type=float, default=defaults["mixup"])
+    parser.add_argument("--copy-paste", dest="copy_paste", type=float, default=defaults["copy_paste"])
+    parser.add_argument("--fliplr", type=float, default=defaults["fliplr"])
+    parser.add_argument("--erasing", type=float, default=defaults["erasing"])
+    parser.add_argument("--auto-augment", dest="auto_augment", default=defaults["auto_augment"])
+    args = parser.parse_args()
+    run_training_experiment(vars(args))
+
+
+if __name__ == "__main__":
+    main()
