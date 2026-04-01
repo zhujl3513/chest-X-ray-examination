@@ -237,7 +237,7 @@ def _git_commit_training_record(
     if not existing_paths:
         return
     rel_paths = [str(path.relative_to(PROJECT_ROOT)) for path in existing_paths]
-    _run_git(["add", "--", *rel_paths], cwd=PROJECT_ROOT)
+    _run_git(["add", "-f", "--", *rel_paths], cwd=PROJECT_ROOT)
     status = _run_git(["status", "--short", "--", *rel_paths], cwd=PROJECT_ROOT, check=False)
     if not status.stdout.strip():
         return
