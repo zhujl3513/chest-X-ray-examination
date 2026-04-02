@@ -180,6 +180,7 @@ def _append_memory_entry(
         f"### {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | {stage}",
         f"- run_name: {prepared['name']}",
         f"- save_dir: {save_dir}",
+        f"- iteration_label: {prepared['iteration_label']}",
         f"- profile: {prepared['profile']}",
         f"- resolved_model_source: {model_source}",
         f"- data: {prepared['data']}",
@@ -187,6 +188,10 @@ def _append_memory_entry(
         f"- lr0/lrf/weight_decay: {prepared['lr0']} / {prepared['lrf']} / {prepared['weight_decay']}",
         f"- box/cls/dfl: {prepared['box']} / {prepared['cls']} / {prepared['dfl']}",
     ]
+    if prepared.get("parent_run_name"):
+        lines.append(f"- parent_run_name: {prepared['parent_run_name']}")
+    if prepared.get("parent_checkpoint"):
+        lines.append(f"- parent_checkpoint: {prepared['parent_checkpoint']}")
     if summary is not None:
         lines.append(f"- metric: {summary.get('metric')}")
         lines.append(f"- best_path: {summary.get('best_path')}")
@@ -437,6 +442,9 @@ def _default_train_config() -> dict[str, Any]:
         "project": r"E:\biyesheji\runs\detect",
         "name": f"train_v1_from_scratch_currentparams_{timestamp}",
         "profile": "legacy_default",
+        "iteration_label": "baseline",
+        "parent_run_name": None,
+        "parent_checkpoint": None,
         "device": "0",
         "workers": 8,
         "imgsz": 1024,
@@ -524,6 +532,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "fallback_model": prepared["fallback_model"],
         "resume": resume_mode,
         "resume_checkpoint": model_path if resume_mode else None,
+        "iteration_label": prepared["iteration_label"],
+        "parent_run_name": prepared["parent_run_name"],
+        "parent_checkpoint": prepared["parent_checkpoint"],
         "profile": prepared["profile"],
         "project": prepared["project"],
         "name": prepared["name"],
@@ -651,6 +662,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "config_hash": manifest["config_hash"],
             "run_name": prepared["name"],
             "save_dir": str(save_dir),
+            "iteration_label": prepared["iteration_label"],
+            "parent_run_name": prepared["parent_run_name"],
+            "parent_checkpoint": prepared["parent_checkpoint"],
             "profile": prepared["profile"],
             "model_source": model_source,
             "resolved_model": model_path,
@@ -682,6 +696,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "config_hash": manifest["config_hash"],
             "run_name": prepared["name"],
             "save_dir": str(save_dir),
+            "iteration_label": prepared["iteration_label"],
+            "parent_run_name": prepared["parent_run_name"],
+            "parent_checkpoint": prepared["parent_checkpoint"],
             "model_source": model_source,
             "resolved_model": model_path,
             "data": prepared["data"],
@@ -714,6 +731,9 @@ def main() -> None:
     parser.add_argument("--fallback-model", dest="fallback_model", default=defaults["fallback_model"])
     parser.add_argument("--project", default=defaults["project"])
     parser.add_argument("--name", default=defaults["name"])
+    parser.add_argument("--iteration-label", dest="iteration_label", default=defaults["iteration_label"])
+    parser.add_argument("--parent-run-name", dest="parent_run_name", default=defaults["parent_run_name"])
+    parser.add_argument("--parent-checkpoint", dest="parent_checkpoint", default=defaults["parent_checkpoint"])
     parser.add_argument("--device", default=defaults["device"])
     parser.add_argument("--workers", type=int, default=defaults["workers"])
     parser.add_argument("--imgsz", type=int, default=defaults["imgsz"])
