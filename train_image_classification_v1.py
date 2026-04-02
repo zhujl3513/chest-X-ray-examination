@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import random
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -89,51 +88,6 @@ def _append_memory_entry(config: dict[str, Any], stage: str, summary: dict[str, 
     prefix = "" if not existing or existing.endswith("\n") else "\n"
     with MEMORY_PATH.open("a", encoding="utf-8") as handle:
         handle.write(prefix + "\n".join(lines) + "\n")
-
-
-def _run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(
-        ["git", *args],
-        cwd=cwd,
-        check=False,
-        text=True,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    if check and result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"git {' '.join(args)} failed")
-    return result
-
-
-def _ensure_local_git_repo(project_root: Path) -> None:
-    if not (project_root / ".git").exists():
-        _run_git(["init"], cwd=project_root)
-    _run_git(["config", "user.name", "biyesheji-local"], cwd=project_root)
-    _run_git(["config", "user.email", "local@biyesheji.local"], cwd=project_root)
-
-
-def _git_commit_training_record(config: dict[str, Any], save_dir: Path, stage: str) -> None:
-    _ensure_local_git_repo(PROJECT_ROOT)
-    tracked_paths = [
-        PROJECT_ROOT / ".gitignore",
-        PROJECT_ROOT / "train_image_classification_v1.py",
-        MEMORY_PATH,
-        save_dir / "config_snapshot.json",
-        save_dir / "experiment_manifest.json",
-        save_dir / "experiment_summary.json",
-        save_dir / "history.csv",
-        save_dir / "checkpoint_summary.json",
-    ]
-    existing_paths = [path for path in tracked_paths if path.exists()]
-    if not existing_paths:
-        return
-    rel_paths = [str(path.relative_to(PROJECT_ROOT)) for path in existing_paths]
-    _run_git(["add", "-f", "--", *rel_paths], cwd=PROJECT_ROOT)
-    status = _run_git(["status", "--short", "--", *rel_paths], cwd=PROJECT_ROOT, check=False)
-    if not status.stdout.strip():
-        return
-    _run_git(["commit", "-m", f"train-record: {config['name']} {stage}"], cwd=PROJECT_ROOT)
 
 
 def _resolve_device(target: str) -> torch.device:
@@ -304,6 +258,24 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     save_dir = Path(config["save_dir"])
     save_dir.mkdir(parents=True, exist_ok=True)
     dataloaders, class_names = _build_dataloaders(config)
+    print(
+        json.dumps(
+            {
+                "stage": "startup",
+                "run_name": config["name"],
+                "device": config["device"],
+                "data_root": config["data_root"],
+                "class_names": class_names,
+                "split_sizes": {
+                    "train": len(dataloaders["train_dataset"]),
+                    "val": len(dataloaders["val_dataset"]),
+                    "test": len(dataloaders["test_dataset"]),
+                },
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
     model = _build_model(config, num_classes=len(class_names)).to(device)
     criterion = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])
     optimizer = AdamW(model.parameters(), lr=config["lr0"], weight_decay=config["weight_decay"])
@@ -347,7 +319,6 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     _write_json(save_dir / "config_snapshot.json", config)
     _write_json(save_dir / "experiment_manifest.json", manifest)
     _append_memory_entry(config, "started")
-    _git_commit_training_record(config, save_dir, "started")
 
     best_val_accuracy = float("-inf")
     best_val_macro_f1 = float("-inf")
@@ -470,7 +441,6 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     }
     _write_json(save_dir / "experiment_summary.json", summary)
     _append_memory_entry(config, "completed", summary)
-    _git_commit_training_record(config, save_dir, "completed")
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
     return summary
 

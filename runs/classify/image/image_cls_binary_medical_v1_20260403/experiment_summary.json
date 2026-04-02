@@ -1,0 +1,25 @@
+{
+  "mode": "image_classification_train",
+  "completed_at": "20260403_014746",
+  "config_hash": "8de5bc0dde",
+  "name": "image_cls_binary_medical_v1_20260403",
+  "save_dir": "E:\\biyesheji\\runs\\classify\\image\\image_cls_binary_medical_v1_20260403",
+  "data_root": "F:\\medical_dataset_line_v1\\classification\\binary_normal_abnormal",
+  "best_val_accuracy": 0.9961880559085133,
+  "best_val_macro_f1": 0.9949130960306636,
+  "test_loss": 0.09672793465994346,
+  "test_accuracy": 0.994240460763139,
+  "test_macro_f1": 0.9931648746401595,
+  "test_confusion_matrix": [
+    [
+      966,
+      2
+    ],
+    [
+      6,
+      415
+    ]
+  ],
+  "best_checkpoint": "E:\\biyesheji\\runs\\classify\\image\\image_cls_binary_medical_v1_20260403\\weights\\best.pt",
+  "target_reached_95": true
+}
