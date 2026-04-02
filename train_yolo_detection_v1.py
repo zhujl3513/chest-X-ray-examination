@@ -180,6 +180,7 @@ def _append_memory_entry(
         f"### {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | {stage}",
         f"- run_name: {prepared['name']}",
         f"- save_dir: {save_dir}",
+        f"- profile: {prepared['profile']}",
         f"- resolved_model_source: {model_source}",
         f"- data: {prepared['data']}",
         f"- epochs/imgsz/batch: {prepared['epochs']} / {prepared['imgsz']} / {prepared['batch']}",
@@ -231,6 +232,7 @@ def _git_commit_training_record(
         save_dir / "args.yaml",
         save_dir / "results.csv",
         save_dir / "experiment_manifest.json",
+        save_dir / "evaluation_summary.json",
         save_dir / "experiment_summary.json",
     ]
     existing_paths = [path for path in tracked_paths if path.exists()]
@@ -274,6 +276,123 @@ def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
     }
 
 
+def _profile_overrides() -> dict[str, dict[str, Any]]:
+    return {
+        "legacy_default": {},
+        "medical_strong_baseline": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "imgsz": 896,
+            "batch": 8,
+            "epochs": 60,
+            "patience": 20,
+            "plots": False,
+            "save_json": False,
+            "lr0": 1.0e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.001,
+            "warmup_epochs": 1.5,
+            "box": 6.8,
+            "cls": 1.2,
+            "dfl": 2.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.12,
+            "mosaic": 0.2,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.03,
+            "close_mosaic": 12,
+        },
+        "medical_full_data_refine": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data.yaml",
+            "imgsz": 1024,
+            "batch": 6,
+            "epochs": 24,
+            "patience": 12,
+            "plots": False,
+            "save_json": False,
+            "lr0": 6.0e-05,
+            "lrf": 0.06,
+            "weight_decay": 0.001,
+            "warmup_epochs": 1.0,
+            "box": 6.8,
+            "cls": 1.2,
+            "dfl": 2.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.1,
+            "mosaic": 0.1,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.02,
+            "close_mosaic": 6,
+        },
+        "medical_speed_baseline": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "imgsz": 768,
+            "batch": 10,
+            "epochs": 48,
+            "patience": 16,
+            "plots": False,
+            "save_json": False,
+            "lr0": 1.2e-04,
+            "lrf": 0.1,
+            "weight_decay": 0.0008,
+            "warmup_epochs": 1.0,
+            "box": 6.4,
+            "cls": 1.15,
+            "dfl": 1.9,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.1,
+            "mosaic": 0.15,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.02,
+            "close_mosaic": 10,
+        },
+    }
+
+
+def _apply_profile_overrides(prepared: dict[str, Any], overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+    profiles = _profile_overrides()
+    profile = str(prepared.get("profile", "legacy_default"))
+    if profile not in profiles:
+        raise ValueError(f"未知 profile: {profile}，可选值: {sorted(profiles)}")
+    merged = dict(prepared)
+    merged.update(profiles[profile])
+    if overrides:
+        merged.update(overrides)
+    return merged
+
+
+def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) -> dict[str, Any]:
+    if not prepared["final_eval"]:
+        return {}
+    evaluation_summary: dict[str, Any] = {}
+    model = YOLO(str(best_path))
+    for split in prepared["final_eval_splits"]:
+        results = model.val(
+            data=str(prepared["data"]),
+            split=str(split),
+            imgsz=int(prepared["imgsz"]),
+            batch=int(prepared["batch"]),
+            device=str(prepared["device"]),
+            workers=int(prepared["workers"]),
+            conf=float(prepared["eval_conf"]),
+            iou=float(prepared["eval_iou"]),
+            save_json=True,
+            plots=False,
+            rect=True,
+            verbose=True,
+        )
+        evaluation_summary[str(split)] = {
+            "metric": _extract_metric(results),
+            "results_dict": dict(getattr(results, "results_dict", {}) or {}),
+        }
+    return evaluation_summary
+
+
 def _default_train_config() -> dict[str, Any]:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     return {
@@ -282,6 +401,7 @@ def _default_train_config() -> dict[str, Any]:
         "fallback_model": r"E:\biyesheji\models\yolo26\yolo26l.pt",
         "project": r"E:\biyesheji\runs\detect",
         "name": f"train_v1_from_scratch_currentparams_{timestamp}",
+        "profile": "legacy_default",
         "device": "0",
         "workers": 8,
         "imgsz": 1024,
@@ -323,6 +443,10 @@ def _default_train_config() -> dict[str, Any]:
         "rect": False,
         "val": True,
         "save": True,
+        "final_eval": True,
+        "final_eval_splits": ["val", "test"],
+        "eval_conf": 0.001,
+        "eval_iou": 0.6,
         "advanced_flags": {
             "utf8_console": True,
             "ascii_progress_bar": True,
@@ -339,6 +463,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     prepared = _default_train_config()
     if config:
         prepared.update(config)
+    prepared = _apply_profile_overrides(prepared, config)
 
     _read_memory_text()
     model_path, model_source = _resolve_model_path(prepared)
@@ -354,6 +479,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "resolved_model": model_path,
         "requested_model": prepared["model"],
         "fallback_model": prepared["fallback_model"],
+        "profile": prepared["profile"],
         "project": prepared["project"],
         "name": prepared["name"],
         "dataset": dataset_meta,
@@ -391,6 +517,10 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "fliplr",
                 "erasing",
                 "auto_augment",
+                "final_eval",
+                "final_eval_splits",
+                "eval_conf",
+                "eval_iou",
             )
         },
         "advanced_flags": prepared["advanced_flags"],
@@ -463,17 +593,22 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     try:
         results = model.train(**train_kwargs)
         metric = _extract_metric(results)
+        best_path = save_dir / "weights" / "best.pt"
+        evaluation_summary = _run_post_training_evaluations(best_path, prepared)
+        _write_json(save_dir / "evaluation_summary.json", evaluation_summary)
         summary = {
             "mode": "detection_train",
             "completed_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
             "config_hash": manifest["config_hash"],
             "run_name": prepared["name"],
             "save_dir": str(save_dir),
+            "profile": prepared["profile"],
             "model_source": model_source,
             "resolved_model": model_path,
             "data": prepared["data"],
             "metric": metric,
-            "best_path": str(save_dir / "weights" / "best.pt"),
+            "evaluation_summary": evaluation_summary,
+            "best_path": str(best_path),
             "last_path": str(save_dir / "weights" / "last.pt"),
         }
         _write_json(save_dir / "experiment_summary.json", summary)
@@ -522,6 +657,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 def main() -> None:
     defaults = _default_train_config()
     parser = argparse.ArgumentParser()
+    parser.add_argument("--profile", default=defaults["profile"])
     parser.add_argument("--data", default=defaults["data"])
     parser.add_argument("--model", default=defaults["model"])
     parser.add_argument("--fallback-model", dest="fallback_model", default=defaults["fallback_model"])
@@ -556,6 +692,8 @@ def main() -> None:
     parser.add_argument("--fliplr", type=float, default=defaults["fliplr"])
     parser.add_argument("--erasing", type=float, default=defaults["erasing"])
     parser.add_argument("--auto-augment", dest="auto_augment", default=defaults["auto_augment"])
+    parser.add_argument("--final-eval", dest="final_eval", action="store_true", default=defaults["final_eval"])
+    parser.add_argument("--no-final-eval", dest="final_eval", action="store_false")
     args = parser.parse_args()
     run_training_experiment(vars(args))
 
