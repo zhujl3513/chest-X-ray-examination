@@ -261,6 +261,17 @@ def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
     raise FileNotFoundError(f"未找到可用模型权重: {candidates}")
 
 
+def _resolve_resume_checkpoint(prepared: dict[str, Any]) -> Path:
+    explicit_path = prepared.get("resume_checkpoint")
+    if explicit_path:
+        checkpoint_path = Path(str(explicit_path))
+    else:
+        checkpoint_path = Path(str(prepared["project"])) / str(prepared["name"]) / "weights" / "last.pt"
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(f"未找到可续训的 last.pt: {checkpoint_path}")
+    return checkpoint_path
+
+
 def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
     data_yaml_path = Path(data_yaml)
     with data_yaml_path.open("r", encoding="utf-8") as file:
@@ -302,6 +313,30 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "copy_paste": 0.0,
             "fliplr": 0.03,
             "close_mosaic": 12,
+        },
+        "medical_strong_baseline_v2": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data.yaml",
+            "imgsz": 1024,
+            "batch": 7,
+            "epochs": 72,
+            "patience": 20,
+            "plots": False,
+            "save_json": False,
+            "lr0": 5.0e-04,
+            "lrf": 0.12,
+            "weight_decay": 0.001,
+            "warmup_epochs": 2.0,
+            "box": 6.8,
+            "cls": 1.15,
+            "dfl": 2.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.12,
+            "mosaic": 0.15,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.03,
+            "close_mosaic": 10,
         },
         "medical_full_data_refine": {
             "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data.yaml",
@@ -443,6 +478,8 @@ def _default_train_config() -> dict[str, Any]:
         "rect": False,
         "val": True,
         "save": True,
+        "resume": False,
+        "resume_checkpoint": None,
         "final_eval": True,
         "final_eval_splits": ["val", "test"],
         "eval_conf": 0.001,
@@ -466,7 +503,13 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     prepared = _apply_profile_overrides(prepared, config)
 
     _read_memory_text()
-    model_path, model_source = _resolve_model_path(prepared)
+    resume_mode = bool(prepared["resume"])
+    if resume_mode:
+        resume_checkpoint = _resolve_resume_checkpoint(prepared)
+        model_path = str(resume_checkpoint)
+        model_source = "resume_last_checkpoint"
+    else:
+        model_path, model_source = _resolve_model_path(prepared)
     save_dir = Path(str(prepared["project"])) / str(prepared["name"])
     save_dir.mkdir(parents=True, exist_ok=True)
 
@@ -479,6 +522,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "resolved_model": model_path,
         "requested_model": prepared["model"],
         "fallback_model": prepared["fallback_model"],
+        "resume": resume_mode,
+        "resume_checkpoint": model_path if resume_mode else None,
         "profile": prepared["profile"],
         "project": prepared["project"],
         "name": prepared["name"],
@@ -517,6 +562,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "fliplr",
                 "erasing",
                 "auto_augment",
+                "resume",
                 "final_eval",
                 "final_eval_splits",
                 "eval_conf",
@@ -541,54 +587,57 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
     model = YOLO(model_path)
-    train_kwargs = {
-        "data": str(prepared["data"]),
-        "epochs": int(prepared["epochs"]),
-        "imgsz": int(prepared["imgsz"]),
-        "batch": int(prepared["batch"]),
-        "device": str(prepared["device"]),
-        "workers": int(prepared["workers"]),
-        "project": str(prepared["project"]),
-        "name": str(prepared["name"]),
-        "optimizer": str(prepared["optimizer"]),
-        "cos_lr": bool(prepared["cos_lr"]),
-        "patience": int(prepared["patience"]),
-        "seed": int(prepared["seed"]),
-        "deterministic": bool(prepared["deterministic"]),
-        "pretrained": True,
-        "exist_ok": bool(prepared["exist_ok"]),
-        "amp": bool(prepared["amp"]),
-        "cache": str(prepared["cache"]),
-        "close_mosaic": int(prepared["close_mosaic"]),
-        "plots": bool(prepared["plots"]),
-        "save": bool(prepared["save"]),
-        "save_json": bool(prepared["save_json"]),
-        "val": bool(prepared["val"]),
-        "fraction": float(prepared["fraction"]),
-        "erasing": float(prepared["erasing"]),
-        "auto_augment": str(prepared["auto_augment"]),
-        "single_cls": bool(prepared["single_cls"]),
-        "rect": bool(prepared["rect"]),
-        "lr0": float(prepared["lr0"]),
-        "lrf": float(prepared["lrf"]),
-        "weight_decay": float(prepared["weight_decay"]),
-        "warmup_epochs": float(prepared["warmup_epochs"]),
-        "box": float(prepared["box"]),
-        "cls": float(prepared["cls"]),
-        "dfl": float(prepared["dfl"]),
-        "hsv_h": float(prepared["hsv_h"]),
-        "hsv_s": float(prepared["hsv_s"]),
-        "hsv_v": float(prepared["hsv_v"]),
-        "degrees": float(prepared["degrees"]),
-        "translate": float(prepared["translate"]),
-        "scale": float(prepared["scale"]),
-        "mosaic": float(prepared["mosaic"]),
-        "mixup": float(prepared["mixup"]),
-        "copy_paste": float(prepared["copy_paste"]),
-        "fliplr": float(prepared["fliplr"]),
-    }
-    if prepared["freeze"] is not None:
-        train_kwargs["freeze"] = int(prepared["freeze"])
+    if resume_mode:
+        train_kwargs = {"resume": True}
+    else:
+        train_kwargs = {
+            "data": str(prepared["data"]),
+            "epochs": int(prepared["epochs"]),
+            "imgsz": int(prepared["imgsz"]),
+            "batch": int(prepared["batch"]),
+            "device": str(prepared["device"]),
+            "workers": int(prepared["workers"]),
+            "project": str(prepared["project"]),
+            "name": str(prepared["name"]),
+            "optimizer": str(prepared["optimizer"]),
+            "cos_lr": bool(prepared["cos_lr"]),
+            "patience": int(prepared["patience"]),
+            "seed": int(prepared["seed"]),
+            "deterministic": bool(prepared["deterministic"]),
+            "pretrained": True,
+            "exist_ok": bool(prepared["exist_ok"]),
+            "amp": bool(prepared["amp"]),
+            "cache": str(prepared["cache"]),
+            "close_mosaic": int(prepared["close_mosaic"]),
+            "plots": bool(prepared["plots"]),
+            "save": bool(prepared["save"]),
+            "save_json": bool(prepared["save_json"]),
+            "val": bool(prepared["val"]),
+            "fraction": float(prepared["fraction"]),
+            "erasing": float(prepared["erasing"]),
+            "auto_augment": str(prepared["auto_augment"]),
+            "single_cls": bool(prepared["single_cls"]),
+            "rect": bool(prepared["rect"]),
+            "lr0": float(prepared["lr0"]),
+            "lrf": float(prepared["lrf"]),
+            "weight_decay": float(prepared["weight_decay"]),
+            "warmup_epochs": float(prepared["warmup_epochs"]),
+            "box": float(prepared["box"]),
+            "cls": float(prepared["cls"]),
+            "dfl": float(prepared["dfl"]),
+            "hsv_h": float(prepared["hsv_h"]),
+            "hsv_s": float(prepared["hsv_s"]),
+            "hsv_v": float(prepared["hsv_v"]),
+            "degrees": float(prepared["degrees"]),
+            "translate": float(prepared["translate"]),
+            "scale": float(prepared["scale"]),
+            "mosaic": float(prepared["mosaic"]),
+            "mixup": float(prepared["mixup"]),
+            "copy_paste": float(prepared["copy_paste"]),
+            "fliplr": float(prepared["fliplr"]),
+        }
+        if prepared["freeze"] is not None:
+            train_kwargs["freeze"] = int(prepared["freeze"])
 
     try:
         results = model.train(**train_kwargs)
@@ -658,6 +707,8 @@ def main() -> None:
     defaults = _default_train_config()
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", default=defaults["profile"])
+    parser.add_argument("--resume", action="store_true", default=defaults["resume"])
+    parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=defaults["resume_checkpoint"])
     parser.add_argument("--data", default=defaults["data"])
     parser.add_argument("--model", default=defaults["model"])
     parser.add_argument("--fallback-model", dest="fallback_model", default=defaults["fallback_model"])
