@@ -1,0 +1,62 @@
+{
+  "mode": "teacher",
+  "created_at": "20260402_105440",
+  "config_hash": "9d1d53b0b8",
+  "name": "hybrid_cls_teacher_smoke_tree_rf_20260402",
+  "save_dir": "E:\\biyesheji\\runs\\classify\\hybrid\\hybrid_cls_teacher_smoke_tree_rf_20260402",
+  "data_yaml": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_smoke\\data.yaml",
+  "dataset_root": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_smoke",
+  "num_classes": 14,
+  "class_names": [
+    "Aortic enlargement",
+    "Atelectasis",
+    "Calcification",
+    "Cardiomegaly",
+    "Consolidation",
+    "ILD",
+    "Infiltration",
+    "Lung Opacity",
+    "Nodule/Mass",
+    "Other lesion",
+    "Pleural effusion",
+    "Pleural thickening",
+    "Pneumothorax",
+    "Pulmonary fibrosis"
+  ],
+  "split_sizes": {
+    "train": 8,
+    "val": 1,
+    "test": 3
+  },
+  "hyperparameters": {
+    "epochs": 1,
+    "batch": 2,
+    "imgsz": 224,
+    "workers": 0,
+    "lr0": 0.0003,
+    "weight_decay": 0.0001,
+    "dropout": 0.25,
+    "patience": 1,
+    "threshold": 0.35,
+    "temperature": 2.0,
+    "alpha": 0.7,
+    "classical_models": [
+      "decision_tree",
+      "random_forest",
+      "extra_trees"
+    ],
+    "tree_max_depth": 24,
+    "random_forest_estimators": 400,
+    "extra_trees_estimators": 400,
+    "amp": true,
+    "pretrained": false,
+    "num_samples": 8
+  },
+  "architecture": "resnet50+eca+vit_b16",
+  "device": "cpu",
+  "pretrained_status": {
+    "teacher_resnet": false,
+    "teacher_vit": false,
+    "student": null
+  }
+}
