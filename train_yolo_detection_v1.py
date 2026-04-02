@@ -530,9 +530,11 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _configure_console_output()
     _patch_ultralytics_csv_write_retry()
     prepared = _default_train_config()
+    if config and "profile" in config:
+        prepared["profile"] = config["profile"]
+    prepared = _apply_profile_overrides(prepared)
     if config:
         prepared.update(config)
-    prepared = _apply_profile_overrides(prepared, config)
 
     _read_memory_text()
     resume_mode = bool(prepared["resume"])
@@ -790,7 +792,14 @@ def main() -> None:
     parser.add_argument("--final-eval", dest="final_eval", action="store_true", default=defaults["final_eval"])
     parser.add_argument("--no-final-eval", dest="final_eval", action="store_false")
     args = parser.parse_args()
-    run_training_experiment(vars(args))
+    raw_args = vars(args)
+    cli_overrides = {"profile": raw_args["profile"]}
+    for key, value in raw_args.items():
+        if key == "profile":
+            continue
+        if value != defaults[key]:
+            cli_overrides[key] = value
+    run_training_experiment(cli_overrides)
 
 
 if __name__ == "__main__":
