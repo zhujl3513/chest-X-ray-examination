@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260403_174513",
+  "config_hash": "3d73c05831",
+  "run_name": "detect_after_cls_triage_v1_fix_20260403",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\detect_after_cls_triage_v1_fix_20260403",
+  "iteration_label": "detect_after_classification_v1_resume",
+  "parent_run_name": "image_cls_triage_xiongbu_pretrained_20260403",
+  "parent_checkpoint": null,
+  "profile": "medical_strong_baseline_v2",
+  "model_source": "resume_last_checkpoint",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\detect_after_cls_triage_v1_fix_20260403\\weights\\last.pt",
+  "data": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data.yaml",
+  "metric": 0.1561665003832752,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.1555362695188481,
+      "results_dict": {
+        "metrics/precision(B)": 0.35378624599862923,
+        "metrics/recall(B)": 0.302374548580293,
+        "metrics/mAP50(B)": 0.2889563027960381,
+        "metrics/mAP50-95(B)": 0.1555362695188481,
+        "fitness": 0.1555362695188481
+      }
+    },
+    "test": {
+      "metric": 0.15086243124636053,
+      "results_dict": {
+        "metrics/precision(B)": 0.35101176209897894,
+        "metrics/recall(B)": 0.3179908465466302,
+        "metrics/mAP50(B)": 0.29039172057490636,
+        "metrics/mAP50-95(B)": 0.15086243124636053,
+        "fitness": 0.15086243124636053
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\detect_after_cls_triage_v1_fix_20260403\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\detect_after_cls_triage_v1_fix_20260403\\weights\\last.pt"
+}
