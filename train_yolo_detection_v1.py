@@ -430,6 +430,19 @@ def _apply_profile_overrides(prepared: dict[str, Any], overrides: dict[str, Any]
     return merged
 
 
+def _coerce_cache_value(value: Any) -> bool | str:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    text = str(value).strip().lower()
+    if text in {"", "0", "false", "none", "null", "off", "no"}:
+        return False
+    if text in {"1", "true", "on", "yes"}:
+        return True
+    return str(value)
+
+
 def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) -> dict[str, Any]:
     if not prepared["final_eval"]:
         return {}
@@ -628,11 +641,15 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         train_kwargs = {
             "resume": True,
             "data": str(prepared["data"]),
+            "imgsz": int(prepared["imgsz"]),
+            "batch": int(prepared["batch"]),
             "device": str(prepared["device"]),
             "workers": int(prepared["workers"]),
             "project": str(prepared["project"]),
             "name": str(prepared["name"]),
             "exist_ok": bool(prepared["exist_ok"]),
+            "amp": bool(prepared["amp"]),
+            "cache": _coerce_cache_value(prepared["cache"]),
         }
     else:
         train_kwargs = {
@@ -652,7 +669,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "pretrained": True,
             "exist_ok": bool(prepared["exist_ok"]),
             "amp": bool(prepared["amp"]),
-            "cache": str(prepared["cache"]),
+            "cache": _coerce_cache_value(prepared["cache"]),
             "close_mosaic": int(prepared["close_mosaic"]),
             "plots": bool(prepared["plots"]),
             "save": bool(prepared["save"]),
@@ -777,6 +794,8 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
     parser.add_argument("--close-mosaic", dest="close_mosaic", type=int, default=defaults["close_mosaic"])
     parser.add_argument("--cache", default=defaults["cache"])
+    parser.add_argument("--amp", dest="amp", action="store_true", default=defaults["amp"])
+    parser.add_argument("--no-amp", dest="amp", action="store_false")
     parser.add_argument("--fraction", type=float, default=defaults["fraction"])
     parser.add_argument("--lr0", type=float, default=defaults["lr0"])
     parser.add_argument("--lrf", type=float, default=defaults["lrf"])
