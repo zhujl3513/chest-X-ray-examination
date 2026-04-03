@@ -625,7 +625,15 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 
     model = YOLO(model_path)
     if resume_mode:
-        train_kwargs = {"resume": True}
+        train_kwargs = {
+            "resume": True,
+            "data": str(prepared["data"]),
+            "device": str(prepared["device"]),
+            "workers": int(prepared["workers"]),
+            "project": str(prepared["project"]),
+            "name": str(prepared["name"]),
+            "exist_ok": bool(prepared["exist_ok"]),
+        }
     else:
         train_kwargs = {
             "data": str(prepared["data"]),
