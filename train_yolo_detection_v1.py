@@ -229,29 +229,46 @@ def _git_commit_training_record(
     save_dir: Path,
     stage: str,
 ) -> None:
-    _ensure_local_git_repo(PROJECT_ROOT)
-    tracked_paths = [
-        PROJECT_ROOT / ".gitignore",
-        PROJECT_ROOT / "train_yolo_detection_v1.py",
-        MEMORY_PATH,
-        save_dir / "args.yaml",
-        save_dir / "results.csv",
-        save_dir / "experiment_manifest.json",
-        save_dir / "evaluation_summary.json",
-        save_dir / "experiment_summary.json",
-    ]
-    existing_paths = [path for path in tracked_paths if path.exists()]
-    if not existing_paths:
-        return
-    rel_paths = [str(path.relative_to(PROJECT_ROOT)) for path in existing_paths]
-    _run_git(["add", "-f", "--", *rel_paths], cwd=PROJECT_ROOT)
-    status = _run_git(["status", "--short", "--", *rel_paths], cwd=PROJECT_ROOT, check=False)
-    if not status.stdout.strip():
-        return
-    _run_git(
-        ["commit", "-m", f"train-record: {prepared['name']} {stage}"],
-        cwd=PROJECT_ROOT,
-    )
+    try:
+        _ensure_local_git_repo(PROJECT_ROOT)
+        tracked_paths = [
+            PROJECT_ROOT / ".gitignore",
+            PROJECT_ROOT / "train_yolo_detection_v1.py",
+            MEMORY_PATH,
+            save_dir / "args.yaml",
+            save_dir / "results.csv",
+            save_dir / "experiment_manifest.json",
+            save_dir / "evaluation_summary.json",
+            save_dir / "experiment_summary.json",
+        ]
+        existing_paths = [path for path in tracked_paths if path.exists()]
+        if not existing_paths:
+            return
+        rel_paths = [str(path.relative_to(PROJECT_ROOT)) for path in existing_paths]
+        _run_git(["add", "-f", "--", *rel_paths], cwd=PROJECT_ROOT)
+        status = _run_git(["status", "--short", "--", *rel_paths], cwd=PROJECT_ROOT, check=False)
+        if not status.stdout.strip():
+            return
+        _run_git(
+            ["commit", "-m", f"train-record: {prepared['name']} {stage}"],
+            cwd=PROJECT_ROOT,
+        )
+    except RuntimeError as exc:
+        error_text = str(exc)
+        if "index.lock" in error_text:
+            print(
+                json.dumps(
+                    {
+                        "stage": "git_commit_skipped",
+                        "name": prepared["name"],
+                        "reason": "git_index_locked",
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+            return
+        raise
 
 
 def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
