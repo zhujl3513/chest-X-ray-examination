@@ -263,6 +263,10 @@ def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
         if candidate and Path(candidate).exists():
             source = "resume_weights" if candidate == str(prepared["model"]) else "base_pretrained"
             return candidate, source
+        candidate_text = str(candidate).strip()
+        if candidate_text and "\\" not in candidate_text and "/" not in candidate_text and ":" not in candidate_text:
+            source = "named_pretrained" if candidate == str(prepared["model"]) else "named_fallback"
+            return candidate_text, source
     raise FileNotFoundError(f"未找到可用模型权重: {candidates}")
 
 
@@ -415,6 +419,47 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "fliplr": 0.02,
             "close_mosaic": 10,
         },
+        "medical_yolo11s_hybrid_subset": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": "yolo11s.pt",
+            "fallback_model": "yolo11s.pt",
+            "imgsz": 640,
+            "batch": 8,
+            "epochs": 36,
+            "patience": 12,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 10,
+            "multi_scale": 0.0,
+            "lr0": 2.0e-04,
+            "lrf": 0.12,
+            "weight_decay": 0.0008,
+            "warmup_epochs": 1.0,
+            "box": 7.2,
+            "cls": 1.0,
+            "dfl": 2.3,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.1,
+            "mosaic": 0.1,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.02,
+            "close_mosaic": 6,
+            "iteration_label": "yolo11s_medical_hybrid_subset",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_hybrid_strategy": "yolo11s_backbone_plus_transformer_attention_like_blocks",
+                "parameter_efficient_tuning": "freeze_10_layers_instead_of_lora",
+                "dcm_pipeline_status": "reuse_existing_jpg_detection_dataset",
+            },
+        },
     }
 
 
@@ -497,6 +542,7 @@ def _default_train_config() -> dict[str, Any]:
         "close_mosaic": 8,
         "freeze": None,
         "amp": True,
+        "multi_scale": 0.0,
         "save_json": True,
         "exist_ok": True,
         "deterministic": True,
@@ -593,6 +639,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "close_mosaic",
                 "freeze",
                 "amp",
+                "multi_scale",
                 "lr0",
                 "lrf",
                 "weight_decay",
@@ -675,6 +722,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "save": bool(prepared["save"]),
             "save_json": bool(prepared["save_json"]),
             "val": bool(prepared["val"]),
+            "multi_scale": float(prepared["multi_scale"]),
             "fraction": float(prepared["fraction"]),
             "erasing": float(prepared["erasing"]),
             "auto_augment": str(prepared["auto_augment"]),
@@ -796,6 +844,7 @@ def main() -> None:
     parser.add_argument("--cache", default=defaults["cache"])
     parser.add_argument("--amp", dest="amp", action="store_true", default=defaults["amp"])
     parser.add_argument("--no-amp", dest="amp", action="store_false")
+    parser.add_argument("--multi-scale", dest="multi_scale", type=float, default=defaults["multi_scale"])
     parser.add_argument("--fraction", type=float, default=defaults["fraction"])
     parser.add_argument("--lr0", type=float, default=defaults["lr0"])
     parser.add_argument("--lrf", type=float, default=defaults["lrf"])
