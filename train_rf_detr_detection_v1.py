@@ -134,6 +134,7 @@ def _append_memory_entry(
         f"- lr/lr_encoder/weight_decay: {config['lr']} / {config['lr_encoder']} / {config['weight_decay']}",
         f"- device: {config['device']}",
         f"- resolved_device: {config['resolved_device']}",
+        f"- dataloader_workers/persistent/prefetch: {config['num_workers']} / {config['persistent_workers']} / {config['prefetch_factor']}",
         f"- repeat_policy(target/small/max): {config['target_image_repeat_factor']} / {config['small_box_repeat_factor']} / {config['max_repeat_factor']}",
     ]
     resume_metrics = config.get("resume_metrics_preservation")
@@ -668,6 +669,9 @@ def _default_config() -> dict[str, Any]:
         "epochs": 80,
         "batch_size": 2,
         "grad_accum_steps": 8,
+        "num_workers": 0,
+        "persistent_workers": False,
+        "prefetch_factor": None,
         "lr": 1.0e-04,
         "lr_encoder": 1.0e-05,
         "weight_decay": 1.0e-04,
@@ -695,6 +699,28 @@ def _default_config() -> dict[str, Any]:
         "subset_positive_fraction": 0.75,
         "subset_seed": 42,
     }
+
+
+def _normalize_dataloader_config(config: dict[str, Any]) -> None:
+    num_workers = max(0, int(config.get("num_workers", 0) or 0))
+    config["num_workers"] = num_workers
+    if num_workers <= 0:
+        config["persistent_workers"] = False
+        config["prefetch_factor"] = None
+        return
+    config["persistent_workers"] = bool(config.get("persistent_workers", False))
+    raw_prefetch_factor = config.get("prefetch_factor")
+    if raw_prefetch_factor in (None, "", 0, "0", False):
+        config["prefetch_factor"] = 1
+    else:
+        config["prefetch_factor"] = max(1, int(raw_prefetch_factor))
+
+
+def _is_dataloader_memory_error(exc: Exception) -> bool:
+    message = f"{type(exc).__name__}: {exc}"
+    if "DataLoader worker process" not in message:
+        return False
+    return any(marker in message for marker in ("MemoryError", "ArrayMemoryError", "Unable to allocate"))
 
 
 def _load_rf_detr_model_class(model_class_name: str) -> type[Any]:
@@ -831,6 +857,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     prepared = _default_config()
     if config:
         prepared.update(config)
+    _normalize_dataloader_config(prepared)
     prepared["resolved_device"] = _resolve_device(prepared["device"])
     prepared["resolved_pretrain_weights"] = _resolve_pretrain_weights(prepared.get("pretrain_weights"), str(prepared["model_class"]))
     save_dir = Path(prepared["project"]) / prepared["name"]
@@ -865,6 +892,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "epochs",
                 "batch_size",
                 "grad_accum_steps",
+                "num_workers",
+                "persistent_workers",
+                "prefetch_factor",
                 "lr",
                 "lr_encoder",
                 "weight_decay",
@@ -907,6 +937,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "epochs": int(prepared["epochs"]),
             "batch_size": int(prepared["batch_size"]),
             "grad_accum_steps": int(prepared["grad_accum_steps"]),
+            "num_workers": int(prepared["num_workers"]),
+            "persistent_workers": bool(prepared["persistent_workers"]),
+            "prefetch_factor": prepared["prefetch_factor"],
             "lr": float(prepared["lr"]),
             "lr_encoder": float(prepared["lr_encoder"]),
             "resolution": int(prepared["resolution"]),
@@ -924,7 +957,38 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         if prepared.get("resolved_resume_checkpoint"):
             train_kwargs["resume"] = prepared["resolved_resume_checkpoint"]
         print(json.dumps({"stage": "train_start", "train_kwargs": train_kwargs}, ensure_ascii=False), flush=True)
-        train_result = model.train(**train_kwargs)
+        try:
+            train_result = model.train(**train_kwargs)
+        except Exception as exc:
+            if (not _is_dataloader_memory_error(exc)) or int(prepared["num_workers"]) <= 0:
+                raise
+            prepared["num_workers"] = 0
+            prepared["persistent_workers"] = False
+            prepared["prefetch_factor"] = None
+            manifest["hyperparameters"]["num_workers"] = prepared["num_workers"]
+            manifest["hyperparameters"]["persistent_workers"] = prepared["persistent_workers"]
+            manifest["hyperparameters"]["prefetch_factor"] = prepared["prefetch_factor"]
+            _write_json(save_dir / "config_snapshot.json", prepared)
+            _write_json(save_dir / "experiment_manifest.json", manifest)
+            print(
+                json.dumps(
+                    {
+                        "stage": "train_retry_after_dataloader_memory_error",
+                        "reason": str(exc),
+                        "retry_num_workers": prepared["num_workers"],
+                        "retry_persistent_workers": prepared["persistent_workers"],
+                        "retry_prefetch_factor": prepared["prefetch_factor"],
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+            model = model_class(pretrain_weights=prepared["resolved_pretrain_weights"])
+            train_kwargs["num_workers"] = prepared["num_workers"]
+            train_kwargs["persistent_workers"] = prepared["persistent_workers"]
+            train_kwargs["prefetch_factor"] = prepared["prefetch_factor"]
+            print(json.dumps({"stage": "train_restart", "train_kwargs": train_kwargs}, ensure_ascii=False), flush=True)
+            train_result = model.train(**train_kwargs)
         best_path = _find_best_checkpoint(save_dir)
         summary = {
             "mode": "rf_detr_detection_train",
@@ -963,6 +1027,10 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
     parser.add_argument("--batch-size", dest="batch_size", type=int, default=defaults["batch_size"])
     parser.add_argument("--grad-accum-steps", dest="grad_accum_steps", type=int, default=defaults["grad_accum_steps"])
+    parser.add_argument("--num-workers", dest="num_workers", type=int, default=defaults["num_workers"])
+    parser.add_argument("--persistent-workers", dest="persistent_workers", action="store_true", default=defaults["persistent_workers"])
+    parser.add_argument("--no-persistent-workers", dest="persistent_workers", action="store_false")
+    parser.add_argument("--prefetch-factor", dest="prefetch_factor", type=int, default=defaults["prefetch_factor"])
     parser.add_argument("--lr", type=float, default=defaults["lr"])
     parser.add_argument("--lr-encoder", dest="lr_encoder", type=float, default=defaults["lr_encoder"])
     parser.add_argument("--weight-decay", dest="weight_decay", type=float, default=defaults["weight_decay"])

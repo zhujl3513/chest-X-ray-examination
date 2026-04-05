@@ -155,6 +155,12 @@ def _is_resume_enabled(value: Any) -> bool:
     return normalized not in {"", "0", "false", "no", "off", "none"}
 
 
+def _is_resume_auto(value: Any) -> bool:
+    if isinstance(value, bool) or value is None:
+        return False
+    return str(value).strip().lower() in {"auto", "1", "true", "yes", "on", "last"}
+
+
 def _normalize_cache_value(value: Any) -> str | bool:
     if isinstance(value, bool):
         return value
@@ -177,6 +183,11 @@ def _resolve_cache_value(prepared: dict[str, Any], data_summary: dict[str, Any])
     if data_summary.get("mode") == "merged_all_classification_datasets":
         return False
     return False
+
+
+def _is_dataloader_worker_exit_error(exc: Exception) -> bool:
+    message = f"{type(exc).__name__}: {exc}"
+    return "DataLoader worker" in message and "exited unexpectedly" in message
 
 
 def _purge_image_cache_files(data_root: Path) -> dict[str, int]:
@@ -866,7 +877,7 @@ def _default_config() -> dict[str, Any]:
         "iteration_label": "yolo26_cls_all_datasets_v1",
         "parent_run_name": "image_cls_triage_xiongbu_pretrained_20260403",
         "device": "auto",
-        "workers": 4,
+        "workers": 0,
         "imgsz": 640,
         "batch": 16,
         "epochs": 50,
@@ -918,9 +929,31 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     prepared["requested_data"] = requested_data
     prepared["data"] = str(resolved_data_root)
     prepared["resolved_device"] = _resolve_device(prepared["device"])
-    resume_mode = _is_resume_enabled(prepared.get("resume"))
+    requested_resume = prepared.get("resume")
+    resume_mode = _is_resume_enabled(requested_resume)
     prepared["resume"] = resume_mode
-    prepared["resolved_resume_checkpoint"] = str(_resolve_resume_checkpoint(prepared)) if resume_mode else None
+    if resume_mode:
+        try:
+            prepared["resolved_resume_checkpoint"] = str(_resolve_resume_checkpoint(prepared))
+        except FileNotFoundError:
+            if not _is_resume_auto(requested_resume):
+                raise
+            prepared["resume"] = False
+            resume_mode = False
+            prepared["resolved_resume_checkpoint"] = None
+            print(
+                json.dumps(
+                    {
+                        "stage": "resume_fallback_to_fresh_start",
+                        "name": prepared["name"],
+                        "reason": "resume_checkpoint_missing",
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+    else:
+        prepared["resolved_resume_checkpoint"] = None
     prepared["resolved_cache"] = _resolve_cache_value(prepared, data_summary)
     prepared["prefilled_dataset_cache"] = cache_summary
     cache_cleanup_summary = {"removed_files": 0, "removed_bytes": 0}
@@ -1037,7 +1070,30 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                     "pretrained": bool(prepared["pretrained"]),
                 }
             )
-        model.train(**train_kwargs)
+        try:
+            model.train(**train_kwargs)
+        except Exception as exc:
+            if (not _is_dataloader_worker_exit_error(exc)) or int(prepared["workers"]) <= 0:
+                raise
+            prepared["workers"] = 0
+            manifest["hyperparameters"]["workers"] = prepared["workers"]
+            _write_json(save_dir / "config_snapshot.json", prepared)
+            _write_json(save_dir / "experiment_manifest.json", manifest)
+            print(
+                json.dumps(
+                    {
+                        "stage": "train_retry_after_worker_exit",
+                        "reason": str(exc),
+                        "retry_workers": prepared["workers"],
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+            model = YOLO(prepared["resolved_resume_checkpoint"] if resume_mode else prepared["model"])
+            train_kwargs["workers"] = int(prepared["workers"])
+            print(json.dumps({"stage": "train_restart", "train_kwargs": train_kwargs}, ensure_ascii=False), flush=True)
+            model.train(**train_kwargs)
 
         best_path = save_dir / "weights" / "best.pt"
         last_path = save_dir / "weights" / "last.pt"

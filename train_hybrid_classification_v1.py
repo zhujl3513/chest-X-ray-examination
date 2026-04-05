@@ -9,6 +9,7 @@ import os
 import random
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -76,6 +77,58 @@ def _write_text(path: Path, content: str) -> None:
 def _hash_config(config: dict[str, Any]) -> str:
     raw = json.dumps(config, ensure_ascii=False, sort_keys=True).encode("utf-8")
     return hashlib.sha1(raw).hexdigest()[:10]
+
+
+def _format_duration(seconds: float | None) -> str | None:
+    if seconds is None or not np.isfinite(seconds) or seconds < 0:
+        return None
+    total_seconds = int(round(float(seconds)))
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
+
+
+def _emit_batch_progress(
+    *,
+    phase: str,
+    epoch: int,
+    total_epochs: int,
+    batch_index: int,
+    total_batches: int,
+    batch_loss: float,
+    processed_samples: int,
+    total_samples: int,
+    start_time: float,
+) -> None:
+    elapsed_seconds = max(time.perf_counter() - start_time, 1e-9)
+    samples_per_second = processed_samples / elapsed_seconds
+    batches_per_second = batch_index / elapsed_seconds
+    remaining_batches = max(total_batches - batch_index, 0)
+    eta_seconds = remaining_batches / batches_per_second if batches_per_second > 0 else None
+    progress = processed_samples / max(total_samples, 1)
+    print(
+        json.dumps(
+            {
+                "stage": "hybrid_batch_progress",
+                "phase": phase,
+                "epoch": epoch,
+                "epochs": total_epochs,
+                "batch": batch_index,
+                "batches": total_batches,
+                "batch_loss": round(float(batch_loss), 6),
+                "processed_samples": int(processed_samples),
+                "total_samples": int(total_samples),
+                "progress": round(progress, 6),
+                "samples_per_second": round(samples_per_second, 2),
+                "elapsed": _format_duration(elapsed_seconds),
+                "eta": _format_duration(eta_seconds),
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
 
 
 def _memory_template() -> str:
@@ -556,13 +609,21 @@ def _run_epoch(
     scaler: GradScaler,
     device: torch.device,
     use_amp: bool,
+    phase: str,
+    epoch: int,
+    total_epochs: int,
+    progress_interval: int,
 ) -> tuple[float, Tensor, Tensor]:
     is_train = optimizer is not None
     model.train(is_train)
     total_loss = 0.0
     logits_list: list[Tensor] = []
     targets_list: list[Tensor] = []
-    for images, targets in loader:
+    processed_samples = 0
+    total_batches = len(loader)
+    total_samples = len(loader.dataset)
+    start_time = time.perf_counter()
+    for batch_index, (images, targets) in enumerate(loader, start=1):
         images = images.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
         with autocast(device_type=device.type, enabled=use_amp and device.type == "cuda"):
@@ -574,8 +635,21 @@ def _run_epoch(
             scaler.step(optimizer)
             scaler.update()
         total_loss += float(loss.item()) * images.size(0)
+        processed_samples += images.size(0)
         logits_list.append(logits.detach().cpu())
         targets_list.append(targets.detach().cpu())
+        if progress_interval > 0 and (batch_index % progress_interval == 0 or batch_index == total_batches):
+            _emit_batch_progress(
+                phase=phase,
+                epoch=epoch,
+                total_epochs=total_epochs,
+                batch_index=batch_index,
+                total_batches=total_batches,
+                batch_loss=float(loss.item()),
+                processed_samples=processed_samples,
+                total_samples=total_samples,
+                start_time=start_time,
+            )
     merged_logits = torch.cat(logits_list, dim=0)
     merged_targets = torch.cat(targets_list, dim=0)
     return total_loss / len(loader.dataset), merged_logits, merged_targets
@@ -593,6 +667,10 @@ def _run_distill_epoch(
     use_amp: bool,
     temperature: float,
     alpha: float,
+    phase: str,
+    epoch: int,
+    total_epochs: int,
+    progress_interval: int,
 ) -> tuple[float, Tensor, Tensor]:
     is_train = optimizer is not None
     teacher.eval()
@@ -600,7 +678,11 @@ def _run_distill_epoch(
     total_loss = 0.0
     logits_list: list[Tensor] = []
     targets_list: list[Tensor] = []
-    for images, targets in loader:
+    processed_samples = 0
+    total_batches = len(loader)
+    total_samples = len(loader.dataset)
+    start_time = time.perf_counter()
+    for batch_index, (images, targets) in enumerate(loader, start=1):
         images = images.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
         with torch.no_grad():
@@ -617,8 +699,21 @@ def _run_distill_epoch(
             scaler.step(optimizer)
             scaler.update()
         total_loss += float(loss.item()) * images.size(0)
+        processed_samples += images.size(0)
         logits_list.append(student_logits.detach().cpu())
         targets_list.append(targets.detach().cpu())
+        if progress_interval > 0 and (batch_index % progress_interval == 0 or batch_index == total_batches):
+            _emit_batch_progress(
+                phase=phase,
+                epoch=epoch,
+                total_epochs=total_epochs,
+                batch_index=batch_index,
+                total_batches=total_batches,
+                batch_loss=float(loss.item()),
+                processed_samples=processed_samples,
+                total_samples=total_samples,
+                start_time=start_time,
+            )
     merged_logits = torch.cat(logits_list, dim=0)
     merged_targets = torch.cat(targets_list, dim=0)
     return total_loss / len(loader.dataset), merged_logits, merged_targets
@@ -874,6 +969,7 @@ def _prepare_config(args: argparse.Namespace) -> dict[str, Any]:
         "teacher_checkpoint": str(Path(args.teacher_checkpoint)) if args.teacher_checkpoint else None,
         "temperature": float(args.temperature),
         "alpha": float(args.alpha),
+        "progress_interval": max(0, int(args.progress_interval)),
         "classical_models": _parse_csv_list(args.classical_models),
         "tree_max_depth": int(args.tree_max_depth),
         "random_forest_estimators": int(args.random_forest_estimators),
@@ -914,6 +1010,7 @@ def _build_manifest(config: dict[str, Any], spec: dict[str, Any], train_bundle: 
                 "threshold",
                 "temperature",
                 "alpha",
+                "progress_interval",
                 "classical_models",
                 "tree_max_depth",
                 "random_forest_estimators",
@@ -1022,6 +1119,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
                 scaler=scaler,
                 device=device,
                 use_amp=config["amp"],
+                phase="train",
+                epoch=epoch,
+                total_epochs=config["epochs"],
+                progress_interval=config["progress_interval"],
             )
         else:
             train_loss, train_logits, train_targets = _run_distill_epoch(
@@ -1035,6 +1136,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
                 use_amp=config["amp"],
                 temperature=config["temperature"],
                 alpha=config["alpha"],
+                phase="train",
+                epoch=epoch,
+                total_epochs=config["epochs"],
+                progress_interval=config["progress_interval"],
             )
         if teacher is None:
             val_loss, val_logits, val_targets = _run_epoch(
@@ -1045,6 +1150,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
                 scaler=scaler,
                 device=device,
                 use_amp=config["amp"],
+                phase="val",
+                epoch=epoch,
+                total_epochs=config["epochs"],
+                progress_interval=config["progress_interval"],
             )
         else:
             val_loss, val_logits, val_targets = _run_distill_epoch(
@@ -1058,6 +1167,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
                 use_amp=config["amp"],
                 temperature=config["temperature"],
                 alpha=config["alpha"],
+                phase="val",
+                epoch=epoch,
+                total_epochs=config["epochs"],
+                progress_interval=config["progress_interval"],
             )
         train_metrics, _ = _compute_multilabel_metrics(
             train_logits,
@@ -1116,6 +1229,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
             scaler=scaler,
             device=device,
             use_amp=config["amp"],
+            phase="test",
+            epoch=best_epoch,
+            total_epochs=config["epochs"],
+            progress_interval=config["progress_interval"],
         )
     else:
         test_loss, test_logits, test_targets = _run_distill_epoch(
@@ -1129,6 +1246,10 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
             use_amp=config["amp"],
             temperature=config["temperature"],
             alpha=config["alpha"],
+            phase="test",
+            epoch=best_epoch,
+            total_epochs=config["epochs"],
+            progress_interval=config["progress_interval"],
         )
     test_metrics, test_label_metrics = _compute_multilabel_metrics(
         test_logits,
@@ -1223,6 +1344,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--teacher-checkpoint", default=None)
     parser.add_argument("--temperature", type=float, default=2.0)
     parser.add_argument("--alpha", type=float, default=0.7)
+    parser.add_argument("--progress-interval", type=int, default=100)
     parser.add_argument("--classical-models", default="decision_tree,random_forest,extra_trees")
     parser.add_argument("--tree-max-depth", type=int, default=24)
     parser.add_argument("--random-forest-estimators", type=int, default=400)

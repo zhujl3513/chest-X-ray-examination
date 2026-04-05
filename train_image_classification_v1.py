@@ -78,6 +78,8 @@ def _append_memory_entry(config: dict[str, Any], stage: str, summary: dict[str, 
         f"- arch: {config['arch']}",
         f"- device: {config['device']}",
     ]
+    if config.get("resume"):
+        lines.append(f"- resume_checkpoint: {config.get('resolved_resume_checkpoint')}")
     if config.get("parent_run_name"):
         lines.append(f"- parent_run_name: {config['parent_run_name']}")
     if summary is not None:
@@ -250,6 +252,16 @@ def _append_history(path: Path, row: dict[str, Any]) -> None:
         writer.writerow(row)
 
 
+def _resolve_resume_checkpoint(config: dict[str, Any]) -> Path | None:
+    if not config.get("resume"):
+        return None
+    explicit_path = str(config.get("resume_checkpoint") or "").strip()
+    checkpoint_path = Path(explicit_path) if explicit_path else Path(config["save_dir"]) / "weights" / "last.pt"
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(f"未找到可续训的分类 checkpoint: {checkpoint_path}")
+    return checkpoint_path
+
+
 def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     _configure_console_output()
     _seed_everything(config["seed"])
@@ -257,6 +269,7 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     config["device"] = str(device)
     save_dir = Path(config["save_dir"])
     save_dir.mkdir(parents=True, exist_ok=True)
+    config["resolved_resume_checkpoint"] = str(_resolve_resume_checkpoint(config)) if config.get("resume") else None
     dataloaders, class_names = _build_dataloaders(config)
     print(
         json.dumps(
@@ -276,11 +289,26 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
         ),
         flush=True,
     )
+    resume_checkpoint = None
+    if config.get("resume"):
+        resume_checkpoint = torch.load(config["resolved_resume_checkpoint"], map_location=device)
+        checkpoint_class_names = list(resume_checkpoint.get("class_names", []))
+        if checkpoint_class_names and checkpoint_class_names != class_names:
+            raise ValueError("续训 checkpoint 的类别顺序与当前数据集不一致，无法安全续训。")
     model = _build_model(config, num_classes=len(class_names)).to(device)
     criterion = nn.CrossEntropyLoss(label_smoothing=config["label_smoothing"])
     optimizer = AdamW(model.parameters(), lr=config["lr0"], weight_decay=config["weight_decay"])
     scheduler = CosineAnnealingLR(optimizer, T_max=max(1, config["epochs"]))
     scaler = GradScaler(device="cuda", enabled=config["amp"] and device.type == "cuda")
+    if resume_checkpoint is not None:
+        model.load_state_dict(resume_checkpoint["model_state_dict"])
+        optimizer.load_state_dict(resume_checkpoint["optimizer_state_dict"])
+        scheduler_state = resume_checkpoint.get("scheduler_state_dict")
+        if scheduler_state:
+            scheduler.load_state_dict(scheduler_state)
+        scaler_state = resume_checkpoint.get("scaler_state_dict")
+        if scaler_state:
+            scaler.load_state_dict(scaler_state)
     manifest = {
         "mode": "image_classification_train",
         "created_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
@@ -312,9 +340,11 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
                 "arch",
                 "amp",
                 "pretrained",
+                "resume",
             )
         },
         "device": config["device"],
+        "resume_checkpoint": config["resolved_resume_checkpoint"],
     }
     _write_json(save_dir / "config_snapshot.json", config)
     _write_json(save_dir / "experiment_manifest.json", manifest)
@@ -323,9 +353,16 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
     best_val_accuracy = float("-inf")
     best_val_macro_f1 = float("-inf")
     patience_counter = 0
+    start_epoch = 1
     best_checkpoint_path = save_dir / "weights" / "best.pt"
+    last_checkpoint_path = save_dir / "weights" / "last.pt"
     history_path = save_dir / "history.csv"
-    for epoch in range(1, config["epochs"] + 1):
+    if resume_checkpoint is not None:
+        best_val_accuracy = float(resume_checkpoint.get("best_val_accuracy", best_val_accuracy))
+        best_val_macro_f1 = float(resume_checkpoint.get("best_val_macro_f1", best_val_macro_f1))
+        patience_counter = int(resume_checkpoint.get("patience_counter", 0))
+        start_epoch = int(resume_checkpoint.get("epoch", 0)) + 1
+    for epoch in range(start_epoch, config["epochs"] + 1):
         train_loss, train_predictions, train_targets = _run_epoch(
             model=model,
             loader=dataloaders["train_loader"],
@@ -393,6 +430,23 @@ def run_experiment(config: dict[str, Any]) -> dict[str, Any]:
             )
         else:
             patience_counter += 1
+        last_checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "epoch": epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "scheduler_state_dict": scheduler.state_dict(),
+                "scaler_state_dict": scaler.state_dict(),
+                "best_val_accuracy": best_val_accuracy,
+                "best_val_macro_f1": best_val_macro_f1,
+                "patience_counter": patience_counter,
+                "class_names": class_names,
+                "arch": config["arch"],
+                "imgsz": config["imgsz"],
+            },
+            last_checkpoint_path,
+        )
         print(
             json.dumps(
                 {
@@ -468,6 +522,8 @@ def main() -> None:
     parser.add_argument("--pretrained", action="store_true", default=True)
     parser.add_argument("--no-pretrained", dest="pretrained", action="store_false")
     parser.add_argument("--arch", default="resnet50", choices=["resnet50", "efficientnet_b0"])
+    parser.add_argument("--resume", action="store_true", default=False)
+    parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=None)
     args = parser.parse_args()
     name = args.name or f"image_cls_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
     config = {
@@ -491,6 +547,8 @@ def main() -> None:
         "amp": bool(args.amp),
         "pretrained": bool(args.pretrained),
         "arch": args.arch,
+        "resume": bool(args.resume),
+        "resume_checkpoint": args.resume_checkpoint,
     }
     config["config_hash"] = _hash_config(config)
     run_experiment(config)
