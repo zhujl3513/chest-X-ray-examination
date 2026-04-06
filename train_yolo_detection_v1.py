@@ -410,21 +410,18 @@ def _git_commit_training_record(
             cwd=PROJECT_ROOT,
         )
     except RuntimeError as exc:
-        error_text = str(exc)
-        if "index.lock" in error_text:
-            print(
-                json.dumps(
-                    {
-                        "stage": "git_commit_skipped",
-                        "name": prepared["name"],
-                        "reason": "git_index_locked",
-                    },
-                    ensure_ascii=False,
-                ),
-                flush=True,
-            )
-            return
-        raise
+        print(
+            json.dumps(
+                {
+                    "stage": "git_commit_skipped",
+                    "name": prepared["name"],
+                    "reason": str(exc),
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+        return
 
 
 def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
