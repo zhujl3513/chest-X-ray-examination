@@ -1,6 +1,6 @@
 task: detect
 mode: train
-model: E:\biyesheji\runs\detect\yolo11s_medical_hybrid_subset_20260406_r1\weights\best.pt
+model: E:\biyesheji\runs\detect\yolo11s_hybrid_refine_896_20260406_r1\weights\last.pt
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 epochs: 20
 time: null
@@ -24,7 +24,7 @@ single_cls: false
 rect: true
 cos_lr: true
 close_mosaic: 8
-resume: false
+resume: E:\biyesheji\runs\detect\yolo11s_hybrid_refine_896_20260406_r1\weights\last.pt
 amp: true
 fraction: 1.0
 profile: false
