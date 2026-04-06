@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import torch
 import torch.nn as nn
 from ultralytics import YOLO
 
@@ -180,10 +181,28 @@ def _patch_ultralytics_detection_loss() -> None:
 
 def _patch_ultralytics_custom_modules() -> None:
     tasks_module = importlib.import_module("ultralytics.nn.tasks")
-    if getattr(tasks_module, "MedicalCBAM", None) is not None:
+    if getattr(tasks_module, "_biyesheji_custom_modules_patch", False):
         return
     modules_module = importlib.import_module("ultralytics.nn.modules")
     cbam_cls = modules_module.CBAM
+    head_module = importlib.import_module("ultralytics.nn.modules.head")
+    conv_cls = modules_module.Conv
+    dwconv_cls = modules_module.DWConv
+    original_detect_cls = head_module.Detect
+
+    class MedicalSimAM(nn.Module):
+        def __init__(self, e_lambda: float = 1e-4) -> None:
+            super().__init__()
+            self.e_lambda = float(e_lambda)
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            h, w = x.shape[2:]
+            n = max(h * w - 1, 1)
+            mean = x.mean(dim=(2, 3), keepdim=True)
+            centered_square = (x - mean).pow(2)
+            variance = centered_square.sum(dim=(2, 3), keepdim=True) / n
+            attention = centered_square / (4 * (variance + self.e_lambda)) + 0.5
+            return x * torch.sigmoid(attention)
 
     class MedicalCBAM(nn.Module):
         def __init__(self, kernel_size: int = 7) -> None:
@@ -196,7 +215,37 @@ def _patch_ultralytics_custom_modules() -> None:
                 self.block = cbam_cls(int(x.shape[1]), kernel_size=self.kernel_size).to(device=x.device, dtype=x.dtype)
             return self.block(x)
 
+    class MedicalDetect(original_detect_cls):
+        def __init__(self, nc: int = 80, reg_max: int = 16, end2end: bool = False, ch: tuple = ()) -> None:
+            super().__init__(nc=nc, reg_max=reg_max, end2end=end2end, ch=ch)
+            hidden_channels = [max(int(channel), max(int(channel) // 2, 32)) for channel in ch]
+            self.box_refine = nn.ModuleList(
+                nn.Sequential(conv_cls(channel, hidden, 1), MedicalSimAM(), conv_cls(hidden, channel, 1))
+                for channel, hidden in zip(ch, hidden_channels)
+            )
+            self.cls_refine = nn.ModuleList(
+                nn.Sequential(dwconv_cls(channel, channel, 3), MedicalSimAM(), conv_cls(channel, channel, 1))
+                for channel in ch
+            )
+
+        def forward_head(
+            self, x: list[torch.Tensor], box_head: torch.nn.Module = None, cls_head: torch.nn.Module = None
+        ) -> dict[str, torch.Tensor]:
+            if box_head is None or cls_head is None:
+                return dict()
+            bs = x[0].shape[0]
+            box_feats = [self.box_refine[i](x[i]) for i in range(self.nl)]
+            cls_feats = [self.cls_refine[i](x[i]) for i in range(self.nl)]
+            boxes = torch.cat([box_head[i](box_feats[i]).view(bs, 4 * self.reg_max, -1) for i in range(self.nl)], dim=-1)
+            scores = torch.cat([cls_head[i](cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
+            return dict(boxes=boxes, scores=scores, feats=x)
+
+    head_module.Detect = MedicalDetect
+    tasks_module.Detect = MedicalDetect
+    tasks_module.MedicalDetect = MedicalDetect
+    tasks_module.MedicalSimAM = MedicalSimAM
     tasks_module.MedicalCBAM = MedicalCBAM
+    tasks_module._biyesheji_custom_modules_patch = True
 
 
 def _set_runtime_env_var(name: str, value: Any) -> None:
@@ -832,6 +881,281 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
                 "loss_strategy": "focal_cls_plus_dfl_ciou",
                 "parameter_efficient_tuning": "freeze_12_layers_as_lora_approximation",
                 "scheduler_strategy": "cosine_with_warmup_and_early_stop",
+            },
+        },
+        "medical_yolo11s_xray_safe_decoupled_simam": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "fallback_model": "yolo11s.pt",
+            "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
+            "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "imgsz": 768,
+            "batch": 6,
+            "epochs": 40,
+            "patience": 10,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 8,
+            "multi_scale": 0.25,
+            "lr0": 1.5e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0005,
+            "warmup_epochs": 1.0,
+            "box": 7.0,
+            "cls": 0.9,
+            "dfl": 2.4,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.005,
+            "scale": 0.08,
+            "mosaic": 0.05,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "focal_gamma": 2.0,
+            "focal_alpha": 0.25,
+            "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
+            "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "iteration_label": "yolo11s_xray_safe_decoupled_simam",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_attention_strategy": "simam_backbone_plus_decoupled_medical_detect_head",
+                "loss_strategy": "focal_cls_plus_dfl_ciou",
+                "parameter_efficient_tuning": "freeze_8_layers",
+            },
+        },
+        "medical_yolo11s_hybrid_refine_896_decoupled_simam": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": r"E:\biyesheji\runs\detect\yolo11s_hybrid_refine_896_20260406_r1\weights\best.pt",
+            "fallback_model": "yolo11s.pt",
+            "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
+            "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_hybrid_refine_896_20260406_r1\weights\best.pt",
+            "imgsz": 896,
+            "batch": 4,
+            "epochs": 20,
+            "patience": 6,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": None,
+            "multi_scale": 0.0,
+            "lr0": 4.0e-05,
+            "lrf": 0.02,
+            "weight_decay": 0.0005,
+            "warmup_epochs": 0.5,
+            "box": 7.6,
+            "cls": 0.85,
+            "dfl": 2.5,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.0,
+            "scale": 0.05,
+            "mosaic": 0.0,
+            "mixup": 0.0,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "rect": True,
+            "focal_gamma": 2.0,
+            "focal_alpha": 0.25,
+            "parent_run_name": "yolo11s_hybrid_refine_896_20260406_r1",
+            "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_hybrid_refine_896_20260406_r1\weights\best.pt",
+            "iteration_label": "yolo11s_hybrid_refine_896_decoupled_simam",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_attention_strategy": "simam_backbone_plus_decoupled_medical_detect_head",
+                "loss_strategy": "focal_cls_plus_dfl_ciou",
+                "augmentation_policy": "high_res_low_augmentation_refine",
+            },
+        },
+        "medical_yolo11s_preproc_clahe_decoupled_simam": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": r"E:\biyesheji\runs\detect\yolo11s_preproc_clahe_subset_20260406_r1\weights\best.pt",
+            "fallback_model": "yolo11s.pt",
+            "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
+            "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_preproc_clahe_subset_20260406_r1\weights\best.pt",
+            "imgsz": 768,
+            "batch": 3,
+            "epochs": 42,
+            "patience": 10,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 8,
+            "multi_scale": 0.3,
+            "lr0": 1.5e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0005,
+            "warmup_epochs": 1.0,
+            "box": 7.1,
+            "cls": 0.95,
+            "dfl": 2.4,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.12,
+            "mosaic": 0.18,
+            "mixup": 0.08,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "to_gray_prob": 0.0,
+            "clahe_prob": 0.25,
+            "brightness_contrast_prob": 0.3,
+            "gamma_prob": 0.1,
+            "gauss_noise_prob": 0.12,
+            "image_compression_prob": 0.02,
+            "focal_gamma": 2.0,
+            "focal_alpha": 0.25,
+            "parent_run_name": "yolo11s_preproc_clahe_subset_20260406_r1",
+            "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_preproc_clahe_subset_20260406_r1\weights\best.pt",
+            "iteration_label": "yolo11s_preproc_clahe_decoupled_simam",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_attention_strategy": "simam_backbone_plus_decoupled_medical_detect_head",
+                "medical_preprocess_strategy": "clahe_plus_brightness_contrast_noise",
+                "loss_strategy": "focal_cls_plus_dfl_ciou",
+            },
+        },
+        "medical_yolo11s_focal_peft_decoupled_simam": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "fallback_model": "yolo11s.pt",
+            "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
+            "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "imgsz": 768,
+            "batch": 3,
+            "epochs": 36,
+            "patience": 8,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 14,
+            "multi_scale": 0.2,
+            "lr0": 1.5e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0004,
+            "warmup_epochs": 1.0,
+            "box": 7.4,
+            "cls": 1.0,
+            "dfl": 2.5,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.005,
+            "scale": 0.08,
+            "mosaic": 0.08,
+            "mixup": 0.02,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "to_gray_prob": 0.0,
+            "clahe_prob": 0.06,
+            "brightness_contrast_prob": 0.1,
+            "gamma_prob": 0.05,
+            "gauss_noise_prob": 0.04,
+            "image_compression_prob": 0.01,
+            "focal_gamma": 2.0,
+            "focal_alpha": 0.25,
+            "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
+            "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "iteration_label": "yolo11s_focal_peft_decoupled_simam",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_attention_strategy": "simam_backbone_plus_decoupled_medical_detect_head",
+                "loss_strategy": "focal_cls_plus_dfl_ciou",
+                "parameter_efficient_tuning": "freeze_14_layers_from_xray_safe_best",
+                "scheduler_strategy": "cosine_with_warmup_and_early_stop",
+            },
+        },
+        "medical_yolo11s_cbam_c3k2_decoupled_head": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "fallback_model": "yolo11s.pt",
+            "model_cfg": r"E:\biyesheji\yolo11s_cbam_medical.yaml",
+            "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "imgsz": 640,
+            "batch": 2,
+            "epochs": 44,
+            "patience": 10,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 6,
+            "multi_scale": 0.2,
+            "lr0": 1.3e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0006,
+            "warmup_epochs": 1.0,
+            "box": 7.2,
+            "cls": 0.95,
+            "dfl": 2.4,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.1,
+            "mosaic": 0.12,
+            "mixup": 0.04,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "to_gray_prob": 0.0,
+            "clahe_prob": 0.08,
+            "brightness_contrast_prob": 0.12,
+            "gamma_prob": 0.05,
+            "gauss_noise_prob": 0.06,
+            "image_compression_prob": 0.02,
+            "focal_gamma": 2.0,
+            "focal_alpha": 0.25,
+            "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
+            "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
+            "iteration_label": "yolo11s_cbam_c3k2_decoupled_head",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_hybrid_strategy": "custom_yolo11s_c3k2_cbam_c2psa_with_decoupled_medical_detect_head",
+                "loss_strategy": "focal_cls_plus_dfl_ciou",
+                "pretrained_bootstrap": "partial_weight_transfer_from_xray_safe_best",
             },
         },
     }
