@@ -240,7 +240,14 @@ def _patch_ultralytics_custom_modules() -> None:
             scores = torch.cat([cls_head[i](cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
             return dict(boxes=boxes, scores=scores, feats=x)
 
+    for custom_cls in (MedicalSimAM, MedicalCBAM, MedicalDetect):
+        custom_cls.__module__ = "ultralytics.nn.tasks"
+        custom_cls.__qualname__ = custom_cls.__name__
+
     head_module.Detect = MedicalDetect
+    head_module.MedicalDetect = MedicalDetect
+    modules_module.MedicalSimAM = MedicalSimAM
+    modules_module.MedicalCBAM = MedicalCBAM
     tasks_module.Detect = MedicalDetect
     tasks_module.MedicalDetect = MedicalDetect
     tasks_module.MedicalSimAM = MedicalSimAM
@@ -938,7 +945,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
             "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_hybrid_refine_896_20260406_r1\weights\best.pt",
             "imgsz": 896,
-            "batch": 4,
+            "batch": 6,
             "epochs": 20,
             "patience": 6,
             "workers": 0,
@@ -990,7 +997,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
             "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_preproc_clahe_subset_20260406_r1\weights\best.pt",
             "imgsz": 768,
-            "batch": 3,
+            "batch": 5,
             "epochs": 42,
             "patience": 10,
             "workers": 0,
@@ -1047,7 +1054,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
             "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
             "imgsz": 768,
-            "batch": 3,
+            "batch": 5,
             "epochs": 36,
             "patience": 8,
             "workers": 0,
