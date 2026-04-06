@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import torch.nn as nn
 from ultralytics import YOLO
 
 yaml: Any = importlib.import_module("yaml")
@@ -113,6 +114,110 @@ def _patch_ultralytics_csv_write_retry() -> None:
 
     save_metrics._csv_retry_patch = True
     base_trainer.save_metrics = save_metrics
+
+
+def _patch_ultralytics_albumentations() -> None:
+    augment_module = importlib.import_module("ultralytics.data.augment")
+    albumentations_cls = augment_module.Albumentations
+    current = getattr(albumentations_cls, "__init__", None)
+    if current is None or getattr(current, "_biyesheji_albumentations_patch", False):
+        return
+
+    original_init = current
+
+    def patched_init(self: Any, p: float = 1.0, transforms: list | None = None) -> None:
+        if transforms is not None:
+            original_init(self, p=p, transforms=transforms)
+            return
+        try:
+            import albumentations as A
+        except Exception:
+            original_init(self, p=p, transforms=transforms)
+            return
+
+        def _env_float(name: str, default: float) -> float:
+            raw = os.environ.get(name)
+            if raw is None or str(raw).strip() == "":
+                return default
+            return float(raw)
+
+        custom_transforms = [
+            A.Blur(p=0.01),
+            A.MedianBlur(p=0.01),
+            A.ToGray(p=_env_float("BIYESHEJI_TO_GRAY_P", 0.01)),
+            A.CLAHE(p=_env_float("BIYESHEJI_CLAHE_P", 0.01)),
+            A.RandomBrightnessContrast(p=_env_float("BIYESHEJI_BRIGHTNESS_CONTRAST_P", 0.0)),
+            A.RandomGamma(p=_env_float("BIYESHEJI_GAMMA_P", 0.0)),
+            A.GaussNoise(p=_env_float("BIYESHEJI_GAUSS_NOISE_P", 0.0)),
+            A.ImageCompression(quality_range=(80, 100), p=_env_float("BIYESHEJI_IMAGE_COMPRESSION_P", 0.0)),
+        ]
+        original_init(self, p=p, transforms=custom_transforms)
+
+    patched_init._biyesheji_albumentations_patch = True
+    albumentations_cls.__init__ = patched_init
+
+
+def _patch_ultralytics_detection_loss() -> None:
+    loss_module = importlib.import_module("ultralytics.utils.loss")
+    detection_loss_cls = loss_module.v8DetectionLoss
+    current = getattr(detection_loss_cls, "__init__", None)
+    if current is None or getattr(current, "_biyesheji_focal_patch", False):
+        return
+
+    original_init = current
+
+    def patched_init(self: Any, model: Any, tal_topk: int = 10, tal_topk2: int | None = None) -> None:
+        original_init(self, model, tal_topk=tal_topk, tal_topk2=tal_topk2)
+        gamma = float(os.environ.get("BIYESHEJI_FOCAL_GAMMA", "0") or 0.0)
+        if gamma <= 0:
+            return
+        alpha = float(os.environ.get("BIYESHEJI_FOCAL_ALPHA", "0.25") or 0.25)
+        self.bce = loss_module.FocalLoss(gamma=gamma, alpha=alpha)
+
+    patched_init._biyesheji_focal_patch = True
+    detection_loss_cls.__init__ = patched_init
+
+
+def _patch_ultralytics_custom_modules() -> None:
+    tasks_module = importlib.import_module("ultralytics.nn.tasks")
+    if getattr(tasks_module, "MedicalCBAM", None) is not None:
+        return
+    modules_module = importlib.import_module("ultralytics.nn.modules")
+    cbam_cls = modules_module.CBAM
+
+    class MedicalCBAM(nn.Module):
+        def __init__(self, kernel_size: int = 7) -> None:
+            super().__init__()
+            self.kernel_size = int(kernel_size)
+            self.block: nn.Module | None = None
+
+        def forward(self, x: Any) -> Any:
+            if self.block is None:
+                self.block = cbam_cls(int(x.shape[1]), kernel_size=self.kernel_size).to(device=x.device, dtype=x.dtype)
+            return self.block(x)
+
+    tasks_module.MedicalCBAM = MedicalCBAM
+
+
+def _set_runtime_env_var(name: str, value: Any) -> None:
+    if value is None:
+        os.environ.pop(name, None)
+        return
+    os.environ[name] = str(value)
+
+
+def _configure_runtime_feature_flags(prepared: dict[str, Any]) -> None:
+    _set_runtime_env_var("BIYESHEJI_TO_GRAY_P", prepared.get("to_gray_prob"))
+    _set_runtime_env_var("BIYESHEJI_CLAHE_P", prepared.get("clahe_prob"))
+    _set_runtime_env_var("BIYESHEJI_BRIGHTNESS_CONTRAST_P", prepared.get("brightness_contrast_prob"))
+    _set_runtime_env_var("BIYESHEJI_GAMMA_P", prepared.get("gamma_prob"))
+    _set_runtime_env_var("BIYESHEJI_GAUSS_NOISE_P", prepared.get("gauss_noise_prob"))
+    _set_runtime_env_var("BIYESHEJI_IMAGE_COMPRESSION_P", prepared.get("image_compression_prob"))
+    _set_runtime_env_var("BIYESHEJI_FOCAL_GAMMA", prepared.get("focal_gamma"))
+    _set_runtime_env_var("BIYESHEJI_FOCAL_ALPHA", prepared.get("focal_alpha"))
+    _patch_ultralytics_custom_modules()
+    _patch_ultralytics_albumentations()
+    _patch_ultralytics_detection_loss()
 
 
 def _hash_config(config: dict[str, Any]) -> str:
@@ -241,6 +346,8 @@ def _git_commit_training_record(
             save_dir / "evaluation_summary.json",
             save_dir / "experiment_summary.json",
         ]
+        if prepared.get("model_cfg"):
+            tracked_paths.append(Path(str(prepared["model_cfg"])))
         existing_paths = [path for path in tracked_paths if path.exists()]
         if not existing_paths:
             return
@@ -568,6 +675,165 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
                 "augmentation_policy": "high_res_low_augmentation_refine",
             },
         },
+        "medical_yolo11s_preproc_clahe_subset": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": "yolo11s.pt",
+            "fallback_model": "yolo11s.pt",
+            "imgsz": 768,
+            "batch": 3,
+            "epochs": 42,
+            "patience": 10,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 8,
+            "multi_scale": 0.3,
+            "lr0": 1.5e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0005,
+            "warmup_epochs": 1.0,
+            "box": 7.1,
+            "cls": 0.95,
+            "dfl": 2.4,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.12,
+            "mosaic": 0.18,
+            "mixup": 0.08,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "to_gray_prob": 0.0,
+            "clahe_prob": 0.2,
+            "brightness_contrast_prob": 0.25,
+            "gamma_prob": 0.1,
+            "gauss_noise_prob": 0.12,
+            "image_compression_prob": 0.02,
+            "iteration_label": "yolo11s_preproc_clahe_subset",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_preprocess_strategy": "clahe_plus_brightness_contrast_noise",
+                "dcm_pipeline_status": "raw_dcm_not_found_reuse_existing_jpg_dataset",
+                "aspect_ratio_policy": "native_letterbox_padding_with_multiscale",
+            },
+        },
+        "medical_yolo11s_cbam_c3k2_subset": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": "yolo11s.pt",
+            "fallback_model": "yolo11s.pt",
+            "model_cfg": r"E:\biyesheji\yolo11s_cbam_medical.yaml",
+            "pretrained_weights": "yolo11s.pt",
+            "imgsz": 640,
+            "batch": 2,
+            "epochs": 44,
+            "patience": 10,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 6,
+            "multi_scale": 0.2,
+            "lr0": 1.3e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0006,
+            "warmup_epochs": 1.0,
+            "box": 7.2,
+            "cls": 0.95,
+            "dfl": 2.4,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.01,
+            "scale": 0.1,
+            "mosaic": 0.12,
+            "mixup": 0.04,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "to_gray_prob": 0.0,
+            "clahe_prob": 0.08,
+            "brightness_contrast_prob": 0.12,
+            "gamma_prob": 0.05,
+            "gauss_noise_prob": 0.06,
+            "image_compression_prob": 0.02,
+            "iteration_label": "yolo11s_cbam_c3k2_subset",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "medical_hybrid_strategy": "custom_yolo11s_c3k2_cbam_c2psa",
+                "deformable_conv_status": "dcnv2_not_available_use_cbam_attention_fallback",
+                "pretrained_bootstrap": "partial_weight_transfer_from_yolo11s",
+            },
+        },
+        "medical_yolo11s_focal_peft_subset": {
+            "data": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml",
+            "model": r"E:\biyesheji\runs\detect\yolo11s_medical_hybrid_subset_20260406_r1\weights\best.pt",
+            "fallback_model": "yolo11s.pt",
+            "imgsz": 768,
+            "batch": 3,
+            "epochs": 36,
+            "patience": 8,
+            "workers": 0,
+            "plots": False,
+            "save_json": False,
+            "fraction": 1.0,
+            "freeze": 12,
+            "multi_scale": 0.2,
+            "lr0": 1.5e-04,
+            "lrf": 0.08,
+            "weight_decay": 0.0004,
+            "warmup_epochs": 1.0,
+            "box": 7.4,
+            "cls": 1.0,
+            "dfl": 2.5,
+            "hsv_h": 0.0,
+            "hsv_s": 0.0,
+            "hsv_v": 0.0,
+            "degrees": 0.0,
+            "translate": 0.005,
+            "scale": 0.08,
+            "mosaic": 0.08,
+            "mixup": 0.02,
+            "copy_paste": 0.0,
+            "fliplr": 0.0,
+            "erasing": 0.0,
+            "auto_augment": None,
+            "to_gray_prob": 0.0,
+            "clahe_prob": 0.06,
+            "brightness_contrast_prob": 0.1,
+            "gamma_prob": 0.05,
+            "gauss_noise_prob": 0.04,
+            "image_compression_prob": 0.01,
+            "focal_gamma": 1.5,
+            "focal_alpha": 0.25,
+            "parent_run_name": "yolo11s_medical_hybrid_subset_20260406_r1",
+            "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_medical_hybrid_subset_20260406_r1\weights\best.pt",
+            "iteration_label": "yolo11s_focal_peft_subset",
+            "advanced_flags": {
+                "utf8_console": True,
+                "ascii_progress_bar": True,
+                "csv_retry_patch": True,
+                "automatic_weight_fallback": True,
+                "full_manifest_logging": True,
+                "loss_strategy": "focal_cls_plus_dfl_ciou",
+                "parameter_efficient_tuning": "freeze_12_layers_as_lora_approximation",
+                "scheduler_strategy": "cosine_with_warmup_and_early_stop",
+            },
+        },
     }
 
 
@@ -673,6 +939,16 @@ def _default_train_config() -> dict[str, Any]:
         "fliplr": 0.08,
         "erasing": 0.0,
         "auto_augment": "randaugment",
+        "to_gray_prob": 0.01,
+        "clahe_prob": 0.01,
+        "brightness_contrast_prob": 0.0,
+        "gamma_prob": 0.0,
+        "gauss_noise_prob": 0.0,
+        "image_compression_prob": 0.0,
+        "focal_gamma": 0.0,
+        "focal_alpha": 0.25,
+        "model_cfg": None,
+        "pretrained_weights": None,
         "single_cls": False,
         "rect": False,
         "val": True,
@@ -767,6 +1043,16 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "fliplr",
                 "erasing",
                 "auto_augment",
+                "to_gray_prob",
+                "clahe_prob",
+                "brightness_contrast_prob",
+                "gamma_prob",
+                "gauss_noise_prob",
+                "image_compression_prob",
+                "focal_gamma",
+                "focal_alpha",
+                "model_cfg",
+                "pretrained_weights",
                 "resume",
                 "final_eval",
                 "final_eval_splits",
@@ -791,7 +1077,15 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     print(json.dumps({"stage": "launch_train", "name": prepared["name"], "model_source": model_source, "model": model_path}, ensure_ascii=False), flush=True)
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
-    model = YOLO(model_path)
+    _configure_runtime_feature_flags(prepared)
+    if prepared.get("model_cfg") and not resume_mode:
+        model = YOLO(str(prepared["model_cfg"]))
+        bootstrap_weights = str(prepared.get("pretrained_weights") or model_path)
+        model.load(bootstrap_weights)
+        model_path = bootstrap_weights
+        model_source = f"{model_source}_with_custom_cfg"
+    else:
+        model = YOLO(model_path)
     if resume_mode:
         train_kwargs = {
             "resume": True,
@@ -821,7 +1115,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "patience": int(prepared["patience"]),
             "seed": int(prepared["seed"]),
             "deterministic": bool(prepared["deterministic"]),
-            "pretrained": True,
+            "pretrained": False if prepared.get("model_cfg") else True,
             "exist_ok": bool(prepared["exist_ok"]),
             "amp": bool(prepared["amp"]),
             "cache": _coerce_cache_value(prepared["cache"]),
@@ -833,7 +1127,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "multi_scale": float(prepared["multi_scale"]),
             "fraction": float(prepared["fraction"]),
             "erasing": float(prepared["erasing"]),
-            "auto_augment": str(prepared["auto_augment"]),
+            "auto_augment": prepared["auto_augment"],
             "single_cls": bool(prepared["single_cls"]),
             "rect": bool(prepared["rect"]),
             "lr0": float(prepared["lr0"]),
