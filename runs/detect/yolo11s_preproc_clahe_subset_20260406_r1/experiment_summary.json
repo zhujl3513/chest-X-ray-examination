@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260406_184643",
+  "config_hash": "5f5cef88c9",
+  "run_name": "yolo11s_preproc_clahe_subset_20260406_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_preproc_clahe_subset_20260406_r1",
+  "iteration_label": "yolo11s_preproc_clahe_subset",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "model_source": "resume_last_checkpoint",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_preproc_clahe_subset_20260406_r1\\weights\\last.pt",
+  "data": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "loaded state dict contains a parameter group that doesn't match the size of optimizer's group"
+}
