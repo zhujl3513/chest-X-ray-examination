@@ -345,12 +345,15 @@ def _patch_ultralytics_detection_loss() -> None:
             horizontal_weight = (1.0 - center_x) * self.left_weight + center_x * self.right_weight
             vertical_weight = (1.0 - center_y) * self.top_weight + center_y * self.bottom_weight
             direction_weight = ((horizontal_weight + vertical_weight) * 0.5).unsqueeze(-1)
+            safe_target_scores_sum = target_scores_sum.clamp_min(1e-6)
             iou = loss_module.bbox_iou(pred_bboxes[fg_mask], fg_target_bboxes, xywh=False, CIoU=True)
-            loss_iou = ((1.0 - iou) * weight * direction_weight).sum() / target_scores_sum
+            iou = torch.nan_to_num(iou, nan=0.0, posinf=0.0, neginf=0.0)
+            loss_iou = ((1.0 - iou) * weight * direction_weight).sum() / safe_target_scores_sum
             if self.dfl_loss:
                 target_ltrb = loss_module.bbox2dist(anchor_points, target_bboxes, self.dfl_loss.reg_max - 1)
                 loss_dfl = self.dfl_loss(pred_dist[fg_mask].view(-1, self.dfl_loss.reg_max), target_ltrb[fg_mask]) * weight
-                loss_dfl = loss_dfl.sum() / target_scores_sum
+                loss_dfl = torch.nan_to_num(loss_dfl, nan=0.0, posinf=0.0, neginf=0.0)
+                loss_dfl = loss_dfl.sum() / safe_target_scores_sum
             else:
                 target_ltrb = loss_module.bbox2dist(anchor_points, target_bboxes)
                 target_ltrb = target_ltrb * stride
@@ -365,7 +368,8 @@ def _patch_ultralytics_detection_loss() -> None:
                     )
                     * weight
                 )
-                loss_dfl = loss_dfl.sum() / target_scores_sum
+                loss_dfl = torch.nan_to_num(loss_dfl, nan=0.0, posinf=0.0, neginf=0.0)
+                loss_dfl = loss_dfl.sum() / safe_target_scores_sum
             return loss_iou, loss_dfl
 
     MedicalBboxLoss.__module__ = loss_module.__name__
@@ -979,7 +983,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
                 "automatic_weight_fallback": True,
                 "full_manifest_logging": True,
                 "medical_hybrid_strategy": "xray_safe_augmentation_plus_yolo11s_pretrained",
-                "parameter_efficient_tuning": "freeze_8_layers",
+                "parameter_efficient_tuning": "freeze_8_layers_bce_recovery",
                 "color_augmentation": "disabled_for_grayscale_xray",
             },
         },
@@ -1202,16 +1206,17 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "plots": False,
             "save_json": False,
             "fraction": 1.0,
-            "freeze": 10,
-            "multi_scale": 0.25,
+            "freeze": 8,
+            "amp": False,
+            "multi_scale": 0.0,
             "lr0": 5.0e-05,
             "lrf": 0.01,
             "weight_decay": 0.0005,
-            "warmup_epochs": 3.0,
+            "warmup_epochs": 2.0,
             "warmup_momentum": 0.8,
             "warmup_bias_lr": 0.0,
             "box": 7.5,
-            "cls": 0.5,
+            "cls": 0.6,
             "dfl": 1.5,
             "hsv_h": 0.0,
             "hsv_s": 0.0,
@@ -1226,7 +1231,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "erasing": 0.0,
             "auto_augment": None,
             "clahe_prob": 0.25,
-            "focal_gamma": 1.5,
+            "focal_gamma": 0.0,
             "focal_alpha": 0.25,
             "roi_crop": True,
             "roi_crop_prob": 1.0,
