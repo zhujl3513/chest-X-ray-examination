@@ -2007,7 +2007,14 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     if prepared["freeze"] is not None:
         train_kwargs["freeze"] = int(prepared["freeze"])
     if resume_mode:
-        train_kwargs["resume"] = True
+        # Only pass resume=True to Ultralytics if we are literally resuming the same run name
+        # If we are starting a NEW run (e.g. _r3) from an old run's best.pt, we MUST pass resume=False
+        # so Ultralytics doesn't forcefully overwrite the old run's directory and ignore new hyperparameters.
+        if str(prepared["name"]) == Path(model_path).parent.parent.name:
+            train_kwargs["resume"] = True
+        else:
+            # We are doing a "pseudo-resume" (fine-tuning from weights but new name/hyperparams)
+            train_kwargs["resume"] = False
 
     try:
         results = model.train(**train_kwargs)
