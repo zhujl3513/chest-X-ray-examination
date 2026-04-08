@@ -1,6 +1,6 @@
 task: detect
 mode: train
-model: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt
+model: E:\biyesheji\runs\detect\yolo11s_xray_safe_decoupled_simam_fixed_20260409_r4\weights\last.pt
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 epochs: 40
 time: null
