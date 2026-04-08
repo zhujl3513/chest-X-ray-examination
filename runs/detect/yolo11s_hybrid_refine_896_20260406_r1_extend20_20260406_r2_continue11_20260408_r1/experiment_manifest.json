@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260408_010019",
-  "config_hash": "b347d0abef",
+  "created_at": "20260408_171332",
+  "config_hash": "a44eb258ed",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_hybrid_refine_896_20260406_r1_extend20_20260406_r2\\weights\\last.pt",
   "requested_model": "E:\\biyesheji\\runs\\detect\\yolo11s_hybrid_refine_896_20260406_r1_extend20_20260406_r2\\weights\\last.pt",
@@ -36,7 +36,11 @@
       "Pleural thickening",
       "Pneumothorax",
       "Pulmonary fibrosis"
-    ]
+    ],
+    "roi_crop": true,
+    "roi_crop_prob": 1.0,
+    "roi_crop_margin": 0.08,
+    "roi_min_area_ratio": 0.35
   },
   "hyperparameters": {
     "epochs": 11,
@@ -56,6 +60,8 @@
     "lrf": 0.02,
     "weight_decay": 0.0005,
     "warmup_epochs": 0.5,
+    "warmup_momentum": 0.8,
+    "warmup_bias_lr": 0.1,
     "box": 7.6,
     "cls": 0.85,
     "dfl": 2.5,
@@ -79,6 +85,15 @@
     "image_compression_prob": 0.0,
     "focal_gamma": 0.0,
     "focal_alpha": 0.25,
+    "roi_crop": false,
+    "roi_crop_prob": 0.0,
+    "roi_crop_margin": 0.08,
+    "roi_min_area_ratio": 0.35,
+    "ciou_top_weight": 1.0,
+    "ciou_bottom_weight": 1.0,
+    "ciou_left_weight": 1.0,
+    "ciou_right_weight": 1.0,
+    "enable_dcnv2": false,
     "model_cfg": null,
     "pretrained_weights": null,
     "resume": false,
