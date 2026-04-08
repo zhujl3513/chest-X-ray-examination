@@ -1385,6 +1385,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=defaults["seed"])
     parser.add_argument("--patience", type=int, default=defaults["patience"])
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
+    parser.add_argument("--freeze", type=int, default=defaults["freeze"])
     parser.add_argument("--close-mosaic", dest="close_mosaic", type=int, default=defaults["close_mosaic"])
     parser.add_argument("--cache", default=defaults["cache"])
     parser.add_argument("--amp", dest="amp", action="store_true", default=defaults["amp"])
