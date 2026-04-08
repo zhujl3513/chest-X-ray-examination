@@ -616,7 +616,8 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
-    _patch_ultralytics_custom_modules()
+    if prepared.get("enable_dcnv2") or prepared.get("model_cfg"):
+        _patch_ultralytics_custom_modules()
     _patch_ultralytics_albumentations()
     _patch_ultralytics_detection_loss()
 
