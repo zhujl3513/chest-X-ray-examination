@@ -383,6 +383,12 @@ def _patch_ultralytics_custom_modules() -> None:
     original_detect_cls = head_module.Detect
     original_c3k2_cls = block_module.C3k2
 
+    def _env_bool(name: str, default: bool = False) -> bool:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
+
     class MedicalSimAM(nn.Module):
         def __init__(self, e_lambda: float = 1e-4) -> None:
             super().__init__()
@@ -414,11 +420,15 @@ def _patch_ultralytics_custom_modules() -> None:
             padding = k // 2 if p is None else p
             self.offset = nn.Conv2d(c1, 2 * k * k * g, k, s, padding)
             self.use_dcn = False
+            allow_dcn = _env_bool("BIYESHEJI_ENABLE_DCNV2", False) and os.name != "nt"
             try:
                 from torchvision.ops import DeformConv2d
 
-                self.conv = DeformConv2d(c1, c2, k, s, padding, groups=g, bias=False)
-                self.use_dcn = True
+                if allow_dcn:
+                    self.conv = DeformConv2d(c1, c2, k, s, padding, groups=g, bias=False)
+                    self.use_dcn = True
+                else:
+                    self.conv = nn.Conv2d(c1, c2, k, s, padding, groups=g, bias=False)
             except Exception:
                 self.conv = nn.Conv2d(c1, c2, k, s, padding, groups=g, bias=False)
             self.bn = nn.BatchNorm2d(c2)
@@ -535,6 +545,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CIOU_BOTTOM_WEIGHT", prepared.get("ciou_bottom_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
+    _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
     _patch_ultralytics_custom_modules()
     _patch_ultralytics_albumentations()
     _patch_ultralytics_detection_loss()
@@ -1201,6 +1212,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "ciou_bottom_weight": 0.95,
             "ciou_left_weight": 1.05,
             "ciou_right_weight": 1.05,
+            "enable_dcnv2": True,
             "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
             "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
             "iteration_label": "yolo11s_xray_safe_decoupled_simam",
@@ -1560,6 +1572,7 @@ def _default_train_config() -> dict[str, Any]:
         "ciou_bottom_weight": 1.0,
         "ciou_left_weight": 1.0,
         "ciou_right_weight": 1.0,
+        "enable_dcnv2": False,
         "model_cfg": None,
         "pretrained_weights": None,
         "single_cls": False,
@@ -1672,6 +1685,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "ciou_bottom_weight",
                 "ciou_left_weight",
                 "ciou_right_weight",
+                "enable_dcnv2",
                 "model_cfg",
                 "pretrained_weights",
                 "resume",
