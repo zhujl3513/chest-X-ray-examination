@@ -1252,14 +1252,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     if prepared["freeze"] is not None:
         train_kwargs["freeze"] = int(prepared["freeze"])
     if resume_mode:
-        # Only pass resume=True to Ultralytics if we are literally resuming the same run name
-        # If we are starting a NEW run (e.g. _r3) from an old run's best.pt, we MUST pass resume=False
-        # so Ultralytics doesn't forcefully overwrite the old run's directory and ignore new hyperparameters.
-        if str(prepared["name"]) == Path(model_path).parent.parent.name:
-            train_kwargs["resume"] = True
-        else:
-            # We are doing a "pseudo-resume" (fine-tuning from weights but new name/hyperparams)
-            train_kwargs["resume"] = False
+        train_kwargs["resume"] = True
 
     try:
         results = model.train(**train_kwargs)
@@ -1335,7 +1328,7 @@ def main() -> None:
     defaults = _default_train_config()
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", default=defaults["profile"])
-    parser.add_argument("--resume", action="store_true", default=defaults["resume"])
+    parser.add_argument("--resume", nargs="?", const=True, default=defaults["resume"])
     parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=defaults["resume_checkpoint"])
     parser.add_argument("--data", default=defaults["data"])
     parser.add_argument("--model", default=defaults["model"])
@@ -1381,6 +1374,14 @@ def main() -> None:
     parser.add_argument("--no-final-eval", dest="final_eval", action="store_false")
     args = parser.parse_args()
     raw_args = vars(args)
+    resume_value = raw_args.get("resume")
+    if isinstance(resume_value, str):
+        raw_args["resume_checkpoint"] = resume_value
+        raw_args["resume"] = True
+    elif raw_args.get("resume_checkpoint"):
+        raw_args["resume"] = True
+    else:
+        raw_args["resume"] = bool(resume_value)
     cli_overrides = {"profile": raw_args["profile"]}
     for key, value in raw_args.items():
         if key == "profile":
