@@ -118,6 +118,45 @@ def _patch_ultralytics_csv_write_retry() -> None:
     base_trainer.save_metrics = save_metrics
 
 
+def _patch_ultralytics_resume_optimizer_mismatch() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current = getattr(base_trainer, "_load_checkpoint_state", None)
+    if current is None or getattr(current, "_biyesheji_resume_optimizer_patch", False):
+        return
+
+    def load_checkpoint_state(self: Any, ckpt: dict[str, Any]) -> None:
+        optimizer_state = ckpt.get("optimizer")
+        if optimizer_state is not None:
+            try:
+                self.optimizer.load_state_dict(optimizer_state)
+            except ValueError as exc:
+                message = str(exc)
+                if "parameter group" not in message:
+                    raise
+                print(
+                    json.dumps(
+                        {
+                            "stage": "resume_optimizer_state_skipped",
+                            "reason": message,
+                            "checkpoint": str(getattr(self.args, "model", "")),
+                        },
+                        ensure_ascii=False,
+                    ),
+                    flush=True,
+                )
+        if ckpt.get("scaler") is not None:
+            self.scaler.load_state_dict(ckpt["scaler"])
+        if self.ema and ckpt.get("ema"):
+            self.ema = trainer_module.ModelEMA(self.model)
+            self.ema.ema.load_state_dict(ckpt["ema"].float().state_dict())
+            self.ema.updates = ckpt["updates"]
+        self.best_fitness = ckpt.get("best_fitness", 0.0)
+
+    load_checkpoint_state._biyesheji_resume_optimizer_patch = True
+    base_trainer._load_checkpoint_state = load_checkpoint_state
+
+
 def _patch_ultralytics_albumentations() -> None:
     augment_module = importlib.import_module("ultralytics.data.augment")
     albumentations_cls = augment_module.Albumentations
@@ -1075,6 +1114,7 @@ def _default_train_config() -> dict[str, Any]:
 def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, Any]:
     _configure_console_output()
     _patch_ultralytics_csv_write_retry()
+    _patch_ultralytics_resume_optimizer_mismatch()
     prepared = _default_train_config()
     if config and "profile" in config:
         prepared["profile"] = config["profile"]
