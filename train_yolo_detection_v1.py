@@ -157,6 +157,30 @@ def _patch_ultralytics_resume_optimizer_mismatch() -> None:
     base_trainer._load_checkpoint_state = load_checkpoint_state
 
 
+def _patch_ultralytics_args_yaml_resume_flag() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current = getattr(base_trainer, "__init__", None)
+    if current is None or getattr(current, "_biyesheji_args_yaml_resume_patch", False):
+        return
+
+    def patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
+        current(self, *args, **kwargs)
+        if str(os.environ.get("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", "")).strip().lower() not in {"1", "true", "yes", "y", "on"}:
+            return
+        args_path = Path(str(self.save_dir)) / "args.yaml"
+        if not args_path.exists():
+            return
+        payload = yaml.safe_load(args_path.read_text(encoding="utf-8")) or {}
+        if not isinstance(payload, dict):
+            return
+        payload["resume"] = True
+        args_path.write_text(yaml.safe_dump(payload, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    patched_init._biyesheji_args_yaml_resume_patch = True
+    base_trainer.__init__ = patched_init
+
+
 def _patch_ultralytics_albumentations() -> None:
     augment_module = importlib.import_module("ultralytics.data.augment")
     albumentations_cls = augment_module.Albumentations
@@ -626,6 +650,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
+    _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", prepared.get("resume"))
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_albumentations()
     _patch_ultralytics_detection_loss()
@@ -1125,6 +1150,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _configure_console_output()
     _patch_ultralytics_csv_write_retry()
     _patch_ultralytics_resume_optimizer_mismatch()
+    _patch_ultralytics_args_yaml_resume_flag()
     prepared = _default_train_config()
     if config and "profile" in config:
         prepared["profile"] = config["profile"]
@@ -1134,10 +1160,16 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 
     _read_memory_text()
     resume_mode = bool(prepared["resume"])
+    ultralytics_resume_mode = False
     if resume_mode:
         resume_checkpoint = _resolve_resume_checkpoint(prepared)
         model_path = str(resume_checkpoint)
-        model_source = "resume_last_checkpoint"
+        checkpoint_is_current_last = (
+            resume_checkpoint.name.lower() == "last.pt"
+            and resume_checkpoint.parent.parent.name == str(prepared["name"])
+        )
+        ultralytics_resume_mode = checkpoint_is_current_last
+        model_source = "resume_last_checkpoint" if ultralytics_resume_mode else "resume_weights"
     else:
         model_path, model_source = _resolve_model_path(prepared)
     save_dir = Path(str(prepared["project"])) / str(prepared["name"])
@@ -1301,7 +1333,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     }
     if prepared["freeze"] is not None:
         train_kwargs["freeze"] = int(prepared["freeze"])
-    if resume_mode:
+    if ultralytics_resume_mode:
         train_kwargs["resume"] = True
 
     try:
