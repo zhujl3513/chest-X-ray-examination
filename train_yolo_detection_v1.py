@@ -142,7 +142,128 @@ def _patch_ultralytics_albumentations() -> None:
                 return default
             return float(raw)
 
-        custom_transforms = [
+        def _env_bool(name: str, default: bool = False) -> bool:
+            raw = os.environ.get(name)
+            if raw is None or str(raw).strip() == "":
+                return default
+            return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+        custom_transforms = []
+        if _env_bool("BIYESHEJI_ROI_CROP", False) and _env_float("BIYESHEJI_ROI_CROP_P", 0.0) > 0:
+            import numpy as np
+
+            class LungROIAutoCrop(A.DualTransform):
+                def __init__(self, margin: float = 0.08, min_area_ratio: float = 0.35, p: float = 1.0) -> None:
+                    super().__init__(p=p)
+                    self.margin = float(margin)
+                    self.min_area_ratio = float(min_area_ratio)
+
+                @property
+                def targets_as_params(self) -> list[str]:
+                    return ["image"]
+
+                def get_params_dependent_on_data(self, params: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+                    image = data["image"]
+                    return {"crop_coords": self._resolve_crop(image), "image_shape": image.shape[:2]}
+
+                def apply(self, img: Any, crop_coords: tuple[int, int, int, int] = (), **params: Any) -> Any:
+                    x1, y1, x2, y2 = crop_coords
+                    return img[y1:y2, x1:x2]
+
+                def apply_to_bboxes(
+                    self,
+                    bboxes: Any,
+                    crop_coords: tuple[int, int, int, int] = (),
+                    image_shape: tuple[int, int] = (),
+                    **params: Any,
+                ) -> Any:
+                    if len(bboxes) == 0:
+                        return bboxes
+                    boxes = np.array(bboxes, dtype=np.float32, copy=True)
+                    if boxes.ndim != 2 or boxes.shape[1] < 4:
+                        return bboxes
+                    x1, y1, x2, y2 = crop_coords
+                    image_h, image_w = image_shape
+                    crop_w = max(x2 - x1, 1)
+                    crop_h = max(y2 - y1, 1)
+                    centers_x = boxes[:, 0] * image_w
+                    centers_y = boxes[:, 1] * image_h
+                    widths = boxes[:, 2] * image_w
+                    heights = boxes[:, 3] * image_h
+                    boxes_x1 = centers_x - widths * 0.5
+                    boxes_y1 = centers_y - heights * 0.5
+                    boxes_x2 = centers_x + widths * 0.5
+                    boxes_y2 = centers_y + heights * 0.5
+                    boxes_x1 = np.clip(boxes_x1, x1, x2)
+                    boxes_y1 = np.clip(boxes_y1, y1, y2)
+                    boxes_x2 = np.clip(boxes_x2, x1, x2)
+                    boxes_y2 = np.clip(boxes_y2, y1, y2)
+                    valid = (boxes_x2 > boxes_x1 + 1e-3) & (boxes_y2 > boxes_y1 + 1e-3)
+                    if not valid.any():
+                        return boxes[:0]
+                    boxes_x1 = boxes_x1[valid]
+                    boxes_y1 = boxes_y1[valid]
+                    boxes_x2 = boxes_x2[valid]
+                    boxes_y2 = boxes_y2[valid]
+                    transformed = np.stack(
+                        (
+                            ((boxes_x1 + boxes_x2) * 0.5 - x1) / crop_w,
+                            ((boxes_y1 + boxes_y2) * 0.5 - y1) / crop_h,
+                            (boxes_x2 - boxes_x1) / crop_w,
+                            (boxes_y2 - boxes_y1) / crop_h,
+                        ),
+                        axis=1,
+                    )
+                    if boxes.shape[1] > 4:
+                        transformed = np.concatenate((transformed, boxes[valid, 4:]), axis=1)
+                    return transformed.astype(np.float32, copy=False)
+
+                def get_transform_init_args_names(self) -> tuple[str, ...]:
+                    return ("margin", "min_area_ratio")
+
+                def _resolve_crop(self, image: Any) -> tuple[int, int, int, int]:
+                    try:
+                        import cv2
+                    except Exception:
+                        h, w = image.shape[:2]
+                        return (0, 0, w, h)
+                    h, w = image.shape[:2]
+                    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+                    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+                    _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+                    ys, xs = np.where(binary > 0)
+                    if len(xs) == 0 or len(ys) == 0:
+                        return (0, 0, w, h)
+                    x1 = int(xs.min())
+                    y1 = int(ys.min())
+                    x2 = int(xs.max()) + 1
+                    y2 = int(ys.max()) + 1
+                    margin_x = int((x2 - x1) * self.margin)
+                    margin_y = int((y2 - y1) * self.margin)
+                    x1 = max(0, x1 - margin_x)
+                    y1 = max(0, y1 - margin_y)
+                    x2 = min(w, x2 + margin_x)
+                    y2 = min(h, y2 + margin_y)
+                    if (x2 - x1) * (y2 - y1) < h * w * self.min_area_ratio:
+                        center_x = (x1 + x2) // 2
+                        center_y = (y1 + y2) // 2
+                        target_w = max(int(w * self.min_area_ratio**0.5), x2 - x1)
+                        target_h = max(int(h * self.min_area_ratio**0.5), y2 - y1)
+                        x1 = max(0, center_x - target_w // 2)
+                        y1 = max(0, center_y - target_h // 2)
+                        x2 = min(w, x1 + target_w)
+                        y2 = min(h, y1 + target_h)
+                    return (x1, y1, x2, y2)
+
+            custom_transforms.append(
+                LungROIAutoCrop(
+                    margin=_env_float("BIYESHEJI_ROI_CROP_MARGIN", 0.08),
+                    min_area_ratio=_env_float("BIYESHEJI_ROI_MIN_AREA_RATIO", 0.35),
+                    p=_env_float("BIYESHEJI_ROI_CROP_P", 1.0),
+                )
+            )
+        custom_transforms.extend(
+            [
             A.Blur(p=0.01),
             A.MedianBlur(p=0.01),
             A.ToGray(p=_env_float("BIYESHEJI_TO_GRAY_P", 0.01)),
@@ -151,7 +272,8 @@ def _patch_ultralytics_albumentations() -> None:
             A.RandomGamma(p=_env_float("BIYESHEJI_GAMMA_P", 0.0)),
             A.GaussNoise(p=_env_float("BIYESHEJI_GAUSS_NOISE_P", 0.0)),
             A.ImageCompression(quality_range=(80, 100), p=_env_float("BIYESHEJI_IMAGE_COMPRESSION_P", 0.0)),
-        ]
+            ]
+        )
         original_init(self, p=p, transforms=custom_transforms)
 
     patched_init._biyesheji_albumentations_patch = True
@@ -162,20 +284,89 @@ def _patch_ultralytics_detection_loss() -> None:
     loss_module = importlib.import_module("ultralytics.utils.loss")
     detection_loss_cls = loss_module.v8DetectionLoss
     current = getattr(detection_loss_cls, "__init__", None)
-    if current is None or getattr(current, "_biyesheji_focal_patch", False):
+    if current is None or getattr(current, "_biyesheji_loss_patch", False):
         return
 
     original_init = current
 
+    def _env_float(name: str, default: float) -> float:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return float(raw)
+
+    class MedicalBboxLoss(loss_module.BboxLoss):
+        def __init__(self, reg_max: int = 16) -> None:
+            super().__init__(reg_max)
+            self.top_weight = _env_float("BIYESHEJI_CIOU_TOP_WEIGHT", 1.0)
+            self.bottom_weight = _env_float("BIYESHEJI_CIOU_BOTTOM_WEIGHT", 1.0)
+            self.left_weight = _env_float("BIYESHEJI_CIOU_LEFT_WEIGHT", 1.0)
+            self.right_weight = _env_float("BIYESHEJI_CIOU_RIGHT_WEIGHT", 1.0)
+
+        def forward(
+            self,
+            pred_dist: torch.Tensor,
+            pred_bboxes: torch.Tensor,
+            anchor_points: torch.Tensor,
+            target_bboxes: torch.Tensor,
+            target_scores: torch.Tensor,
+            target_scores_sum: torch.Tensor,
+            fg_mask: torch.Tensor,
+            imgsz: torch.Tensor,
+            stride: torch.Tensor,
+        ) -> tuple[torch.Tensor, torch.Tensor]:
+            weight = target_scores.sum(-1)[fg_mask].unsqueeze(-1)
+            if weight.numel() == 0:
+                zero = pred_dist.sum() * 0.0
+                return zero, zero
+            scale = torch.as_tensor(imgsz, device=target_bboxes.device, dtype=target_bboxes.dtype).flatten()
+            image_h = float(scale[0].item()) if scale.numel() > 0 else 1.0
+            image_w = float(scale[1].item()) if scale.numel() > 1 else image_h
+            fg_target_bboxes = target_bboxes[fg_mask]
+            center_x = (((fg_target_bboxes[:, 0] + fg_target_bboxes[:, 2]) * 0.5) / max(image_w, 1.0)).clamp(0.0, 1.0)
+            center_y = (((fg_target_bboxes[:, 1] + fg_target_bboxes[:, 3]) * 0.5) / max(image_h, 1.0)).clamp(0.0, 1.0)
+            horizontal_weight = (1.0 - center_x) * self.left_weight + center_x * self.right_weight
+            vertical_weight = (1.0 - center_y) * self.top_weight + center_y * self.bottom_weight
+            direction_weight = ((horizontal_weight + vertical_weight) * 0.5).unsqueeze(-1)
+            iou = loss_module.bbox_iou(pred_bboxes[fg_mask], fg_target_bboxes, xywh=False, CIoU=True)
+            loss_iou = ((1.0 - iou) * weight * direction_weight).sum() / target_scores_sum
+            if self.dfl_loss:
+                target_ltrb = loss_module.bbox2dist(anchor_points, target_bboxes, self.dfl_loss.reg_max - 1)
+                loss_dfl = self.dfl_loss(pred_dist[fg_mask].view(-1, self.dfl_loss.reg_max), target_ltrb[fg_mask]) * weight
+                loss_dfl = loss_dfl.sum() / target_scores_sum
+            else:
+                target_ltrb = loss_module.bbox2dist(anchor_points, target_bboxes)
+                target_ltrb = target_ltrb * stride
+                target_ltrb[..., 0::2] /= imgsz[1]
+                target_ltrb[..., 1::2] /= imgsz[0]
+                pred_dist = pred_dist * stride
+                pred_dist[..., 0::2] /= imgsz[1]
+                pred_dist[..., 1::2] /= imgsz[0]
+                loss_dfl = (
+                    torch.nn.functional.l1_loss(pred_dist[fg_mask], target_ltrb[fg_mask], reduction="none").mean(
+                        -1, keepdim=True
+                    )
+                    * weight
+                )
+                loss_dfl = loss_dfl.sum() / target_scores_sum
+            return loss_iou, loss_dfl
+
     def patched_init(self: Any, model: Any, tal_topk: int = 10, tal_topk2: int | None = None) -> None:
         original_init(self, model, tal_topk=tal_topk, tal_topk2=tal_topk2)
-        gamma = float(os.environ.get("BIYESHEJI_FOCAL_GAMMA", "0") or 0.0)
-        if gamma <= 0:
-            return
-        alpha = float(os.environ.get("BIYESHEJI_FOCAL_ALPHA", "0.25") or 0.25)
-        self.bce = loss_module.FocalLoss(gamma=gamma, alpha=alpha)
+        gamma = _env_float("BIYESHEJI_FOCAL_GAMMA", 0.0)
+        alpha = _env_float("BIYESHEJI_FOCAL_ALPHA", 0.25)
+        if gamma > 0:
+            self.bce = loss_module.FocalLoss(gamma=gamma, alpha=alpha)
+        ciou_weights = (
+            _env_float("BIYESHEJI_CIOU_TOP_WEIGHT", 1.0),
+            _env_float("BIYESHEJI_CIOU_BOTTOM_WEIGHT", 1.0),
+            _env_float("BIYESHEJI_CIOU_LEFT_WEIGHT", 1.0),
+            _env_float("BIYESHEJI_CIOU_RIGHT_WEIGHT", 1.0),
+        )
+        if any(abs(value - 1.0) > 1e-6 for value in ciou_weights):
+            self.bbox_loss = MedicalBboxLoss(self.reg_max)
 
-    patched_init._biyesheji_focal_patch = True
+    patched_init._biyesheji_loss_patch = True
     detection_loss_cls.__init__ = patched_init
 
 
@@ -184,11 +375,13 @@ def _patch_ultralytics_custom_modules() -> None:
     if getattr(tasks_module, "_biyesheji_custom_modules_patch", False):
         return
     modules_module = importlib.import_module("ultralytics.nn.modules")
+    block_module = importlib.import_module("ultralytics.nn.modules.block")
     cbam_cls = modules_module.CBAM
     head_module = importlib.import_module("ultralytics.nn.modules.head")
     conv_cls = modules_module.Conv
     dwconv_cls = modules_module.DWConv
     original_detect_cls = head_module.Detect
+    original_c3k2_cls = block_module.C3k2
 
     class MedicalSimAM(nn.Module):
         def __init__(self, e_lambda: float = 1e-4) -> None:
@@ -215,6 +408,57 @@ def _patch_ultralytics_custom_modules() -> None:
                 self.block = cbam_cls(int(x.shape[1]), kernel_size=self.kernel_size).to(device=x.device, dtype=x.dtype)
             return self.block(x)
 
+    class MedicalDeformConv(nn.Module):
+        def __init__(self, c1: int, c2: int, k: int = 3, s: int = 1, p: int | None = None, g: int = 1) -> None:
+            super().__init__()
+            padding = k // 2 if p is None else p
+            self.offset = nn.Conv2d(c1, 2 * k * k * g, k, s, padding)
+            self.use_dcn = False
+            try:
+                from torchvision.ops import DeformConv2d
+
+                self.conv = DeformConv2d(c1, c2, k, s, padding, groups=g, bias=False)
+                self.use_dcn = True
+            except Exception:
+                self.conv = nn.Conv2d(c1, c2, k, s, padding, groups=g, bias=False)
+            self.bn = nn.BatchNorm2d(c2)
+            self.act = nn.SiLU()
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            if self.use_dcn:
+                x = self.conv(x, self.offset(x))
+            else:
+                x = self.conv(x)
+            return self.act(self.bn(x))
+
+    class MedicalDCNBottleneck(nn.Module):
+        def __init__(self, c1: int, c2: int, shortcut: bool = True, g: int = 1, e: float = 1.0) -> None:
+            super().__init__()
+            hidden = max(int(c2 * e), 1)
+            self.cv1 = conv_cls(c1, hidden, 1, 1)
+            self.cv2 = MedicalDeformConv(hidden, c2, 3, 1, g=g)
+            self.cv3 = MedicalDeformConv(c2, c2, 3, 1, g=g)
+            self.add = shortcut and c1 == c2
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            y = self.cv3(self.cv2(self.cv1(x)))
+            return x + y if self.add else y
+
+    class MedicalC3k2DCN(original_c3k2_cls):
+        def __init__(
+            self,
+            c1: int,
+            c2: int,
+            n: int = 1,
+            c3k: bool = False,
+            e: float = 0.5,
+            attn: bool = False,
+            g: int = 1,
+            shortcut: bool = True,
+        ) -> None:
+            super().__init__(c1=c1, c2=c2, n=n, c3k=c3k, e=e, attn=attn, g=g, shortcut=shortcut)
+            self.m = nn.ModuleList(MedicalDCNBottleneck(self.c, self.c, shortcut=shortcut, g=g, e=1.0) for _ in range(n))
+
     class MedicalDetect(original_detect_cls):
         def __init__(self, nc: int = 80, reg_max: int = 16, end2end: bool = False, ch: tuple = ()) -> None:
             super().__init__(nc=nc, reg_max=reg_max, end2end=end2end, ch=ch)
@@ -240,18 +484,28 @@ def _patch_ultralytics_custom_modules() -> None:
             scores = torch.cat([cls_head[i](cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
             return dict(boxes=boxes, scores=scores, feats=x)
 
-    for custom_cls in (MedicalSimAM, MedicalCBAM, MedicalDetect):
+    for custom_cls in (MedicalSimAM, MedicalCBAM, MedicalDeformConv, MedicalDCNBottleneck, MedicalC3k2DCN, MedicalDetect):
         custom_cls.__module__ = "ultralytics.nn.tasks"
         custom_cls.__qualname__ = custom_cls.__name__
+        globals()[custom_cls.__name__] = custom_cls
 
     head_module.Detect = MedicalDetect
     head_module.MedicalDetect = MedicalDetect
+    block_module.C3k2 = MedicalC3k2DCN
+    modules_module.C3k2 = MedicalC3k2DCN
     modules_module.MedicalSimAM = MedicalSimAM
     modules_module.MedicalCBAM = MedicalCBAM
+    modules_module.MedicalDeformConv = MedicalDeformConv
+    modules_module.MedicalDCNBottleneck = MedicalDCNBottleneck
+    modules_module.MedicalC3k2DCN = MedicalC3k2DCN
     tasks_module.Detect = MedicalDetect
+    tasks_module.C3k2 = MedicalC3k2DCN
     tasks_module.MedicalDetect = MedicalDetect
     tasks_module.MedicalSimAM = MedicalSimAM
     tasks_module.MedicalCBAM = MedicalCBAM
+    tasks_module.MedicalDeformConv = MedicalDeformConv
+    tasks_module.MedicalDCNBottleneck = MedicalDCNBottleneck
+    tasks_module.MedicalC3k2DCN = MedicalC3k2DCN
     tasks_module._biyesheji_custom_modules_patch = True
 
 
@@ -262,7 +516,7 @@ def _set_runtime_env_var(name: str, value: Any) -> None:
     os.environ[name] = str(value)
 
 
-def _configure_runtime_feature_flags(prepared: dict[str, Any]) -> None:
+def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dict[str, Any]) -> None:
     _set_runtime_env_var("BIYESHEJI_TO_GRAY_P", prepared.get("to_gray_prob"))
     _set_runtime_env_var("BIYESHEJI_CLAHE_P", prepared.get("clahe_prob"))
     _set_runtime_env_var("BIYESHEJI_BRIGHTNESS_CONTRAST_P", prepared.get("brightness_contrast_prob"))
@@ -271,6 +525,16 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any]) -> None:
     _set_runtime_env_var("BIYESHEJI_IMAGE_COMPRESSION_P", prepared.get("image_compression_prob"))
     _set_runtime_env_var("BIYESHEJI_FOCAL_GAMMA", prepared.get("focal_gamma"))
     _set_runtime_env_var("BIYESHEJI_FOCAL_ALPHA", prepared.get("focal_alpha"))
+    _set_runtime_env_var("BIYESHEJI_ROI_CROP", prepared.get("roi_crop") or dataset_meta.get("roi_crop"))
+    _set_runtime_env_var("BIYESHEJI_ROI_CROP_P", prepared.get("roi_crop_prob") or dataset_meta.get("roi_crop_prob"))
+    _set_runtime_env_var("BIYESHEJI_ROI_CROP_MARGIN", prepared.get("roi_crop_margin") or dataset_meta.get("roi_crop_margin"))
+    _set_runtime_env_var(
+        "BIYESHEJI_ROI_MIN_AREA_RATIO", prepared.get("roi_min_area_ratio") or dataset_meta.get("roi_min_area_ratio")
+    )
+    _set_runtime_env_var("BIYESHEJI_CIOU_TOP_WEIGHT", prepared.get("ciou_top_weight"))
+    _set_runtime_env_var("BIYESHEJI_CIOU_BOTTOM_WEIGHT", prepared.get("ciou_bottom_weight"))
+    _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
+    _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
     _patch_ultralytics_custom_modules()
     _patch_ultralytics_albumentations()
     _patch_ultralytics_detection_loss()
@@ -470,6 +734,10 @@ def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
         "test": data_cfg.get("test"),
         "nc": data_cfg.get("nc"),
         "names": data_cfg.get("names"),
+        "roi_crop": data_cfg.get("roi_crop", False),
+        "roi_crop_prob": data_cfg.get("roi_crop_prob", 0.0),
+        "roi_crop_margin": data_cfg.get("roi_crop_margin", 0.08),
+        "roi_min_area_ratio": data_cfg.get("roi_min_area_ratio", 0.35),
     }
 
 
@@ -894,7 +1162,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "model_cfg": r"E:\biyesheji\yolo11s_simam_medical.yaml",
             "pretrained_weights": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
             "imgsz": 768,
-            "batch": 6,
+            "batch": 8,
             "epochs": 40,
             "patience": 10,
             "workers": 0,
@@ -916,14 +1184,23 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "degrees": 0.0,
             "translate": 0.005,
             "scale": 0.08,
-            "mosaic": 0.05,
+            "mosaic": 0.08,
             "mixup": 0.0,
             "copy_paste": 0.0,
             "fliplr": 0.0,
             "erasing": 0.0,
             "auto_augment": None,
+            "clahe_prob": 0.25,
             "focal_gamma": 2.0,
             "focal_alpha": 0.25,
+            "roi_crop": True,
+            "roi_crop_prob": 1.0,
+            "roi_crop_margin": 0.08,
+            "roi_min_area_ratio": 0.35,
+            "ciou_top_weight": 1.2,
+            "ciou_bottom_weight": 0.95,
+            "ciou_left_weight": 1.05,
+            "ciou_right_weight": 1.05,
             "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
             "parent_checkpoint": r"E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt",
             "iteration_label": "yolo11s_xray_safe_decoupled_simam",
@@ -1275,6 +1552,14 @@ def _default_train_config() -> dict[str, Any]:
         "image_compression_prob": 0.0,
         "focal_gamma": 0.0,
         "focal_alpha": 0.25,
+        "roi_crop": False,
+        "roi_crop_prob": 0.0,
+        "roi_crop_margin": 0.08,
+        "roi_min_area_ratio": 0.35,
+        "ciou_top_weight": 1.0,
+        "ciou_bottom_weight": 1.0,
+        "ciou_left_weight": 1.0,
+        "ciou_right_weight": 1.0,
         "model_cfg": None,
         "pretrained_weights": None,
         "single_cls": False,
@@ -1379,6 +1664,14 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "image_compression_prob",
                 "focal_gamma",
                 "focal_alpha",
+                "roi_crop",
+                "roi_crop_prob",
+                "roi_crop_margin",
+                "roi_min_area_ratio",
+                "ciou_top_weight",
+                "ciou_bottom_weight",
+                "ciou_left_weight",
+                "ciou_right_weight",
                 "model_cfg",
                 "pretrained_weights",
                 "resume",
@@ -1405,7 +1698,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     print(json.dumps({"stage": "launch_train", "name": prepared["name"], "model_source": model_source, "model": model_path}, ensure_ascii=False), flush=True)
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
-    _configure_runtime_feature_flags(prepared)
+    _configure_runtime_feature_flags(prepared, dataset_meta)
     if prepared.get("model_cfg") and not resume_mode:
         model = YOLO(str(prepared["model_cfg"]))
         bootstrap_weights = str(prepared.get("pretrained_weights") or model_path)
