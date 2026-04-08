@@ -440,10 +440,8 @@ def _patch_ultralytics_detection_loss() -> None:
     detection_loss_cls.__init__ = patched_init
 
 
-def _patch_ultralytics_custom_modules() -> None:
+def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
     tasks_module = importlib.import_module("ultralytics.nn.tasks")
-    if getattr(tasks_module, "_biyesheji_custom_modules_patch", False):
-        return
     modules_module = importlib.import_module("ultralytics.nn.modules")
     block_module = importlib.import_module("ultralytics.nn.modules.block")
     cbam_cls = modules_module.CBAM
@@ -452,6 +450,16 @@ def _patch_ultralytics_custom_modules() -> None:
     dwconv_cls = modules_module.DWConv
     original_detect_cls = head_module.Detect
     original_c3k2_cls = block_module.C3k2
+
+    if getattr(tasks_module, "_biyesheji_custom_modules_registered", False):
+        if enable_custom_arch and not getattr(tasks_module, "_biyesheji_custom_modules_arch_patch", False):
+            head_module.Detect = tasks_module.MedicalDetect
+            block_module.C3k2 = tasks_module.MedicalC3k2DCN
+            modules_module.C3k2 = tasks_module.MedicalC3k2DCN
+            tasks_module.Detect = tasks_module.MedicalDetect
+            tasks_module.C3k2 = tasks_module.MedicalC3k2DCN
+            tasks_module._biyesheji_custom_modules_arch_patch = True
+        return
 
     def _env_bool(name: str, default: bool = False) -> bool:
         raw = os.environ.get(name)
@@ -569,24 +577,26 @@ def _patch_ultralytics_custom_modules() -> None:
         custom_cls.__qualname__ = custom_cls.__name__
         globals()[custom_cls.__name__] = custom_cls
 
-    head_module.Detect = MedicalDetect
     head_module.MedicalDetect = MedicalDetect
-    block_module.C3k2 = MedicalC3k2DCN
-    modules_module.C3k2 = MedicalC3k2DCN
     modules_module.MedicalSimAM = MedicalSimAM
     modules_module.MedicalCBAM = MedicalCBAM
     modules_module.MedicalDeformConv = MedicalDeformConv
     modules_module.MedicalDCNBottleneck = MedicalDCNBottleneck
     modules_module.MedicalC3k2DCN = MedicalC3k2DCN
-    tasks_module.Detect = MedicalDetect
-    tasks_module.C3k2 = MedicalC3k2DCN
     tasks_module.MedicalDetect = MedicalDetect
     tasks_module.MedicalSimAM = MedicalSimAM
     tasks_module.MedicalCBAM = MedicalCBAM
     tasks_module.MedicalDeformConv = MedicalDeformConv
     tasks_module.MedicalDCNBottleneck = MedicalDCNBottleneck
     tasks_module.MedicalC3k2DCN = MedicalC3k2DCN
-    tasks_module._biyesheji_custom_modules_patch = True
+    tasks_module._biyesheji_custom_modules_registered = True
+    if enable_custom_arch:
+        head_module.Detect = MedicalDetect
+        block_module.C3k2 = MedicalC3k2DCN
+        modules_module.C3k2 = MedicalC3k2DCN
+        tasks_module.Detect = MedicalDetect
+        tasks_module.C3k2 = MedicalC3k2DCN
+        tasks_module._biyesheji_custom_modules_arch_patch = True
 
 
 def _set_runtime_env_var(name: str, value: Any) -> None:
@@ -616,8 +626,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
-    if prepared.get("enable_dcnv2") or prepared.get("model_cfg"):
-        _patch_ultralytics_custom_modules()
+    _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_albumentations()
     _patch_ultralytics_detection_loss()
 
