@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260408_125835",
+  "config_hash": "60e8c324f9",
+  "run_name": "yolo11s_xray_safe_decoupled_simam_20260408_r3",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_decoupled_simam_20260408_r3",
+  "iteration_label": "yolo11s_xray_safe_decoupled_simam",
+  "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_20260406_r2\\weights\\best.pt",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_20260406_r2\\weights\\best.pt",
+  "data": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "Can't get local object '_patch_ultralytics_detection_loss.<locals>.MedicalBboxLoss'"
+}
