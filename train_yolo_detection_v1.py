@@ -166,9 +166,26 @@ def _patch_ultralytics_albumentations() -> None:
                     image = data["image"]
                     return {"crop_coords": self._resolve_crop(image), "image_shape": image.shape[:2]}
 
-                def apply(self, img: Any, crop_coords: tuple[int, int, int, int] = (), **params: Any) -> Any:
+                def apply(
+                    self,
+                    img: Any,
+                    crop_coords: tuple[int, int, int, int] = (),
+                    image_shape: tuple[int, int] = (),
+                    **params: Any,
+                ) -> Any:
                     x1, y1, x2, y2 = crop_coords
-                    return img[y1:y2, x1:x2]
+                    cropped = img[y1:y2, x1:x2]
+                    if not image_shape:
+                        return cropped
+                    target_h, target_w = image_shape
+                    if cropped.shape[0] == target_h and cropped.shape[1] == target_w:
+                        return cropped
+                    try:
+                        import cv2
+
+                        return cv2.resize(cropped, (int(target_w), int(target_h)), interpolation=cv2.INTER_LINEAR)
+                    except Exception:
+                        return cropped
 
                 def apply_to_bboxes(
                     self,
