@@ -166,10 +166,15 @@ def _patch_ultralytics_args_yaml_resume_flag() -> None:
 
     def patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
         current(self, *args, **kwargs)
-        if str(os.environ.get("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", "")).strip().lower() not in {"1", "true", "yes", "y", "on"}:
-            return
         args_path = Path(str(self.save_dir)) / "args.yaml"
         if not args_path.exists():
+            return
+        source_yaml = str(os.environ.get("BIYESHEJI_FORCE_ARGS_SOURCE", "")).strip()
+        if source_yaml:
+            source_path = Path(source_yaml)
+            if source_path.exists():
+                args_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+        if str(os.environ.get("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", "")).strip().lower() not in {"1", "true", "yes", "y", "on"}:
             return
         payload = yaml.safe_load(args_path.read_text(encoding="utf-8")) or {}
         if not isinstance(payload, dict):
@@ -651,6 +656,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", prepared.get("resume"))
+    _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_SOURCE", prepared.get("config_yaml"))
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_albumentations()
     _patch_ultralytics_detection_loss()
@@ -855,6 +861,51 @@ def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
         "roi_crop_margin": data_cfg.get("roi_crop_margin", 0.08),
         "roi_min_area_ratio": data_cfg.get("roi_min_area_ratio", 0.35),
     }
+
+
+def _load_training_args_yaml(args_yaml_path: str | Path) -> dict[str, Any]:
+    yaml_path = Path(args_yaml_path)
+    if not yaml_path.exists():
+        raise FileNotFoundError(f"未找到训练参数 yaml: {yaml_path}")
+    payload = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
+    if not isinstance(payload, dict):
+        raise ValueError(f"训练参数 yaml 必须是字典结构: {yaml_path}")
+    loaded = dict(payload)
+    save_dir = loaded.pop("save_dir", None)
+    if save_dir:
+        save_dir_path = Path(str(save_dir))
+        loaded["project"] = str(save_dir_path.parent)
+        loaded["name"] = save_dir_path.name
+    if not isinstance(loaded.get("profile"), str) or not str(loaded.get("profile", "")).strip():
+        loaded.pop("profile", None)
+    loaded["config_yaml"] = str(yaml_path)
+    return loaded
+
+
+def _normalize_prepared_config(prepared: dict[str, Any]) -> dict[str, Any]:
+    normalized = dict(prepared)
+    expected_last = Path(str(normalized["project"])) / str(normalized["name"]) / "weights" / "last.pt"
+    model_value = normalized.get("model")
+    resume_checkpoint = normalized.get("resume_checkpoint")
+    if normalized.get("resume") and not resume_checkpoint and model_value:
+        model_path = Path(str(model_value))
+        if model_path.name.lower() in {"best.pt", "last.pt"} and model_path != expected_last:
+            normalized["resume"] = False
+            print(
+                json.dumps(
+                    {
+                        "stage": "normalize_resume_mode",
+                        "reason": "external_weight_with_args_yaml",
+                        "name": normalized["name"],
+                        "yaml_model": str(model_path),
+                        "expected_resume_last": str(expected_last),
+                        "effective_resume": False,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+    return normalized
 
 
 def _load_external_profiles(profile_dir: Path = EXTERNAL_PROFILE_DIR) -> dict[str, dict[str, Any]]:
@@ -1152,11 +1203,19 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_resume_optimizer_mismatch()
     _patch_ultralytics_args_yaml_resume_flag()
     prepared = _default_train_config()
+    yaml_config: dict[str, Any] = {}
+    if config and config.get("config_yaml"):
+        yaml_config = _load_training_args_yaml(str(config["config_yaml"]))
+    if yaml_config and "profile" in yaml_config:
+        prepared["profile"] = yaml_config["profile"]
     if config and "profile" in config:
         prepared["profile"] = config["profile"]
     prepared = _apply_profile_overrides(prepared)
+    if yaml_config:
+        prepared.update(yaml_config)
     if config:
         prepared.update(config)
+    prepared = _normalize_prepared_config(prepared)
 
     _read_memory_text()
     resume_mode = bool(prepared["resume"])
@@ -1409,6 +1468,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 def main() -> None:
     defaults = _default_train_config()
     parser = argparse.ArgumentParser()
+    parser.add_argument("--config-yaml", dest="config_yaml", default=None)
     parser.add_argument("--profile", default=defaults["profile"])
     parser.add_argument("--resume", nargs="?", const=True, default=defaults["resume"])
     parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=defaults["resume_checkpoint"])
@@ -1465,12 +1525,16 @@ def main() -> None:
         raw_args["resume"] = True
     else:
         raw_args["resume"] = bool(resume_value)
-    cli_overrides = {"profile": raw_args["profile"]}
+    cli_overrides: dict[str, Any] = {}
+    if raw_args.get("config_yaml"):
+        cli_overrides["config_yaml"] = raw_args["config_yaml"]
     for key, value in raw_args.items():
-        if key == "profile":
+        if key in {"profile", "config_yaml"}:
             continue
         if value != defaults[key]:
             cli_overrides[key] = value
+    if raw_args["profile"] != defaults["profile"]:
+        cli_overrides["profile"] = raw_args["profile"]
     run_training_experiment(cli_overrides)
 
 
