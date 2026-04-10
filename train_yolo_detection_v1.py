@@ -5,6 +5,7 @@ import hashlib
 import importlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -203,6 +204,41 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 def _write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
+
+
+def _backup_existing_run_artifacts(save_dir: Path, *, resume_mode: bool) -> Path | None:
+    if not resume_mode or not save_dir.exists():
+        return None
+    candidates = [
+        save_dir / "args.yaml",
+        save_dir / "results.csv",
+        save_dir / "results.png",
+        save_dir / "confusion_matrix.png",
+        save_dir / "confusion_matrix_normalized.png",
+        save_dir / "train_batch0.jpg",
+        save_dir / "train_batch1.jpg",
+        save_dir / "train_batch2.jpg",
+        save_dir / "val_batch0_labels.jpg",
+        save_dir / "val_batch0_pred.jpg",
+        save_dir / "val_batch1_labels.jpg",
+        save_dir / "val_batch1_pred.jpg",
+        save_dir / "val_batch2_labels.jpg",
+        save_dir / "val_batch2_pred.jpg",
+        save_dir / "experiment_manifest.json",
+        save_dir / "evaluation_summary.json",
+        save_dir / "experiment_summary.json",
+        save_dir / "weights" / "best.pt",
+        save_dir / "weights" / "last.pt",
+    ]
+    existing = [path for path in candidates if path.exists()]
+    if not existing:
+        return None
+    backup_dir = save_dir / f"backup_before_resume_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    for source in existing:
+        target = backup_dir / source.relative_to(save_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    return backup_dir
 
 
 def _extract_metric(results: Any) -> float:
@@ -1316,6 +1352,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         model_path, model_source = _resolve_model_path(prepared)
     save_dir = Path(str(prepared["project"])) / str(prepared["name"])
     save_dir.mkdir(parents=True, exist_ok=True)
+    backup_dir = _backup_existing_run_artifacts(save_dir, resume_mode=resume_mode)
 
     dataset_meta = _read_dataset_meta(str(prepared["data"]))
     manifest = {
@@ -1334,6 +1371,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "profile": prepared["profile"],
         "project": prepared["project"],
         "name": prepared["name"],
+        "backup_dir": str(backup_dir) if backup_dir is not None else None,
         "dataset": dataset_meta,
         "hyperparameters": {
             key: prepared[key]
