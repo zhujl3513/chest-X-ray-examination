@@ -341,6 +341,9 @@ def _patch_ultralytics_albumentations() -> None:
                         y2 = min(h, y1 + target_h)
                     return (x1, y1, x2, y2)
 
+            LungROIAutoCrop.__module__ = __name__
+            LungROIAutoCrop.__qualname__ = "LungROIAutoCrop"
+            globals()["LungROIAutoCrop"] = LungROIAutoCrop
             custom_transforms.append(
                 LungROIAutoCrop(
                     margin=_env_float("BIYESHEJI_ROI_CROP_MARGIN", 0.08),
