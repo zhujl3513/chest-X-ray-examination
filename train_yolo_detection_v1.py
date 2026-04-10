@@ -17,9 +17,140 @@ import torch.nn as nn
 from ultralytics import YOLO
 
 yaml: Any = importlib.import_module("yaml")
+try:
+    import albumentations as A
+except Exception:
+    A = None
+
 PROJECT_ROOT = Path(__file__).resolve().parent
 MEMORY_PATH = PROJECT_ROOT / "记忆.md"
 EXTERNAL_PROFILE_DIR = PROJECT_ROOT / "configs" / "profiles"
+
+
+if A is not None:
+    class LungROIAutoCrop(A.DualTransform):
+        def __init__(self, margin: float = 0.08, min_area_ratio: float = 0.35, p: float = 1.0) -> None:
+            super().__init__(p=p)
+            self.margin = float(margin)
+            self.min_area_ratio = float(min_area_ratio)
+
+        @property
+        def targets_as_params(self) -> list[str]:
+            return ["image"]
+
+        def get_params_dependent_on_data(self, params: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+            image = data["image"]
+            return {"crop_coords": self._resolve_crop(image), "image_shape": image.shape[:2]}
+
+        def apply(
+            self,
+            img: Any,
+            crop_coords: tuple[int, int, int, int] = (),
+            image_shape: tuple[int, int] = (),
+            **params: Any,
+        ) -> Any:
+            x1, y1, x2, y2 = crop_coords
+            cropped = img[y1:y2, x1:x2]
+            if not image_shape:
+                return cropped
+            target_h, target_w = image_shape
+            if cropped.shape[0] == target_h and cropped.shape[1] == target_w:
+                return cropped
+            try:
+                import cv2
+
+                return cv2.resize(cropped, (int(target_w), int(target_h)), interpolation=cv2.INTER_LINEAR)
+            except Exception:
+                return cropped
+
+        def apply_to_bboxes(
+            self,
+            bboxes: Any,
+            crop_coords: tuple[int, int, int, int] = (),
+            image_shape: tuple[int, int] = (),
+            **params: Any,
+        ) -> Any:
+            if len(bboxes) == 0:
+                return bboxes
+            import numpy as np
+
+            boxes = np.array(bboxes, dtype=np.float32, copy=True)
+            if boxes.ndim != 2 or boxes.shape[1] < 4:
+                return bboxes
+            x1, y1, x2, y2 = crop_coords
+            image_h, image_w = image_shape
+            crop_w = max(x2 - x1, 1)
+            crop_h = max(y2 - y1, 1)
+            centers_x = boxes[:, 0] * image_w
+            centers_y = boxes[:, 1] * image_h
+            widths = boxes[:, 2] * image_w
+            heights = boxes[:, 3] * image_h
+            boxes_x1 = centers_x - widths * 0.5
+            boxes_y1 = centers_y - heights * 0.5
+            boxes_x2 = centers_x + widths * 0.5
+            boxes_y2 = centers_y + heights * 0.5
+            boxes_x1 = np.clip(boxes_x1, x1, x2)
+            boxes_y1 = np.clip(boxes_y1, y1, y2)
+            boxes_x2 = np.clip(boxes_x2, x1, x2)
+            boxes_y2 = np.clip(boxes_y2, y1, y2)
+            valid = (boxes_x2 > boxes_x1 + 1e-3) & (boxes_y2 > boxes_y1 + 1e-3)
+            if not valid.any():
+                return boxes[:0]
+            boxes_x1 = boxes_x1[valid]
+            boxes_y1 = boxes_y1[valid]
+            boxes_x2 = boxes_x2[valid]
+            boxes_y2 = boxes_y2[valid]
+            transformed = np.stack(
+                (
+                    ((boxes_x1 + boxes_x2) * 0.5 - x1) / crop_w,
+                    ((boxes_y1 + boxes_y2) * 0.5 - y1) / crop_h,
+                    (boxes_x2 - boxes_x1) / crop_w,
+                    (boxes_y2 - boxes_y1) / crop_h,
+                ),
+                axis=1,
+            )
+            if boxes.shape[1] > 4:
+                transformed = np.concatenate((transformed, boxes[valid, 4:]), axis=1)
+            return transformed.astype(np.float32, copy=False)
+
+        def get_transform_init_args_names(self) -> tuple[str, ...]:
+            return ("margin", "min_area_ratio")
+
+        def _resolve_crop(self, image: Any) -> tuple[int, int, int, int]:
+            try:
+                import cv2
+            except Exception:
+                h, w = image.shape[:2]
+                return (0, 0, w, h)
+            import numpy as np
+
+            h, w = image.shape[:2]
+            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+            blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+            _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+            ys, xs = np.where(binary > 0)
+            if len(xs) == 0 or len(ys) == 0:
+                return (0, 0, w, h)
+            x1 = int(xs.min())
+            y1 = int(ys.min())
+            x2 = int(xs.max()) + 1
+            y2 = int(ys.max()) + 1
+            margin_x = int((x2 - x1) * self.margin)
+            margin_y = int((y2 - y1) * self.margin)
+            x1 = max(0, x1 - margin_x)
+            y1 = max(0, y1 - margin_y)
+            x2 = min(w, x2 + margin_x)
+            y2 = min(h, y2 + margin_y)
+            if (x2 - x1) * (y2 - y1) < h * w * self.min_area_ratio:
+                center_x = (x1 + x2) // 2
+                center_y = (y1 + y2) // 2
+                target_w = max(int(w * self.min_area_ratio**0.5), x2 - x1)
+                target_h = max(int(h * self.min_area_ratio**0.5), y2 - y1)
+                x1 = max(0, center_x - target_w // 2)
+                y1 = max(0, center_y - target_h // 2)
+                x2 = min(w, x1 + target_w)
+                y2 = min(h, y1 + target_h)
+            return (x1, y1, x2, y2)
 
 
 def _configure_console_output() -> None:
@@ -219,131 +350,6 @@ def _patch_ultralytics_albumentations() -> None:
 
         custom_transforms = []
         if _env_bool("BIYESHEJI_ROI_CROP", False) and _env_float("BIYESHEJI_ROI_CROP_P", 0.0) > 0:
-            import numpy as np
-
-            class LungROIAutoCrop(A.DualTransform):
-                def __init__(self, margin: float = 0.08, min_area_ratio: float = 0.35, p: float = 1.0) -> None:
-                    super().__init__(p=p)
-                    self.margin = float(margin)
-                    self.min_area_ratio = float(min_area_ratio)
-
-                @property
-                def targets_as_params(self) -> list[str]:
-                    return ["image"]
-
-                def get_params_dependent_on_data(self, params: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
-                    image = data["image"]
-                    return {"crop_coords": self._resolve_crop(image), "image_shape": image.shape[:2]}
-
-                def apply(
-                    self,
-                    img: Any,
-                    crop_coords: tuple[int, int, int, int] = (),
-                    image_shape: tuple[int, int] = (),
-                    **params: Any,
-                ) -> Any:
-                    x1, y1, x2, y2 = crop_coords
-                    cropped = img[y1:y2, x1:x2]
-                    if not image_shape:
-                        return cropped
-                    target_h, target_w = image_shape
-                    if cropped.shape[0] == target_h and cropped.shape[1] == target_w:
-                        return cropped
-                    try:
-                        import cv2
-
-                        return cv2.resize(cropped, (int(target_w), int(target_h)), interpolation=cv2.INTER_LINEAR)
-                    except Exception:
-                        return cropped
-
-                def apply_to_bboxes(
-                    self,
-                    bboxes: Any,
-                    crop_coords: tuple[int, int, int, int] = (),
-                    image_shape: tuple[int, int] = (),
-                    **params: Any,
-                ) -> Any:
-                    if len(bboxes) == 0:
-                        return bboxes
-                    boxes = np.array(bboxes, dtype=np.float32, copy=True)
-                    if boxes.ndim != 2 or boxes.shape[1] < 4:
-                        return bboxes
-                    x1, y1, x2, y2 = crop_coords
-                    image_h, image_w = image_shape
-                    crop_w = max(x2 - x1, 1)
-                    crop_h = max(y2 - y1, 1)
-                    centers_x = boxes[:, 0] * image_w
-                    centers_y = boxes[:, 1] * image_h
-                    widths = boxes[:, 2] * image_w
-                    heights = boxes[:, 3] * image_h
-                    boxes_x1 = centers_x - widths * 0.5
-                    boxes_y1 = centers_y - heights * 0.5
-                    boxes_x2 = centers_x + widths * 0.5
-                    boxes_y2 = centers_y + heights * 0.5
-                    boxes_x1 = np.clip(boxes_x1, x1, x2)
-                    boxes_y1 = np.clip(boxes_y1, y1, y2)
-                    boxes_x2 = np.clip(boxes_x2, x1, x2)
-                    boxes_y2 = np.clip(boxes_y2, y1, y2)
-                    valid = (boxes_x2 > boxes_x1 + 1e-3) & (boxes_y2 > boxes_y1 + 1e-3)
-                    if not valid.any():
-                        return boxes[:0]
-                    boxes_x1 = boxes_x1[valid]
-                    boxes_y1 = boxes_y1[valid]
-                    boxes_x2 = boxes_x2[valid]
-                    boxes_y2 = boxes_y2[valid]
-                    transformed = np.stack(
-                        (
-                            ((boxes_x1 + boxes_x2) * 0.5 - x1) / crop_w,
-                            ((boxes_y1 + boxes_y2) * 0.5 - y1) / crop_h,
-                            (boxes_x2 - boxes_x1) / crop_w,
-                            (boxes_y2 - boxes_y1) / crop_h,
-                        ),
-                        axis=1,
-                    )
-                    if boxes.shape[1] > 4:
-                        transformed = np.concatenate((transformed, boxes[valid, 4:]), axis=1)
-                    return transformed.astype(np.float32, copy=False)
-
-                def get_transform_init_args_names(self) -> tuple[str, ...]:
-                    return ("margin", "min_area_ratio")
-
-                def _resolve_crop(self, image: Any) -> tuple[int, int, int, int]:
-                    try:
-                        import cv2
-                    except Exception:
-                        h, w = image.shape[:2]
-                        return (0, 0, w, h)
-                    h, w = image.shape[:2]
-                    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
-                    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-                    _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-                    ys, xs = np.where(binary > 0)
-                    if len(xs) == 0 or len(ys) == 0:
-                        return (0, 0, w, h)
-                    x1 = int(xs.min())
-                    y1 = int(ys.min())
-                    x2 = int(xs.max()) + 1
-                    y2 = int(ys.max()) + 1
-                    margin_x = int((x2 - x1) * self.margin)
-                    margin_y = int((y2 - y1) * self.margin)
-                    x1 = max(0, x1 - margin_x)
-                    y1 = max(0, y1 - margin_y)
-                    x2 = min(w, x2 + margin_x)
-                    y2 = min(h, y2 + margin_y)
-                    if (x2 - x1) * (y2 - y1) < h * w * self.min_area_ratio:
-                        center_x = (x1 + x2) // 2
-                        center_y = (y1 + y2) // 2
-                        target_w = max(int(w * self.min_area_ratio**0.5), x2 - x1)
-                        target_h = max(int(h * self.min_area_ratio**0.5), y2 - y1)
-                        x1 = max(0, center_x - target_w // 2)
-                        y1 = max(0, center_y - target_h // 2)
-                        x2 = min(w, x1 + target_w)
-                        y2 = min(h, y1 + target_h)
-                    return (x1, y1, x2, y2)
-
-            LungROIAutoCrop.__module__ = __name__
-            LungROIAutoCrop.__qualname__ = "LungROIAutoCrop"
-            globals()["LungROIAutoCrop"] = LungROIAutoCrop
             custom_transforms.append(
                 LungROIAutoCrop(
                     margin=_env_float("BIYESHEJI_ROI_CROP_MARGIN", 0.08),
