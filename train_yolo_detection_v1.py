@@ -300,6 +300,7 @@ def _read_forced_args_source_payload() -> dict[str, Any]:
 
 def _get_resume_override_keys() -> set[str]:
     return {
+        "data",
         "imgsz",
         "batch",
         "device",
