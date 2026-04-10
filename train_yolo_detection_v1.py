@@ -122,19 +122,18 @@ if A is not None:
             except Exception:
                 h, w = image.shape[:2]
                 return (0, 0, w, h)
-            import numpy as np
-
             h, w = image.shape[:2]
             gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
             blurred = cv2.GaussianBlur(gray, (5, 5), 0)
             _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-            ys, xs = np.where(binary > 0)
-            if len(xs) == 0 or len(ys) == 0:
+            coords = cv2.findNonZero(binary)
+            if coords is None or len(coords) == 0:
                 return (0, 0, w, h)
-            x1 = int(xs.min())
-            y1 = int(ys.min())
-            x2 = int(xs.max()) + 1
-            y2 = int(ys.max()) + 1
+            x, y, bw, bh = cv2.boundingRect(coords)
+            x1 = int(x)
+            y1 = int(y)
+            x2 = int(x + bw)
+            y2 = int(y + bh)
             margin_x = int((x2 - x1) * self.margin)
             margin_y = int((y2 - y1) * self.margin)
             x1 = max(0, x1 - margin_x)
