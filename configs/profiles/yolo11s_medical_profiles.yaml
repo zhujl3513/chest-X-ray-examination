@@ -350,27 +350,27 @@ medical_yolo11s_xray_safe_decoupled_simam_fixed:
   data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
   model: 'E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt'
   fallback_model: 'yolo11s.pt'
-  model_cfg: 'E:\biyesheji\yolo11s_simam_medical.yaml'
-  pretrained_weights: 'E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt'
+  model_cfg: null
+  pretrained_weights: null
   imgsz: 768
-  batch: 6
-  epochs: 12
+  batch: 8
+  epochs: 40
   patience: 10
   workers: 0
   plots: false
   save_json: false
   fraction: 1.0
-  freeze: 6
-  amp: false
+  freeze: 4
+  amp: true
   multi_scale: 0.0
-  lr0: 8.0e-05
+  lr0: 0.0001
   lrf: 0.01
   weight_decay: 0.0005
   warmup_epochs: 3.0
   warmup_momentum: 0.8
   warmup_bias_lr: 0.0
   box: 7.5
-  cls: 0.65
+  cls: 0.75
   dfl: 1.5
   hsv_h: 0.0
   hsv_s: 0.0
@@ -395,7 +395,7 @@ medical_yolo11s_xray_safe_decoupled_simam_fixed:
   ciou_bottom_weight: 0.95
   ciou_left_weight: 1.05
   ciou_right_weight: 1.05
-  enable_dcnv2: true
+  enable_dcnv2: false
   parent_run_name: 'yolo11s_xray_safe_subset_20260406_r2'
   parent_checkpoint: 'E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\weights\best.pt'
   iteration_label: 'yolo11s_xray_safe_decoupled_simam_fixed'
@@ -473,3 +473,455 @@ medical_yolo11s_xray_safe_decoupled_simam_fixed_r2:
     loss_strategy: 'bce_cls_plus_dfl_ciou'
     parameter_efficient_tuning: 'freeze_4_layers_from_xray_safe_best'
     pretrained_bootstrap: 'partial_weight_transfer_from_xray_safe_best'
+
+medical_yolo26l_xray_safe_high_precision:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\models\yolo26\yolo26l.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26l.pt'
+  model_cfg: null
+  pretrained_weights: null
+  imgsz: 768
+  batch: 8
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 2
+  amp: true
+  multi_scale: 0.0
+  lr0: 8.0e-05
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.75
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.08
+  mosaic: 0.1
+  mixup: 0.0
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 0.0
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26l_pretrained'
+  parent_checkpoint: 'E:\biyesheji\models\yolo26\yolo26l.pt'
+  iteration_label: 'yolo26l_xray_safe_high_precision'
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'higher_capacity_yolo26l_for_xray_detection'
+    loss_strategy: 'bce_cls_plus_dfl_ciou'
+    parameter_efficient_tuning: 'freeze_4_layers_from_yolo26l_pretrained'
+    pretrained_bootstrap: 'direct_from_yolo26l_pretrained'
+
+medical_yolo26m_xray_safe_high_precision:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\models\yolo26\yolo26m.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26m.pt'
+  model_cfg: null
+  pretrained_weights: null
+  imgsz: 768
+  batch: 4
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 0
+  amp: true
+  multi_scale: 0.0
+  lr0: 0.0003
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.85
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.6
+  mosaic: 0.2
+  mixup: 0.1
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 0.0
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26m_pretrained'
+  parent_checkpoint: 'E:\biyesheji\models\yolo26\yolo26m.pt'
+  iteration_label: 'yolo26m_xray_safe_high_precision'
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'higher_capacity_yolo26m_for_xray_detection'
+    loss_strategy: 'bce_cls_plus_dfl_ciou'
+    parameter_efficient_tuning: 'full_finetune_from_yolo26m_pretrained'
+    pretrained_bootstrap: 'direct_from_yolo26m_pretrained'
+
+medical_yolo26s_xray_safe_high_precision:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\models\yolo26\yolo26s.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26s.pt'
+  model_cfg: null
+  pretrained_weights: null
+  imgsz: 768
+  batch: 4
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 0
+  amp: true
+  multi_scale: 0.0
+  lr0: 0.0003
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.85
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.6
+  mosaic: 0.2
+  mixup: 0.1
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 0.0
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26s_pretrained'
+  parent_checkpoint: 'E:\biyesheji\models\yolo26\yolo26s.pt'
+  iteration_label: 'yolo26s_xray_safe_high_precision'
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'higher_capacity_yolo26s_for_xray_detection'
+    loss_strategy: 'bce_cls_plus_dfl_ciou'
+    parameter_efficient_tuning: 'full_finetune_from_yolo26s_pretrained'
+    pretrained_bootstrap: 'direct_from_yolo26s_pretrained'
+
+medical_yolo26l_best_continue_decoupled_cbam:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\runs\detect\yolo26l_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26l.pt'
+  model_cfg: 'E:\biyesheji\yolo26l_cbam_medical.yaml'
+  pretrained_weights: 'E:\biyesheji\runs\detect\yolo26l_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  imgsz: 768
+  batch: 4
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 0
+  amp: true
+  multi_scale: 0.0
+  lr0: 0.0002
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.78
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.45
+  mosaic: 0.15
+  mixup: 0.05
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 1.7
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26l_xray_safe_high_precision_20260409_r1'
+  parent_checkpoint: 'E:\biyesheji\runs\detect\yolo26l_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  iteration_label: 'yolo26l_best_continue_decoupled_cbam'
+  resume: false
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'cbam_backbone_plus_decoupled_medical_detect_head'
+    loss_strategy: 'focal_cls_plus_dfl_ciou_direction_weighted'
+    parameter_efficient_tuning: 'full_finetune_from_yolo26l_best'
+    pretrained_bootstrap: 'bootstrap_from_yolo26l_r1_best'
+
+medical_yolo26m_best_continue_decoupled_simam:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\runs\detect\yolo26m_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26m.pt'
+  model_cfg: 'E:\biyesheji\yolo26m_simam_medical.yaml'
+  pretrained_weights: 'E:\biyesheji\runs\detect\yolo26m_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  imgsz: 768
+  batch: 4
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 0
+  amp: true
+  multi_scale: 0.0
+  lr0: 0.00025
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.83
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.6
+  mosaic: 0.2
+  mixup: 0.1
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 1.8
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26m_xray_safe_high_precision_20260409_r1'
+  parent_checkpoint: 'E:\biyesheji\runs\detect\yolo26m_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  iteration_label: 'yolo26m_best_continue_decoupled_simam'
+  resume: false
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'simam_backbone_plus_decoupled_medical_detect_head'
+    loss_strategy: 'focal_cls_plus_dfl_ciou_medical_prior_box'
+    parameter_efficient_tuning: 'full_finetune_from_yolo26m_best'
+    pretrained_bootstrap: 'bootstrap_from_yolo26m_r1_best'
+
+medical_yolo26s_best_continue_decoupled_simam:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\runs\detect\yolo26s_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26s.pt'
+  model_cfg: 'E:\biyesheji\yolo26s_simam_medical.yaml'
+  pretrained_weights: 'E:\biyesheji\runs\detect\yolo26s_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  imgsz: 768
+  batch: 4
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 0
+  amp: true
+  multi_scale: 0.0
+  lr0: 0.0003
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.88
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.6
+  mosaic: 0.2
+  mixup: 0.1
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26s_xray_safe_high_precision_20260409_r1'
+  parent_checkpoint: 'E:\biyesheji\runs\detect\yolo26s_xray_safe_high_precision_20260409_r1\weights\best.pt'
+  iteration_label: 'yolo26s_best_continue_decoupled_simam'
+  resume: false
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'simam_backbone_plus_decoupled_medical_detect_head'
+    loss_strategy: 'focal_cls_plus_dfl_ciou_direction_weighted'
+    parameter_efficient_tuning: 'full_finetune_from_yolo26s_best'
+    pretrained_bootstrap: 'bootstrap_from_yolo26s_r1_best'
+
+medical_yolo26x_decoupled_cbam_high_precision:
+  data: 'E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml'
+  model: 'E:\biyesheji\models\yolo26\yolo26x.pt'
+  fallback_model: 'E:\biyesheji\models\yolo26\yolo26x.pt'
+  model_cfg: 'E:\biyesheji\yolo26x_cbam_medical.yaml'
+  pretrained_weights: 'E:\biyesheji\models\yolo26\yolo26x.pt'
+  imgsz: 768
+  batch: 2
+  epochs: 40
+  patience: 10
+  workers: 0
+  plots: false
+  save_json: false
+  fraction: 1.0
+  freeze: 0
+  amp: true
+  multi_scale: 0.0
+  lr0: 0.0002
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  box: 7.5
+  cls: 0.72
+  dfl: 1.5
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.0
+  degrees: 0.0
+  translate: 0.005
+  scale: 0.45
+  mosaic: 0.15
+  mixup: 0.05
+  copy_paste: 0.0
+  fliplr: 0.0
+  erasing: 0.0
+  auto_augment: null
+  clahe_prob: 0.25
+  focal_gamma: 1.6
+  focal_alpha: 0.25
+  roi_crop: true
+  roi_crop_prob: 1.0
+  roi_crop_margin: 0.08
+  roi_min_area_ratio: 0.35
+  ciou_top_weight: 1.2
+  ciou_bottom_weight: 0.95
+  ciou_left_weight: 1.05
+  ciou_right_weight: 1.05
+  enable_dcnv2: false
+  parent_run_name: 'yolo26x_pretrained'
+  parent_checkpoint: 'E:\biyesheji\models\yolo26\yolo26x.pt'
+  iteration_label: 'yolo26x_decoupled_cbam_high_precision'
+  resume: false
+  advanced_flags:
+    utf8_console: true
+    ascii_progress_bar: true
+    csv_retry_patch: true
+    automatic_weight_fallback: true
+    full_manifest_logging: true
+    medical_attention_strategy: 'cbam_backbone_plus_decoupled_medical_detect_head'
+    loss_strategy: 'focal_cls_plus_dfl_ciou_medical_prior_box'
+    parameter_efficient_tuning: 'full_finetune_from_yolo26x_pretrained'
+    pretrained_bootstrap: 'direct_from_yolo26x_pretrained'
