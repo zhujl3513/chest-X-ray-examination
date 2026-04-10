@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260410_145825",
-  "config_hash": "d746e9c732",
+  "created_at": "20260410_150253",
+  "config_hash": "d21aaeeb67",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\yolo26s_simam_medical.yaml",
   "requested_model": "E:\\biyesheji\\yolo26s_simam_medical.yaml",
@@ -47,7 +47,7 @@
     "fraction": 1.0,
     "imgsz": 768,
     "batch": 10,
-    "workers": 4,
+    "workers": 0,
     "patience": 10,
     "cache": "ram",
     "optimizer": "SGD",
