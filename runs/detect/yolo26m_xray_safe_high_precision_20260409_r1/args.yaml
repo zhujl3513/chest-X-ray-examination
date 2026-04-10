@@ -9,9 +9,9 @@ batch: 6
 imgsz: 768
 save: true
 save_period: -1
-cache: false
+cache: disk
 device: '0'
-workers: 4
+workers: 6
 project: E:\biyesheji\runs\detect
 name: yolo26m_xray_safe_high_precision_20260409_r1
 exist_ok: true
@@ -23,7 +23,7 @@ deterministic: false
 single_cls: false
 rect: false
 cos_lr: true
-close_mosaic: 8
+close_mosaic: 0
 resume: true
 amp: true
 fraction: 1.0
@@ -97,7 +97,7 @@ perspective: 0.0
 flipud: 0.0
 fliplr: 0.0
 bgr: 0.0
-mosaic: 0.2
+mosaic: 0.0
 mixup: 0.1
 cutmix: 0.0
 copy_paste: 0.0
