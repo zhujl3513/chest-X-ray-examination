@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260411_011008",
+  "config_hash": "4222719eb4",
+  "run_name": "yolo26m_xray_safe_high_precision_20260409_r1_safe_continue_20260411_r2",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo26m_xray_safe_high_precision_20260409_r1_safe_continue_20260411_r2",
+  "iteration_label": "baseline",
+  "parent_run_name": "yolo26m_xray_safe_high_precision_20260409_r1",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo26m_xray_safe_high_precision_20260409_r1\\weights\\best_pre_safe_continue_20260411_0042.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo26m_xray_safe_high_precision_20260409_r1\\weights\\best.pt",
+  "data": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60_clscover_p384_bg800.yaml",
+  "metric": 0.16481908954470065,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.16519217782446682,
+      "results_dict": {
+        "metrics/precision(B)": 0.42730112629905154,
+        "metrics/recall(B)": 0.3269557929306094,
+        "metrics/mAP50(B)": 0.30972649413717185,
+        "metrics/mAP50-95(B)": 0.16519217782446682,
+        "fitness": 0.16519217782446682
+      }
+    },
+    "test": {
+      "metric": 0.15736389993315028,
+      "results_dict": {
+        "metrics/precision(B)": 0.40258696463297766,
+        "metrics/recall(B)": 0.3404928187934547,
+        "metrics/mAP50(B)": 0.30458670712496977,
+        "metrics/mAP50-95(B)": 0.15736389993315028,
+        "fitness": 0.15736389993315028
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo26m_xray_safe_high_precision_20260409_r1_safe_continue_20260411_r2\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo26m_xray_safe_high_precision_20260409_r1_safe_continue_20260411_r2\\weights\\last.pt"
+}
