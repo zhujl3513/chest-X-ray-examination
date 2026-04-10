@@ -2,7 +2,7 @@ task: detect
 mode: train
 model: E:\biyesheji\runs\detect\yolo26m_xray_safe_high_precision_20260409_r1\weights\last.pt
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
-epochs: 80
+epochs: 40
 time: null
 patience: 10
 batch: 8
@@ -19,7 +19,7 @@ pretrained: true
 optimizer: AdamW
 verbose: true
 seed: 42
-deterministic: false
+deterministic: true
 single_cls: false
 rect: false
 cos_lr: true
