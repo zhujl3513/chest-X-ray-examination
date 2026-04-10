@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260410_140530",
-  "config_hash": "1c0ef9469e",
+  "created_at": "20260410_140834",
+  "config_hash": "f00c8e3165",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_high_precision_20260409_r1\\weights\\best.pt",
   "requested_model": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_high_precision_20260409_r1\\weights\\best.pt",
@@ -46,7 +46,7 @@
     "epochs": 40,
     "fraction": 1.0,
     "imgsz": 768,
-    "batch": 4,
+    "batch": 8,
     "workers": 4,
     "patience": 10,
     "cache": "ram",
