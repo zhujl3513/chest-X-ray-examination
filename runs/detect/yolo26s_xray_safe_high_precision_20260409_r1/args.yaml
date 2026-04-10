@@ -5,13 +5,13 @@ data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg
 epochs: 40
 time: null
 patience: 10
-batch: 10
+batch: 16
 imgsz: 768
 save: true
 save_period: -1
-cache: disk
+cache: ram
 device: '0'
-workers: 6
+workers: 8
 project: E:\biyesheji\runs\detect
 name: yolo26s_xray_safe_high_precision_20260409_r1
 exist_ok: true

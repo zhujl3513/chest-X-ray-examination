@@ -294,16 +294,56 @@ def _patch_ultralytics_args_yaml_resume_flag() -> None:
     if current is None or getattr(current, "_biyesheji_args_yaml_resume_patch", False):
         return
 
+    override_keys = {
+        "imgsz",
+        "batch",
+        "device",
+        "close_mosaic",
+        "augmentations",
+        "save_period",
+        "workers",
+        "cache",
+        "patience",
+        "time",
+        "freeze",
+        "val",
+        "plots",
+        "deterministic",
+        "amp",
+        "rect",
+        "fraction",
+        "multi_scale",
+        "optimizer",
+        "cos_lr",
+        "mosaic",
+        "mixup",
+        "copy_paste",
+        "fliplr",
+        "translate",
+        "scale",
+        "degrees",
+        "erasing",
+        "auto_augment",
+        "single_cls",
+        "save_json",
+    }
+
     def patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
         current(self, *args, **kwargs)
         args_path = Path(str(self.save_dir)) / "args.yaml"
         if not args_path.exists():
             return
         source_yaml = str(os.environ.get("BIYESHEJI_FORCE_ARGS_SOURCE", "")).strip()
+        source_payload: dict[str, Any] = {}
         if source_yaml:
             source_path = Path(source_yaml)
             if source_path.exists():
+                source_payload = yaml.safe_load(source_path.read_text(encoding="utf-8")) or {}
                 args_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+        if isinstance(source_payload, dict):
+            for key in override_keys:
+                if key in source_payload:
+                    setattr(self.args, key, source_payload[key])
         if str(os.environ.get("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", "")).strip().lower() not in {"1", "true", "yes", "y", "on"}:
             return
         payload = yaml.safe_load(args_path.read_text(encoding="utf-8")) or {}
@@ -1132,7 +1172,7 @@ def _default_train_config() -> dict[str, Any]:
         "batch": 7,
         "seed": 42,
         "patience": 18,
-        "cache": "disk",
+        "cache": "ram",
         "plots": True,
         "epochs": 36,
         "fraction": 1.0,
