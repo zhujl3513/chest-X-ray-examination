@@ -347,6 +347,10 @@ def _patch_ultralytics_resume_runtime_overrides() -> None:
         current(self, overrides)
         if not getattr(self.args, "resume", False):
             return
+        if isinstance(overrides, dict):
+            for key in override_keys:
+                if key in overrides:
+                    setattr(self.args, key, overrides[key])
         source_payload = _read_forced_args_source_payload()
         for key in override_keys:
             if key in source_payload:
@@ -1568,6 +1572,8 @@ def main() -> None:
     parser.add_argument("--freeze", type=int, default=defaults["freeze"])
     parser.add_argument("--close-mosaic", dest="close_mosaic", type=int, default=defaults["close_mosaic"])
     parser.add_argument("--cache", default=defaults["cache"])
+    parser.add_argument("--deterministic", dest="deterministic", action="store_true", default=defaults["deterministic"])
+    parser.add_argument("--no-deterministic", dest="deterministic", action="store_false")
     parser.add_argument("--amp", dest="amp", action="store_true", default=defaults["amp"])
     parser.add_argument("--no-amp", dest="amp", action="store_false")
     parser.add_argument("--multi-scale", dest="multi_scale", type=float, default=defaults["multi_scale"])
