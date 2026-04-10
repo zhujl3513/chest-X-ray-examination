@@ -19,12 +19,12 @@ pretrained: true
 optimizer: AdamW
 verbose: true
 seed: 42
-deterministic: false
+deterministic: true
 single_cls: false
 rect: false
 cos_lr: true
 close_mosaic: 0
-resume: true
+resume: E:\biyesheji\runs\detect\yolo26s_xray_safe_high_precision_20260409_r1\weights\last.pt
 amp: true
 fraction: 1.0
 profile: false
@@ -97,7 +97,7 @@ perspective: 0.0
 flipud: 0.0
 fliplr: 0.0
 bgr: 0.0
-mosaic: 0.0
+mosaic: 0.2
 mixup: 0.1
 cutmix: 0.0
 copy_paste: 0.0

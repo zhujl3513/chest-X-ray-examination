@@ -287,14 +287,19 @@ def _patch_ultralytics_resume_optimizer_mismatch() -> None:
     base_trainer._load_checkpoint_state = load_checkpoint_state
 
 
-def _patch_ultralytics_args_yaml_resume_flag() -> None:
-    trainer_module = importlib.import_module("ultralytics.engine.trainer")
-    base_trainer = trainer_module.BaseTrainer
-    current = getattr(base_trainer, "__init__", None)
-    if current is None or getattr(current, "_biyesheji_args_yaml_resume_patch", False):
-        return
+def _read_forced_args_source_payload() -> dict[str, Any]:
+    source_yaml = str(os.environ.get("BIYESHEJI_FORCE_ARGS_SOURCE", "")).strip()
+    if not source_yaml:
+        return {}
+    source_path = Path(source_yaml)
+    if not source_path.exists():
+        return {}
+    payload = yaml.safe_load(source_path.read_text(encoding="utf-8")) or {}
+    return payload if isinstance(payload, dict) else {}
 
-    override_keys = {
+
+def _get_resume_override_keys() -> set[str]:
+    return {
         "imgsz",
         "batch",
         "device",
@@ -328,22 +333,46 @@ def _patch_ultralytics_args_yaml_resume_flag() -> None:
         "save_json",
     }
 
+
+def _patch_ultralytics_resume_runtime_overrides() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current = getattr(base_trainer, "check_resume", None)
+    if current is None or getattr(current, "_biyesheji_resume_runtime_override_patch", False):
+        return
+
+    override_keys = _get_resume_override_keys()
+
+    def patched_check_resume(self: Any, overrides: dict[str, Any]) -> None:
+        current(self, overrides)
+        if not getattr(self.args, "resume", False):
+            return
+        source_payload = _read_forced_args_source_payload()
+        for key in override_keys:
+            if key in source_payload:
+                setattr(self.args, key, source_payload[key])
+
+    patched_check_resume._biyesheji_resume_runtime_override_patch = True
+    base_trainer.check_resume = patched_check_resume
+
+
+def _patch_ultralytics_args_yaml_resume_flag() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current = getattr(base_trainer, "__init__", None)
+    if current is None or getattr(current, "_biyesheji_args_yaml_resume_patch", False):
+        return
+
     def patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
         current(self, *args, **kwargs)
         args_path = Path(str(self.save_dir)) / "args.yaml"
         if not args_path.exists():
             return
         source_yaml = str(os.environ.get("BIYESHEJI_FORCE_ARGS_SOURCE", "")).strip()
-        source_payload: dict[str, Any] = {}
         if source_yaml:
             source_path = Path(source_yaml)
             if source_path.exists():
-                source_payload = yaml.safe_load(source_path.read_text(encoding="utf-8")) or {}
                 args_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
-        if isinstance(source_payload, dict):
-            for key in override_keys:
-                if key in source_payload:
-                    setattr(self.args, key, source_payload[key])
         if str(os.environ.get("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", "")).strip().lower() not in {"1", "true", "yes", "y", "on"}:
             return
         payload = yaml.safe_load(args_path.read_text(encoding="utf-8")) or {}
@@ -1249,6 +1278,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _configure_console_output()
     _patch_ultralytics_csv_write_retry()
     _patch_ultralytics_resume_optimizer_mismatch()
+    _patch_ultralytics_resume_runtime_overrides()
     _patch_ultralytics_args_yaml_resume_flag()
     prepared = _default_train_config()
     yaml_config: dict[str, Any] = {}
