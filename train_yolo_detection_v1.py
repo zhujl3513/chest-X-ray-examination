@@ -347,14 +347,14 @@ def _patch_ultralytics_resume_runtime_overrides() -> None:
         current(self, overrides)
         if not getattr(self.args, "resume", False):
             return
-        if isinstance(overrides, dict):
-            for key in override_keys:
-                if key in overrides:
-                    setattr(self.args, key, overrides[key])
         source_payload = _read_forced_args_source_payload()
         for key in override_keys:
             if key in source_payload:
                 setattr(self.args, key, source_payload[key])
+        if isinstance(overrides, dict):
+            for key in override_keys:
+                if key in overrides:
+                    setattr(self.args, key, overrides[key])
 
     patched_check_resume._biyesheji_resume_runtime_override_patch = True
     base_trainer.check_resume = patched_check_resume
