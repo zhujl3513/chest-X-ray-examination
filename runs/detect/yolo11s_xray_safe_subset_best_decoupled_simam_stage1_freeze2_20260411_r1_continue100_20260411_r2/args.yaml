@@ -2,10 +2,10 @@ task: detect
 mode: train
 model: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\weights\last.pt
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
-epochs: 90
+epochs: 100
 time: null
 patience: 20
-batch: 12
+ batch: 16
 imgsz: 768
 save: true
 save_period: -1
@@ -19,7 +19,7 @@ pretrained: true
 optimizer: AdamW
 verbose: true
 seed: 42
-deterministic: true
+deterministic: false
 single_cls: false
 rect: false
 cos_lr: true
