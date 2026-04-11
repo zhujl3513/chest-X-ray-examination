@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260411_193837",
-  "config_hash": "eb9f013c4b",
+  "created_at": "20260411_195151",
+  "config_hash": "de4b0f6c91",
   "model_source": "resume_last_checkpoint",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\weights\\last.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -15,7 +15,7 @@
   "profile": "medical_yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2",
   "project": "E:\\biyesheji\\runs\\detect",
   "name": "yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2",
-  "backup_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\backup_before_resume_20260411_193837",
+  "backup_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\backup_before_resume_20260411_195151",
   "resume_results_epoch": 13,
   "effective_train_epochs": 100,
   "dataset": {
@@ -50,7 +50,7 @@
     "epochs": 100,
     "fraction": 1.0,
     "imgsz": 768,
-    "batch": 12,
+    "batch": 16,
     "workers": 10,
     "patience": 20,
     "cache": "ram",
