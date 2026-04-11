@@ -451,7 +451,14 @@ def _read_forced_args_source_payload() -> dict[str, Any]:
     if not source_path.exists():
         return {}
     payload = yaml.safe_load(source_path.read_text(encoding="utf-8")) or {}
-    return payload if isinstance(payload, dict) else {}
+    return _normalize_yaml_payload_keys(payload) if isinstance(payload, dict) else {}
+
+
+def _normalize_yaml_payload_keys(payload: dict[str, Any]) -> dict[str, Any]:
+    normalized: dict[str, Any] = {}
+    for key, value in payload.items():
+        normalized[str(key).replace("-", "_")] = value
+    return normalized
 
 
 def _get_resume_override_keys() -> set[str]:
@@ -1265,7 +1272,7 @@ def _load_training_args_yaml(args_yaml_path: str | Path) -> dict[str, Any]:
     payload = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
     if not isinstance(payload, dict):
         raise ValueError(f"训练参数 yaml 必须是字典结构: {yaml_path}")
-    loaded = dict(payload)
+    loaded = _normalize_yaml_payload_keys(payload)
     save_dir = loaded.pop("save_dir", None)
     if save_dir:
         save_dir_path = Path(str(save_dir))

@@ -12,6 +12,10 @@ save_period: -1
 cache: ram
 device: '0'
 workers: 10
+prefetch_factor: 10
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 6
 project: E:\biyesheji\runs\detect
 name: yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2
 exist_ok: true
@@ -27,7 +31,7 @@ close_mosaic: 8
 resume: true
 amp: true
 fraction: 1.0
-profile: false
+profile: medical_yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2
 freeze: 2
 multi_scale: 0.25
 compile: false
