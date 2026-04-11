@@ -43,15 +43,20 @@ medical_yolo11s_xray_safe_subset:
   model: 'yolo11s.pt'
   fallback_model: 'yolo11s.pt'
   imgsz: 768
-  batch: 6
-  epochs: 40
-  patience: 10
-  workers: 0
-  plots: false
+  batch: 12
+  epochs: 120
+  patience: 200
+  workers: 10
+  cache: 'ram'
+  plots: true
   save_json: false
   fraction: 1.0
   freeze: 8
   multi_scale: 0.25
+  prefetch_factor: 10
+  pin_memory: true
+  persistent_workers: true
+  ram_cache_max_workers: 1
   lr0: 0.00015
   lrf: 0.08
   weight_decay: 0.0005
