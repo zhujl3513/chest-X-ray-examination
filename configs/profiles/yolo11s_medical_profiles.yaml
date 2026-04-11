@@ -954,10 +954,10 @@ medical_yolo26s_xray_safe_decoupled_simam:
   pretrained_weights: 'E:\biyesheji\models\yolo26\yolo26s.pt'
   device: '0'
   imgsz: 768
-  batch: 12
+  batch: 20
   epochs: 120
-  patience: 20
-  workers: 8
+  patience: 200
+  workers: 14
   cache: 'ram'
   deterministic: false
   optimizer: 'AdamW'
@@ -968,7 +968,7 @@ medical_yolo26s_xray_safe_decoupled_simam:
   freeze: 2
   amp: true
   multi_scale: 0.0
-  prefetch_factor: 8
+  prefetch_factor: 14
   pin_memory: true
   persistent_workers: true
   ram_cache_max_workers: 1
