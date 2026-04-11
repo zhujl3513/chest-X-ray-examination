@@ -16,9 +16,6 @@ project: E:\biyesheji\runs\detect
 name: yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2
 exist_ok: true
 pretrained: true
-fallback_model: yolo11s.pt
-model_cfg: E:\biyesheji\yolo11s_simam_medical.yaml
-pretrained_weights: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2\backup_before_resume_20260411_132914\weights\best.pt
 optimizer: AdamW
 verbose: true
 seed: 42
@@ -30,7 +27,7 @@ close_mosaic: 8
 resume: true
 amp: true
 fraction: 1.0
-profile: medical_yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2
+profile: false
 freeze: 2
 multi_scale: 0.25
 compile: false
@@ -110,7 +107,7 @@ erasing: 0.0
 cfg: null
 tracker: botsort.yaml
 save_dir: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2
-ram_cache_max_workers: 6
 persistent_workers: true
-prefetch_factor: 10
 pin_memory: true
+prefetch_factor: 10
+ram_cache_max_workers: 6
