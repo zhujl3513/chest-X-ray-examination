@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260411_110936",
+  "config_hash": "00a46216c2",
+  "run_name": "yolo26s_xray_safe_decoupled_simam_20260411_r3",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3",
+  "iteration_label": "yolo26s_xray_safe_decoupled_simam",
+  "parent_run_name": "yolo26s_pretrained",
+  "parent_checkpoint": "E:\\biyesheji\\models\\yolo26\\yolo26s.pt",
+  "profile": "medical_yolo26s_xray_safe_decoupled_simam",
+  "model_source": "resume_last_checkpoint",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3\\weights\\last.pt",
+  "data": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "metric": 0.17244062391444304,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.1750924500637066,
+      "results_dict": {
+        "metrics/precision(B)": 0.414948764001696,
+        "metrics/recall(B)": 0.388727526855419,
+        "metrics/mAP50(B)": 0.34182270457776776,
+        "metrics/mAP50-95(B)": 0.1750924500637066,
+        "fitness": 0.1750924500637066
+      }
+    },
+    "test": {
+      "metric": 0.16479828989887826,
+      "results_dict": {
+        "metrics/precision(B)": 0.38160075572584135,
+        "metrics/recall(B)": 0.39333370361959336,
+        "metrics/mAP50(B)": 0.33830155358470204,
+        "metrics/mAP50-95(B)": 0.16479828989887826,
+        "fitness": 0.16479828989887826
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3\\weights\\last.pt"
+}
