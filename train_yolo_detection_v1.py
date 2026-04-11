@@ -355,6 +355,10 @@ def _get_resume_override_keys() -> set[str]:
         "rect",
         "fraction",
         "multi_scale",
+        "prefetch_factor",
+        "pin_memory",
+        "persistent_workers",
+        "ram_cache_max_workers",
         "optimizer",
         "cos_lr",
         "mosaic",
@@ -482,6 +486,75 @@ def _patch_ultralytics_albumentations() -> None:
 
     patched_init._biyesheji_albumentations_patch = True
     albumentations_cls.__init__ = patched_init
+
+
+def _patch_ultralytics_dataloader() -> None:
+    build_module = importlib.import_module("ultralytics.data.build")
+    detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
+    current = getattr(build_module, "build_dataloader", None)
+    if current is None or getattr(current, "_biyesheji_dataloader_patch", False):
+        return
+
+    def _env_int(name: str, default: int) -> int:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return int(raw)
+
+    def _env_bool(name: str, default: bool = False) -> bool:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+    def patched_build_dataloader(
+        dataset: Any,
+        batch: int,
+        workers: int,
+        shuffle: bool = True,
+        rank: int = -1,
+        drop_last: bool = False,
+        pin_memory: bool = True,
+    ) -> Any:
+        batch = min(batch, len(dataset))
+        nd = torch.cuda.device_count()
+        cpu_count = os.cpu_count() or 1
+        requested_workers = max(int(workers), 0)
+        nw = min(cpu_count // max(nd, 1), requested_workers)
+        dataset_cache = str(getattr(dataset, "cache", "") or "").strip().lower()
+        if os.name == "nt" and dataset_cache == "ram" and nw > 0:
+            nw = min(nw, max(_env_int("BIYESHEJI_RAM_CACHE_MAX_WORKERS", 1), 0))
+        sampler = (
+            None
+            if rank == -1
+            else build_module.distributed.DistributedSampler(dataset, shuffle=shuffle)
+            if shuffle
+            else build_module.ContiguousDistributedSampler(dataset)
+        )
+        generator = torch.Generator()
+        generator.manual_seed(6148914691236517205 + build_module.RANK)
+        prefetch_factor = None
+        if nw > 0:
+            prefetch_factor = max(_env_int("BIYESHEJI_DATALOADER_PREFETCH_FACTOR", 4), 1)
+        dataloader = build_module.InfiniteDataLoader(
+            dataset=dataset,
+            batch_size=batch,
+            shuffle=shuffle and sampler is None,
+            num_workers=nw,
+            sampler=sampler,
+            prefetch_factor=prefetch_factor,
+            pin_memory=nd > 0 and pin_memory and _env_bool("BIYESHEJI_DATALOADER_PIN_MEMORY", True),
+            persistent_workers=nw > 0 and _env_bool("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", True),
+            collate_fn=getattr(dataset, "collate_fn", None),
+            worker_init_fn=build_module.seed_worker,
+            generator=generator,
+            drop_last=drop_last and len(dataset) % batch != 0,
+        )
+        return dataloader
+
+    patched_build_dataloader._biyesheji_dataloader_patch = True
+    build_module.build_dataloader = patched_build_dataloader
+    detect_train_module.build_dataloader = patched_build_dataloader
 
 
 def _patch_ultralytics_detection_loss() -> None:
@@ -775,8 +848,13 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", prepared.get("resume"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_SOURCE", prepared.get("config_yaml"))
+    _set_runtime_env_var("BIYESHEJI_DATALOADER_PREFETCH_FACTOR", prepared.get("prefetch_factor"))
+    _set_runtime_env_var("BIYESHEJI_DATALOADER_PIN_MEMORY", prepared.get("pin_memory"))
+    _set_runtime_env_var("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", prepared.get("persistent_workers"))
+    _set_runtime_env_var("BIYESHEJI_RAM_CACHE_MAX_WORKERS", prepared.get("ram_cache_max_workers"))
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_albumentations()
+    _patch_ultralytics_dataloader()
     _patch_ultralytics_detection_loss()
 
 
@@ -1252,6 +1330,10 @@ def _default_train_config() -> dict[str, Any]:
         "freeze": None,
         "amp": True,
         "multi_scale": 0.0,
+        "prefetch_factor": 4,
+        "pin_memory": True,
+        "persistent_workers": True,
+        "ram_cache_max_workers": 1,
         "save_json": True,
         "exist_ok": True,
         "deterministic": True,
@@ -1389,6 +1471,10 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "freeze",
                 "amp",
                 "multi_scale",
+                "prefetch_factor",
+                "pin_memory",
+                "persistent_workers",
+                "ram_cache_max_workers",
                 "lr0",
                 "lrf",
                 "weight_decay",
@@ -1616,6 +1702,16 @@ def main() -> None:
     parser.add_argument("--amp", dest="amp", action="store_true", default=defaults["amp"])
     parser.add_argument("--no-amp", dest="amp", action="store_false")
     parser.add_argument("--multi-scale", dest="multi_scale", type=float, default=defaults["multi_scale"])
+    parser.add_argument("--prefetch-factor", dest="prefetch_factor", type=int, default=defaults["prefetch_factor"])
+    parser.add_argument("--pin-memory", dest="pin_memory", action="store_true", default=defaults["pin_memory"])
+    parser.add_argument("--no-pin-memory", dest="pin_memory", action="store_false")
+    parser.add_argument(
+        "--persistent-workers", dest="persistent_workers", action="store_true", default=defaults["persistent_workers"]
+    )
+    parser.add_argument("--no-persistent-workers", dest="persistent_workers", action="store_false")
+    parser.add_argument(
+        "--ram-cache-max-workers", dest="ram_cache_max_workers", type=int, default=defaults["ram_cache_max_workers"]
+    )
     parser.add_argument("--fraction", type=float, default=defaults["fraction"])
     parser.add_argument("--lr0", type=float, default=defaults["lr0"])
     parser.add_argument("--lrf", type=float, default=defaults["lrf"])
