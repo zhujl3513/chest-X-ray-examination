@@ -4,14 +4,14 @@ model: E:\biyesheji\runs\detect\yolo26s_xray_safe_decoupled_simam_20260411_r3\we
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 epochs: 120
 time: null
-patience: 20
-batch: 12
+patience: 200
+batch: 20
 imgsz: 768
 save: true
 save_period: -1
 cache: ram
 device: '0'
-workers: 8
+workers: 14
 project: E:\biyesheji\runs\detect
 name: yolo26s_xray_safe_decoupled_simam_20260411_r3
 exist_ok: true

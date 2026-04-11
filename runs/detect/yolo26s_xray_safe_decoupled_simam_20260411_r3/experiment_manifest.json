@@ -1,8 +1,8 @@
 {
   "mode": "detection_train",
-  "created_at": "20260411_112211",
+  "created_at": "20260411_113216",
   "config_hash": "ef64ae23a8",
-  "model_source": "resume_last_checkpoint",
+  "model_source": "resume_weights_continue",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3\\weights\\last.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
   "requested_model": "E:\\biyesheji\\models\\yolo26\\yolo26s.pt",
@@ -15,7 +15,9 @@
   "profile": "medical_yolo26s_xray_safe_decoupled_simam",
   "project": "E:\\biyesheji\\runs\\detect",
   "name": "yolo26s_xray_safe_decoupled_simam_20260411_r3",
-  "backup_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3\\backup_before_resume_20260411_112211",
+  "backup_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_xray_safe_decoupled_simam_20260411_r3\\backup_before_resume_20260411_113216",
+  "resume_results_epoch": 41,
+  "effective_train_epochs": 79,
   "dataset": {
     "data_yaml": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
     "path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1",

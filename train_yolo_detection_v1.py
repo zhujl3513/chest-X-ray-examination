@@ -242,6 +242,97 @@ def _backup_existing_run_artifacts(save_dir: Path, *, resume_mode: bool) -> Path
     return backup_dir
 
 
+def _read_results_last_epoch(results_csv_path: Path) -> int:
+    if not results_csv_path.exists():
+        return 0
+    last_epoch = 0
+    with results_csv_path.open("r", encoding="utf-8") as file:
+        for raw_line in file:
+            line = raw_line.strip()
+            if not line or line.startswith("epoch,"):
+                continue
+            epoch_text = line.split(",", 1)[0].strip()
+            try:
+                last_epoch = int(float(epoch_text))
+            except ValueError:
+                continue
+    return max(last_epoch, 0)
+
+
+def _select_resume_results_source(save_dir: Path, backup_dir: Path | None = None) -> tuple[Path | None, int]:
+    candidates: list[Path] = []
+    direct_results = save_dir / "results.csv"
+    if direct_results.exists():
+        candidates.append(direct_results)
+    if backup_dir is not None:
+        backup_results = backup_dir / "results.csv"
+        if backup_results.exists():
+            candidates.append(backup_results)
+    for backup_path in sorted(save_dir.glob("backup_before_resume_*"), reverse=True):
+        candidate = backup_path / "results.csv"
+        if candidate.exists():
+            candidates.append(candidate)
+    best_path: Path | None = None
+    best_epoch = -1
+    seen: set[str] = set()
+    for candidate in candidates:
+        candidate_key = str(candidate.resolve())
+        if candidate_key in seen:
+            continue
+        seen.add(candidate_key)
+        candidate_epoch = _read_results_last_epoch(candidate)
+        if candidate_epoch > best_epoch:
+            best_path = candidate
+            best_epoch = candidate_epoch
+    return best_path, max(best_epoch, 0)
+
+
+def _restore_resume_results_csv(save_dir: Path, backup_dir: Path | None = None) -> tuple[Path | None, int]:
+    source_path, last_epoch = _select_resume_results_source(save_dir, backup_dir=backup_dir)
+    if source_path is None:
+        return None, 0
+    target_path = save_dir / "results.csv"
+    target_epoch = _read_results_last_epoch(target_path)
+    if source_path != target_path and target_epoch < last_epoch:
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source_path, target_path)
+    return source_path, last_epoch
+
+
+def _inspect_resume_checkpoint(checkpoint_path: Path) -> dict[str, Any]:
+    try:
+        checkpoint_payload = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    except Exception as exc:
+        return {
+            "path": str(checkpoint_path),
+            "resumable": False,
+            "epoch": -1,
+            "has_optimizer": False,
+            "error": str(exc),
+        }
+    if not isinstance(checkpoint_payload, dict):
+        return {
+            "path": str(checkpoint_path),
+            "resumable": False,
+            "epoch": -1,
+            "has_optimizer": False,
+            "error": f"unexpected_checkpoint_type:{type(checkpoint_payload).__name__}",
+        }
+    epoch = checkpoint_payload.get("epoch")
+    try:
+        epoch_value = int(epoch) if epoch is not None else -1
+    except Exception:
+        epoch_value = -1
+    has_optimizer = checkpoint_payload.get("optimizer") is not None
+    return {
+        "path": str(checkpoint_path),
+        "resumable": epoch_value >= 0 and has_optimizer,
+        "epoch": epoch_value,
+        "has_optimizer": bool(has_optimizer),
+        "error": None,
+    }
+
+
 def _extract_metric(results: Any) -> float:
     if hasattr(results, "results_dict"):
         metrics = getattr(results, "results_dict", {})
@@ -268,7 +359,8 @@ def _patch_ultralytics_csv_write_retry() -> None:
         t = time.time() - self.train_time_start
         self.csv.parent.mkdir(parents=True, exist_ok=True)
         header = "" if self.csv.exists() else ("%s," * n % ("epoch", "time", *keys)).rstrip(",") + "\n"
-        row = header + ("%.6g," * n % (self.epoch + 1, t, *vals)).rstrip(",") + "\n"
+        epoch_offset = int(str(os.environ.get("BIYESHEJI_CSV_EPOCH_OFFSET", "0")).strip() or "0")
+        row = header + ("%.6g," * n % (self.epoch + 1 + epoch_offset, t, *vals)).rstrip(",") + "\n"
         last_error: PermissionError | None = None
         for _ in range(30):
             try:
@@ -412,13 +504,25 @@ def _patch_ultralytics_args_yaml_resume_flag() -> None:
     def patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
         current(self, *args, **kwargs)
         args_path = Path(str(self.save_dir)) / "args.yaml"
+        results_path = Path(str(self.save_dir)) / "results.csv"
         if not args_path.exists():
+            if not results_path.exists():
+                source_csv = str(os.environ.get("BIYESHEJI_FORCE_RESULTS_SOURCE", "")).strip()
+                if source_csv:
+                    source_path = Path(source_csv)
+                    if source_path.exists():
+                        results_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
             return
         source_yaml = str(os.environ.get("BIYESHEJI_FORCE_ARGS_SOURCE", "")).strip()
         if source_yaml:
             source_path = Path(source_yaml)
             if source_path.exists():
                 args_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+        source_csv = str(os.environ.get("BIYESHEJI_FORCE_RESULTS_SOURCE", "")).strip()
+        if source_csv and not results_path.exists():
+            source_path = Path(source_csv)
+            if source_path.exists():
+                results_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
         if str(os.environ.get("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", "")).strip().lower() not in {"1", "true", "yes", "y", "on"}:
             return
         payload = yaml.safe_load(args_path.read_text(encoding="utf-8")) or {}
@@ -1465,7 +1569,14 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 
     _read_memory_text()
     resume_mode = bool(prepared["resume"])
+    save_dir = Path(str(prepared["project"])) / str(prepared["name"])
+    save_dir.mkdir(parents=True, exist_ok=True)
+    backup_dir = _backup_existing_run_artifacts(save_dir, resume_mode=resume_mode)
+    dataset_meta = _read_dataset_meta(str(prepared["data"]))
+    _configure_runtime_feature_flags(prepared, dataset_meta)
     ultralytics_resume_mode = False
+    resume_epoch_offset = 0
+    effective_epochs = int(prepared["epochs"])
     if resume_mode:
         resume_checkpoint = _resolve_resume_checkpoint(prepared)
         model_path = str(resume_checkpoint)
@@ -1474,14 +1585,38 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             and resume_checkpoint.parent.parent.name == str(prepared["name"])
         )
         ultralytics_resume_mode = checkpoint_is_current_last
-        model_source = "resume_last_checkpoint" if ultralytics_resume_mode else "resume_weights"
+        checkpoint_meta = _inspect_resume_checkpoint(resume_checkpoint)
+        results_source, resume_epoch_offset = _restore_resume_results_csv(save_dir, backup_dir=backup_dir)
+        _set_runtime_env_var("BIYESHEJI_FORCE_RESULTS_SOURCE", str(results_source) if results_source is not None else None)
+        if ultralytics_resume_mode and not checkpoint_meta["resumable"]:
+            ultralytics_resume_mode = False
+            effective_epochs = int(prepared["epochs"]) - int(resume_epoch_offset)
+            if effective_epochs <= 0:
+                raise RuntimeError(
+                    f"当前 run 已累计到 epoch {resume_epoch_offset}，目标总 epoch={prepared['epochs']}，没有剩余可继续训练的轮次。"
+                )
+            model_source = "resume_weights_continue"
+            print(
+                json.dumps(
+                    {
+                        "stage": "resume_strategy_fallback",
+                        "reason": "checkpoint_not_resumable",
+                        "checkpoint": str(resume_checkpoint),
+                        "checkpoint_epoch": checkpoint_meta.get("epoch"),
+                        "has_optimizer": checkpoint_meta.get("has_optimizer"),
+                        "resume_results_epoch": resume_epoch_offset,
+                        "remaining_epochs": effective_epochs,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+        else:
+            model_source = "resume_last_checkpoint" if ultralytics_resume_mode else "resume_weights"
     else:
         model_path, model_source = _resolve_model_path(prepared)
-    save_dir = Path(str(prepared["project"])) / str(prepared["name"])
-    save_dir.mkdir(parents=True, exist_ok=True)
-    backup_dir = _backup_existing_run_artifacts(save_dir, resume_mode=resume_mode)
-
-    dataset_meta = _read_dataset_meta(str(prepared["data"]))
+        _set_runtime_env_var("BIYESHEJI_FORCE_RESULTS_SOURCE", None)
+    _set_runtime_env_var("BIYESHEJI_CSV_EPOCH_OFFSET", resume_epoch_offset if not ultralytics_resume_mode else 0)
     manifest = {
         "mode": "detection_train",
         "created_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
@@ -1500,6 +1635,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "project": prepared["project"],
         "name": prepared["name"],
         "backup_dir": str(backup_dir) if backup_dir is not None else None,
+        "resume_results_epoch": resume_epoch_offset if resume_mode else 0,
+        "effective_train_epochs": effective_epochs,
         "dataset": dataset_meta,
         "hyperparameters": {
             key: prepared[key]
@@ -1585,7 +1722,6 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     print(json.dumps({"stage": "launch_train", "name": prepared["name"], "model_source": model_source, "model": model_path}, ensure_ascii=False), flush=True)
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
-    _configure_runtime_feature_flags(prepared, dataset_meta)
     _configure_torch_runtime(prepared)
     if prepared.get("model_cfg") and not resume_mode:
         model = YOLO(str(prepared["model_cfg"]))
@@ -1597,7 +1733,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         model = YOLO(model_path)
     train_kwargs = {
         "data": str(prepared["data"]),
-        "epochs": int(prepared["epochs"]),
+        "epochs": int(effective_epochs),
         "imgsz": int(prepared["imgsz"]),
         "batch": int(prepared["batch"]),
         "device": str(prepared["device"]),
