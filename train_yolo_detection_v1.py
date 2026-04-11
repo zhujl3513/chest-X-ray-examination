@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import importlib
 import json
@@ -507,6 +508,26 @@ def _patch_ultralytics_dataloader() -> None:
             return default
         return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
 
+    loader_cls = build_module.InfiniteDataLoader
+    reset_current = getattr(loader_cls, "reset", None)
+    if reset_current is not None and not getattr(reset_current, "_biyesheji_reset_patch", False):
+        original_reset = reset_current
+
+        def patched_reset(self: Any) -> None:
+            iterator = getattr(self, "iterator", None)
+            shutdown = getattr(iterator, "_shutdown_workers", None)
+            if callable(shutdown):
+                try:
+                    shutdown()
+                except Exception:
+                    pass
+            self.iterator = None
+            gc.collect()
+            original_reset(self)
+
+        patched_reset._biyesheji_reset_patch = True
+        loader_cls.reset = patched_reset
+
     def patched_build_dataloader(
         dataset: Any,
         batch: int,
@@ -555,6 +576,27 @@ def _patch_ultralytics_dataloader() -> None:
     patched_build_dataloader._biyesheji_dataloader_patch = True
     build_module.build_dataloader = patched_build_dataloader
     detect_train_module.build_dataloader = patched_build_dataloader
+
+
+def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
+    if hasattr(torch, "set_float32_matmul_precision"):
+        try:
+            torch.set_float32_matmul_precision("high")
+        except Exception:
+            pass
+    if torch.cuda.is_available():
+        try:
+            torch.backends.cudnn.benchmark = not bool(prepared.get("deterministic"))
+        except Exception:
+            pass
+        try:
+            torch.backends.cuda.matmul.allow_tf32 = True
+        except Exception:
+            pass
+        try:
+            torch.backends.cudnn.allow_tf32 = True
+        except Exception:
+            pass
 
 
 def _patch_ultralytics_detection_loss() -> None:
@@ -925,9 +967,11 @@ def _append_memory_entry(
         f"- save_dir: {save_dir}",
         f"- iteration_label: {prepared['iteration_label']}",
         f"- profile: {prepared['profile']}",
+        f"- python_executable: {sys.executable}",
         f"- resolved_model_source: {model_source}",
         f"- data: {prepared['data']}",
         f"- epochs/imgsz/batch: {prepared['epochs']} / {prepared['imgsz']} / {prepared['batch']}",
+        f"- workers/prefetch/pin/persistent/ram_workers: {prepared['workers']} / {prepared.get('prefetch_factor')} / {prepared.get('pin_memory')} / {prepared.get('persistent_workers')} / {prepared.get('ram_cache_max_workers')}",
         f"- lr0/lrf/weight_decay: {prepared['lr0']} / {prepared['lrf']} / {prepared['weight_decay']}",
         f"- box/cls/dfl: {prepared['box']} / {prepared['cls']} / {prepared['dfl']}",
     ]
@@ -977,6 +1021,7 @@ def _git_commit_training_record(
         tracked_paths = [
             PROJECT_ROOT / ".gitignore",
             PROJECT_ROOT / "train_yolo_detection_v1.py",
+            EXTERNAL_PROFILE_DIR / "yolo11s_medical_profiles.yaml",
             MEMORY_PATH,
             save_dir / "args.yaml",
             save_dir / "results.csv",
@@ -1443,6 +1488,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "config_hash": _hash_config(prepared),
         "model_source": model_source,
         "resolved_model": model_path,
+        "python_executable": sys.executable,
         "requested_model": prepared["model"],
         "fallback_model": prepared["fallback_model"],
         "resume": resume_mode,
@@ -1540,6 +1586,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
     _configure_runtime_feature_flags(prepared, dataset_meta)
+    _configure_torch_runtime(prepared)
     if prepared.get("model_cfg") and not resume_mode:
         model = YOLO(str(prepared["model_cfg"]))
         bootstrap_weights = str(prepared.get("pretrained_weights") or model_path)
