@@ -710,6 +710,27 @@ def _patch_ultralytics_dataloader() -> None:
     detect_train_module.build_dataloader = patched_build_dataloader
 
 
+def _patch_ultralytics_ram_cache_check() -> None:
+    base_module = importlib.import_module("ultralytics.data.base")
+    dataset_cls = base_module.BaseDataset
+    current = getattr(dataset_cls, "check_cache_ram", None)
+    if current is None or getattr(current, "_biyesheji_ram_cache_margin_patch", False):
+        return
+
+    def _env_float(name: str, default: float) -> float:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return float(raw)
+
+    def patched_check_cache_ram(self: Any, safety_margin: float = 0.5) -> bool:
+        margin = max(_env_float("BIYESHEJI_RAM_CACHE_SAFETY_MARGIN", safety_margin), 0.0)
+        return current(self, safety_margin=margin)
+
+    patched_check_cache_ram._biyesheji_ram_cache_margin_patch = True
+    dataset_cls.check_cache_ram = patched_check_cache_ram
+
+
 def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
     if hasattr(torch, "set_float32_matmul_precision"):
         try:
@@ -1029,6 +1050,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_albumentations()
     _patch_ultralytics_dataloader()
+    _patch_ultralytics_ram_cache_check()
     _patch_ultralytics_detection_loss()
 
 
