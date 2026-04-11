@@ -107,7 +107,7 @@ erasing: 0.0
 cfg: null
 tracker: botsort.yaml
 save_dir: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2
-prefetch_factor: 10
-persistent_workers: true
 ram_cache_max_workers: 6
+persistent_workers: true
+prefetch_factor: 10
 pin_memory: true
