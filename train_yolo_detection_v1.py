@@ -683,7 +683,10 @@ def _patch_ultralytics_dataloader() -> None:
         nw = min(cpu_count // max(nd, 1), requested_workers)
         dataset_cache = str(getattr(dataset, "cache", "") or "").strip().lower()
         if os.name == "nt" and dataset_cache == "ram" and nw > 0:
-            nw = min(nw, max(_env_int("BIYESHEJI_RAM_CACHE_MAX_WORKERS", 1), 0))
+            if _env_bool("BIYESHEJI_RAM_CACHE_ALLOW_MULTIPROCESS", False):
+                nw = min(nw, max(_env_int("BIYESHEJI_RAM_CACHE_MAX_WORKERS", 1), 0))
+            else:
+                nw = 0
         sampler = (
             None
             if rank == -1
