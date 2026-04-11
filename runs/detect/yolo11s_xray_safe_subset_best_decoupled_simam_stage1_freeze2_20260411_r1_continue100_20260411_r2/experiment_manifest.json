@@ -1,21 +1,21 @@
 {
   "mode": "detection_train",
-  "created_at": "20260411_162552",
-  "config_hash": "3927b3e713",
+  "created_at": "20260411_175055",
+  "config_hash": "ae0c26b21d",
   "model_source": "resume_weights_continue",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\weights\\last.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
   "requested_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\weights\\last.pt",
-  "fallback_model": "E:\\biyesheji\\models\\yolo26\\yolo26l.pt",
+  "fallback_model": "yolo11s.pt",
   "resume": true,
   "resume_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\weights\\last.pt",
-  "iteration_label": "yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_continue100",
+  "iteration_label": "yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2",
   "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2",
   "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_20260406_r2\\backup_before_resume_20260411_132914\\weights\\best.pt",
-  "profile": "legacy_default",
+  "profile": "medical_yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2",
   "project": "E:\\biyesheji\\runs\\detect",
   "name": "yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2",
-  "backup_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\backup_before_resume_20260411_162552",
+  "backup_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_best_decoupled_simam_stage1_freeze2_20260411_r1_continue100_20260411_r2\\backup_before_resume_20260411_175055",
   "resume_results_epoch": 10,
   "effective_train_epochs": 90,
   "dataset": {
@@ -118,6 +118,11 @@
     "ascii_progress_bar": true,
     "csv_retry_patch": true,
     "automatic_weight_fallback": true,
-    "full_manifest_logging": true
+    "full_manifest_logging": true,
+    "medical_attention_strategy": "simam_backbone_plus_decoupled_medical_detect_head",
+    "loss_strategy": "focal_cls_plus_dfl_ciou_medical_direction",
+    "parameter_efficient_tuning": "freeze_2_layers_control_line",
+    "roi_strategy": "lung_roi_autocrop_enabled",
+    "deformation_strategy": "dcn_path_enabled_with_windows_fallback"
   }
 }
