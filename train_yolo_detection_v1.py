@@ -408,8 +408,35 @@ def _patch_ultralytics_resume_optimizer_mismatch() -> None:
             self.scaler.load_state_dict(ckpt["scaler"])
         if self.ema and ckpt.get("ema"):
             self.ema = trainer_module.ModelEMA(self.model)
-            self.ema.ema.load_state_dict(ckpt["ema"].float().state_dict())
-            self.ema.updates = ckpt["updates"]
+            ema_state = ckpt["ema"].float().state_dict()
+            try:
+                incompatible = self.ema.ema.load_state_dict(ema_state, strict=False)
+                if incompatible.missing_keys or incompatible.unexpected_keys:
+                    print(
+                        json.dumps(
+                            {
+                                "stage": "resume_ema_state_partial",
+                                "missing_keys": list(incompatible.missing_keys),
+                                "unexpected_keys": list(incompatible.unexpected_keys),
+                                "checkpoint": str(getattr(self.args, "model", "")),
+                            },
+                            ensure_ascii=False,
+                        ),
+                        flush=True,
+                    )
+            except RuntimeError as exc:
+                print(
+                    json.dumps(
+                        {
+                            "stage": "resume_ema_state_skipped",
+                            "reason": str(exc),
+                            "checkpoint": str(getattr(self.args, "model", "")),
+                        },
+                        ensure_ascii=False,
+                    ),
+                    flush=True,
+                )
+            self.ema.updates = ckpt.get("updates", getattr(self.ema, "updates", 0))
         self.best_fitness = ckpt.get("best_fitness", 0.0)
 
     load_checkpoint_state._biyesheji_resume_optimizer_patch = True
@@ -430,6 +457,7 @@ def _read_forced_args_source_payload() -> dict[str, Any]:
 def _get_resume_override_keys() -> set[str]:
     return {
         "data",
+        "epochs",
         "imgsz",
         "batch",
         "device",
