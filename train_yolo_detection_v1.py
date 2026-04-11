@@ -503,6 +503,63 @@ def _get_resume_override_keys() -> set[str]:
     }
 
 
+def _get_ultralytics_passthrough_only_keys() -> set[str]:
+    return {
+        "profile",
+        "config_yaml",
+        "iteration_label",
+        "parent_run_name",
+        "parent_checkpoint",
+        "resume_checkpoint",
+        "final_eval",
+        "final_eval_splits",
+        "eval_conf",
+        "eval_iou",
+        "advanced_flags",
+        "prefetch_factor",
+        "pin_memory",
+        "persistent_workers",
+        "ram_cache_max_workers",
+        "to_gray_prob",
+        "clahe_prob",
+        "brightness_contrast_prob",
+        "gamma_prob",
+        "gauss_noise_prob",
+        "image_compression_prob",
+        "focal_gamma",
+        "focal_alpha",
+        "roi_crop",
+        "roi_crop_prob",
+        "roi_crop_margin",
+        "roi_min_area_ratio",
+        "ciou_top_weight",
+        "ciou_bottom_weight",
+        "ciou_left_weight",
+        "ciou_right_weight",
+        "enable_dcnv2",
+        "model_cfg",
+        "pretrained_weights",
+        "fallback_model",
+    }
+
+
+def _patch_ultralytics_cfg_custom_keys() -> None:
+    cfg_module = importlib.import_module("ultralytics.cfg")
+    current = getattr(cfg_module, "check_dict_alignment", None)
+    if current is None or getattr(current, "_biyesheji_custom_cfg_keys_patch", False):
+        return
+
+    ignored_keys = _get_ultralytics_passthrough_only_keys()
+
+    def patched_check_dict_alignment(base: Any, custom: Any) -> Any:
+        if isinstance(custom, dict):
+            custom = {key: value for key, value in custom.items() if key not in ignored_keys}
+        return current(base, custom)
+
+    patched_check_dict_alignment._biyesheji_custom_cfg_keys_patch = True
+    cfg_module.check_dict_alignment = patched_check_dict_alignment
+
+
 def _patch_ultralytics_resume_runtime_overrides() -> None:
     trainer_module = importlib.import_module("ultralytics.engine.trainer")
     base_trainer = trainer_module.BaseTrainer
@@ -1605,6 +1662,7 @@ def _default_train_config() -> dict[str, Any]:
 
 def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, Any]:
     _configure_console_output()
+    _patch_ultralytics_cfg_custom_keys()
     _patch_ultralytics_csv_write_retry()
     _patch_ultralytics_resume_optimizer_mismatch()
     _patch_ultralytics_resume_runtime_overrides()
