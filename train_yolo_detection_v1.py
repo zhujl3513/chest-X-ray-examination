@@ -2033,6 +2033,17 @@ def main() -> None:
     parser.add_argument("--final-eval", dest="final_eval", action="store_true", default=defaults["final_eval"])
     parser.add_argument("--no-final-eval", dest="final_eval", action="store_false")
     args = parser.parse_args()
+    option_to_dest = {
+        option_string: action.dest
+        for action in parser._actions
+        for option_string in getattr(action, "option_strings", [])
+        if option_string.startswith("--")
+    }
+    explicitly_provided_keys = {
+        option_to_dest[token.split("=", 1)[0]]
+        for token in sys.argv[1:]
+        if token.startswith("--") and token.split("=", 1)[0] in option_to_dest
+    }
     raw_args = vars(args)
     resume_value = raw_args.get("resume")
     if isinstance(resume_value, str):
@@ -2048,9 +2059,9 @@ def main() -> None:
     for key, value in raw_args.items():
         if key in {"profile", "config_yaml"}:
             continue
-        if value != defaults[key]:
+        if key in explicitly_provided_keys or value != defaults[key]:
             cli_overrides[key] = value
-    if raw_args["profile"] != defaults["profile"]:
+    if "profile" in explicitly_provided_keys or raw_args["profile"] != defaults["profile"]:
         cli_overrides["profile"] = raw_args["profile"]
     run_training_experiment(cli_overrides)
 
