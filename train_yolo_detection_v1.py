@@ -196,6 +196,40 @@ def _configure_console_output() -> None:
     TQDM._ascii_console_patch = True
 
 
+def _patch_matplotlib_font_manager() -> None:
+    try:
+        import matplotlib.font_manager as font_manager
+    except Exception:
+        return
+    manager = getattr(font_manager, "fontManager", None)
+    addfont = getattr(manager, "addfont", None)
+    if manager is None or addfont is None or getattr(addfont, "_biyesheji_safe_addfont_patch", False):
+        return
+
+    def patched_addfont(path: str | os.PathLike[str]) -> Any:
+        try:
+            return addfont(path)
+        except RuntimeError as exc:
+            message = str(exc)
+            if "Can not load face" not in message and "unknown file format" not in message:
+                raise
+            print(
+                json.dumps(
+                    {
+                        "stage": "matplotlib_font_skipped",
+                        "font_path": str(path),
+                        "error": message,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+            return None
+
+    patched_addfont._biyesheji_safe_addfont_patch = True
+    manager.addfont = patched_addfont
+
+
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as file:
@@ -231,6 +265,16 @@ def _backup_existing_run_artifacts(save_dir: Path, *, resume_mode: bool) -> Path
         save_dir / "weights" / "best.pt",
         save_dir / "weights" / "last.pt",
     ]
+    seen_candidate_keys = {str(path.resolve()) for path in candidates if path.exists()}
+    for pattern in ("weights/*.pt", "train_batch*.jpg", "val_batch*.jpg", "*.png", "*.json"):
+        for candidate in save_dir.glob(pattern):
+            if not candidate.is_file():
+                continue
+            candidate_key = str(candidate.resolve())
+            if candidate_key in seen_candidate_keys:
+                continue
+            candidates.append(candidate)
+            seen_candidate_keys.add(candidate_key)
     existing = [path for path in candidates if path.exists()]
     if not existing:
         return None
@@ -387,6 +431,22 @@ def _patch_ultralytics_resume_optimizer_mismatch() -> None:
     def load_checkpoint_state(self: Any, ckpt: dict[str, Any]) -> None:
         optimizer_state = ckpt.get("optimizer")
         if optimizer_state is not None:
+            # Fix KeyError: 'momentum' etc for SGD/AdamW optimizer state mismatch
+            for group in optimizer_state.get("param_groups", []):
+                if "momentum" not in group:
+                    group["momentum"] = getattr(self.args, "momentum", 0.937)
+                if "dampening" not in group:
+                    group["dampening"] = 0.0
+                if "weight_decay" not in group:
+                    group["weight_decay"] = getattr(self.args, "weight_decay", 0.0005)
+                if "nesterov" not in group:
+                    group["nesterov"] = True
+                if "maximize" not in group:
+                    group["maximize"] = False
+                if "foreach" not in group:
+                    group["foreach"] = None
+                if "differentiable" not in group:
+                    group["differentiable"] = False
             try:
                 self.optimizer.load_state_dict(optimizer_state)
             except ValueError as exc:
@@ -468,6 +528,9 @@ def _get_resume_override_keys() -> set[str]:
         "imgsz",
         "batch",
         "device",
+        "project",
+        "name",
+        "exist_ok",
         "close_mosaic",
         "augmentations",
         "save_period",
@@ -488,6 +551,8 @@ def _get_resume_override_keys() -> set[str]:
         "persistent_workers",
         "ram_cache_max_workers",
         "optimizer",
+        "momentum",
+        "warmup_momentum",
         "cos_lr",
         "mosaic",
         "mixup",
@@ -1207,15 +1272,21 @@ def _append_memory_entry(
 
 
 def _run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(
-        ["git", *args],
-        cwd=cwd,
-        check=False,
-        text=True,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        git_executable = r"Z:\Program Files\Git\bin\git.exe"
+        if not Path(git_executable).exists():
+            git_executable = "git"
+        result = subprocess.run(
+            [git_executable, *args],
+            cwd=cwd,
+            check=False,
+            text=True,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError("git executable not found in current environment") from exc
     if check and result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"git {' '.join(args)} failed")
     return result
@@ -1441,7 +1512,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "imgsz": 1024,
             "batch": 7,
             "epochs": 24,
-            "patience": 10,
+            "patience": 20,
             "plots": False,
             "save_json": False,
             "lr0": 1.5e-04,
@@ -1465,7 +1536,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "imgsz": 1024,
             "batch": 6,
             "epochs": 24,
-            "patience": 12,
+            "patience": 20,
             "plots": False,
             "save_json": False,
             "lr0": 6.0e-05,
@@ -1489,7 +1560,7 @@ def _profile_overrides() -> dict[str, dict[str, Any]]:
             "imgsz": 768,
             "batch": 10,
             "epochs": 48,
-            "patience": 16,
+            "patience": 20,
             "plots": False,
             "save_json": False,
             "lr0": 1.2e-04,
@@ -1582,9 +1653,10 @@ def _default_train_config() -> dict[str, Any]:
         "imgsz": 1024,
         "batch": 7,
         "seed": 42,
-        "patience": 18,
+        "patience": 20,
         "cache": "ram",
         "plots": True,
+        "save_period": 1,
         "epochs": 36,
         "fraction": 1.0,
         "optimizer": "AdamW",
@@ -1602,6 +1674,7 @@ def _default_train_config() -> dict[str, Any]:
         "deterministic": True,
         "lr0": 7.5e-05,
         "lrf": 0.12,
+        "momentum": 0.937,
         "weight_decay": 0.0015,
         "warmup_epochs": 0.5,
         "warmup_momentum": 0.8,
@@ -1662,6 +1735,7 @@ def _default_train_config() -> dict[str, Any]:
 
 def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, Any]:
     _configure_console_output()
+    _patch_matplotlib_font_manager()
     _patch_ultralytics_cfg_custom_keys()
     _patch_ultralytics_csv_write_retry()
     _patch_ultralytics_resume_optimizer_mismatch()
@@ -1773,8 +1847,10 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "pin_memory",
                 "persistent_workers",
                 "ram_cache_max_workers",
+                "save_period",
                 "lr0",
                 "lrf",
+                "momentum",
                 "weight_decay",
                 "warmup_epochs",
                 "warmup_momentum",
@@ -1868,6 +1944,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "plots": bool(prepared["plots"]),
         "save": bool(prepared["save"]),
         "save_json": bool(prepared["save_json"]),
+        "save_period": int(prepared["save_period"]),
         "val": bool(prepared["val"]),
         "multi_scale": float(prepared["multi_scale"]),
         "fraction": float(prepared["fraction"]),
@@ -1877,6 +1954,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "rect": bool(prepared["rect"]),
         "lr0": float(prepared["lr0"]),
         "lrf": float(prepared["lrf"]),
+        "momentum": float(prepared["momentum"]),
         "weight_decay": float(prepared["weight_decay"]),
         "warmup_epochs": float(prepared["warmup_epochs"]),
         "warmup_momentum": float(prepared["warmup_momentum"]),
@@ -1977,6 +2055,7 @@ def main() -> None:
     parser.add_argument("--profile", default=defaults["profile"])
     parser.add_argument("--resume", nargs="?", const=True, default=defaults["resume"])
     parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=defaults["resume_checkpoint"])
+    parser.add_argument("--enable-dcnv2", dest="enable_dcnv2", action="store_true", default=defaults["enable_dcnv2"])
     parser.add_argument("--data", default=defaults["data"])
     parser.add_argument("--model", default=defaults["model"])
     parser.add_argument("--fallback-model", dest="fallback_model", default=defaults["fallback_model"])
@@ -1992,6 +2071,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=defaults["seed"])
     parser.add_argument("--patience", type=int, default=defaults["patience"])
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
+    parser.add_argument("--save-period", dest="save_period", type=int, default=defaults["save_period"])
     parser.add_argument("--freeze", type=int, default=defaults["freeze"])
     parser.add_argument("--close-mosaic", dest="close_mosaic", type=int, default=defaults["close_mosaic"])
     parser.add_argument("--cache", default=defaults["cache"])
