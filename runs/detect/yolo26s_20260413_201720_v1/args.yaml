@@ -5,13 +5,13 @@ data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg
 epochs: 120
 time: null
 patience: 10
-batch: 9
+batch: 8
 imgsz: 768
 save: true
 save_period: 1
 cache: disk
 device: '0'
-workers: 8
+workers: 6
 project: E:\biyesheji\runs\detect
 name: yolo26s_20260413_201720_v1
 exist_ok: true
