@@ -1,15 +1,21 @@
 task: detect
 mode: train
-model: yolo26s.pt                                      # 从原始 YOLO26s 预训练权重开始
+model: yolo26s.pt
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 epochs: 120
-batch: 6
+time: null
+patience: 10
+batch: 8
 imgsz: 768
 save: true
-save_period: -1
-cache: disk
+save_period: 1
+cache: ram
 device: '0'
-workers: 0
+workers: 10
+prefetch_factor: 10
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
 project: E:\biyesheji\runs\detect
 name: yolo26s_20260413_173720_v1
 exist_ok: true
@@ -17,12 +23,12 @@ pretrained: true
 optimizer: AdamW
 verbose: true
 seed: 42
-deterministic: true
+deterministic: false
 single_cls: false
 rect: false
 cos_lr: true
 close_mosaic: 8
-resume: false                                          # 从头开始训练
+resume: false
 amp: true
 fraction: 1.0
 profile: false
@@ -34,7 +40,7 @@ mask_ratio: 4
 dropout: 0.0
 val: true
 split: val
-save_json: false
+save_json: true
 conf: null
 iou: 0.7
 max_det: 300
@@ -69,8 +75,6 @@ simplify: true
 opset: null
 workspace: null
 nms: false
-
-# ==================== 核心优化参数 ====================
 lr0: 0.00028
 lrf: 0.01
 momentum: 0.937
@@ -79,84 +83,31 @@ warmup_epochs: 6.0
 warmup_momentum: 0.8
 warmup_bias_lr: 0.0
 box: 7.5
-cls: 0.88                     # 提高分类头权重
+cls: 0.88
 dfl: 1.5
-
-# 数据增强
-mosaic: 0.18
-mixup: 0.12
-scale: 0.6
-translate: 0.1
+pose: 12.0
+kobj: 1.0
+rle: 1.0
+angle: 1.0
+nbs: 64
 hsv_h: 0.0
 hsv_s: 0.0
 hsv_v: 0.0
 degrees: 0.0
+translate: 0.1
+scale: 0.6
 shear: 0.0
 perspective: 0.0
 flipud: 0.0
 fliplr: 0.0
-
-# 自定义头与医疗优化（同上）
-# - Adaptive Decoupled Head
-# - SimAM 注意力
-# - Focal Loss (gamma=2.0, alpha=0.25)
-# - LoRA (rank=16, alpha=32)
-# - Medical Direction-weighted CIoU
-
-
-
-
-
-# ==================== YOLO26s 自定义解耦头 + SimAM + LoRA ====================
-
-backbone:
-  - [-1, 1, Conv, [64, 3, 2]]
-  - [-1, 1, Conv, [128, 3, 2]]
-  - [-1, 3, C3k2, [128, True]]
-  - [-1, 1, Conv, [256, 3, 2]]
-  - [-1, 6, C3k2, [256, True]]
-  - [-1, 1, Conv, [512, 3, 2]]
-  - [-1, 6, C3k2, [512, True]]
-  - [-1, 1, Conv, [1024, 3, 2]]
-  - [-1, 3, C3k2, [1024, True]]
-  - [-1, 1, SimAM, []]               # SimAM 注意力
-
-neck:
-  - [-1, 1, Conv, [512, 1, 1]]
-  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
-  - [[-1, 6], 1, Concat, [1]]
-  - [-1, 3, C3k2, [512, True]]
-  - [-1, 1, SimAM, []]
-
-head:
-  - [-1, 1, nn.Conv2d, [256, 1, 1]]   # 分类头
-  - [-1, 1, nn.Conv2d, [256, 3, 1]]
-  - [-1, 1, SimAM, []]
-  - [-1, 1, nn.Conv2d, [nc, 1, 1]]    # 分类输出
-
-  - [-1, 1, nn.Conv2d, [256, 1, 1]]   # 回归头
-  - [-1, 1, nn.Conv2d, [256, 3, 1]]
-  - [-1, 1, DFL, []]
-  - [-1, 1, nn.Conv2d, [4, 1, 1]]     # 回归输出
-
-lora:
-  enabled: true
-  rank: 16
-  alpha: 32
-  dropout: 0.05
-  target_modules: ["q_proj", "v_proj", "k_proj", "o_proj"]
-
-focal_loss:
-  gamma: 2.0
-  alpha: 0.25
-
-
-
-
-
-
-
-
-nbs: 64
+bgr: 0.0
+mosaic: 0.18
+mixup: 0.12
+cutmix: 0.0
+copy_paste: 0.02
+copy_paste_mode: flip
+auto_augment: randaugment
+erasing: 0.0
+cfg: null
 tracker: botsort.yaml
 save_dir: E:\biyesheji\runs\detect\yolo26s_20260413_173720_v1
