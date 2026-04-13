@@ -1616,6 +1616,26 @@ def _coerce_cache_value(value: Any) -> bool | str:
     return str(value)
 
 
+def _coerce_multi_scale_value(value: Any) -> bool:
+    """Ultralytics expects bool for multi_scale in current versions."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return float(value) > 0.0
+    if value is None:
+        return False
+    text = str(value).strip().lower()
+    if text in {"", "0", "0.0", "false", "none", "null", "off", "no"}:
+        return False
+    if text in {"1", "1.0", "true", "on", "yes"}:
+        return True
+    # For legacy inputs like "0.6", treat positive numeric strings as enabled.
+    try:
+        return float(text) > 0.0
+    except Exception:
+        return bool(text)
+
+
 def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) -> dict[str, Any]:
     if not prepared["final_eval"]:
         return {}
@@ -1961,7 +1981,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "save_conf": bool(prepared.get("save_conf", False)),
         "save_crop": bool(prepared.get("save_crop", False)),
         "val": bool(prepared["val"]),
-        "multi_scale": float(prepared["multi_scale"]),
+        "multi_scale": _coerce_multi_scale_value(prepared["multi_scale"]),
         "fraction": float(prepared["fraction"]),
         "erasing": float(prepared["erasing"]),
         "auto_augment": prepared["auto_augment"],
