@@ -2,16 +2,16 @@ task: detect
 mode: train
 model: E:\biyesheji\models\yolov11\yolo11s.pt
 data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
-epochs: 120
+epochs: 160
 time: null
-patience: 10
+patience: 30
 batch: 16
 imgsz: 768
 save: true
 save_period: 1
 cache: disk
 device: '0'
-workers: 8
+workers: 10
 project: E:\biyesheji\runs\detect
 name: yolo11s_20260413_201720_v1
 exist_ok: true
@@ -24,7 +24,7 @@ single_cls: false
 rect: false
 cos_lr: true
 close_mosaic: 8
-resume: false
+resume: true
 amp: true
 fraction: 1.0
 profile: false
@@ -87,8 +87,8 @@ hsv_h: 0.0
 hsv_s: 0.0
 hsv_v: 0.0
 degrees: 0.0
-translate: 0.1
-scale: 0.55
+translate: 0.0
+scale: 0.0
 shear: 0.0
 perspective: 0.0
 flipud: 0.0
@@ -104,3 +104,4 @@ erasing: 0.0
 cfg: null
 tracker: botsort.yaml
 save_dir: E:\biyesheji\runs\detect\yolo11s_20260413_201720_v1
+resume_checkpoint: E:\biyesheji\runs\detect\yolo11s_20260413_201720_v1\weights\last.pt
