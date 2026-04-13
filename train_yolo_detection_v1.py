@@ -1664,6 +1664,10 @@ def _default_train_config() -> dict[str, Any]:
         "cache": "ram",
         "plots": True,
         "save_period": 1,
+        "save_frames": False,
+        "save_txt": False,
+        "save_conf": False,
+        "save_crop": False,
         "epochs": 36,
         "fraction": 1.0,
         "optimizer": "AdamW",
@@ -1952,6 +1956,10 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "save": bool(prepared["save"]),
         "save_json": bool(prepared["save_json"]),
         "save_period": int(prepared["save_period"]),
+        "save_frames": bool(prepared.get("save_frames", False)),
+        "save_txt": bool(prepared.get("save_txt", False)),
+        "save_conf": bool(prepared.get("save_conf", False)),
+        "save_crop": bool(prepared.get("save_crop", False)),
         "val": bool(prepared["val"]),
         "multi_scale": float(prepared["multi_scale"]),
         "fraction": float(prepared["fraction"]),
@@ -2079,6 +2087,14 @@ def main() -> None:
     parser.add_argument("--patience", type=int, default=defaults["patience"])
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
     parser.add_argument("--save-period", dest="save_period", type=int, default=defaults["save_period"])
+    parser.add_argument("--save-frames", dest="save_frames", action="store_true", default=defaults["save_frames"])
+    parser.add_argument("--no-save-frames", dest="save_frames", action="store_false")
+    parser.add_argument("--save-txt", dest="save_txt", action="store_true", default=defaults["save_txt"])
+    parser.add_argument("--no-save-txt", dest="save_txt", action="store_false")
+    parser.add_argument("--save-conf", dest="save_conf", action="store_true", default=defaults["save_conf"])
+    parser.add_argument("--no-save-conf", dest="save_conf", action="store_false")
+    parser.add_argument("--save-crop", dest="save_crop", action="store_true", default=defaults["save_crop"])
+    parser.add_argument("--no-save-crop", dest="save_crop", action="store_false")
     parser.add_argument("--freeze", type=int, default=defaults["freeze"])
     parser.add_argument("--close-mosaic", dest="close_mosaic", type=int, default=defaults["close_mosaic"])
     parser.add_argument("--cache", default=defaults["cache"])
