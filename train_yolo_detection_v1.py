@@ -1320,10 +1320,17 @@ def _git_commit_training_record(
         ]
         if prepared.get("model_cfg"):
             tracked_paths.append(Path(str(prepared["model_cfg"])))
-        existing_paths = [path for path in tracked_paths if path.exists()]
+        existing_paths = [path.resolve() for path in tracked_paths if path.exists()]
         if not existing_paths:
             return
-        rel_paths = [str(path.relative_to(PROJECT_ROOT)) for path in existing_paths]
+        rel_paths = []
+        for path in existing_paths:
+            try:
+                rel_paths.append(str(path.relative_to(PROJECT_ROOT.resolve())))
+            except ValueError:
+                pass
+        if not rel_paths:
+            return
         _run_git(["add", "-f", "--", *rel_paths], cwd=PROJECT_ROOT)
         status = _run_git(["status", "--short", "--", *rel_paths], cwd=PROJECT_ROOT, check=False)
         if not status.stdout.strip():
