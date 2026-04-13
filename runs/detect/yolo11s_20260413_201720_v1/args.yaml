@@ -29,7 +29,7 @@ amp: true
 fraction: 1.0
 profile: false
 freeze: 0
-multi_scale: true #0.6
+multi_scale: true
 compile: false
 overlap_mask: true
 mask_ratio: 4
@@ -43,7 +43,6 @@ max_det: 300
 half: false
 dnn: false
 plots: true
-end2end: null
 source: null
 vid_stride: 1
 stream_buffer: false
@@ -83,8 +82,6 @@ cls: 0.25
 dfl: 1.5
 pose: 12.0
 kobj: 1.0
-rle: 1.0
-angle: 1.0
 nbs: 64
 hsv_h: 0.0
 hsv_s: 0.0
