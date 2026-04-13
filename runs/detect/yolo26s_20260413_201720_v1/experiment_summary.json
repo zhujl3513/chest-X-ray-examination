@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260413_205040",
+  "config_hash": "49e4eb1960",
+  "run_name": "yolo26s_20260413_201720_v1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_20260413_201720_v1",
+  "iteration_label": "baseline",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "model_source": "resume_weights",
+  "resolved_model": "yolo26s.pt",
+  "data": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "[WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'E:\\\\biyesheji\\\\datasets\\\\yolo_detection_dataset_v1\\\\labels\\\\train.cache'"
+}

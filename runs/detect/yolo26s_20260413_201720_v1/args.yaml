@@ -13,7 +13,7 @@ cache: disk
 device: '0'
 workers: 8
 project: E:\biyesheji\runs\detect
-name: yolo26s_20260413_173720_v1
+name: yolo26s_20260413_201720_v1
 exist_ok: true
 pretrained: true
 optimizer: AdamW
@@ -106,4 +106,4 @@ auto_augment: null
 erasing: 0.0
 cfg: null
 tracker: botsort.yaml
-save_dir: E:\biyesheji\runs\detect\yolo26s_20260413_173720_v1
+save_dir: E:\biyesheji\runs\detect\yolo26s_20260413_201720_v1
