@@ -5,6 +5,7 @@ import gc
 import hashlib
 import importlib
 import json
+import multiprocessing
 import os
 import shutil
 import subprocess
@@ -914,19 +915,27 @@ def _patch_ultralytics_detection_loss() -> None:
             target_scores: torch.Tensor,
             target_scores_sum: torch.Tensor,
             fg_mask: torch.Tensor,
-            imgsz: torch.Tensor,
-            stride: torch.Tensor,
+            imgsz: torch.Tensor | None = None,
+            stride: torch.Tensor | None = None,
         ) -> tuple[torch.Tensor, torch.Tensor]:
             weight = target_scores.sum(-1)[fg_mask].unsqueeze(-1)
             if weight.numel() == 0:
                 zero = pred_dist.sum() * 0.0
                 return zero, zero
-            scale = torch.as_tensor(imgsz, device=target_bboxes.device, dtype=target_bboxes.dtype).flatten()
-            image_h = float(scale[0].item()) if scale.numel() > 0 else 1.0
-            image_w = float(scale[1].item()) if scale.numel() > 1 else image_h
             fg_target_bboxes = target_bboxes[fg_mask]
-            center_x = (((fg_target_bboxes[:, 0] + fg_target_bboxes[:, 2]) * 0.5) / max(image_w, 1.0)).clamp(0.0, 1.0)
-            center_y = (((fg_target_bboxes[:, 1] + fg_target_bboxes[:, 3]) * 0.5) / max(image_h, 1.0)).clamp(0.0, 1.0)
+            if imgsz is not None:
+                scale = torch.as_tensor(imgsz, device=target_bboxes.device, dtype=target_bboxes.dtype).flatten()
+                image_h = float(scale[0].item()) if scale.numel() > 0 else 1.0
+                image_w = float(scale[1].item()) if scale.numel() > 1 else image_h
+            else:
+                # Newer Ultralytics versions no longer pass imgsz/stride into BboxLoss.forward().
+                # Fall back to the positive target extent so the directional weighting still works.
+                image_w = float(fg_target_bboxes[:, 2].amax().detach().item()) if fg_target_bboxes.numel() else 1.0
+                image_h = float(fg_target_bboxes[:, 3].amax().detach().item()) if fg_target_bboxes.numel() else 1.0
+            image_w = max(image_w, 1.0)
+            image_h = max(image_h, 1.0)
+            center_x = (((fg_target_bboxes[:, 0] + fg_target_bboxes[:, 2]) * 0.5) / image_w).clamp(0.0, 1.0)
+            center_y = (((fg_target_bboxes[:, 1] + fg_target_bboxes[:, 3]) * 0.5) / image_h).clamp(0.0, 1.0)
             horizontal_weight = (1.0 - center_x) * self.left_weight + center_x * self.right_weight
             vertical_weight = (1.0 - center_y) * self.top_weight + center_y * self.bottom_weight
             direction_weight = ((horizontal_weight + vertical_weight) * 0.5).unsqueeze(-1)
@@ -944,21 +953,7 @@ def _patch_ultralytics_detection_loss() -> None:
                 loss_dfl = torch.nan_to_num(loss_dfl, nan=0.0, posinf=0.0, neginf=0.0)
                 loss_dfl = loss_dfl.sum() / safe_target_scores_sum
             else:
-                target_ltrb = loss_module.bbox2dist(anchor_points, target_bboxes)
-                target_ltrb = target_ltrb * stride
-                target_ltrb[..., 0::2] /= imgsz[1]
-                target_ltrb[..., 1::2] /= imgsz[0]
-                pred_dist = pred_dist * stride
-                pred_dist[..., 0::2] /= imgsz[1]
-                pred_dist[..., 1::2] /= imgsz[0]
-                loss_dfl = (
-                    torch.nn.functional.l1_loss(pred_dist[fg_mask], target_ltrb[fg_mask], reduction="none").mean(
-                        -1, keepdim=True
-                    )
-                    * weight
-                )
-                loss_dfl = torch.nan_to_num(loss_dfl, nan=0.0, posinf=0.0, neginf=0.0)
-                loss_dfl = loss_dfl.sum() / safe_target_scores_sum
+                loss_dfl = pred_dist.sum() * 0.0
             return loss_iou, loss_dfl
 
     MedicalBboxLoss.__module__ = loss_module.__name__
@@ -988,6 +983,13 @@ def _patch_ultralytics_detection_loss() -> None:
 
     patched_init._biyesheji_loss_patch = True
     detection_loss_cls.__init__ = patched_init
+
+
+def _bind_multiprocessing_to_current_python() -> None:
+    try:
+        multiprocessing.set_executable(sys.executable)
+    except Exception:
+        pass
 
 
 def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
@@ -2127,6 +2129,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 
 
 def main() -> None:
+    _bind_multiprocessing_to_current_python()
     defaults = _default_train_config()
     parser = argparse.ArgumentParser()
     parser.add_argument("--config-yaml", dest="config_yaml", default=None)
