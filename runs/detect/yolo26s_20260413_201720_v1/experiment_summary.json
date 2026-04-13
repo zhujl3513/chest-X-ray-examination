@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "failed_at": "20260414_001811",
-  "config_hash": "45815f0d39",
+  "failed_at": "20260414_001919",
+  "config_hash": "e1a3b0d7da",
   "run_name": "yolo26s_20260413_201720_v1",
   "save_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_20260413_201720_v1",
   "iteration_label": "baseline",
@@ -10,5 +10,5 @@
   "model_source": "resume_weights",
   "resolved_model": "yolo26s.pt",
   "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
-  "error": "SPPF.__init__() takes from 3 to 4 positional arguments but 6 were given"
+  "error": "conv2d() received an invalid combination of arguments - got (Tensor, Parameter, NoneType, tuple, tuple, tuple, bool), but expected one of:\n * (Tensor input, Tensor weight, Tensor bias = None, tuple of ints stride = 1, tuple of ints padding = 0, tuple of ints dilation = 1, int groups = 1)\n      didn't match because some of the arguments have invalid types: (\u001b[32;1mTensor\u001b[0m, \u001b[31;1mParameter\u001b[0m, \u001b[31;1mNoneType\u001b[0m, \u001b[31;1mtuple of (int, int)\u001b[0m, \u001b[31;1mtuple of (int, int)\u001b[0m, \u001b[31;1mtuple of (int, int)\u001b[0m, \u001b[31;1mbool\u001b[0m)\n * (Tensor input, Tensor weight, Tensor bias = None, tuple of ints stride = 1, str padding = \"valid\", tuple of ints dilation = 1, int groups = 1)\n      didn't match because some of the arguments have invalid types: (\u001b[32;1mTensor\u001b[0m, \u001b[31;1mParameter\u001b[0m, \u001b[31;1mNoneType\u001b[0m, \u001b[31;1mtuple of (int, int)\u001b[0m, \u001b[31;1mtuple of (int, int)\u001b[0m, \u001b[31;1mtuple of (int, int)\u001b[0m, \u001b[31;1mbool\u001b[0m)\n"
 }
