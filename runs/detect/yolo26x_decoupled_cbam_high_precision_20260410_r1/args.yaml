@@ -1,6 +1,6 @@
 task: detect
 mode: train
-model: runs\detect\yolo26x_decoupled_cbam_high_precision_20260410_r1\weights\last.pt
+model: e:\biyesheji\runs\detect\yolo26x_decoupled_cbam_high_precision_20260410_r1\weights\last.pt
 data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 epochs: 100
 time: null
@@ -12,7 +12,7 @@ save_period: -1
 cache: disk
 device: '0'
 workers: 0
-project: .\runs\detect
+project: e:\biyesheji\runs\detect
 name: yolo26x_decoupled_cbam_high_precision_20260410_r1
 exist_ok: true
 pretrained: true
