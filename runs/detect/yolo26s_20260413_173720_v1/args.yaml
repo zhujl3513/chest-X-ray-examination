@@ -5,11 +5,11 @@ data: E:\biyesheji\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg
 epochs: 120
 time: null
 patience: 10
-batch: -1
-imgsz: 1536
+batch: 4
+imgsz: 768
 save: true
 save_period: 1
-cache: false
+cache: disk
 device: '0'
 workers: 4
 project: E:\biyesheji\runs\detect
@@ -29,7 +29,7 @@ amp: true
 fraction: 1.0
 profile: false
 freeze: 0
-multi_scale: 0.35
+multi_scale: 0.6
 compile: false
 overlap_mask: true
 mask_ratio: 4
