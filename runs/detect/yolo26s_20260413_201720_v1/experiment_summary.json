@@ -1,6 +1,6 @@
 {
   "mode": "detection_train",
-  "failed_at": "20260414_001254",
+  "failed_at": "20260414_001811",
   "config_hash": "45815f0d39",
   "run_name": "yolo26s_20260413_201720_v1",
   "save_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_20260413_201720_v1",
@@ -10,5 +10,5 @@
   "model_source": "resume_weights",
   "resolved_model": "yolo26s.pt",
   "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
-  "error": "'multi_scale=1.0' is of invalid type float. 'multi_scale' must be a bool (i.e. 'multi_scale=True' or 'multi_scale=False')"
+  "error": "SPPF.__init__() takes from 3 to 4 positional arguments but 6 were given"
 }
