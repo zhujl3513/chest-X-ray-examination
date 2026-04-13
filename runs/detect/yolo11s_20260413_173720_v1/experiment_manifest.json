@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260413_191046",
-  "config_hash": "e135edea86",
+  "created_at": "20260413_192230",
+  "config_hash": "8a0c4a7822",
   "model_source": "resume_weights",
   "resolved_model": "yolo11s.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -50,7 +50,7 @@
     "epochs": 120,
     "fraction": 1.0,
     "imgsz": 768,
-    "batch": 8,
+    "batch": 16,
     "workers": 10,
     "patience": 10,
     "cache": "disk",
