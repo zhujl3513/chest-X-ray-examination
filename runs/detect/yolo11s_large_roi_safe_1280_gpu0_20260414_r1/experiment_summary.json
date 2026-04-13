@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260414_072408",
+  "config_hash": "ad1b2cae56",
+  "run_name": "yolo11s_large_roi_safe_1280_gpu0_20260414_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_large_roi_safe_1280_gpu0_20260414_r1",
+  "iteration_label": "yolo11s_large_roi_safe_1280",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\models\\yolov11\\yolo11s.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "_patch_ultralytics_detection_loss.<locals>.MedicalBboxLoss.forward() missing 2 required positional arguments: 'imgsz' and 'stride'"
+}
