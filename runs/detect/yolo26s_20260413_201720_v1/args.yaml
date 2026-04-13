@@ -5,13 +5,13 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 epochs: 120
 time: null
 patience: 30
-batch: 14
+batch: 24
 imgsz: 768
 save: true
 save_period: 1
 cache: disk
 device: '0'
-workers: 6
+workers: 10
 project: E:\biyesheji\runs\detect
 name: yolo26s_20260413_201720_v1
 exist_ok: true
