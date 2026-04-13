@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260414_001008",
-  "config_hash": "91433078e5",
+  "created_at": "20260414_001249",
+  "config_hash": "af82eb0eb7",
   "model_source": "resume_weights",
   "resolved_model": "yolo11s.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -59,7 +59,7 @@
     "close_mosaic": 8,
     "freeze": 0,
     "amp": true,
-    "multi_scale": 0.6,
+    "multi_scale": true,
     "prefetch_factor": 4,
     "pin_memory": true,
     "persistent_workers": true,
