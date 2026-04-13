@@ -27,6 +27,7 @@ except Exception:
 PROJECT_ROOT = Path(__file__).resolve().parent
 MEMORY_PATH = PROJECT_ROOT / "记忆.md"
 EXTERNAL_PROFILE_DIR = PROJECT_ROOT / "configs" / "profiles"
+LOCAL_MODEL_DIRS = [PROJECT_ROOT / "models"]
 
 
 if A is not None:
@@ -966,7 +967,12 @@ def _patch_ultralytics_detection_loss() -> None:
     globals()["MedicalBboxLoss"] = MedicalBboxLoss
 
     def patched_init(self: Any, model: Any, tal_topk: int = 10, tal_topk2: int | None = None) -> None:
-        original_init(self, model, tal_topk=tal_topk, tal_topk2=tal_topk2)
+        try:
+            original_init(self, model, tal_topk=tal_topk, tal_topk2=tal_topk2)
+        except TypeError as exc:
+            if "tal_topk2" not in str(exc):
+                raise
+            original_init(self, model, tal_topk=tal_topk)
         gamma = _env_float("BIYESHEJI_FOCAL_GAMMA", 0.0)
         alpha = _env_float("BIYESHEJI_FOCAL_ALPHA", 0.25)
         if gamma > 0:
@@ -1150,7 +1156,34 @@ def _set_runtime_env_var(name: str, value: Any) -> None:
     os.environ[name] = str(value)
 
 
+def _patch_ultralytics_amp_check() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    checks_module = importlib.import_module("ultralytics.utils.checks")
+    if getattr(trainer_module.check_amp, "_biyesheji_skip_remote_amp_check", False):
+        return
+
+    def patched_check_amp(model: Any) -> bool:
+        """Avoid remote model downloads during AMP self-check."""
+        try:
+            device = next(model.parameters()).device
+            if getattr(device, "type", None) in {"cpu", "mps"}:
+                return False
+        except Exception:
+            pass
+        print("AMP: skip remote self-check model download, keep amp=True as requested", flush=True)
+        return True
+
+    patched_check_amp._biyesheji_skip_remote_amp_check = True
+    trainer_module.check_amp = patched_check_amp
+    checks_module.check_amp = patched_check_amp
+
+
 def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dict[str, Any]) -> None:
+    dataset_root = Path(str(dataset_meta.get("path") or Path(str(prepared["data"])).parent)).resolve()
+    if str(prepared.get("cache", "")).strip().lower() == "disk":
+        npy_root = dataset_root / "npy"
+        _set_runtime_env_var("ULTRALYTICS_NPY_CACHE_DIR", npy_root)
+        _set_runtime_env_var("BIYESHEJI_NPY_CACHE_DIR", npy_root)
     _set_runtime_env_var("BIYESHEJI_TO_GRAY_P", prepared.get("to_gray_prob"))
     _set_runtime_env_var("BIYESHEJI_CLAHE_P", prepared.get("clahe_prob"))
     _set_runtime_env_var("BIYESHEJI_BRIGHTNESS_CONTRAST_P", prepared.get("brightness_contrast_prob"))
@@ -1177,6 +1210,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", prepared.get("persistent_workers"))
     _set_runtime_env_var("BIYESHEJI_RAM_CACHE_MAX_WORKERS", prepared.get("ram_cache_max_workers"))
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
+    _patch_ultralytics_amp_check()
     _patch_ultralytics_albumentations()
     _patch_ultralytics_dataloader()
     _patch_ultralytics_ram_cache_check()
@@ -1360,14 +1394,23 @@ def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
         str(prepared["fallback_model"]),
     ]
     for candidate in candidates:
-        if candidate and Path(candidate).exists():
-            source = "resume_weights" if candidate == str(prepared["model"]) else "base_pretrained"
-            return candidate, source
         candidate_text = str(candidate).strip()
-        if candidate_text and "\\" not in candidate_text and "/" not in candidate_text and ":" not in candidate_text:
-            source = "named_pretrained" if candidate == str(prepared["model"]) else "named_fallback"
+        if candidate_text and Path(candidate_text).exists():
+            source = "resume_weights" if candidate == str(prepared["model"]) else "base_pretrained"
             return candidate_text, source
-    raise FileNotFoundError(f"未找到可用模型权重: {candidates}")
+        if candidate_text and "\\" not in candidate_text and "/" not in candidate_text and ":" not in candidate_text:
+            for model_dir in LOCAL_MODEL_DIRS:
+                if not model_dir.exists():
+                    continue
+                matches = sorted(model_dir.rglob(candidate_text))
+                if matches:
+                    source = "local_named_model" if candidate == str(prepared["model"]) else "local_named_fallback"
+                    return str(matches[0]), source
+    raise FileNotFoundError(
+        "未找到可用本地模型权重，且已禁止按模型名联网下载。"
+        f" 请把 yaml 中的 model 改为本地 .pt 绝对路径，或把对应权重放到 {LOCAL_MODEL_DIRS[0]}。"
+        f" 当前候选: {candidates}"
+    )
 
 
 def _resolve_resume_checkpoint(prepared: dict[str, Any]) -> Path:
@@ -2177,14 +2220,30 @@ def main() -> None:
     else:
         raw_args["resume"] = bool(resume_value)
     cli_overrides: dict[str, Any] = {}
-    if raw_args.get("config_yaml"):
+    config_yaml_locked = bool(raw_args.get("config_yaml"))
+    if config_yaml_locked:
         cli_overrides["config_yaml"] = raw_args["config_yaml"]
+        ignored_keys = sorted(key for key in explicitly_provided_keys if key != "config_yaml")
+        if ignored_keys:
+            print(
+                json.dumps(
+                    {
+                        "stage": "cli_overrides_ignored",
+                        "reason": "config_yaml_locked",
+                        "ignored_keys": ignored_keys,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
     for key, value in raw_args.items():
         if key in {"profile", "config_yaml"}:
             continue
+        if config_yaml_locked:
+            continue
         if key in explicitly_provided_keys or value != defaults[key]:
             cli_overrides[key] = value
-    if "profile" in explicitly_provided_keys or raw_args["profile"] != defaults["profile"]:
+    if not config_yaml_locked and ("profile" in explicitly_provided_keys or raw_args["profile"] != defaults["profile"]):
         cli_overrides["profile"] = raw_args["profile"]
     run_training_experiment(cli_overrides)
 
