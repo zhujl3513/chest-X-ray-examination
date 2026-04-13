@@ -6,13 +6,13 @@ epochs: 120
 time: null
 patience: 10
 batch: -1
-imgsz: 3408
+imgsz: 1536
 save: true
 save_period: 1
-cache: disk
+cache: false
 device: '0'
-workers: 10
-prefetch_factor: 10
+workers: 4
+prefetch_factor: 2
 pin_memory: true
 persistent_workers: true
 ram_cache_max_workers: 1
@@ -33,7 +33,7 @@ amp: true
 fraction: 1.0
 profile: false
 freeze: 0
-multi_scale: 0.0
+multi_scale: 0.35
 compile: false
 overlap_mask: true
 mask_ratio: 4
