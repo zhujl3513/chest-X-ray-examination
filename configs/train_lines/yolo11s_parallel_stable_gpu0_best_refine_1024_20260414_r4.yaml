@@ -13,9 +13,9 @@ device: '0'
 workers: 8
 cache: disk
 imgsz: 1024
-batch: 17
+batch: 18
 epochs: 52
-patience: 20
+patience: 15
 save: true
 save_period: 1
 plots: true
