@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260414_080907",
+  "config_hash": "847ff7ae2b",
+  "run_name": "yolo26s_large_roi_safe_1280_gpu1_20260414_live3",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo26s_large_roi_safe_1280_gpu1_20260414_live3",
+  "iteration_label": "yolo26s_large_roi_safe_1280",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\models\\yolo26\\yolo26s.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "CUDA error: out of memory\nSearch for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n"
+}
