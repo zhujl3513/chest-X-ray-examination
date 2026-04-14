@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260414_075104",
-  "config_hash": "1029d87154",
+  "created_at": "20260414_080307",
+  "config_hash": "847ff7ae2b",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\models\\yolo26\\yolo26s.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -51,7 +51,7 @@
     "fraction": 1.0,
     "imgsz": 1280,
     "batch": 14,
-    "workers": 0,
+    "workers": 8,
     "patience": 20,
     "cache": "disk",
     "optimizer": "AdamW",
