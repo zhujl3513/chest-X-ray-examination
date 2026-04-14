@@ -10,10 +10,10 @@ project: E:\biyesheji\runs\detect
 name: yolo11s_mainline_medical_head_max_precision_gpu0_20260414_r1
 iteration_label: yolo11s_mainline_medical_head_max_precision
 device: '0'
-workers: 8
+workers: 10
 cache: disk
 imgsz: 1152
-batch: 8
+batch: 7
 epochs: 180
 patience: 36
 save: true
