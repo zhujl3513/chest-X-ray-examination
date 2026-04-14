@@ -582,6 +582,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "final_eval_splits",
         "eval_conf",
         "eval_iou",
+        "eval_tta",
         "advanced_flags",
         "prefetch_factor",
         "pin_memory",
@@ -1101,7 +1102,23 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
 
     class MedicalDetect(original_detect_cls):
         def __init__(self, nc: int = 80, reg_max: int = 16, end2end: bool = False, ch: tuple = ()) -> None:
-            super().__init__(nc=nc, reg_max=reg_max, end2end=end2end, ch=ch)
+            if not ch and isinstance(reg_max, (list, tuple)):
+                ch = tuple(int(channel) for channel in reg_max)
+                reg_max = 16
+            if isinstance(end2end, (list, tuple)):
+                if not ch:
+                    ch = tuple(int(channel) for channel in end2end)
+                end2end = False
+            try:
+                super().__init__(nc=nc, reg_max=reg_max, end2end=end2end, ch=ch)
+            except TypeError:
+                super().__init__(nc=nc, ch=ch)
+                if hasattr(self, "reg_max"):
+                    self.reg_max = int(reg_max)
+                if hasattr(self, "no"):
+                    self.no = self.nc + self.reg_max * 4
+                if hasattr(self, "end2end"):
+                    self.end2end = bool(end2end)
             hidden_channels = [max(int(channel), max(int(channel) // 2, 32)) for channel in ch]
             self.box_refine = nn.ModuleList(
                 nn.Sequential(conv_cls(channel, hidden, 1), MedicalSimAM(), conv_cls(hidden, channel, 1))
@@ -1111,6 +1128,18 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
                 nn.Sequential(dwconv_cls(channel, channel, 3), MedicalSimAM(), conv_cls(channel, channel, 1))
                 for channel in ch
             )
+
+        def forward(self, x: list[torch.Tensor]) -> list[torch.Tensor] | tuple:
+            if getattr(self, "end2end", False):
+                return super().forward(x)
+            for i in range(self.nl):
+                box_feat = self.box_refine[i](x[i])
+                cls_feat = self.cls_refine[i](x[i])
+                x[i] = torch.cat((self.cv2[i](box_feat), self.cv3[i](cls_feat)), 1)
+            if self.training:
+                return x
+            y = self._inference(x)
+            return y if self.export else (y, x)
 
         def forward_head(
             self, x: list[torch.Tensor], box_head: torch.nn.Module = None, cls_head: torch.nn.Module = None
@@ -1696,6 +1725,7 @@ def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) ->
             workers=int(prepared["workers"]),
             conf=float(prepared["eval_conf"]),
             iou=float(prepared["eval_iou"]),
+            augment=bool(prepared.get("eval_tta", False)),
             save_json=True,
             plots=False,
             rect=True,
@@ -1799,6 +1829,7 @@ def _default_train_config() -> dict[str, Any]:
         "final_eval_splits": ["val", "test"],
         "eval_conf": 0.001,
         "eval_iou": 0.6,
+        "eval_tta": False,
         "advanced_flags": {
             "utf8_console": True,
             "ascii_progress_bar": True,
@@ -1970,6 +2001,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "final_eval_splits",
                 "eval_conf",
                 "eval_iou",
+                "eval_tta",
             )
         },
         "advanced_flags": prepared["advanced_flags"],
@@ -2201,6 +2233,8 @@ def main() -> None:
     parser.add_argument("--auto-augment", dest="auto_augment", default=defaults["auto_augment"])
     parser.add_argument("--final-eval", dest="final_eval", action="store_true", default=defaults["final_eval"])
     parser.add_argument("--no-final-eval", dest="final_eval", action="store_false")
+    parser.add_argument("--eval-tta", dest="eval_tta", action="store_true", default=defaults["eval_tta"])
+    parser.add_argument("--no-eval-tta", dest="eval_tta", action="store_false")
     args = parser.parse_args()
     option_to_dest = {
         option_string: action.dest
