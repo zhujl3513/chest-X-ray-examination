@@ -1,0 +1,71 @@
+# 2026-04-14 23:55:00 | aggressive_refine_dual_gpu_next_round
+
+## Plan
+- 先读取 `记忆.md` 并创建本地 git 标签备份，确保本轮新增配置和说明可回溯。
+- 审查现有 `medhead` 与 `stable` refine 配置，整理出“更激进但仍可控”的下一轮双卡训练方案。
+- 新增一份更激进的 `medhead best_refine` 配置，目标是在 20G 显卡上把显存利用推近 16G，同时继续兼顾收敛稳定性。
+- 新增一份配套的 `stable best_refine` 双卡并行配置，让 GPU0 与 GPU1 下一轮可以同时训练，并明确各自侧重点。
+- 尽量使用当前脚本中已支持的有效技术组合提升指标，包括：综合早停、渐进解冻、Focal Loss、ROI 精修、医学增强、方向加权 CIoU。
+- 完成后做静态检查，写回本次执行结论，并仅提交本次新增的重要配置与记录文件，最后同步推送远端，不删除任何文件。
+
+## Execution
+- 已再次读取 `记忆.md`，并继续遵守“不删除任何文件、训练前先读记忆、每轮先做本地 git 备份”的项目约束。
+- 已确认本地 git 标签备份存在：`backup/20260414_235500_before_aggressive_refine_dual_gpu_plan`。
+- 已审查当前已有 refine 线：
+  - `yolo11s_parallel_medhead_gpu1_best_refine_1024_20260414.yaml`
+  - `yolo11s_parallel_stable_gpu0_best_refine_1024_20260414_r3.yaml`
+  - `yolo11s_mainline_medical_head_max_precision_gpu0_20260414.yaml`
+  - `yolo11s_medical_head_multiscale_precision_gpu0_20260414.yaml`
+- 结合现有脚本能力，确认当前已经可用的有效“提指标”技术包括：
+  - 综合早停 `smart_early_stop`
+  - 渐进解冻 `progressive_unfreeze`
+  - Focal Loss `focal_gamma`
+  - ROI 裁剪强化
+  - CLAHE / brightness-contrast / gamma / gauss-noise 医学增强
+  - 方向加权 CIoU
+- 已新增更激进但仍可控的 GPU1 medhead refine 配置：
+  - `configs/train_lines/yolo11s_parallel_medhead_gpu1_best_refine_1024_20260414_r3.yaml`
+  - 核心思路：
+    - `batch: 16`，把显存进一步推近 16G；
+    - `freeze: 2 + progressive_unfreeze_epoch: 4`，先稳住 head，再尽早释放全网微调；
+    - `epochs: 44 + patience: 18`，给解冻后阶段留下发挥空间；
+    - `focal_gamma: 1.0`，适度增强难例关注，优先补召回；
+    - `clahe/gamma/noise` 小幅增强，避免 refine 过度僵硬；
+    - `roi_crop_prob: 0.72` 与 `ciou_top_weight: 1.12`，继续强化小病灶与重点区域学习。
+- 已新增下一轮 GPU0 stable refine 配置：
+  - `configs/train_lines/yolo11s_parallel_stable_gpu0_best_refine_1024_20260414_r4.yaml`
+  - 核心思路：
+    - `batch: 17`，比上一版再激进一步，但仍保留安全边界；
+    - `freeze: 3 + progressive_unfreeze_epoch: 5`，减少一开始 backbone 被过早扰动；
+    - `focal_gamma: 0.8`，比 medhead 线更保守，兼顾稳定性；
+    - `roi_crop_prob: 0.82`，延续 stable 线对 ROI 精修更强的风格；
+    - `prefetch_factor: 4 + persistent_workers: true`，提升吞吐并减少 GPU 等数。
+- 已为两条线都显式开启综合早停：
+  - `smart_early_stop: true`
+  - `smart_early_stop_min_epochs: 12`
+  - `smart_early_stop_overfit_patience: 7`
+  - `smart_early_stop_val_delta: 0.015`
+  - `smart_early_stop_gap_ratio: 1.18`
+- 已完成静态检查：
+  - 两份新 YAML 与本记录文件 `GetDiagnostics` 均无报错。
+
+## Result
+- 本轮已新增两份“下一轮双卡并行训练”专用配置，且没有覆盖旧配置文件。
+- 推荐的下一轮双卡命令为：
+  - GPU0：`python E:\biyesheji\train_yolo_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\yolo11s_parallel_stable_gpu0_best_refine_1024_20260414_r4.yaml`
+  - GPU1：`python E:\biyesheji\train_yolo_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\yolo11s_parallel_medhead_gpu1_best_refine_1024_20260414_r3.yaml`
+- 这两条命令适合并行启动，原因如下：
+  - GPU0 走更稳的 stable refine，优先争取更好的上限和更稳的验证曲线；
+  - GPU1 走更激进的 medhead refine，优先提高召回、小目标和困难样本表现；
+  - 两条线都启用综合早停，能降低“单看 mAP 偶然波动就误停”以及“训练损失继续降但验证已恶化”的风险。
+- 对“继续改进优化算法”的回答：可以，而且本轮已经把当前脚本中最有效、最低风险、最容易真实转化为指标收益的技术组合进下一轮配置，包括：
+  - 渐进解冻
+  - Focal Loss
+  - 医学增强
+  - ROI 精修
+  - 方向加权 CIoU
+  - 综合早停
+- 待完成项：
+  - 仅提交本轮新增的两份 YAML 和本记录文件；
+  - 推送到远端仓库；
+  - 若后续还要进一步提升指标，可优先考虑“训练完成后基于 best.pt 再做阈值/IoU 校准与类别级误检漏检分析”，再决定是否继续加大结构改动。
