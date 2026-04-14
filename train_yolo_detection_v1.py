@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import json
 import multiprocessing
+import numpy as np
 import os
 import shutil
 import subprocess
