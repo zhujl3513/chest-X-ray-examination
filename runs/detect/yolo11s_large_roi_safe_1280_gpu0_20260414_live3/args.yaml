@@ -8,10 +8,10 @@ project: E:\biyesheji\runs\detect
 name: yolo11s_large_roi_safe_1280_gpu0_20260414_live3
 iteration_label: yolo11s_large_roi_safe_1280
 device: '0'
-workers: 0
+workers: 10
 cache: disk
 imgsz: 1280
-batch: 16
+batch: 18
 epochs: 140
 patience: 20
 save: true
