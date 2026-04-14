@@ -610,6 +610,12 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "fallback_model",
         "progressive_unfreeze_epoch",
         "progressive_unfreeze_freeze",
+        "smart_early_stop",
+        "smart_early_stop_min_epochs",
+        "smart_early_stop_overfit_patience",
+        "smart_early_stop_metric_delta",
+        "smart_early_stop_val_delta",
+        "smart_early_stop_gap_ratio",
     }
 
 
@@ -1211,6 +1217,204 @@ def _patch_ultralytics_amp_check() -> None:
     checks_module.check_amp = patched_check_amp
 
 
+def _patch_ultralytics_training_plot_labels() -> None:
+    detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
+    current = getattr(detect_train_module.DetectionTrainer, "plot_training_samples", None)
+    if current is None or getattr(current, "_biyesheji_training_plot_labels_patch", False):
+        return
+
+    plot_images = importlib.import_module("ultralytics.utils.plotting").plot_images
+
+    def patched_plot_training_samples(self: Any, batch: dict[str, Any], ni: int) -> None:
+        names = getattr(self, "data", {}).get("names") or getattr(getattr(self, "model", None), "names", None)
+        plot_images(
+            labels=batch,
+            paths=batch["im_file"],
+            fname=self.save_dir / f"train_batch{ni}.jpg",
+            names=names,
+            on_plot=self.on_plot,
+        )
+
+    patched_plot_training_samples._biyesheji_training_plot_labels_patch = True
+    detect_train_module.DetectionTrainer.plot_training_samples = patched_plot_training_samples
+
+
+def _patch_ultralytics_smart_early_stopping() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    torch_utils_module = importlib.import_module("ultralytics.utils.torch_utils")
+    base_trainer = trainer_module.BaseTrainer
+    current_validate = getattr(base_trainer, "validate", None)
+    if current_validate is None or getattr(current_validate, "_biyesheji_smart_early_stop_patch", False):
+        return
+
+    def _env_bool(name: str, default: bool) -> bool:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+    def _env_int(name: str, default: int) -> int:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        try:
+            return int(float(raw))
+        except Exception:
+            return default
+
+    def _env_float(name: str, default: float) -> float:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        try:
+            return float(raw)
+        except Exception:
+            return default
+
+    class SmartEarlyStopping:
+        """Use mAP, train loss and val loss trends together to reduce premature stopping."""
+
+        def __init__(self, patience: int = 50):
+            self.best_fitness = 0.0
+            self.best_epoch = 0
+            self.patience = patience or float("inf")
+            self.possible_stop = False
+            self.enabled = _env_bool("BIYESHEJI_SMART_EARLY_STOP", True)
+            patience_int = patience or 0
+            self.min_epochs = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_MIN_EPOCHS", max(8, patience_int // 2)), 0)
+            default_overfit = max(4, patience_int // 2) if patience_int else 8
+            self.overfit_patience = _env_int("BIYESHEJI_SMART_EARLY_STOP_OVERFIT_PATIENCE", default_overfit)
+            self.metric_delta = max(_env_float("BIYESHEJI_SMART_EARLY_STOP_METRIC_DELTA", 0.0015), 0.0)
+            self.val_delta = max(_env_float("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", 0.01), 0.0)
+            self.gap_ratio = max(_env_float("BIYESHEJI_SMART_EARLY_STOP_GAP_RATIO", 1.22), 1.0)
+            self.best_metric = float("-inf")
+            self.best_val_loss = float("inf")
+            self.best_train_loss = float("inf")
+            self.no_improve_epochs = 0
+            self.overfit_epochs = 0
+            self.context: dict[str, float | int | str] = {}
+
+        def update_context(self, context: dict[str, float | int | str]) -> None:
+            self.context = context
+
+        def _basic_stop(self, epoch: int, fitness: float | None) -> bool:
+            if fitness is None:
+                return False
+            if fitness > self.best_fitness or self.best_fitness == 0:
+                self.best_epoch = epoch
+                self.best_fitness = fitness
+            delta = epoch - self.best_epoch
+            self.possible_stop = delta >= (self.patience - 1)
+            stop = delta >= self.patience
+            if stop:
+                prefix = trainer_module.colorstr("EarlyStopping: ")
+                trainer_module.LOGGER.info(
+                    f"{prefix}Training stopped early as no improvement observed in last {self.patience} epochs. "
+                    f"Best results observed at epoch {self.best_epoch}, best model saved as best.pt."
+                )
+            return stop
+
+        def __call__(self, epoch: int, fitness: float | None) -> bool:
+            if fitness is None:
+                return False
+            if not self.enabled or not np.isfinite(self.patience):
+                return self._basic_stop(epoch, fitness)
+
+            metric = float(self.context.get("primary_metric", fitness))
+            train_total = float(self.context.get("train_total_loss", float("inf")))
+            val_total = float(self.context.get("val_total_loss", float("inf")))
+            metric_is_finite = np.isfinite(metric)
+            train_is_finite = np.isfinite(train_total)
+            val_is_finite = np.isfinite(val_total)
+            metric_floor = self.best_metric if metric_is_finite and np.isfinite(self.best_metric) else metric
+            metric_improved = metric_is_finite and (
+                not np.isfinite(self.best_metric) or metric > self.best_metric + self.metric_delta
+            )
+            val_improved = val_is_finite and (
+                not np.isfinite(self.best_val_loss) or val_total < self.best_val_loss - self.val_delta
+            )
+            metric_not_worse = (not metric_is_finite) or (not np.isfinite(self.best_metric)) or (
+                metric >= self.best_metric - self.metric_delta * 0.5
+            )
+            meaningful_improved = metric_improved or (val_improved and metric_not_worse)
+
+            if meaningful_improved or self.best_fitness == 0 or fitness > self.best_fitness:
+                self.best_epoch = epoch
+                self.best_fitness = max(float(fitness), float(self.best_fitness))
+                if metric_is_finite:
+                    self.best_metric = max(metric_floor, metric)
+                if val_is_finite:
+                    self.best_val_loss = min(self.best_val_loss, val_total)
+                if train_is_finite:
+                    self.best_train_loss = min(self.best_train_loss, train_total)
+                self.no_improve_epochs = 0
+                self.overfit_epochs = 0
+                self.possible_stop = False
+                return False
+
+            self.no_improve_epochs += 1
+            train_improving = train_is_finite and (
+                not np.isfinite(self.best_train_loss) or train_total < self.best_train_loss - self.val_delta
+            )
+            val_worsening = val_is_finite and np.isfinite(self.best_val_loss) and val_total > self.best_val_loss + self.val_delta
+            gap_ratio = val_total / max(train_total, 1e-6) if train_is_finite and val_is_finite else 1.0
+            overfit_signal = train_improving and val_worsening and metric <= metric_floor + self.metric_delta * 0.25 and gap_ratio >= self.gap_ratio
+            self.overfit_epochs = self.overfit_epochs + 1 if overfit_signal else 0
+
+            reached_min_epochs = epoch >= self.min_epochs
+            plateau_stop = reached_min_epochs and self.no_improve_epochs >= self.patience
+            overfit_stop = reached_min_epochs and self.overfit_epochs >= self.overfit_patience
+            self.possible_stop = reached_min_epochs and (
+                self.no_improve_epochs >= (self.patience - 1) or self.overfit_epochs >= (self.overfit_patience - 1)
+            )
+            stop = plateau_stop or overfit_stop
+            if stop:
+                reason = "overfit trend" if overfit_stop else "no joint improvement"
+                prefix = trainer_module.colorstr("SmartEarlyStopping: ")
+                trainer_module.LOGGER.info(
+                    f"{prefix}Stopping at epoch {epoch}. reason={reason}, best_epoch={self.best_epoch}, "
+                    f"best_mAP50-95={self.best_metric if np.isfinite(self.best_metric) else metric:.5f}, "
+                    f"current_mAP50-95={metric:.5f}, train_loss_sum={train_total:.5f}, val_loss_sum={val_total:.5f}"
+                )
+            return stop
+
+    def patched_validate(self: Any) -> tuple[dict[str, Any] | None, float | None]:
+        if self.ema and self.world_size > 1:
+            for buffer in self.ema.ema.buffers():
+                dist.broadcast(buffer, src=0)
+        metrics = self.validator(self)
+        if metrics is None:
+            return None, None
+        metrics = dict(metrics)
+        fitness = metrics.pop("fitness", -self.loss.detach().cpu().numpy())
+        if not self.best_fitness or self.best_fitness < fitness:
+            self.best_fitness = fitness
+        train_loss_items = self.label_loss_items(self.tloss)
+        train_total_loss = float(sum(float(v) for v in train_loss_items.values()))
+        val_total_loss = float(
+            sum(float(metrics.get(key, 0.0)) for key in ("val/box_loss", "val/cls_loss", "val/dfl_loss"))
+        )
+        primary_metric = float(metrics.get("metrics/mAP50-95(B)", fitness))
+        context = {
+            "epoch": int(getattr(self, "epoch", -1)) + 1,
+            "primary_metric": primary_metric,
+            "fitness": float(fitness),
+            "train_total_loss": train_total_loss,
+            "val_total_loss": val_total_loss,
+            "val_to_train_ratio": float(val_total_loss / max(train_total_loss, 1e-6)),
+        }
+        if hasattr(self.stopper, "update_context"):
+            self.stopper.update_context(context)
+        return metrics, fitness
+
+    SmartEarlyStopping.__name__ = "EarlyStopping"
+    SmartEarlyStopping.__qualname__ = "EarlyStopping"
+    patched_validate._biyesheji_smart_early_stop_patch = True
+    base_trainer.validate = patched_validate
+    trainer_module.EarlyStopping = SmartEarlyStopping
+    torch_utils_module.EarlyStopping = SmartEarlyStopping
+
+
 def _patch_ultralytics_progressive_unfreeze() -> None:
     trainer_module = importlib.import_module("ultralytics.engine.trainer")
     base_trainer = trainer_module.BaseTrainer
@@ -1297,6 +1501,14 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PIN_MEMORY", prepared.get("pin_memory"))
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", prepared.get("persistent_workers"))
     _set_runtime_env_var("BIYESHEJI_RAM_CACHE_MAX_WORKERS", prepared.get("ram_cache_max_workers"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP", prepared.get("smart_early_stop"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MIN_EPOCHS", prepared.get("smart_early_stop_min_epochs"))
+    _set_runtime_env_var(
+        "BIYESHEJI_SMART_EARLY_STOP_OVERFIT_PATIENCE", prepared.get("smart_early_stop_overfit_patience")
+    )
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_METRIC_DELTA", prepared.get("smart_early_stop_metric_delta"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", prepared.get("smart_early_stop_val_delta"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_GAP_RATIO", prepared.get("smart_early_stop_gap_ratio"))
     _set_runtime_env_var("BIYESHEJI_PROGRESSIVE_UNFREEZE_EPOCH", prepared.get("progressive_unfreeze_epoch"))
     _set_runtime_env_var("BIYESHEJI_PROGRESSIVE_UNFREEZE_FREEZE", prepared.get("progressive_unfreeze_freeze"))
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
@@ -1853,6 +2065,12 @@ def _default_train_config() -> dict[str, Any]:
         "warmup_bias_lr": 0.1,
         "progressive_unfreeze_epoch": None,
         "progressive_unfreeze_freeze": 0,
+        "smart_early_stop": True,
+        "smart_early_stop_min_epochs": 8,
+        "smart_early_stop_overfit_patience": 6,
+        "smart_early_stop_metric_delta": 0.0015,
+        "smart_early_stop_val_delta": 0.01,
+        "smart_early_stop_gap_ratio": 1.22,
         "box": 6.3,
         "cls": 1.05,
         "dfl": 2.15,
@@ -1916,6 +2134,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_resume_optimizer_mismatch()
     _patch_ultralytics_resume_runtime_overrides()
     _patch_ultralytics_args_yaml_resume_flag()
+    _patch_ultralytics_training_plot_labels()
+    _patch_ultralytics_smart_early_stopping()
     prepared = _default_train_config()
     yaml_config: dict[str, Any] = {}
     if config and config.get("config_yaml"):
@@ -2032,6 +2252,12 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "warmup_bias_lr",
                 "progressive_unfreeze_epoch",
                 "progressive_unfreeze_freeze",
+                "smart_early_stop",
+                "smart_early_stop_min_epochs",
+                "smart_early_stop_overfit_patience",
+                "smart_early_stop_metric_delta",
+                "smart_early_stop_val_delta",
+                "smart_early_stop_gap_ratio",
                 "box",
                 "cls",
                 "dfl",
@@ -2297,6 +2523,38 @@ def main() -> None:
         dest="progressive_unfreeze_freeze",
         type=int,
         default=defaults["progressive_unfreeze_freeze"],
+    )
+    parser.add_argument("--smart-early-stop", dest="smart_early_stop", action="store_true", default=defaults["smart_early_stop"])
+    parser.add_argument("--no-smart-early-stop", dest="smart_early_stop", action="store_false")
+    parser.add_argument(
+        "--smart-early-stop-min-epochs",
+        dest="smart_early_stop_min_epochs",
+        type=int,
+        default=defaults["smart_early_stop_min_epochs"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-overfit-patience",
+        dest="smart_early_stop_overfit_patience",
+        type=int,
+        default=defaults["smart_early_stop_overfit_patience"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-metric-delta",
+        dest="smart_early_stop_metric_delta",
+        type=float,
+        default=defaults["smart_early_stop_metric_delta"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-val-delta",
+        dest="smart_early_stop_val_delta",
+        type=float,
+        default=defaults["smart_early_stop_val_delta"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-gap-ratio",
+        dest="smart_early_stop_gap_ratio",
+        type=float,
+        default=defaults["smart_early_stop_gap_ratio"],
     )
     parser.add_argument("--box", type=float, default=defaults["box"])
     parser.add_argument("--cls", type=float, default=defaults["cls"])
