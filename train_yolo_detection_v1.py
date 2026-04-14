@@ -608,6 +608,8 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "model_cfg",
         "pretrained_weights",
         "fallback_model",
+        "progressive_unfreeze_epoch",
+        "progressive_unfreeze_freeze",
     }
 
 
@@ -1209,6 +1211,61 @@ def _patch_ultralytics_amp_check() -> None:
     checks_module.check_amp = patched_check_amp
 
 
+def _patch_ultralytics_progressive_unfreeze() -> None:
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current = getattr(base_trainer, "_model_train", None)
+    if current is None or getattr(current, "_biyesheji_progressive_unfreeze_patch", False):
+        return
+
+    logger = getattr(trainer_module, "LOGGER", None)
+
+    def _env_optional_int(name: str) -> int | None:
+        raw = os.environ.get(name)
+        if raw is None:
+            return None
+        text = str(raw).strip()
+        if not text:
+            return None
+        try:
+            return int(float(text))
+        except Exception:
+            return None
+
+    def patched_model_train(self: Any) -> Any:
+        target_epoch = _env_optional_int("BIYESHEJI_PROGRESSIVE_UNFREEZE_EPOCH")
+        target_freeze = _env_optional_int("BIYESHEJI_PROGRESSIVE_UNFREEZE_FREEZE")
+        current_epoch = int(getattr(self, "epoch", -1))
+        if (
+            target_epoch is not None
+            and target_freeze is not None
+            and current_epoch >= target_epoch
+            and not getattr(self, "_biyesheji_progressive_unfreeze_applied", False)
+        ):
+            freeze_count = max(target_freeze, 0)
+            always_freeze_names = [".dfl"]
+            freeze_layer_names = [f"model.{x}." for x in range(freeze_count)] + always_freeze_names
+            self.freeze_layer_names = freeze_layer_names
+            updated_count = 0
+            for name, param in self.model.named_parameters():
+                should_freeze = any(token in name for token in freeze_layer_names)
+                if should_freeze:
+                    param.requires_grad = False
+                elif not param.requires_grad and param.dtype.is_floating_point:
+                    param.requires_grad = True
+                    updated_count += 1
+            self._biyesheji_progressive_unfreeze_applied = True
+            if logger is not None:
+                logger.info(
+                    f"Applying progressive unfreeze at epoch {current_epoch + 1}: "
+                    f"freeze={freeze_count}, re-enabled {updated_count} parameter tensors"
+                )
+        return current(self)
+
+    patched_model_train._biyesheji_progressive_unfreeze_patch = True
+    base_trainer._model_train = patched_model_train
+
+
 def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dict[str, Any]) -> None:
     dataset_root = Path(str(dataset_meta.get("path") or Path(str(prepared["data"])).parent)).resolve()
     if str(prepared.get("cache", "")).strip().lower() == "disk":
@@ -1240,8 +1297,11 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PIN_MEMORY", prepared.get("pin_memory"))
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", prepared.get("persistent_workers"))
     _set_runtime_env_var("BIYESHEJI_RAM_CACHE_MAX_WORKERS", prepared.get("ram_cache_max_workers"))
+    _set_runtime_env_var("BIYESHEJI_PROGRESSIVE_UNFREEZE_EPOCH", prepared.get("progressive_unfreeze_epoch"))
+    _set_runtime_env_var("BIYESHEJI_PROGRESSIVE_UNFREEZE_FREEZE", prepared.get("progressive_unfreeze_freeze"))
     _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_amp_check()
+    _patch_ultralytics_progressive_unfreeze()
     _patch_ultralytics_albumentations()
     _patch_ultralytics_dataloader()
     _patch_ultralytics_ram_cache_check()
@@ -1323,6 +1383,10 @@ def _append_memory_entry(
         f"- lr0/lrf/weight_decay: {prepared['lr0']} / {prepared['lrf']} / {prepared['weight_decay']}",
         f"- box/cls/dfl: {prepared['box']} / {prepared['cls']} / {prepared['dfl']}",
     ]
+    if prepared.get("progressive_unfreeze_epoch") is not None:
+        lines.append(
+            f"- progressive_unfreeze(epoch/freeze): {prepared.get('progressive_unfreeze_epoch')} / {prepared.get('progressive_unfreeze_freeze')}"
+        )
     if prepared.get("parent_run_name"):
         lines.append(f"- parent_run_name: {prepared['parent_run_name']}")
     if prepared.get("parent_checkpoint"):
@@ -1383,6 +1447,8 @@ def _git_commit_training_record(
             save_dir / "evaluation_summary.json",
             save_dir / "experiment_summary.json",
         ]
+        if prepared.get("config_yaml"):
+            tracked_paths.append(Path(str(prepared["config_yaml"])))
         if prepared.get("model_cfg"):
             tracked_paths.append(Path(str(prepared["model_cfg"])))
         existing_paths = [path.resolve() for path in tracked_paths if path.exists()]
@@ -1785,6 +1851,8 @@ def _default_train_config() -> dict[str, Any]:
         "warmup_epochs": 0.5,
         "warmup_momentum": 0.8,
         "warmup_bias_lr": 0.1,
+        "progressive_unfreeze_epoch": None,
+        "progressive_unfreeze_freeze": 0,
         "box": 6.3,
         "cls": 1.05,
         "dfl": 2.15,
@@ -1962,6 +2030,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "warmup_epochs",
                 "warmup_momentum",
                 "warmup_bias_lr",
+                "progressive_unfreeze_epoch",
+                "progressive_unfreeze_freeze",
                 "box",
                 "cls",
                 "dfl",
@@ -2216,6 +2286,18 @@ def main() -> None:
     parser.add_argument("--lrf", type=float, default=defaults["lrf"])
     parser.add_argument("--weight-decay", dest="weight_decay", type=float, default=defaults["weight_decay"])
     parser.add_argument("--warmup-epochs", dest="warmup_epochs", type=float, default=defaults["warmup_epochs"])
+    parser.add_argument(
+        "--progressive-unfreeze-epoch",
+        dest="progressive_unfreeze_epoch",
+        type=int,
+        default=defaults["progressive_unfreeze_epoch"],
+    )
+    parser.add_argument(
+        "--progressive-unfreeze-freeze",
+        dest="progressive_unfreeze_freeze",
+        type=int,
+        default=defaults["progressive_unfreeze_freeze"],
+    )
     parser.add_argument("--box", type=float, default=defaults["box"])
     parser.add_argument("--cls", type=float, default=defaults["cls"])
     parser.add_argument("--dfl", type=float, default=defaults["dfl"])
