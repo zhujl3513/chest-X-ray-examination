@@ -1,14 +1,39 @@
 {
   "mode": "detection_train",
-  "failed_at": "20260415_215809",
+  "completed_at": "20260415_231335",
   "config_hash": "07eee71b88",
   "run_name": "yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r2",
   "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r2",
   "iteration_label": "yolo11s_xray_safe_subset_gpu1_reboost_896_r2",
   "parent_run_name": "yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1",
   "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1\\weights\\best.pt",
+  "profile": "legacy_default",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1\\weights\\best.pt",
   "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
-  "error": "cuDNN error: CUDNN_STATUS_EXECUTION_FAILED"
+  "metric": 0.15658498518206157,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.15149518136819012,
+      "results_dict": {
+        "metrics/precision(B)": 0.34866262620147453,
+        "metrics/recall(B)": 0.3683615536945491,
+        "metrics/mAP50(B)": 0.30553496715938927,
+        "metrics/mAP50-95(B)": 0.15149518136819012,
+        "fitness": 0.15149518136819012
+      }
+    },
+    "test": {
+      "metric": 0.1568819992018701,
+      "results_dict": {
+        "metrics/precision(B)": 0.3576995072951467,
+        "metrics/recall(B)": 0.36336447878439904,
+        "metrics/mAP50(B)": 0.31600453943453344,
+        "metrics/mAP50-95(B)": 0.1568819992018701,
+        "fitness": 0.1568819992018701
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r2\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r2\\weights\\last.pt"
 }
