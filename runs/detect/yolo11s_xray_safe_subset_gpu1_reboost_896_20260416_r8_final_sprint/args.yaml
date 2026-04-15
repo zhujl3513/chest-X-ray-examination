@@ -13,8 +13,8 @@ device: '1'
 workers: 10
 cache: ram
 imgsz: 896
-batch: 120
-epochs: 28
+batch: 16
+epochs: 120
 patience: 12
 save: true
 save_period: 1
