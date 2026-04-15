@@ -1,0 +1,6 @@
+时间：2026-04-15 16:05:00
+本轮修复的是 `train_cascade_detection.py` 在加载 `yolo26s_xray_safe_decoupled_simam_20260411_r3\weights\best.pt` 时的自定义类缺失问题。最初报错是 `MedicalC3k2DCN`，进一步验证后又发现该 checkpoint 还依赖 `MedicalBboxLoss`，说明问题不是单个类没导入，而是级联脚本没有接上项目已有的 Ultralytics 自定义 runtime patch。
+
+因此本轮没有临时硬补单个类，而是让 `train_cascade_detection.py` 直接复用 `train_yolo_detection_v1.py` 中已经验证过的 `_patch_ultralytics_custom_modules()` 和 `_patch_ultralytics_detection_loss()`。同时采用更稳的方式，只注册自定义类和自定义 loss，不做全局 `Detect/C3k2` 架构别名替换，避免训练期内部重新建图时再次引入兼容性问题。
+
+另外，为了提高效率，本轮还新增了 `--existing-stage2-data` 参数。你刚才已经成功生成了 `E:\biyesheji\runs\cascade\cascade_detection_20260415_160146\stage2_dataset\data_stage2.yaml`，现在可以直接复用，不必重新裁剪 4 万多张 Stage2 图像。实际探测验证已经确认：复用该数据集后，Stage2 可以正常进入训练 batch，不再报自定义模块/损失找不到的错误。

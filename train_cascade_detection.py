@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import shutil
@@ -55,6 +56,17 @@ def _write_text(path: Path, content: str) -> None:
 def _read_yaml(path: str) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
+
+
+def _ensure_project_custom_ultralytics_modules(enable_custom_arch: bool = False) -> None:
+    """Register project-specific Ultralytics modules and losses before loading custom checkpoints."""
+    patch_module = importlib.import_module("train_yolo_detection_v1")
+    custom_modules_patch = getattr(patch_module, "_patch_ultralytics_custom_modules", None)
+    detection_loss_patch = getattr(patch_module, "_patch_ultralytics_detection_loss", None)
+    if custom_modules_patch is None or detection_loss_patch is None:
+        raise RuntimeError("train_yolo_detection_v1.py 中缺少自定义 Ultralytics 补丁函数，无法加载自定义模型权重。")
+    custom_modules_patch(enable_custom_arch=enable_custom_arch)
+    detection_loss_patch()
 
 
 # ============================================================
@@ -353,6 +365,7 @@ def train_stage2(
     print("Stage 2: 训练精细分类检测器")
     print("=" * 60)
 
+    _ensure_project_custom_ultralytics_modules(enable_custom_arch=False)
     model = YOLO(model)
 
     results = model.train(
@@ -416,6 +429,7 @@ def cascade_predict(
     import numpy as np
 
     stage1 = YOLO(stage1_model_path)
+    _ensure_project_custom_ultralytics_modules(enable_custom_arch=False)
     stage2 = YOLO(stage2_model_path)
 
     img = Image.open(image_path).convert("RGB")
@@ -473,6 +487,7 @@ def run_cascade_training(
     output_dir: str,
     stage1_model: str = "yolo11n.pt",
     stage2_model: str = "yolo26l.pt",
+    existing_stage2_data_yaml: str | None = None,
     stage1_epochs: int = 80,
     stage2_epochs: int = 60,
     stage1_imgsz: int = 640,
@@ -503,6 +518,7 @@ def run_cascade_training(
         "original_data_yaml": original_data_yaml,
         "stage1_model": stage1_model,
         "stage2_model": stage2_model,
+        "existing_stage2_data_yaml": existing_stage2_data_yaml,
         "stage1_epochs": stage1_epochs,
         "stage2_epochs": stage2_epochs,
         "stage1_imgsz": stage1_imgsz,
@@ -546,17 +562,21 @@ def run_cascade_training(
         print(f"跳过Stage1训练，使用已有模型: {stage1_weights}")
 
     if not skip_stage2:
-        print("\n" + "=" * 60)
-        print("准备 Stage 2 数据集（裁剪提议区域）")
-        print("=" * 60)
-        stage2_data_yaml = crop_proposals_and_create_stage2_dataset(
-            stage1_model_path=stage1_weights,
-            original_data_yaml=original_data_yaml,
-            stage2_dir=stage2_dir,
-            conf_threshold=proposal_conf_threshold,
-            iou_threshold=proposal_iou_threshold,
-            padding=proposal_padding,
-        )
+        if existing_stage2_data_yaml:
+            stage2_data_yaml = existing_stage2_data_yaml
+            print(f"复用已有 Stage2 数据集: {stage2_data_yaml}")
+        else:
+            print("\n" + "=" * 60)
+            print("准备 Stage 2 数据集（裁剪提议区域）")
+            print("=" * 60)
+            stage2_data_yaml = crop_proposals_and_create_stage2_dataset(
+                stage1_model_path=stage1_weights,
+                original_data_yaml=original_data_yaml,
+                stage2_dir=stage2_dir,
+                conf_threshold=proposal_conf_threshold,
+                iou_threshold=proposal_iou_threshold,
+                padding=proposal_padding,
+            )
 
         print("\n" + "=" * 60)
         print("训练 Stage 2")
@@ -624,6 +644,12 @@ def main():
         default=r"E:\biyesheji\models\yolo26\yolo26l.pt",
         help="Stage2基座模型",
     )
+    parser.add_argument(
+        "--existing-stage2-data",
+        type=str,
+        default=None,
+        help="已存在的Stage2数据集yaml路径，提供后可跳过裁剪生成",
+    )
     parser.add_argument("--stage1-epochs", type=int, default=80, help="Stage1训练轮数")
     parser.add_argument("--stage2-epochs", type=int, default=60, help="Stage2训练轮数")
     parser.add_argument("--stage1-imgsz", type=int, default=640, help="Stage1训练图像尺寸")
@@ -659,6 +685,7 @@ def main():
         output_dir=args.output,
         stage1_model=args.stage1_model,
         stage2_model=args.stage2_model,
+        existing_stage2_data_yaml=args.existing_stage2_data,
         stage1_epochs=args.stage1_epochs,
         stage2_epochs=args.stage2_epochs,
         stage1_imgsz=args.stage1_imgsz,
