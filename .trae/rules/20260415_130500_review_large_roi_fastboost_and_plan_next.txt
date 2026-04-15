@@ -1,0 +1,6 @@
+时间：2026-04-15 13:05:00
+本轮复盘了两条已结束的 `large_roi fastboost` 训练线。结果表明它们不是“提升不明显”，而是最终外部评估明显退化：`gpu0_fastboost_r2` 的 val/test mAP50-95 约为 0.1188/0.1068，`gpu1_fastboost_r1` 约为 0.1120/0.1025，均低于 parent `yolo11s_large_roi_safe_1280_gpu0_20260414_live3` 的 0.1653/0.1542。
+
+继续查看 `results.csv` 后确认，两条线几乎在第一个 epoch 就接近自身峰值，后面长期横盘，说明问题不是训练不够久，而是这条 parent 的 refine 空间已非常有限，继续在其上小修小补很难带来你要的“快速显著提升”。
+
+因此本轮直接换线，不再围绕 `large_roi fastboost` 微调，而是改用当前工程里外部测试最强的 parent：`yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1`，其 test mAP50-95 约为 0.1994。基于它新增了 `configs\train_lines\yolo11s_xray_safe_subset_gpu0_reboost_896_20260415_r1.yaml`，并叠加 ROI crop、Focal Loss、方向加权 CIoU、综合早停、渐进解冻等当前脚本已支持且更可能真实转化为指标的组合。优先建议先跑这条新线。
