@@ -1,0 +1,6 @@
+时间：2026-04-15 13:25:00
+本轮针对你补充提出的 `yolo11s_large_roi_gpu1_fastboost_1280_20260415_r1` 做了明确处理。该线虽然已训练结束，但最终外部评估只有 val/test mAP50-95 约 0.1120/0.1025，且在第 8-9 个 epoch 左右就接近峰值，后续长期横盘，说明它不是“再练练就会起来”的类型。
+
+上一轮没有继续围绕它做所谓“改进”，不是漏掉了它，而是因为这类旧 run 在训练结束后本身无法被事后修好；而且它所依赖的 `large_roi` fastboost parent 已经被证明整体退化。最高效的方法应该是直接换到更强的 parent 路线，而不是继续在弱路线里打补丁。
+
+因此本轮新增了 GPU1 对应的新主线 `configs\train_lines\yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r1.yaml`，同样切换到当前最强历史 parent `yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1\weights\best.pt`，并采用更积极的 batch、渐进解冻、Focal Loss 与 ROI 精修组合。这样两张卡都统一到更高上限的 parent 体系，才更符合“最高效、稳步持续提升”的目标。
