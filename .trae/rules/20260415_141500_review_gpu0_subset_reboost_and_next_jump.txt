@@ -1,0 +1,6 @@
+时间：2026-04-15 14:15:00
+本轮复核了 `yolo11s_xray_safe_subset_gpu0_reboost_896_20260415_r1` 的最终结果。该线 val/test mAP50-95 约为 0.1513/0.1545，虽然比前面退化更严重的 `large_roi fastboost` 线要好，但相对于它的最强 parent `yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1` 的 0.1995/0.1994，仍然明显下降，不属于显著提升。
+
+训练曲线也说明问题不是“轮数不够”，因为它在前几个 epoch 就已经接近本轮高点，后面没有继续上台阶。这意味着继续沿着同类 refine 路线叠 ROI、Focal Loss、渐进解冻，收益已经很有限，甚至会破坏强 parent 已经学到的分布。
+
+因此本轮没有再新建第三条同类 refine YAML，而是改进了 `train_cascade_detection.py`，把原来写死的 `stage1/stage2` 分辨率、batch，以及 proposal 生成阈值和 padding 暴露成 CLI 参数。这样就能直接复用当前最强 `subset best.pt` 作为 Stage1 病灶提议器，跳过 Stage1 重训，只训练更强的 Stage2 精检模型。这条路线更符合“最高效、快速显著提升”的目标，也比继续在单阶段 refine 上小修小补更有跃迁空间。
