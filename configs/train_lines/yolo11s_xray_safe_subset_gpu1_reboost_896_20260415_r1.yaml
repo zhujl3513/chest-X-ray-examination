@@ -10,10 +10,10 @@ iteration_label: yolo11s_xray_safe_subset_gpu1_reboost_896
 parent_run_name: yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1
 parent_checkpoint: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1\weights\best.pt
 device: '1'
-workers: 10
+workers: 8
 cache: disk
 imgsz: 896
-batch: 20
+batch: 16
 epochs: 100
 patience: 18
 save: true
