@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260416_025302",
+  "config_hash": "363abf85c6",
+  "run_name": "yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r5_fast",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r5_fast",
+  "iteration_label": "yolo11s_xray_safe_subset_gpu0_reboost_896_r5_fast",
+  "parent_run_name": "yolo11s_xray_safe_subset_gpu0_reboost_896_20260415_r3",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260415_r3\\weights\\best.pt",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260415_r3\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "cuDNN error: CUDNN_STATUS_INTERNAL_ERROR_HOST_ALLOCATION_FAILED"
+}
