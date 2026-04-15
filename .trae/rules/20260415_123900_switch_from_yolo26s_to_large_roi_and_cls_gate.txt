@@ -1,0 +1,6 @@
+时间：2026-04-15 12:39:00
+本轮先确认放弃 `runs\detect\yolo26s_parallel_gpu0_fastboost_896_20260415_r1`。原因是首个 epoch 表现几乎贴地，说明这条线不是正常热身慢，而是起点就偏离当前数据分布，继续训练性价比很低。
+
+随后检查了工程里现有能力，确认已经有“先分类再检测”的基础：`train_yolo26_classification_v1.py`、`train_hybrid_classification_v1.py`、`cascade_triage_inference_v1.py` 都能支撑分类前置方案；而且现成分类模型指标很高，例如 `image_cls_binary_medical_v1_20260403` 的 test_accuracy 约 0.994，`image_cls_binary_xiongbu_pretrained_20260403` 的 test_accuracy 约 0.990。
+
+因此本轮不再硬救 `yolo26s`，而是新增了更稳的替代训练线 `configs\train_lines\yolo11s_large_roi_gpu0_fastboost_1280_20260415_r2.yaml`，改用已验证更强的 `large_roi live3` 作为 parent checkpoint，并采用更温和的 refine 参数与综合早停。新线更适合先把检测性能稳住；“先分类再检测”建议作为推理门控方案接入。
