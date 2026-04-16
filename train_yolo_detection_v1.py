@@ -1616,6 +1616,7 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
         MedicalMambaBlock,
         MedicalLiteTransformer,
         MedicalDetect,
+        MedicalEfficientNetAuxClassifier,
         MedicalMultiTaskDetect,
     ):
         custom_cls.__module__ = "ultralytics.nn.tasks"
@@ -1624,6 +1625,7 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
 
     head_module.MedicalDetect = MedicalDetect
     head_module.MedicalMultiTaskDetect = MedicalMultiTaskDetect
+    head_module.MedicalEfficientNetAuxClassifier = MedicalEfficientNetAuxClassifier
     modules_module.MedicalSimAM = MedicalSimAM
     modules_module.MedicalCBAM = MedicalCBAM
     modules_module.MedicalDeformConv = MedicalDeformConv
@@ -1633,6 +1635,7 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
     modules_module.MedicalLiteTransformer = MedicalLiteTransformer
     tasks_module.MedicalDetect = MedicalDetect
     tasks_module.MedicalMultiTaskDetect = MedicalMultiTaskDetect
+    tasks_module.MedicalEfficientNetAuxClassifier = MedicalEfficientNetAuxClassifier
     tasks_module.MedicalSimAM = MedicalSimAM
     tasks_module.MedicalCBAM = MedicalCBAM
     tasks_module.MedicalDeformConv = MedicalDeformConv

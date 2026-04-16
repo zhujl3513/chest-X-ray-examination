@@ -1,0 +1,36 @@
+2026-04-17 07:05:00 | Plan
+
+目标：修复 GPU0/GPU1 在首轮验证后保存 checkpoint 时报错 `Can't get local object '_patch_ultralytics_custom_modules.<locals>.MedicalEfficientNetAuxClassifier'`。
+1. 检查 `train_yolo_detection_v1.py` 中自定义模块注册逻辑，确认 `MedicalEfficientNetAuxClassifier` 是否遗漏了模块级注册。
+2. 以最小改动补齐 `__module__`、`__qualname__`、`tasks_module` / `head_module` / `globals()` 挂载，确保 `torch.save` 可 pickle。
+3. 做 `GetDiagnostics`、`py_compile` 和最小 `torch.save` 验证。
+4. 写回本轮记录，并按白名单提交推送。
+
+Execution
+- 已检查 `train_yolo_detection_v1.py` 中 `_patch_ultralytics_custom_modules()` 的自定义类注册逻辑。
+- 根因确认：
+  - `MedicalDetect`、`MedicalMultiTaskDetect`、`MedicalMambaBlock` 等类都已统一设置 `__module__='ultralytics.nn.tasks'` 和简化后的 `__qualname__`；
+  - 但 `MedicalEfficientNetAuxClassifier` 被遗漏，没有加入这条注册链；
+  - 因此实例虽然挂在 `MedicalMultiTaskDetect.aux_classifier` 中，但其真实类身份仍是 `_patch_ultralytics_custom_modules.<locals>.MedicalEfficientNetAuxClassifier`；
+  - 首轮验证后 `trainer.save_model()` 调用 `torch.save()` 时，pickle 无法重新导入这个局部类，于是报错中断。
+- 已采用最小修复：
+  - 把 `MedicalEfficientNetAuxClassifier` 加入自定义类统一注册循环；
+  - 显式设置：
+    - `__module__ = 'ultralytics.nn.tasks'`
+    - `__qualname__ = 'MedicalEfficientNetAuxClassifier'`
+  - 同时挂载到：
+    - `globals()['MedicalEfficientNetAuxClassifier']`
+    - `ultralytics.nn.tasks.MedicalEfficientNetAuxClassifier`
+    - `ultralytics.nn.modules.head.MedicalEfficientNetAuxClassifier`
+- 已完成验证：
+  - `GetDiagnostics` 无报错；
+  - `python -m py_compile E:\biyesheji\train_yolo_detection_v1.py` 通过；
+  - 运行时最小验证通过：
+    - 成功实例化 `MedicalEfficientNetAuxClassifier`
+    - `cls.__module__ == 'ultralytics.nn.tasks'`
+    - `cls.__qualname__ == 'MedicalEfficientNetAuxClassifier'`
+    - 直接执行 `torch.save({'model': inst}, tmp.name)` 成功，不再触发 `<locals>` pickle 失败
+
+Result
+- 本轮已修复 GPU0/GPU1 在验证后保存 checkpoint 时报错的直接原因。
+- 现在可以继续使用原有两条 `r2` 训练命令重新启动，无需改 YAML。
