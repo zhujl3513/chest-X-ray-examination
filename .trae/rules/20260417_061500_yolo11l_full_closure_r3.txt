@@ -44,10 +44,12 @@ Execution
   - 最后执行 `git reset` 重建索引
 - 已确认远端为 `origin = https://gitee.com/junlin3513/biyesheji.git`，当前分支为 `master`。
 - 由于仓库 `.gitignore` 采用“默认全忽略”，本轮新增配置、脚本和记录文件需要通过 `git add -f` 按白名单方式纳入提交，避免把无关运行产物一并提交。
+- 已完成本地提交：
+  - commit: `b1b0d5a1fa0dc80685eb2340ca8f312e9dfb8c67`
+  - message: `feat: close yolo11l multitask training workflow`
+- 已完成远程推送：`origin/master -> master`
 - 关于 `batch=150`：已将两份配置的 `nbs` 设为 `150`，用于保持大名义批量的训练尺度；实际 `batch` 暂设为 GPU0=`16`、GPU1=`15`，这是基于 `yolo11l + 1024 + 多任务 + EfficientNet-b0` 在约 16G 显存约束下更现实的安全起点，后续应以实机 OOM/吞吐结果继续微调。
 
 Result
 - 本轮核心闭环已完成到“可提交、可推送、可直接开训/伪标签/融合推理”的状态。
-- 待收尾动作：
-  - 仅提交本轮白名单文件
-  - 推送到 `origin/master`
+- 仓库仍存在与你本轮任务无关的历史删除项、未跟踪产物和其它改动，但本轮提交没有把它们带入，保持了白名单提交策略。
