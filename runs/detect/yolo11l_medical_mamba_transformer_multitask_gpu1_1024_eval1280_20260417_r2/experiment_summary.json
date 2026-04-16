@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260417_060700",
+  "config_hash": "d0b752bf27",
+  "run_name": "yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2",
+  "iteration_label": "yolo11l_multitask_gpu1_train1024_eval1280_r2",
+  "parent_run_name": "yolo11l_custom_cfg_scratch",
+  "parent_checkpoint": null,
+  "model_source": "custom_cfg_from_scratch",
+  "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_mamba_transformer_multitask.yaml",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "Caught ValueError in DataLoader worker process 0.\nOriginal Traceback (most recent call last):\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\utils\\data\\_utils\\worker.py\", line 349, in _worker_loop\n    data = fetcher.fetch(index)  # type: ignore[possibly-undefined]\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\utils\\data\\_utils\\fetch.py\", line 52, in fetch\n    data = [self.dataset[idx] for idx in possibly_batched_index]\n            ~~~~~~~~~~~~^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\base.py\", line 421, in __getitem__\n    return self.transforms(self.get_image_and_label(index))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\augment.py\", line 187, in __call__\n    data = t(data)\n           ^^^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\augment.py\", line 1953, in __call__\n    labels[\"img\"] = self.transform(image=labels[\"img\"])[\"image\"]  # transformed\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\albumentations\\core\\composition.py\", line 610, in __call__\n    data = t(**data)\n           ^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\albumentations\\core\\transforms_interface.py\", line 263, in __call__\n    raise ValueError(msg)\nValueError: LungPatchCrop requires ['image', 'bboxes'] missing keys: {'bboxes'}\n"
+}
