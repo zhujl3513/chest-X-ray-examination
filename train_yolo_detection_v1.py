@@ -923,6 +923,19 @@ def _patch_ultralytics_albumentations() -> None:
             ]
         )
         original_init(self, p=p, transforms=custom_transforms)
+        requires_bbox_targets = any(
+            hasattr(transform, "apply_to_bboxes")
+            or "bboxes" in getattr(transform, "targets_as_params", [])
+            for transform in custom_transforms
+        )
+        if requires_bbox_targets and not getattr(self, "contains_spatial", False):
+            self.contains_spatial = True
+            self.transform = A.Compose(
+                custom_transforms,
+                bbox_params=A.BboxParams(format="yolo", label_fields=["class_labels"]),
+            )
+            if hasattr(self.transform, "set_random_seed"):
+                self.transform.set_random_seed(torch.initial_seed())
 
     patched_init._biyesheji_albumentations_patch = True
     albumentations_cls.__init__ = patched_init

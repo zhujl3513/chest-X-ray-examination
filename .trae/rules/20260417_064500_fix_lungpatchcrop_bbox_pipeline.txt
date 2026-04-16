@@ -1,0 +1,31 @@
+2026-04-17 06:45:00 | Plan
+
+目标：修复 GPU0/GPU1 训练启动即报错 `LungPatchCrop requires ['image', 'bboxes'] missing keys: {'bboxes'}`。
+1. 检查 `train_yolo_detection_v1.py` 中 Albumentations 补丁，确认 `LungPatchCrop` / `LungROIAutoCrop` 是否被错误识别为非空间变换。
+2. 以最小改动修复 `contains_spatial` 与 `Compose(bbox_params=...)` 的构建逻辑，确保需要框的医学增强能收到 `bboxes`。
+3. 做静态诊断、`py_compile` 和最小实例化校验。
+4. 写回本轮记录；如修复成功，再按白名单提交并推送。
+
+Execution
+- 已检查 `train_yolo_detection_v1.py` 中的 `_patch_ultralytics_albumentations()`。
+- 根因确认：
+  - `LungPatchCrop` 与 `LungROIAutoCrop` 都是需要同步处理框的空间变换；
+  - 但 Ultralytics 原生 `Albumentations` 只按“类名是否在内置 spatial 白名单中”来判断 `contains_spatial`；
+  - 我们的自定义类名不在该白名单里，导致 `contains_spatial=False`；
+  - 于是运行时走到 `self.transform(image=labels["img"])`，没有传 `bboxes`，最终报错 `missing keys: {'bboxes'}`。
+- 已采用最小修复：
+  - 在自定义补丁里，构造完 `custom_transforms` 并调用 `original_init()` 后，
+  - 若检测到 transform 具备 `apply_to_bboxes` 或 `targets_as_params` 需要 `bboxes`，
+  - 则强制把 `self.contains_spatial=True`；
+  - 并重建 `A.Compose(..., bbox_params=A.BboxParams(format="yolo", label_fields=["class_labels"]))`。
+- 已完成验证：
+  - `GetDiagnostics` 检查无报错；
+  - `python -m py_compile E:\biyesheji\train_yolo_detection_v1.py` 通过；
+  - 最小实例化验证输出：
+    - `contains_spatial=True`
+    - `bbox_params` 已包含 `bboxes`
+  - 说明现在 `LungPatchCrop` / `LungROIAutoCrop` 会走带框增强分支，不会再以 image-only 模式调用。
+
+Result
+- 本轮已修复 GPU0/GPU1 训练启动时报错的直接原因。
+- 现在可以重新启动原来的两条 `r2` 命令，无需改 YAML。
