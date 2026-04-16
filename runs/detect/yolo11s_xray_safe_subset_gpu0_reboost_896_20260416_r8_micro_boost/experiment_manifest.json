@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260416_092056",
-  "config_hash": "90eaef0a3e",
+  "created_at": "20260416_092244",
+  "config_hash": "e6ca767e64",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r7_final_sprint\\weights\\best.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -17,7 +17,7 @@
   "name": "yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r8_micro_boost",
   "backup_dir": null,
   "resume_results_epoch": 0,
-  "effective_train_epochs": 24,
+  "effective_train_epochs": 120,
   "dataset": {
     "data_yaml": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
     "path": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1",
@@ -47,12 +47,12 @@
     "roi_min_area_ratio": 0.35
   },
   "hyperparameters": {
-    "epochs": 24,
+    "epochs": 120,
     "fraction": 1.0,
     "imgsz": 896,
     "batch": 16,
     "workers": 8,
-    "patience": 6,
+    "patience": 10,
     "cache": "disk",
     "optimizer": "AdamW",
     "cos_lr": true,
