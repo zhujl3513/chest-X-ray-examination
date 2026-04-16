@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260417_061221",
-  "config_hash": "0c3183eabd",
+  "created_at": "20260417_064059",
+  "config_hash": "4b8ad7912a",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_mamba_transformer_multitask.yaml",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -59,7 +59,7 @@
     "batch": 16,
     "workers": 8,
     "patience": 28,
-    "cache": "ram",
+    "cache": "disk",
     "optimizer": "AdamW",
     "cos_lr": true,
     "close_mosaic": 2,
