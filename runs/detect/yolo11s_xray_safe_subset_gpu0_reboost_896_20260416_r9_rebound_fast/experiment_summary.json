@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260416_135851",
+  "config_hash": "d6831b8456",
+  "run_name": "yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r9_rebound_fast",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r9_rebound_fast",
+  "iteration_label": "yolo11s_xray_safe_subset_gpu0_reboost_896_r9_rebound_fast",
+  "parent_run_name": "yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r7_final_sprint",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r7_final_sprint\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r7_final_sprint\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "metric": 0.15791224887236957,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.15154793499380567,
+      "results_dict": {
+        "metrics/precision(B)": 0.36399503298159086,
+        "metrics/recall(B)": 0.3572719045578648,
+        "metrics/mAP50(B)": 0.3021058492140032,
+        "metrics/mAP50-95(B)": 0.15154793499380567,
+        "fitness": 0.15154793499380567
+      }
+    },
+    "test": {
+      "metric": 0.15611926442492224,
+      "results_dict": {
+        "metrics/precision(B)": 0.34216662252606644,
+        "metrics/recall(B)": 0.3713332299379056,
+        "metrics/mAP50(B)": 0.315124280797782,
+        "metrics/mAP50-95(B)": 0.15611926442492224,
+        "fitness": 0.15611926442492224
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r9_rebound_fast\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r9_rebound_fast\\weights\\last.pt"
+}
