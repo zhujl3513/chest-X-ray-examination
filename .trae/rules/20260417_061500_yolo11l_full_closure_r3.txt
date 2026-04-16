@@ -1,0 +1,53 @@
+2026-04-17 06:15:00 | Plan
+
+目标：本轮把 `yolo11l` 主线补成真正闭环，而不是停在半成品。
+1. 先把两份 `r2` 改成 `custom yolo11l cfg` 从头起训，不再加载 `yolo11l.pt`。
+2. 把 `efficientnet-b0` 正式接入多任务分类分支，路径固定为 `E:\biyesheji\models\efficientnet-b0`。
+3. 新增 `伪标签` 脚本，支持对未标注图片生成 YOLO 标签，并可输出合并后的数据集 YAML。
+4. 新增 `ensemble` 融合推理脚本，支持多权重融合预测、导出 txt/json 与可视化。
+5. 在不破坏工作区改动的前提下，安全修复 `git index`，再做本地提交和远程推送。
+6. 重新评估 `batch=150` 与 `16G` 目标的可行性，优先保证真实可训练与显存尽量打满，不盲目写入不可能稳定运行的批量。
+
+Execution
+- 已在 `train_yolo_detection_v1.py` 中补充 `init_from_scratch`，使 `model_cfg` 路线可真正跳过 `pretrained_weights`，按自定义 `yolo11l` 结构从头起训。
+- 已补充多任务分类分支配置透传：
+  - `multitask_cls_backbone`
+  - `multitask_cls_backbone_path`
+  - `multitask_cls_backbone_trainable`
+  - `multitask_cls_backbone_dropout`
+- 已把 `EfficientNet-b0` 正式接入 `MedicalMultiTaskDetect` 的辅助分类分支，默认读取 `E:\biyesheji\models\efficientnet-b0`，并在冻结模式下只训练检测主干与轻量分类头。
+- 已把两份 `r2` 配置切换为真正的 `custom yolo11l cfg` 从头起训：
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r2.yaml`
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2.yaml`
+- 两份 `r2` 当前均设为：
+  - `model` / `fallback_model` 指向自定义模型 YAML
+  - `pretrained_weights: null`
+  - `init_from_scratch: true`
+  - `multitask_cls_backbone: efficientnet_b0`
+  - `multitask_cls_backbone_path: E:\biyesheji\models\efficientnet-b0`
+- 已新建 `generate_pseudo_labels.py`：
+  - 支持单模型或多模型生成伪标签
+  - 支持简单 IoU 融合
+  - 支持输出 `pseudo_manifest.json`
+  - 可基于原始数据集 YAML 生成 `data_with_pseudo.yaml`
+- 已新建 `ensemble_infer.py`：
+  - 支持多权重融合推理
+  - 支持输出 `txt/json/jpg`
+  - 支持最小投票数过滤
+- 已完成基础校验：
+  - `GetDiagnostics` 检查主脚本、新脚本与新 YAML 均无报错
+  - `python -m py_compile` 通过
+  - 运行时实例化验证通过，自定义模型末端头已切换到 `MedicalMultiTaskDetect`
+- 已安全修复 `fatal: index file corrupt`：
+  - 先把损坏索引备份到仓库根目录 `git_index_corrupt_backup_20260417_2.bin`
+  - 再删除 `.git/index`
+  - 最后执行 `git reset` 重建索引
+- 已确认远端为 `origin = https://gitee.com/junlin3513/biyesheji.git`，当前分支为 `master`。
+- 由于仓库 `.gitignore` 采用“默认全忽略”，本轮新增配置、脚本和记录文件需要通过 `git add -f` 按白名单方式纳入提交，避免把无关运行产物一并提交。
+- 关于 `batch=150`：已将两份配置的 `nbs` 设为 `150`，用于保持大名义批量的训练尺度；实际 `batch` 暂设为 GPU0=`16`、GPU1=`15`，这是基于 `yolo11l + 1024 + 多任务 + EfficientNet-b0` 在约 16G 显存约束下更现实的安全起点，后续应以实机 OOM/吞吐结果继续微调。
+
+Result
+- 本轮核心闭环已完成到“可提交、可推送、可直接开训/伪标签/融合推理”的状态。
+- 待收尾动作：
+  - 仅提交本轮白名单文件
+  - 推送到 `origin/master`

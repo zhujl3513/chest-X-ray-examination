@@ -18,6 +18,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from ultralytics import YOLO
 
 yaml: Any = importlib.import_module("yaml")
@@ -155,6 +156,136 @@ if A is not None:
                 x2 = min(w, x1 + target_w)
                 y2 = min(h, y1 + target_h)
             return (x1, y1, x2, y2)
+
+
+    class LungPatchCrop(A.DualTransform):
+        def __init__(
+            self,
+            min_scale: float = 0.38,
+            max_scale: float = 0.68,
+            jitter: float = 0.08,
+            focus_small: bool = True,
+            p: float = 1.0,
+        ) -> None:
+            super().__init__(p=p)
+            self.min_scale = float(min_scale)
+            self.max_scale = float(max_scale)
+            self.jitter = float(jitter)
+            self.focus_small = bool(focus_small)
+
+        @property
+        def targets_as_params(self) -> list[str]:
+            return ["image", "bboxes"]
+
+        def get_params_dependent_on_data(self, params: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+            image = data["image"]
+            return {
+                "crop_coords": self._resolve_crop(image, data.get("bboxes")),
+                "image_shape": image.shape[:2],
+            }
+
+        def apply(
+            self,
+            img: Any,
+            crop_coords: tuple[int, int, int, int] = (),
+            image_shape: tuple[int, int] = (),
+            **params: Any,
+        ) -> Any:
+            x1, y1, x2, y2 = crop_coords
+            cropped = img[y1:y2, x1:x2]
+            if not image_shape:
+                return cropped
+            target_h, target_w = image_shape
+            if cropped.shape[0] == target_h and cropped.shape[1] == target_w:
+                return cropped
+            try:
+                import cv2
+
+                return cv2.resize(cropped, (int(target_w), int(target_h)), interpolation=cv2.INTER_LINEAR)
+            except Exception:
+                return cropped
+
+        def apply_to_bboxes(
+            self,
+            bboxes: Any,
+            crop_coords: tuple[int, int, int, int] = (),
+            image_shape: tuple[int, int] = (),
+            **params: Any,
+        ) -> Any:
+            if len(bboxes) == 0:
+                return bboxes
+            boxes = np.array(bboxes, dtype=np.float32, copy=True)
+            if boxes.ndim != 2 or boxes.shape[1] < 4:
+                return bboxes
+            x1, y1, x2, y2 = crop_coords
+            image_h, image_w = image_shape
+            crop_w = max(x2 - x1, 1)
+            crop_h = max(y2 - y1, 1)
+            centers_x = boxes[:, 0] * image_w
+            centers_y = boxes[:, 1] * image_h
+            widths = boxes[:, 2] * image_w
+            heights = boxes[:, 3] * image_h
+            boxes_x1 = centers_x - widths * 0.5
+            boxes_y1 = centers_y - heights * 0.5
+            boxes_x2 = centers_x + widths * 0.5
+            boxes_y2 = centers_y + heights * 0.5
+            boxes_x1 = np.clip(boxes_x1, x1, x2)
+            boxes_y1 = np.clip(boxes_y1, y1, y2)
+            boxes_x2 = np.clip(boxes_x2, x1, x2)
+            boxes_y2 = np.clip(boxes_y2, y1, y2)
+            valid = (boxes_x2 > boxes_x1 + 1e-3) & (boxes_y2 > boxes_y1 + 1e-3)
+            if not valid.any():
+                return boxes[:0]
+            boxes_x1 = boxes_x1[valid]
+            boxes_y1 = boxes_y1[valid]
+            boxes_x2 = boxes_x2[valid]
+            boxes_y2 = boxes_y2[valid]
+            transformed = np.stack(
+                (
+                    ((boxes_x1 + boxes_x2) * 0.5 - x1) / crop_w,
+                    ((boxes_y1 + boxes_y2) * 0.5 - y1) / crop_h,
+                    (boxes_x2 - boxes_x1) / crop_w,
+                    (boxes_y2 - boxes_y1) / crop_h,
+                ),
+                axis=1,
+            )
+            if boxes.shape[1] > 4:
+                transformed = np.concatenate((transformed, boxes[valid, 4:]), axis=1)
+            return transformed.astype(np.float32, copy=False)
+
+        def get_transform_init_args_names(self) -> tuple[str, ...]:
+            return ("min_scale", "max_scale", "jitter", "focus_small")
+
+        def _resolve_crop(self, image: Any, bboxes: Any) -> tuple[int, int, int, int]:
+            h, w = image.shape[:2]
+            if bboxes is not None and len(bboxes):
+                boxes = np.array(bboxes, dtype=np.float32, copy=True)
+                if boxes.ndim == 2 and boxes.shape[1] >= 4:
+                    areas = boxes[:, 2] * boxes[:, 3]
+                    index = int(np.argmin(areas)) if self.focus_small else int(np.random.randint(0, len(boxes)))
+                    cx = float(boxes[index, 0] * w)
+                    cy = float(boxes[index, 1] * h)
+                    bw = float(max(boxes[index, 2] * w, 4.0))
+                    bh = float(max(boxes[index, 3] * h, 4.0))
+                    patch_scale = float(np.random.uniform(self.min_scale, self.max_scale))
+                    crop_side = max(int(max(h, w) * patch_scale), int(max(bw, bh) * 2.4), min(h, w) // 5)
+                    crop_w = min(w, max(crop_side, int(bw * 1.8)))
+                    crop_h = min(h, max(crop_side, int(bh * 1.8)))
+                    cx += float(np.random.uniform(-self.jitter, self.jitter) * crop_w)
+                    cy += float(np.random.uniform(-self.jitter, self.jitter) * crop_h)
+                    x1 = int(round(cx - crop_w * 0.5))
+                    y1 = int(round(cy - crop_h * 0.5))
+                    x1 = min(max(x1, 0), max(w - crop_w, 0))
+                    y1 = min(max(y1, 0), max(h - crop_h, 0))
+                    x2 = min(w, x1 + crop_w)
+                    y2 = min(h, y1 + crop_h)
+                    return (x1, y1, x2, y2)
+            crop_scale = float(np.random.uniform(max(self.min_scale, 0.45), self.max_scale))
+            crop_w = max(int(w * crop_scale), min(w, max(256, w // 2)))
+            crop_h = max(int(h * crop_scale), min(h, max(256, h // 2)))
+            x1 = max((w - crop_w) // 2, 0)
+            y1 = max((h - crop_h) // 2, 0)
+            return (x1, y1, min(w, x1 + crop_w), min(h, y1 + crop_h))
 
 
 def _configure_console_output() -> None:
@@ -583,6 +714,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "final_eval_splits",
         "eval_conf",
         "eval_iou",
+        "eval_imgsz",
         "eval_tta",
         "advanced_flags",
         "prefetch_factor",
@@ -601,14 +733,30 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "roi_crop_prob",
         "roi_crop_margin",
         "roi_min_area_ratio",
+        "patch_crop",
+        "patch_crop_prob",
+        "patch_crop_min_scale",
+        "patch_crop_max_scale",
+        "patch_crop_jitter",
+        "patch_crop_focus_small",
         "ciou_top_weight",
         "ciou_bottom_weight",
         "ciou_left_weight",
         "ciou_right_weight",
+        "dice_loss_gain",
         "enable_dcnv2",
         "model_cfg",
         "pretrained_weights",
         "fallback_model",
+        "init_from_scratch",
+        "multitask_cls",
+        "multitask_cls_gain",
+        "multitask_cls_focal_gamma",
+        "multitask_cls_focal_alpha",
+        "multitask_cls_backbone",
+        "multitask_cls_backbone_path",
+        "multitask_cls_backbone_trainable",
+        "multitask_cls_backbone_dropout",
         "progressive_unfreeze_epoch",
         "progressive_unfreeze_freeze",
         "smart_early_stop",
@@ -750,6 +898,16 @@ def _patch_ultralytics_albumentations() -> None:
                     margin=_env_float("BIYESHEJI_ROI_CROP_MARGIN", 0.08),
                     min_area_ratio=_env_float("BIYESHEJI_ROI_MIN_AREA_RATIO", 0.35),
                     p=_env_float("BIYESHEJI_ROI_CROP_P", 1.0),
+                )
+            )
+        if _env_bool("BIYESHEJI_PATCH_CROP", False) and _env_float("BIYESHEJI_PATCH_CROP_P", 0.0) > 0:
+            custom_transforms.append(
+                LungPatchCrop(
+                    min_scale=_env_float("BIYESHEJI_PATCH_CROP_MIN_SCALE", 0.38),
+                    max_scale=_env_float("BIYESHEJI_PATCH_CROP_MAX_SCALE", 0.68),
+                    jitter=_env_float("BIYESHEJI_PATCH_CROP_JITTER", 0.08),
+                    focus_small=_env_bool("BIYESHEJI_PATCH_CROP_FOCUS_SMALL", True),
+                    p=_env_float("BIYESHEJI_PATCH_CROP_P", 1.0),
                 )
             )
         custom_transforms.extend(
@@ -923,6 +1081,7 @@ def _patch_ultralytics_detection_loss() -> None:
             self.bottom_weight = _env_float("BIYESHEJI_CIOU_BOTTOM_WEIGHT", 1.0)
             self.left_weight = _env_float("BIYESHEJI_CIOU_LEFT_WEIGHT", 1.0)
             self.right_weight = _env_float("BIYESHEJI_CIOU_RIGHT_WEIGHT", 1.0)
+            self.dice_gain = _env_float("BIYESHEJI_DICE_LOSS_GAIN", 0.0)
 
         def forward(
             self,
@@ -965,6 +1124,25 @@ def _patch_ultralytics_detection_loss() -> None:
             iou = loss_module.bbox_iou(pred_bboxes[fg_mask], fg_target_bboxes, xywh=False, CIoU=True)
             iou = torch.nan_to_num(iou, nan=0.0, posinf=0.0, neginf=0.0)
             loss_iou = ((1.0 - iou) * weight * direction_weight).sum() / safe_target_scores_sum
+            if self.dice_gain > 0:
+                pred_fg = pred_bboxes[fg_mask]
+                inter_x1 = torch.maximum(pred_fg[:, 0], fg_target_bboxes[:, 0])
+                inter_y1 = torch.maximum(pred_fg[:, 1], fg_target_bboxes[:, 1])
+                inter_x2 = torch.minimum(pred_fg[:, 2], fg_target_bboxes[:, 2])
+                inter_y2 = torch.minimum(pred_fg[:, 3], fg_target_bboxes[:, 3])
+                inter_w = (inter_x2 - inter_x1).clamp_min(0.0)
+                inter_h = (inter_y2 - inter_y1).clamp_min(0.0)
+                inter_area = inter_w * inter_h
+                pred_area = (pred_fg[:, 2] - pred_fg[:, 0]).clamp_min(0.0) * (
+                    pred_fg[:, 3] - pred_fg[:, 1]
+                ).clamp_min(0.0)
+                target_area = (fg_target_bboxes[:, 2] - fg_target_bboxes[:, 0]).clamp_min(0.0) * (
+                    fg_target_bboxes[:, 3] - fg_target_bboxes[:, 1]
+                ).clamp_min(0.0)
+                dice = (2.0 * inter_area + 1e-6) / (pred_area + target_area + 1e-6)
+                dice = torch.nan_to_num(dice, nan=0.0, posinf=0.0, neginf=0.0).unsqueeze(-1)
+                loss_dice = ((1.0 - dice) * weight * direction_weight).sum() / safe_target_scores_sum
+                loss_iou = loss_iou + loss_dice * self.dice_gain
             if self.dfl_loss:
                 target_ltrb = loss_module.bbox2dist(anchor_points, target_bboxes, self.dfl_loss.reg_max - 1)
                 loss_dfl = self.dfl_loss(pred_dist[fg_mask].view(-1, self.dfl_loss.reg_max), target_ltrb[fg_mask]) * weight
@@ -996,11 +1174,93 @@ def _patch_ultralytics_detection_loss() -> None:
             _env_float("BIYESHEJI_CIOU_LEFT_WEIGHT", 1.0),
             _env_float("BIYESHEJI_CIOU_RIGHT_WEIGHT", 1.0),
         )
-        if any(abs(value - 1.0) > 1e-6 for value in ciou_weights):
+        dice_gain = _env_float("BIYESHEJI_DICE_LOSS_GAIN", 0.0)
+        if any(abs(value - 1.0) > 1e-6 for value in ciou_weights) or dice_gain > 0:
             self.bbox_loss = MedicalBboxLoss(self.reg_max)
 
     patched_init._biyesheji_loss_patch = True
     detection_loss_cls.__init__ = patched_init
+
+
+def _patch_ultralytics_multitask_detection() -> None:
+    tasks_module = importlib.import_module("ultralytics.nn.tasks")
+    train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
+    loss_module = importlib.import_module("ultralytics.utils.loss")
+    current_init_criterion = getattr(tasks_module.DetectionModel, "init_criterion", None)
+    current_get_validator = getattr(train_module.DetectionTrainer, "get_validator", None)
+    if current_init_criterion is None or current_get_validator is None:
+        return
+    if getattr(current_init_criterion, "_biyesheji_multitask_patch", False):
+        return
+
+    def _env_bool(name: str, default: bool = False) -> bool:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return str(raw).strip().lower() in {"1", "true", "yes", "on"}
+
+    def _env_float(name: str, default: float) -> float:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return float(raw)
+
+    class MedicalMultiTaskDetectionLoss(loss_module.v8DetectionLoss):
+        def __init__(self, model: Any, tal_topk: int = 10) -> None:
+            super().__init__(model, tal_topk=tal_topk)
+            self._head = model.model[-1]
+            self.aux_gain = _env_float("BIYESHEJI_MULTITASK_CLS_GAIN", 0.35)
+            self.aux_gamma = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", 1.5)
+            self.aux_alpha = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", 0.25)
+
+        def _binary_focal_loss(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+            bce = F.binary_cross_entropy_with_logits(logits, targets, reduction="none")
+            if self.aux_gamma <= 0:
+                return bce.mean()
+            probs = torch.sigmoid(logits)
+            pt = probs * targets + (1.0 - probs) * (1.0 - targets)
+            alpha_factor = self.aux_alpha * targets + (1.0 - self.aux_alpha) * (1.0 - targets)
+            return (bce * alpha_factor * (1.0 - pt).pow(self.aux_gamma)).mean()
+
+        def __call__(self, preds: Any, batch: dict[str, torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+            det_loss, det_items = super().__call__(preds, batch)
+            aux_component = det_loss.new_zeros(1)
+            aux_item = det_items.new_zeros(1)
+            aux_logits = getattr(self._head, "last_aux_logits", None)
+            if aux_logits is not None and aux_logits.numel():
+                logits = aux_logits.view(-1)
+                targets = torch.zeros_like(logits)
+                batch_idx = batch.get("batch_idx")
+                if batch_idx is not None and batch_idx.numel():
+                    positive_indices = batch_idx.view(-1).long().to(logits.device)
+                    positive_indices = positive_indices[(positive_indices >= 0) & (positive_indices < logits.numel())]
+                    if positive_indices.numel():
+                        targets.scatter_(0, positive_indices.unique(), 1.0)
+                aux_raw = self._binary_focal_loss(logits, targets)
+                aux_item = aux_item + aux_raw.detach() * self.aux_gain
+                aux_component = aux_component + aux_raw * self.aux_gain * logits.shape[0]
+            return torch.cat((det_loss, aux_component)), torch.cat((det_items, aux_item))
+
+    MedicalMultiTaskDetectionLoss.__module__ = loss_module.__name__
+    MedicalMultiTaskDetectionLoss.__qualname__ = MedicalMultiTaskDetectionLoss.__name__
+    setattr(loss_module, "MedicalMultiTaskDetectionLoss", MedicalMultiTaskDetectionLoss)
+    globals()["MedicalMultiTaskDetectionLoss"] = MedicalMultiTaskDetectionLoss
+
+    def patched_init_criterion(self: Any) -> Any:
+        head = self.model[-1] if hasattr(self, "model") and self.model else None
+        if _env_bool("BIYESHEJI_MULTITASK_CLS", False) and hasattr(head, "aux_classifier"):
+            return MedicalMultiTaskDetectionLoss(self)
+        return current_init_criterion(self)
+
+    def patched_get_validator(self: Any) -> Any:
+        validator = current_get_validator(self)
+        if _env_bool("BIYESHEJI_MULTITASK_CLS", False):
+            self.loss_names = ("box_loss", "cls_loss", "dfl_loss", "aux_cls_loss")
+        return validator
+
+    patched_init_criterion._biyesheji_multitask_patch = True
+    tasks_module.DetectionModel.init_criterion = patched_init_criterion
+    train_module.DetectionTrainer.get_validator = patched_get_validator
 
 
 def _bind_multiprocessing_to_current_python() -> None:
@@ -1021,21 +1281,29 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
     original_detect_cls = head_module.Detect
     original_c3k2_cls = block_module.C3k2
 
-    if getattr(tasks_module, "_biyesheji_custom_modules_registered", False):
-        if enable_custom_arch and not getattr(tasks_module, "_biyesheji_custom_modules_arch_patch", False):
-            head_module.Detect = tasks_module.MedicalDetect
-            block_module.C3k2 = tasks_module.MedicalC3k2DCN
-            modules_module.C3k2 = tasks_module.MedicalC3k2DCN
-            tasks_module.Detect = tasks_module.MedicalDetect
-            tasks_module.C3k2 = tasks_module.MedicalC3k2DCN
-            tasks_module._biyesheji_custom_modules_arch_patch = True
-        return
-
     def _env_bool(name: str, default: bool = False) -> bool:
         raw = os.environ.get(name)
         if raw is None or str(raw).strip() == "":
             return default
         return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+    def _env_float(name: str, default: float) -> float:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return float(raw)
+
+    if getattr(tasks_module, "_biyesheji_custom_modules_registered", False):
+        if enable_custom_arch:
+            selected_detect_name = "MedicalMultiTaskDetect" if _env_bool("BIYESHEJI_MULTITASK_CLS", False) else "MedicalDetect"
+            selected_detect = getattr(tasks_module, selected_detect_name, tasks_module.MedicalDetect)
+            head_module.Detect = selected_detect
+            block_module.C3k2 = tasks_module.MedicalC3k2DCN
+            modules_module.C3k2 = tasks_module.MedicalC3k2DCN
+            tasks_module.Detect = selected_detect
+            tasks_module.C3k2 = tasks_module.MedicalC3k2DCN
+            tasks_module._biyesheji_custom_modules_arch_patch = True
+        return
 
     class MedicalSimAM(nn.Module):
         def __init__(self, e_lambda: float = 1e-4) -> None:
@@ -1117,6 +1385,76 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             super().__init__(c1=c1, c2=c2, n=n, c3k=c3k, e=e, attn=attn, g=g, shortcut=shortcut)
             self.m = nn.ModuleList(MedicalDCNBottleneck(self.c, self.c, shortcut=shortcut, g=g, e=1.0) for _ in range(n))
 
+    class MedicalMambaBlock(nn.Module):
+        def __init__(self, c: int, expansion: float = 1.5, kernel_size: int = 7, dropout: float = 0.0) -> None:
+            super().__init__()
+            hidden = max(int(c * expansion), 64)
+            kernel = max(int(kernel_size), 3)
+            if kernel % 2 == 0:
+                kernel += 1
+            self.norm = nn.LayerNorm(c)
+            self.in_proj = nn.Linear(c, hidden * 2)
+            self.dwconv = nn.Conv1d(hidden, hidden, kernel, padding=kernel // 2, groups=hidden)
+            self.out_proj = nn.Linear(hidden, c)
+            self.dropout = nn.Dropout(float(dropout))
+            self.gamma = nn.Parameter(torch.ones(c) * 1e-2)
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            b, c, h, w = x.shape
+            tokens = x.flatten(2).transpose(1, 2)
+            residual = tokens
+            tokens = self.norm(tokens)
+            value, gate = self.in_proj(tokens).chunk(2, dim=-1)
+            value = self.dwconv(value.transpose(1, 2)).transpose(1, 2)
+            value = F.silu(value) * torch.sigmoid(gate)
+            value = self.dropout(self.out_proj(value)) * self.gamma.view(1, 1, -1)
+            tokens = residual + value
+            return tokens.transpose(1, 2).reshape(b, c, h, w)
+
+    class MedicalLiteTransformer(nn.Module):
+        def __init__(
+            self,
+            c: int,
+            num_heads: int = 4,
+            mlp_ratio: float = 2.0,
+            pool_size: int = 32,
+            dropout: float = 0.0,
+        ) -> None:
+            super().__init__()
+            heads = max(int(num_heads), 1)
+            while heads > 1 and c % heads != 0:
+                heads -= 1
+            hidden = max(int(c * mlp_ratio), c)
+            self.pool_size = max(int(pool_size), 8)
+            self.norm1 = nn.LayerNorm(c)
+            self.attn = nn.MultiheadAttention(c, heads, dropout=float(dropout), batch_first=True)
+            self.norm2 = nn.LayerNorm(c)
+            self.mlp = nn.Sequential(
+                nn.Linear(c, hidden),
+                nn.SiLU(),
+                nn.Dropout(float(dropout)),
+                nn.Linear(hidden, c),
+            )
+            self.fuse = conv_cls(c, c, 1, 1)
+            self.gamma_attn = nn.Parameter(torch.ones(c) * 1e-2)
+            self.gamma_mlp = nn.Parameter(torch.ones(c) * 1e-2)
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            b, c, h, w = x.shape
+            pooled = x
+            if max(h, w) > self.pool_size:
+                pooled = F.adaptive_avg_pool2d(x, (min(h, self.pool_size), min(w, self.pool_size)))
+            _, _, pooled_h, pooled_w = pooled.shape
+            tokens = pooled.flatten(2).transpose(1, 2)
+            attn_in = self.norm1(tokens)
+            attn_out, _ = self.attn(attn_in, attn_in, attn_in, need_weights=False)
+            tokens = tokens + attn_out * self.gamma_attn.view(1, 1, -1)
+            tokens = tokens + self.mlp(self.norm2(tokens)) * self.gamma_mlp.view(1, 1, -1)
+            features = tokens.transpose(1, 2).reshape(b, c, pooled_h, pooled_w)
+            if (pooled_h, pooled_w) != (h, w):
+                features = F.interpolate(features, size=(h, w), mode="bilinear", align_corners=False)
+            return x + self.fuse(features)
+
     class MedicalDetect(original_detect_cls):
         def __init__(self, nc: int = 80, reg_max: int = 16, end2end: bool = False, ch: tuple = ()) -> None:
             if not ch and isinstance(reg_max, (list, tuple)):
@@ -1146,17 +1484,10 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
                 for channel in ch
             )
 
-        def forward(self, x: list[torch.Tensor]) -> list[torch.Tensor] | tuple:
-            if getattr(self, "end2end", False):
-                return super().forward(x)
-            for i in range(self.nl):
-                box_feat = self.box_refine[i](x[i])
-                cls_feat = self.cls_refine[i](x[i])
-                x[i] = torch.cat((self.cv2[i](box_feat), self.cv3[i](cls_feat)), 1)
-            if self.training:
-                return x
-            y = self._inference(x)
-            return y if self.export else (y, x)
+        def _refine_features(self, x: list[torch.Tensor]) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
+            box_feats = [self.box_refine[i](x[i]) for i in range(self.nl)]
+            cls_feats = [self.cls_refine[i](x[i]) for i in range(self.nl)]
+            return box_feats, cls_feats
 
         def forward_head(
             self, x: list[torch.Tensor], box_head: torch.nn.Module = None, cls_head: torch.nn.Module = None
@@ -1164,35 +1495,145 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             if box_head is None or cls_head is None:
                 return dict()
             bs = x[0].shape[0]
-            box_feats = [self.box_refine[i](x[i]) for i in range(self.nl)]
-            cls_feats = [self.cls_refine[i](x[i]) for i in range(self.nl)]
+            box_feats, cls_feats = self._refine_features(x)
             boxes = torch.cat([box_head[i](box_feats[i]).view(bs, 4 * self.reg_max, -1) for i in range(self.nl)], dim=-1)
             scores = torch.cat([cls_head[i](cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
-            return dict(boxes=boxes, scores=scores, feats=x)
+            return dict(boxes=boxes, scores=scores, feats=cls_feats)
 
-    for custom_cls in (MedicalSimAM, MedicalCBAM, MedicalDeformConv, MedicalDCNBottleneck, MedicalC3k2DCN, MedicalDetect):
+    class MedicalEfficientNetAuxClassifier(nn.Module):
+        def __init__(self, ch: tuple[int, ...], model_path: str, dropout: float = 0.10, trainable: bool = False) -> None:
+            super().__init__()
+            channels = tuple(int(channel) for channel in ch) if ch else (128,)
+            fused_channels = 96
+            self.trainable = bool(trainable)
+            self.projections = nn.ModuleList(conv_cls(channel, fused_channels, 1, 1) for channel in channels)
+            self.fuse = nn.Sequential(
+                conv_cls(fused_channels * len(channels), 128, 3, 1),
+                MedicalSimAM(),
+                nn.Conv2d(128, 3, kernel_size=1, stride=1, padding=0, bias=True),
+            )
+            self.backbone, hidden_dim = self._load_backbone(model_path)
+            for parameter in self.backbone.parameters():
+                parameter.requires_grad = self.trainable
+            self.classifier = nn.Sequential(nn.Dropout(float(dropout)), nn.Linear(hidden_dim, 1))
+
+        @staticmethod
+        def _load_backbone(model_path: str) -> tuple[nn.Module, int]:
+            from transformers import EfficientNetModel
+
+            backbone = EfficientNetModel.from_pretrained(model_path, local_files_only=True)
+            hidden_dim = int(getattr(backbone.config, "hidden_dim", 1280))
+            return backbone, hidden_dim
+
+        def train(self, mode: bool = True) -> "MedicalEfficientNetAuxClassifier":
+            super().train(mode)
+            if not self.trainable:
+                self.backbone.eval()
+            return self
+
+        def forward(self, feats: list[torch.Tensor]) -> torch.Tensor:
+            target_h = max(int(feat.shape[2]) for feat in feats)
+            target_w = max(int(feat.shape[3]) for feat in feats)
+            fused_inputs = []
+            for projection, feat in zip(self.projections, feats):
+                projected = projection(feat)
+                if projected.shape[2] != target_h or projected.shape[3] != target_w:
+                    projected = F.interpolate(projected, size=(target_h, target_w), mode="bilinear", align_corners=False)
+                fused_inputs.append(projected)
+            pseudo_rgb = self.fuse(torch.cat(fused_inputs, dim=1))
+            pseudo_rgb = F.interpolate(pseudo_rgb, size=(224, 224), mode="bilinear", align_corners=False)
+            outputs = self.backbone(pixel_values=pseudo_rgb)
+            pooled = getattr(outputs, "pooler_output", None)
+            if pooled is None:
+                last_hidden = getattr(outputs, "last_hidden_state", None)
+                if last_hidden is None:
+                    raise RuntimeError("EfficientNet backbone 未返回可用特征。")
+                pooled = last_hidden.flatten(2).mean(-1) if last_hidden.ndim > 2 else last_hidden.mean(dim=1)
+            return self.classifier(pooled)
+
+    class MedicalMultiTaskDetect(MedicalDetect):
+        def __init__(self, nc: int = 80, reg_max: int = 16, end2end: bool = False, ch: tuple = ()) -> None:
+            super().__init__(nc=nc, reg_max=reg_max, end2end=end2end, ch=ch)
+            aux_input_dim = max(sum(int(channel) for channel in ch), int(ch[-1]) if ch else 128)
+            aux_hidden = max(min(aux_input_dim // 2, 512), 128)
+            self.aux_pool = nn.AdaptiveAvgPool2d(1)
+            aux_backbone = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_BACKBONE", "")).strip().lower()
+            aux_backbone_path = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_BACKBONE_PATH", "")).strip()
+            aux_backbone_trainable = _env_bool("BIYESHEJI_MULTITASK_CLS_BACKBONE_TRAINABLE", False)
+            aux_backbone_dropout = _env_float("BIYESHEJI_MULTITASK_CLS_BACKBONE_DROPOUT", 0.10)
+            if aux_backbone == "efficientnet_b0" and aux_backbone_path and Path(aux_backbone_path).exists():
+                self.aux_classifier = MedicalEfficientNetAuxClassifier(
+                    ch=tuple(int(channel) for channel in ch),
+                    model_path=aux_backbone_path,
+                    dropout=aux_backbone_dropout,
+                    trainable=aux_backbone_trainable,
+                )
+            else:
+                self.aux_classifier = nn.Sequential(
+                    nn.Linear(aux_input_dim, aux_hidden),
+                    nn.SiLU(),
+                    nn.Dropout(0.10),
+                    nn.Linear(aux_hidden, 1),
+                )
+            self.last_aux_logits: torch.Tensor | None = None
+
+        def forward_head(
+            self, x: list[torch.Tensor], box_head: torch.nn.Module = None, cls_head: torch.nn.Module = None
+        ) -> dict[str, torch.Tensor]:
+            if box_head is None or cls_head is None:
+                self.last_aux_logits = None
+                return dict()
+            bs = x[0].shape[0]
+            box_feats, cls_feats = self._refine_features(x)
+            if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
+                self.last_aux_logits = self.aux_classifier(cls_feats).view(bs, 1)
+            else:
+                pooled_features = [self.aux_pool(cls_feat).flatten(1) for cls_feat in cls_feats]
+                self.last_aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(bs, 1)
+            boxes = torch.cat([box_head[i](box_feats[i]).view(bs, 4 * self.reg_max, -1) for i in range(self.nl)], dim=-1)
+            scores = torch.cat([cls_head[i](cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
+            return dict(boxes=boxes, scores=scores, feats=cls_feats, aux_logits=self.last_aux_logits)
+
+    for custom_cls in (
+        MedicalSimAM,
+        MedicalCBAM,
+        MedicalDeformConv,
+        MedicalDCNBottleneck,
+        MedicalC3k2DCN,
+        MedicalMambaBlock,
+        MedicalLiteTransformer,
+        MedicalDetect,
+        MedicalMultiTaskDetect,
+    ):
         custom_cls.__module__ = "ultralytics.nn.tasks"
         custom_cls.__qualname__ = custom_cls.__name__
         globals()[custom_cls.__name__] = custom_cls
 
     head_module.MedicalDetect = MedicalDetect
+    head_module.MedicalMultiTaskDetect = MedicalMultiTaskDetect
     modules_module.MedicalSimAM = MedicalSimAM
     modules_module.MedicalCBAM = MedicalCBAM
     modules_module.MedicalDeformConv = MedicalDeformConv
     modules_module.MedicalDCNBottleneck = MedicalDCNBottleneck
     modules_module.MedicalC3k2DCN = MedicalC3k2DCN
+    modules_module.MedicalMambaBlock = MedicalMambaBlock
+    modules_module.MedicalLiteTransformer = MedicalLiteTransformer
     tasks_module.MedicalDetect = MedicalDetect
+    tasks_module.MedicalMultiTaskDetect = MedicalMultiTaskDetect
     tasks_module.MedicalSimAM = MedicalSimAM
     tasks_module.MedicalCBAM = MedicalCBAM
     tasks_module.MedicalDeformConv = MedicalDeformConv
     tasks_module.MedicalDCNBottleneck = MedicalDCNBottleneck
     tasks_module.MedicalC3k2DCN = MedicalC3k2DCN
+    tasks_module.MedicalMambaBlock = MedicalMambaBlock
+    tasks_module.MedicalLiteTransformer = MedicalLiteTransformer
     tasks_module._biyesheji_custom_modules_registered = True
     if enable_custom_arch:
-        head_module.Detect = MedicalDetect
+        selected_detect = MedicalMultiTaskDetect if _env_bool("BIYESHEJI_MULTITASK_CLS", False) else MedicalDetect
+        head_module.Detect = selected_detect
         block_module.C3k2 = MedicalC3k2DCN
         modules_module.C3k2 = MedicalC3k2DCN
-        tasks_module.Detect = MedicalDetect
+        tasks_module.Detect = selected_detect
         tasks_module.C3k2 = MedicalC3k2DCN
         tasks_module._biyesheji_custom_modules_arch_patch = True
 
@@ -1603,11 +2044,42 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var(
         "BIYESHEJI_ROI_MIN_AREA_RATIO", prepared.get("roi_min_area_ratio") or dataset_meta.get("roi_min_area_ratio")
     )
+    _set_runtime_env_var("BIYESHEJI_PATCH_CROP", prepared.get("patch_crop") or dataset_meta.get("patch_crop"))
+    _set_runtime_env_var(
+        "BIYESHEJI_PATCH_CROP_P", prepared.get("patch_crop_prob") or dataset_meta.get("patch_crop_prob")
+    )
+    _set_runtime_env_var(
+        "BIYESHEJI_PATCH_CROP_MIN_SCALE",
+        prepared.get("patch_crop_min_scale") or dataset_meta.get("patch_crop_min_scale"),
+    )
+    _set_runtime_env_var(
+        "BIYESHEJI_PATCH_CROP_MAX_SCALE",
+        prepared.get("patch_crop_max_scale") or dataset_meta.get("patch_crop_max_scale"),
+    )
+    _set_runtime_env_var(
+        "BIYESHEJI_PATCH_CROP_JITTER", prepared.get("patch_crop_jitter") or dataset_meta.get("patch_crop_jitter")
+    )
+    _set_runtime_env_var(
+        "BIYESHEJI_PATCH_CROP_FOCUS_SMALL",
+        prepared.get("patch_crop_focus_small") or dataset_meta.get("patch_crop_focus_small"),
+    )
     _set_runtime_env_var("BIYESHEJI_CIOU_TOP_WEIGHT", prepared.get("ciou_top_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_BOTTOM_WEIGHT", prepared.get("ciou_bottom_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
+    _set_runtime_env_var("BIYESHEJI_DICE_LOSS_GAIN", prepared.get("dice_loss_gain"))
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
+    _set_runtime_env_var("BIYESHEJI_INIT_FROM_SCRATCH", prepared.get("init_from_scratch"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS", prepared.get("multitask_cls"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_GAIN", prepared.get("multitask_cls_gain"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", prepared.get("multitask_cls_focal_gamma"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", prepared.get("multitask_cls_focal_alpha"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_BACKBONE", prepared.get("multitask_cls_backbone"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_BACKBONE_PATH", prepared.get("multitask_cls_backbone_path"))
+    _set_runtime_env_var(
+        "BIYESHEJI_MULTITASK_CLS_BACKBONE_TRAINABLE", prepared.get("multitask_cls_backbone_trainable")
+    )
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_BACKBONE_DROPOUT", prepared.get("multitask_cls_backbone_dropout"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", prepared.get("resume"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_SOURCE", prepared.get("config_yaml"))
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PREFETCH_FACTOR", prepared.get("prefetch_factor"))
@@ -1646,6 +2118,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _patch_ultralytics_dataloader()
     _patch_ultralytics_ram_cache_check()
     _patch_ultralytics_detection_loss()
+    _patch_ultralytics_multitask_detection()
 
 
 def _hash_config(config: dict[str, Any]) -> str:
@@ -1877,6 +2350,12 @@ def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
         "roi_crop_prob": data_cfg.get("roi_crop_prob", 0.0),
         "roi_crop_margin": data_cfg.get("roi_crop_margin", 0.08),
         "roi_min_area_ratio": data_cfg.get("roi_min_area_ratio", 0.35),
+        "patch_crop": data_cfg.get("patch_crop", False),
+        "patch_crop_prob": data_cfg.get("patch_crop_prob", 0.0),
+        "patch_crop_min_scale": data_cfg.get("patch_crop_min_scale", 0.38),
+        "patch_crop_max_scale": data_cfg.get("patch_crop_max_scale", 0.68),
+        "patch_crop_jitter": data_cfg.get("patch_crop_jitter", 0.08),
+        "patch_crop_focus_small": data_cfg.get("patch_crop_focus_small", True),
     }
 
 
@@ -2121,11 +2600,12 @@ def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) ->
         return {}
     evaluation_summary: dict[str, Any] = {}
     model = YOLO(str(best_path))
+    eval_imgsz = int(prepared.get("eval_imgsz") or prepared["imgsz"])
     for split in prepared["final_eval_splits"]:
         results = model.val(
             data=str(prepared["data"]),
             split=str(split),
-            imgsz=int(prepared["imgsz"]),
+            imgsz=eval_imgsz,
             batch=int(prepared["batch"]),
             device=str(prepared["device"]),
             workers=int(prepared["workers"]),
@@ -2234,13 +2714,29 @@ def _default_train_config() -> dict[str, Any]:
         "roi_crop_prob": 0.0,
         "roi_crop_margin": 0.08,
         "roi_min_area_ratio": 0.35,
+        "patch_crop": False,
+        "patch_crop_prob": 0.0,
+        "patch_crop_min_scale": 0.38,
+        "patch_crop_max_scale": 0.68,
+        "patch_crop_jitter": 0.08,
+        "patch_crop_focus_small": True,
         "ciou_top_weight": 1.0,
         "ciou_bottom_weight": 1.0,
         "ciou_left_weight": 1.0,
         "ciou_right_weight": 1.0,
+        "dice_loss_gain": 0.0,
         "enable_dcnv2": False,
         "model_cfg": None,
         "pretrained_weights": None,
+        "init_from_scratch": False,
+        "multitask_cls": False,
+        "multitask_cls_gain": 0.35,
+        "multitask_cls_focal_gamma": 1.5,
+        "multitask_cls_focal_alpha": 0.25,
+        "multitask_cls_backbone": None,
+        "multitask_cls_backbone_path": None,
+        "multitask_cls_backbone_trainable": False,
+        "multitask_cls_backbone_dropout": 0.10,
         "single_cls": False,
         "rect": False,
         "val": True,
@@ -2251,6 +2747,7 @@ def _default_train_config() -> dict[str, Any]:
         "final_eval_splits": ["val", "test"],
         "eval_conf": 0.001,
         "eval_iou": 0.6,
+        "eval_imgsz": None,
         "eval_tta": False,
         "advanced_flags": {
             "utf8_console": True,
@@ -2437,18 +2934,35 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "roi_crop_prob",
                 "roi_crop_margin",
                 "roi_min_area_ratio",
+                "patch_crop",
+                "patch_crop_prob",
+                "patch_crop_min_scale",
+                "patch_crop_max_scale",
+                "patch_crop_jitter",
+                "patch_crop_focus_small",
                 "ciou_top_weight",
                 "ciou_bottom_weight",
                 "ciou_left_weight",
                 "ciou_right_weight",
+                "dice_loss_gain",
                 "enable_dcnv2",
                 "model_cfg",
                 "pretrained_weights",
+                "init_from_scratch",
+                "multitask_cls",
+                "multitask_cls_gain",
+                "multitask_cls_focal_gamma",
+                "multitask_cls_focal_alpha",
+                "multitask_cls_backbone",
+                "multitask_cls_backbone_path",
+                "multitask_cls_backbone_trainable",
+                "multitask_cls_backbone_dropout",
                 "resume",
                 "final_eval",
                 "final_eval_splits",
                 "eval_conf",
                 "eval_iou",
+                "eval_imgsz",
                 "eval_tta",
             )
         },
@@ -2470,12 +2984,17 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
     _configure_torch_runtime(prepared)
+    scratch_init = bool(prepared.get("model_cfg") and prepared.get("init_from_scratch") and not resume_mode)
     if prepared.get("model_cfg") and not resume_mode:
         model = YOLO(str(prepared["model_cfg"]))
-        bootstrap_weights = str(prepared.get("pretrained_weights") or model_path)
-        model.load(bootstrap_weights)
-        model_path = bootstrap_weights
-        model_source = f"{model_source}_with_custom_cfg"
+        if scratch_init:
+            model_path = str(prepared["model_cfg"])
+            model_source = "custom_cfg_from_scratch"
+        else:
+            bootstrap_weights = str(prepared.get("pretrained_weights") or model_path)
+            model.load(bootstrap_weights)
+            model_path = bootstrap_weights
+            model_source = f"{model_source}_with_custom_cfg"
     else:
         model = YOLO(model_path)
     train_kwargs = {
@@ -2492,7 +3011,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "patience": int(prepared["patience"]),
         "seed": int(prepared["seed"]),
         "deterministic": bool(prepared["deterministic"]),
-        "pretrained": bool(prepared.get("pretrained_weights") or not prepared.get("model_cfg")),
+        "pretrained": bool((prepared.get("pretrained_weights") or not prepared.get("model_cfg")) and not scratch_init),
         "exist_ok": bool(prepared["exist_ok"]),
         "amp": bool(prepared["amp"]),
         "cache": _coerce_cache_value(prepared["cache"]),
@@ -2617,9 +3136,13 @@ def main() -> None:
     parser.add_argument("--resume", nargs="?", const=True, default=defaults["resume"])
     parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=defaults["resume_checkpoint"])
     parser.add_argument("--enable-dcnv2", dest="enable_dcnv2", action="store_true", default=defaults["enable_dcnv2"])
+    parser.add_argument("--init-from-scratch", dest="init_from_scratch", action="store_true", default=defaults["init_from_scratch"])
+    parser.add_argument("--no-init-from-scratch", dest="init_from_scratch", action="store_false")
     parser.add_argument("--data", default=defaults["data"])
     parser.add_argument("--model", default=defaults["model"])
     parser.add_argument("--fallback-model", dest="fallback_model", default=defaults["fallback_model"])
+    parser.add_argument("--model-cfg", dest="model_cfg", default=defaults["model_cfg"])
+    parser.add_argument("--pretrained-weights", dest="pretrained_weights", default=defaults["pretrained_weights"])
     parser.add_argument("--project", default=defaults["project"])
     parser.add_argument("--name", default=defaults["name"])
     parser.add_argument("--iteration-label", dest="iteration_label", default=defaults["iteration_label"])
@@ -2628,6 +3151,7 @@ def main() -> None:
     parser.add_argument("--device", default=defaults["device"])
     parser.add_argument("--workers", type=int, default=defaults["workers"])
     parser.add_argument("--imgsz", type=int, default=defaults["imgsz"])
+    parser.add_argument("--eval-imgsz", dest="eval_imgsz", type=int, default=defaults["eval_imgsz"])
     parser.add_argument("--batch", type=int, default=defaults["batch"])
     parser.add_argument("--seed", type=int, default=defaults["seed"])
     parser.add_argument("--patience", type=int, default=defaults["patience"])
@@ -2759,6 +3283,42 @@ def main() -> None:
     parser.add_argument("--box", type=float, default=defaults["box"])
     parser.add_argument("--cls", type=float, default=defaults["cls"])
     parser.add_argument("--dfl", type=float, default=defaults["dfl"])
+    parser.add_argument("--multitask-cls", dest="multitask_cls", action="store_true", default=defaults["multitask_cls"])
+    parser.add_argument("--no-multitask-cls", dest="multitask_cls", action="store_false")
+    parser.add_argument("--multitask-cls-gain", dest="multitask_cls_gain", type=float, default=defaults["multitask_cls_gain"])
+    parser.add_argument(
+        "--multitask-cls-focal-gamma",
+        dest="multitask_cls_focal_gamma",
+        type=float,
+        default=defaults["multitask_cls_focal_gamma"],
+    )
+    parser.add_argument(
+        "--multitask-cls-focal-alpha",
+        dest="multitask_cls_focal_alpha",
+        type=float,
+        default=defaults["multitask_cls_focal_alpha"],
+    )
+    parser.add_argument(
+        "--multitask-cls-backbone", dest="multitask_cls_backbone", default=defaults["multitask_cls_backbone"]
+    )
+    parser.add_argument(
+        "--multitask-cls-backbone-path",
+        dest="multitask_cls_backbone_path",
+        default=defaults["multitask_cls_backbone_path"],
+    )
+    parser.add_argument(
+        "--multitask-cls-backbone-trainable",
+        dest="multitask_cls_backbone_trainable",
+        action="store_true",
+        default=defaults["multitask_cls_backbone_trainable"],
+    )
+    parser.add_argument("--no-multitask-cls-backbone-trainable", dest="multitask_cls_backbone_trainable", action="store_false")
+    parser.add_argument(
+        "--multitask-cls-backbone-dropout",
+        dest="multitask_cls_backbone_dropout",
+        type=float,
+        default=defaults["multitask_cls_backbone_dropout"],
+    )
     parser.add_argument("--hsv-h", dest="hsv_h", type=float, default=defaults["hsv_h"])
     parser.add_argument("--hsv-s", dest="hsv_s", type=float, default=defaults["hsv_s"])
     parser.add_argument("--hsv-v", dest="hsv_v", type=float, default=defaults["hsv_v"])
@@ -2771,6 +3331,19 @@ def main() -> None:
     parser.add_argument("--fliplr", type=float, default=defaults["fliplr"])
     parser.add_argument("--erasing", type=float, default=defaults["erasing"])
     parser.add_argument("--auto-augment", dest="auto_augment", default=defaults["auto_augment"])
+    parser.add_argument("--patch-crop", dest="patch_crop", action="store_true", default=defaults["patch_crop"])
+    parser.add_argument("--no-patch-crop", dest="patch_crop", action="store_false")
+    parser.add_argument("--patch-crop-prob", dest="patch_crop_prob", type=float, default=defaults["patch_crop_prob"])
+    parser.add_argument(
+        "--patch-crop-min-scale", dest="patch_crop_min_scale", type=float, default=defaults["patch_crop_min_scale"]
+    )
+    parser.add_argument(
+        "--patch-crop-max-scale", dest="patch_crop_max_scale", type=float, default=defaults["patch_crop_max_scale"]
+    )
+    parser.add_argument("--patch-crop-jitter", dest="patch_crop_jitter", type=float, default=defaults["patch_crop_jitter"])
+    parser.add_argument(
+        "--dice-loss-gain", dest="dice_loss_gain", type=float, default=defaults["dice_loss_gain"]
+    )
     parser.add_argument("--final-eval", dest="final_eval", action="store_true", default=defaults["final_eval"])
     parser.add_argument("--no-final-eval", dest="final_eval", action="store_false")
     parser.add_argument("--eval-tta", dest="eval_tta", action="store_true", default=defaults["eval_tta"])
