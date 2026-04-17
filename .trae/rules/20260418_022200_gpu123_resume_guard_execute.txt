@@ -1,0 +1,20 @@
+时间：2026-04-18 02:22:00
+Plan：
+1. 分析 GPU1/2 报错并保留现有训练目录；
+2. 把训练可视化标签改成数字；
+3. 为 GPU0/1/2 各写一份更稳的续训/新训 YAML；
+4. 共享可复用的数据集缓存并启动三卡训练；
+5. 做诊断、记录和 git 白名单备份。
+
+Execution：
+- 已确认 GPU1 主要是 ROI 自动裁剪阶段 `cv2 bad allocation`，现已在脚本里做容错，失败时退回整图裁剪。
+- 已确认 GPU2 主要是 DataLoader/NumPy 主机内存不足，因此新配置把 `workers/prefetch/pin_memory` 明显下调。
+- 已把 `plot_label_mode=index` 接通，训练/验证图框标签改为数字编号。
+- 已备份 GPU1/GPU2 训练目录到带时间戳 snapshot，保留 `results.csv`、`weights`、图片和 manifest。
+- 已新增 3 份 YAML：GPU0 新 refine、GPU1 稳态恢复续训、GPU2 低内存 1280 续训。
+- 已完成 `GetDiagnostics` 和 `py_compile` 校验通过。
+- 已启动三卡训练，并统一设置 `ULTRALYTICS_NPY_CACHE_DIR=E:\biyesheji\datasets\yolo_detection_dataset_v1\npy_shared`。
+
+Result：
+- 三个进程均已通过参数解析与权重加载，未出现启动即报错。
+- 当前可共享的是标签缓存与 NPY 路径；整套 train 图片 disk cache 需要约 215GB，而当前剩余空间不足，系统已自动放弃 train image disk cache，这也是多卡下不能完全共用 disk image cache 的直接限制。
