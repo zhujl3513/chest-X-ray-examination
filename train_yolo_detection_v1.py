@@ -129,17 +129,20 @@ if A is not None:
                 h, w = image.shape[:2]
                 return (0, 0, w, h)
             h, w = image.shape[:2]
-            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
-            blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-            _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-            coords = cv2.findNonZero(binary)
-            if coords is None or len(coords) == 0:
+            try:
+                gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else np.asarray(image)
+                blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+                _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+                rows = np.flatnonzero(binary.max(axis=1) > 0)
+                cols = np.flatnonzero(binary.max(axis=0) > 0)
+            except Exception:
                 return (0, 0, w, h)
-            x, y, bw, bh = cv2.boundingRect(coords)
-            x1 = int(x)
-            y1 = int(y)
-            x2 = int(x + bw)
-            y2 = int(y + bh)
+            if rows.size == 0 or cols.size == 0:
+                return (0, 0, w, h)
+            x1 = int(cols[0])
+            y1 = int(rows[0])
+            x2 = int(cols[-1] + 1)
+            y2 = int(rows[-1] + 1)
             margin_x = int((x2 - x1) * self.margin)
             margin_y = int((y2 - y1) * self.margin)
             x1 = max(0, x1 - margin_x)
@@ -1706,9 +1709,94 @@ def _patch_ultralytics_training_plot_labels() -> None:
             nc = getattr(getattr(model, "model", None), "nc", 0)
         return {idx: str(idx) for idx in range(int(nc or 0))}
 
-    plot_images = importlib.import_module("ultralytics.utils.plotting").plot_images
+    plotting_module = importlib.import_module("ultralytics.utils.plotting")
+    plot_images = plotting_module.plot_images
+    annotator_cls = getattr(plotting_module, "Annotator", None)
     detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
     detect_val_module = importlib.import_module("ultralytics.models.yolo.detect.val")
+
+    current_box_label = getattr(annotator_cls, "box_label", None) if annotator_cls is not None else None
+    if current_box_label is not None and not getattr(current_box_label, "_biyesheji_numeric_box_label_patch", False):
+
+        def patched_box_label(
+            self: Any,
+            box: Any,
+            label: str = "",
+            color: tuple = (128, 128, 128),
+            txt_color: tuple = (255, 255, 255),
+        ) -> None:
+            if not label or _resolve_plot_label_mode() == "name":
+                current_box_label(self, box, label=label, color=color, txt_color=txt_color)
+                return
+
+            compact_label = str(label).strip().split()[0]
+            current_box_label(self, box, label="", color=color, txt_color=txt_color)
+            if not compact_label:
+                return
+            if isinstance(box, torch.Tensor):
+                box = box.tolist()
+
+            multi_points = isinstance(box[0], list)
+            p1 = [int(b) for b in box[0]] if multi_points else (int(box[0]), int(box[1]))
+            badge_fill = (0, 0, 0)
+            badge_text = (255, 255, 255)
+
+            if self.pil:
+                try:
+                    text_w, text_h = self.font.getsize(compact_label)
+                except Exception:
+                    bbox = self.font.getbbox(compact_label)
+                    text_w = int(bbox[2] - bbox[0])
+                    text_h = int(bbox[3] - bbox[1])
+                pad_x = max(int(self.lw * 1.5), 4)
+                pad_y = max(int(self.lw), 4)
+                badge_w = text_w + pad_x * 2
+                badge_h = text_h + pad_y * 2
+                outside = p1[1] >= badge_h
+                x1 = max(0, min(int(p1[0]), int(self.im.size[0]) - badge_w - 1))
+                y1 = int(p1[1] - badge_h if outside else p1[1])
+                y1 = max(0, min(y1, int(self.im.size[1]) - badge_h - 1))
+                x2 = x1 + badge_w
+                y2 = y1 + badge_h
+                self.draw.rectangle((x1, y1, x2, y2), fill=badge_fill, outline=color, width=max(1, self.lw // 2))
+                self.draw.text((x1 + pad_x, y1 + pad_y - 1), compact_label, fill=badge_text, font=self.font)
+                return
+
+            try:
+                import cv2
+            except Exception:
+                current_box_label(self, box, label=compact_label, color=color, txt_color=txt_color)
+                return
+
+            font_scale = max(float(getattr(self, "sf", 0.7)) * 1.15, 0.7)
+            thickness = max(int(getattr(self, "tf", 1)) + 1, 2)
+            (text_w, text_h), baseline = cv2.getTextSize(compact_label, 0, fontScale=font_scale, thickness=thickness)
+            pad_x = max(int(getattr(self, "lw", 2)) + 2, 4)
+            pad_y = max(int(getattr(self, "lw", 2)) + 1, 4)
+            badge_w = text_w + pad_x * 2
+            badge_h = text_h + baseline + pad_y * 2
+            outside = p1[1] >= badge_h
+            x1 = max(0, min(int(p1[0]), int(self.im.shape[1]) - badge_w - 1))
+            y1 = int(p1[1] - badge_h if outside else p1[1])
+            y1 = max(0, min(y1, int(self.im.shape[0]) - badge_h - 1))
+            x2 = x1 + badge_w
+            y2 = y1 + badge_h
+            cv2.rectangle(self.im, (x1, y1), (x2, y2), badge_fill, -1, cv2.LINE_AA)
+            cv2.rectangle(self.im, (x1, y1), (x2, y2), color, max(int(getattr(self, "lw", 2)), 1), cv2.LINE_AA)
+            text_org = (x1 + pad_x, y2 - pad_y - baseline)
+            cv2.putText(
+                self.im,
+                compact_label,
+                text_org,
+                0,
+                font_scale,
+                badge_text,
+                thickness=thickness,
+                lineType=cv2.LINE_AA,
+            )
+
+        patched_box_label._biyesheji_numeric_box_label_patch = True
+        annotator_cls.box_label = patched_box_label
 
     current_train = getattr(detect_train_module.DetectionTrainer, "plot_training_samples", None)
     if current_train is not None and not getattr(current_train, "_biyesheji_training_plot_labels_patch", False):
