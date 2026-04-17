@@ -1,0 +1,35 @@
+时间：2026-04-18 06:35:00
+Plan：
+1. 读取 `train_gpu0_yolo11l_medical_stable_r5_boost_20260418_022950` 的早期 `results.csv`，确认是否属于正常 warmup 还是异常下坠。
+2. 对比 GPU1、GPU2 同批次 boost 线与 GPU0 父 run，定位 GPU0 指标异常的最直接原因。
+3. 如果确认 GPU0 当前配置不可继续，则停止异常 run，新建一份更稳的替代 YAML，优先保住父权重基线，再争取稳步提升。
+4. 同时确认 GPU1 当前 run 是否中断，如已中断则准备基于 `last.pt` 继续。
+5. 完成后补写 Execution / Result，并给出新的 GPU0 命令。
+
+Execution：
+1. 已读取 `train_gpu0_yolo11l_medical_stable_r5_boost_20260418_022950/results.csv`：
+   - epoch1~5 的 `mAP50-95(B)` 仅为 `0.00128 -> 0.00144`；
+   - 同期 `precision` 仅 `0.078~0.085`、`recall` 约 `0.024~0.027`；
+   - 这不是正常 warmup，而是明显低于父 run 基线的异常下坠。
+2. 已读取 GPU0 父 run 与同批次 GPU1/GPU2 boost 线：
+   - GPU0 父 run `train_gpu0_yolo11l_medical_stable_r3_fastrecover_continue_20260417_215809` 在前几个 epoch 的 `mAP50-95` 已处于 `0.075~0.081`；
+   - GPU1 当前 boost 第 1 个 epoch 为 `0.07089`；
+   - GPU2 当前 boost 第 1 个 epoch 为 `0.07202`，第 3 个 epoch 已到 `0.07536`。
+3. 结论是：问题集中在 GPU0 这版 `r5 boost`，而不是三卡共同失效。当前最直接风险来自“首轮更新过猛，直接破坏父权重的有效初始化”，继续跑性价比很低。
+4. 已新增替代配置：
+   - `configs/train_lines/train_gpu0_yolo11l_medical_stable_r6_recover_boost_20260418_063500.yaml`
+5. 新配置的核心调整：
+   - `batch: 10`，回到更稳的有效批量；
+   - `freeze: 5`，明显高于 r5 的 `3`，先保住父权重特征；
+   - `progressive_unfreeze_epoch: 8`，延后全网释放，避免前几轮就把 backbone 冲偏；
+   - `lr0: 3.0e-5`，比 r5 的 `4.2e-5` 更稳，但仍高于父 run，保留提速空间；
+   - `patch_crop_prob: 0.12`、`roi_crop_prob: 0.58`，把医学扰动降回“可学习但不破坏”的范围；
+   - `focal_gamma: 0.80`、`dice_loss_gain: 0.16`，降低难例放大强度，优先恢复召回与定位稳定性。
+6. 已停止异常 GPU0 `r5` 进程，并重新启动 `r6_recover_boost`。
+7. 已同时重新启动 GPU1 当前 boost 线，继续沿用现有 run 目录和权重链路；GPU2 保持运行中。
+
+Result：
+1. 当前已完成“定位异常 + 新配置落地 + GPU0 重启”。
+2. 目前最合适的 GPU0 方向不是继续加激进参数，而是先恢复到与 GPU1/GPU2 同量级的起跑区间，也就是首个 epoch 先回到 `mAP50-95 ≈ 0.07+` 的基线，再争取稳步上探 `0.08+`。
+3. `r6_recover_boost` 已成功加载父 `best.pt` 并进入训练，但第 1 个完整 epoch 尚未结束，首个验证值待继续观察。
+4. 若 `r6` 首个 epoch 仍显著低于 `0.06`，则下一步不再调参微修，而会直接改成“严格基线恢复线”：更高冻结、更低学习率、先禁用 patch crop，再做二段解冻。
