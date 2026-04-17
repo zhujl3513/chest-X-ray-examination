@@ -13,7 +13,7 @@ parent_run_name: yolo11l_custom_cfg_scratch
 parent_checkpoint: null
 device: "0"
 workers: 8
-cache: ram
+cache: disk
 imgsz: 1024
 eval_imgsz: 1280
 batch: 16
