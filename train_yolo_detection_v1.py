@@ -716,6 +716,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "eval_iou",
         "eval_imgsz",
         "eval_tta",
+        "plot_label_mode",
         "advanced_flags",
         "prefetch_factor",
         "pin_memory",
@@ -1684,25 +1685,96 @@ def _patch_ultralytics_amp_check() -> None:
 
 
 def _patch_ultralytics_training_plot_labels() -> None:
-    detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
-    current = getattr(detect_train_module.DetectionTrainer, "plot_training_samples", None)
-    if current is None or getattr(current, "_biyesheji_training_plot_labels_patch", False):
-        return
+    def _resolve_plot_label_mode() -> str:
+        raw = str(os.environ.get("BIYESHEJI_PLOT_LABEL_MODE", "index")).strip().lower()
+        if raw in {"name", "names", "text"}:
+            return "name"
+        return "index"
+
+    def _numeric_plot_names(names: Any, model: Any = None) -> dict[int, str] | Any:
+        if _resolve_plot_label_mode() == "name":
+            return names
+        if isinstance(names, dict) and names:
+            numeric_names: dict[int, str] = {}
+            for key in sorted(names, key=lambda item: int(item)):
+                numeric_names[int(key)] = str(int(key))
+            return numeric_names
+        if isinstance(names, (list, tuple)) and names:
+            return {idx: str(idx) for idx in range(len(names))}
+        nc = getattr(model, "nc", None)
+        if nc is None:
+            nc = getattr(getattr(model, "model", None), "nc", 0)
+        return {idx: str(idx) for idx in range(int(nc or 0))}
 
     plot_images = importlib.import_module("ultralytics.utils.plotting").plot_images
+    detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
+    detect_val_module = importlib.import_module("ultralytics.models.yolo.detect.val")
 
-    def patched_plot_training_samples(self: Any, batch: dict[str, Any], ni: int) -> None:
-        names = getattr(self, "data", {}).get("names") or getattr(getattr(self, "model", None), "names", None)
-        plot_images(
-            labels=batch,
-            paths=batch["im_file"],
-            fname=self.save_dir / f"train_batch{ni}.jpg",
-            names=names,
-            on_plot=self.on_plot,
-        )
+    current_train = getattr(detect_train_module.DetectionTrainer, "plot_training_samples", None)
+    if current_train is not None and not getattr(current_train, "_biyesheji_training_plot_labels_patch", False):
 
-    patched_plot_training_samples._biyesheji_training_plot_labels_patch = True
-    detect_train_module.DetectionTrainer.plot_training_samples = patched_plot_training_samples
+        def patched_plot_training_samples(self: Any, batch: dict[str, Any], ni: int) -> None:
+            names = _numeric_plot_names(
+                getattr(self, "data", {}).get("names") or getattr(getattr(self, "model", None), "names", None),
+                getattr(self, "model", None),
+            )
+            plot_images(
+                labels=batch,
+                paths=batch["im_file"],
+                fname=self.save_dir / f"train_batch{ni}.jpg",
+                names=names,
+                on_plot=self.on_plot,
+            )
+
+        patched_plot_training_samples._biyesheji_training_plot_labels_patch = True
+        detect_train_module.DetectionTrainer.plot_training_samples = patched_plot_training_samples
+
+    current_val_samples = getattr(detect_val_module.DetectionValidator, "plot_val_samples", None)
+    if current_val_samples is not None and not getattr(
+        current_val_samples, "_biyesheji_validation_plot_labels_patch", False
+    ):
+
+        def patched_plot_val_samples(self: Any, batch: dict[str, Any], ni: int) -> None:
+            plot_images(
+                labels=batch,
+                paths=batch["im_file"],
+                fname=self.save_dir / f"val_batch{ni}_labels.jpg",
+                names=_numeric_plot_names(getattr(self, "names", None), getattr(self, "model", None)),
+                on_plot=self.on_plot,
+            )
+
+        patched_plot_val_samples._biyesheji_validation_plot_labels_patch = True
+        detect_val_module.DetectionValidator.plot_val_samples = patched_plot_val_samples
+
+    current_val_preds = getattr(detect_val_module.DetectionValidator, "plot_predictions", None)
+    if current_val_preds is not None and not getattr(current_val_preds, "_biyesheji_prediction_plot_labels_patch", False):
+
+        def patched_plot_predictions(
+            self: Any,
+            batch: dict[str, Any],
+            preds: list[dict[str, torch.Tensor]],
+            ni: int,
+            max_det: int | None = None,
+        ) -> None:
+            ops = importlib.import_module("ultralytics.utils.ops")
+
+            for i, pred in enumerate(preds):
+                pred["batch_idx"] = torch.ones_like(pred["conf"]) * i
+            keys = preds[0].keys()
+            max_det = max_det or self.args.max_det
+            batched_preds = {k: torch.cat([x[k][:max_det] for x in preds], dim=0) for k in keys}
+            batched_preds["bboxes"][:, :4] = ops.xyxy2xywh(batched_preds["bboxes"][:, :4])
+            plot_images(
+                images=batch["img"],
+                labels=batched_preds,
+                paths=batch["im_file"],
+                fname=self.save_dir / f"val_batch{ni}_pred.jpg",
+                names=_numeric_plot_names(getattr(self, "names", None), getattr(self, "model", None)),
+                on_plot=self.on_plot,
+            )
+
+        patched_plot_predictions._biyesheji_prediction_plot_labels_patch = True
+        detect_val_module.DetectionValidator.plot_predictions = patched_plot_predictions
 
 
 def _patch_ultralytics_smart_early_stopping() -> None:
@@ -2125,9 +2197,8 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
         "BIYESHEJI_SMART_EARLY_STOP_PRECISION_DELTA", prepared.get("smart_early_stop_precision_delta")
     )
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_RECALL_DELTA", prepared.get("smart_early_stop_recall_delta"))
+    _set_runtime_env_var("BIYESHEJI_PLOT_LABEL_MODE", prepared.get("plot_label_mode"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", prepared.get("smart_early_stop_val_delta"))
-    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_GAP_RATIO", prepared.get("smart_early_stop_gap_ratio"))
-    _patch_ultralytics_custom_modules(bool(prepared.get("enable_dcnv2") or prepared.get("model_cfg")))
     _patch_ultralytics_amp_check()
     _patch_ultralytics_progressive_unfreeze()
     _patch_ultralytics_albumentations()
@@ -2753,6 +2824,7 @@ def _default_train_config() -> dict[str, Any]:
         "multitask_cls_backbone_path": None,
         "multitask_cls_backbone_trainable": False,
         "multitask_cls_backbone_dropout": 0.10,
+        "plot_label_mode": "index",
         "single_cls": False,
         "rect": False,
         "val": True,
@@ -2892,6 +2964,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "persistent_workers",
                 "ram_cache_max_workers",
                 "save_period",
+                "plot_label_mode",
                 "lr0",
                 "lrf",
                 "momentum",
@@ -3173,6 +3246,7 @@ def main() -> None:
     parser.add_argument("--patience", type=int, default=defaults["patience"])
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
     parser.add_argument("--save-period", dest="save_period", type=int, default=defaults["save_period"])
+    parser.add_argument("--plot-label-mode", dest="plot_label_mode", default=defaults["plot_label_mode"])
     parser.add_argument("--save-frames", dest="save_frames", action="store_true", default=defaults["save_frames"])
     parser.add_argument("--no-save-frames", dest="save_frames", action="store_false")
     parser.add_argument("--save-txt", dest="save_txt", action="store_true", default=defaults["save_txt"])
