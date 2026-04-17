@@ -1,0 +1,33 @@
+2026-04-17 21:58:09 | resume_r3_and_gpu2_advanced_plan
+
+Plan
+- 检查 `train_gpu0_yolo11l_medical_stable_r3_fastrecover_20260417` 与 `train_gpu1_yolo11l_medical_stable_r3_fastrecover_20260417` 当前中断状态，读取 `results.csv`、`args.yaml`、`weights\last.pt` 与 `weights\best.pt`，确认已训练到的 epoch 与最佳指标。
+- 在不覆盖原训练目录的前提下，先对两条训练线做时间戳备份，保证现有训练成果可回溯、可恢复。
+- 新增两份“续训专用” YAML，沿用当前各自 `last.pt` 作为起点，但输出到新的 run 名称，避免对已训练目录产生覆盖。
+- 结合 GPU0/GPU1 当前效果，额外新增一份适配第三张卡的进阶版训练 YAML，优先尝试更高分辨率 `1280` 和更强的小目标/ROI 精修策略。
+- 对新 YAML 做基础校验；如环境允许，则启动 GPU0/GPU1 续训与 GPU2 新训练，并记录命令、备份位置与注意事项。
+
+Execution
+- 已读取两条中断训练线的 `results.csv`、`args.yaml` 与权重目录，确认 `GPU0` 训练至 `epoch 22`，当前最高 `mAP50-95=0.07757`；`GPU1` 训练至 `epoch 19`，当前阶段最高 `mAP50-95=0.07239`，两条线都未出现“已到顶”的明显证据。
+- 已完成原始成果备份：`E:\biyesheji\runs\detect_backups\20260417_215809`，其中保留了 `train_gpu0_yolo11l_medical_stable_r3_fastrecover_20260417` 和 `train_gpu1_yolo11l_medical_stable_r3_fastrecover_20260417` 的完整副本。
+- 已在 `runs\detect` 下分别克隆两份续训目录：
+- `train_gpu0_yolo11l_medical_stable_r3_fastrecover_resume_20260417_215809`
+- `train_gpu1_yolo11l_medical_stable_r3_fastrecover_resume_20260417_215809`
+- 两个新目录均已带上原有 `results.csv`、`args.yaml`、`weights\last.pt`、`weights\best.pt` 与各 epoch 权重，因此后续 strict resume 会继续写入新目录，不会覆盖原始中断成果。
+- 实际启动后发现 Ultralytics 的 strict `resume` 会把 `save_dir` 还原成原始 run 名称，存在覆盖旧目录风险，因此已立即停止首次 GPU0/GPU1 续训进程，未继续沿用该危险方式。
+- 已把两份续训 YAML 调整为“安全 continue 模式”：仍从复制目录中的 `last.pt` 起步，但把输出 `name` 改为新的 `continue_20260417_215809`，让脚本走“载入 last.pt 权重继续训练”而不是“恢复旧 run 覆盖旧目录”。
+- 已新增三份 YAML：
+- `configs\train_lines\train_gpu0_stable_r3_fastrecover_resume_20260417_215809.yaml`
+- `configs\train_lines\train_gpu1_stable_r3_fastrecover_resume_20260417_215809.yaml`
+- `configs\train_lines\train_gpu2_yolo11l_medical_stable_r4_advanced1280_20260417_215809.yaml`
+- 其中 GPU0/GPU1 续训 YAML 均固定指向各自新克隆目录中的 `weights\last.pt`，并把总 `epochs` 提高到 `136`、`patience` 提高到 `30`，用于在不覆盖原目录的前提下继续冲高。
+- GPU2 进阶版采用 `1280` 分辨率，基于 `GPU0` 当前更优的 `best.pt` 热启动，同时吸收 `GPU1` 更激进的 `ROI/patch` 小目标强化思路，整体增强了 `clahe/gamma/noise`、`roi_crop`、`patch_crop`、`focal_gamma` 与 `dice_loss_gain`，目标是在第三张卡上做更强的高分辨率精修。
+- 已完成诊断检查：三份 YAML 均无编辑器诊断报错。
+- 已启动中的训练：
+- GPU0：输出目录 `train_gpu0_yolo11l_medical_stable_r3_fastrecover_continue_20260417_215809`
+- GPU1：输出目录 `train_gpu1_yolo11l_medical_stable_r3_fastrecover_continue_20260417_215809`
+- GPU2：输出目录 `train_gpu2_yolo11l_medical_stable_r4_advanced1280_20260417_215809`，已进入 `Epoch 1/110`。
+
+Result
+- 本轮已先完成“备份原目录 + 克隆续训目录 + 落三份 YAML + 写记录”，核心目标是保证续训绝不覆盖已训练成果。
+- 当前三张卡均已进入运行阶段，其中 GPU0/GPU1 采用安全 continue 方案，原始中断目录只保留不再写入；GPU2 已按 1280 进阶方案热启动训练。
