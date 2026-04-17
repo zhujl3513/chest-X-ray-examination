@@ -7,8 +7,8 @@ model_cfg: E:\biyesheji\configs\models\yolo11l_medical_stable_r2.yaml
 pretrained_weights: E:\biyesheji\models\yolov11\yolo11l.pt
 data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 project: E:\biyesheji\runs\detect
-name: train_gpu0_yolo11l_medical_stable_r3_fastrecover_resume_20260417_215809
-iteration_label: yolo11l_medical_stable_gpu0_train1024_eval1280_r3_fastrecover_resume_peak
+name: train_gpu0_yolo11l_medical_stable_r3_fastrecover_continue_20260417_215809
+iteration_label: yolo11l_medical_stable_gpu0_train1024_eval1280_r3_fastrecover_continue_peak
 parent_run_name: train_gpu0_yolo11l_medical_stable_r3_fastrecover_20260417
 parent_checkpoint: E:\biyesheji\runs\detect\train_gpu0_yolo11l_medical_stable_r3_fastrecover_resume_20260417_215809\weights\last.pt
 device: "0"
