@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260418_011629",
+  "config_hash": "8719111aef",
+  "run_name": "train_gpu2_yolo11l_medical_stable_r4_advanced1280_20260417_215809",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\train_gpu2_yolo11l_medical_stable_r4_advanced1280_20260417_215809",
+  "iteration_label": "yolo11l_medical_stable_gpu2_train1280_eval1280_r4_advanced",
+  "parent_run_name": "train_gpu0_yolo11l_medical_stable_r3_fastrecover_20260417_plus_gpu1_roi_patch_strategy",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\train_gpu0_yolo11l_medical_stable_r3_fastrecover_20260417\\weights\\best.pt",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\train_gpu0_yolo11l_medical_stable_r3_fastrecover_20260417\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "Caught SystemError in DataLoader worker process 1.\nOriginal numpy._core._exceptions._ArrayMemoryError: Unable to allocate 4.69 MiB for an array with shape (1280, 1280, 3) and data type uint8\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\utils\\data\\_utils\\worker.py\", line 349, in _worker_loop\n    data = fetcher.fetch(index)  # type: ignore[possibly-undefined]\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\utils\\data\\_utils\\fetch.py\", line 52, in fetch\n    data = [self.dataset[idx] for idx in possibly_batched_index]\n            ~~~~~~~~~~~~^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\base.py\", line 421, in __getitem__\n    return self.transforms(self.get_image_and_label(index))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\augment.py\", line 187, in __call__\n    data = t(data)\n           ^^^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\augment.py\", line 187, in __call__\n    data = t(data)\n           ^^^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\augment.py\", line 1273, in __call__\n    img, M, scale = self.affine_transform(img, border)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\ultralytics\\ultralytics\\data\\augment.py\", line 1116, in affine_transform\n    img = cv2.warpAffine(img, M[:2], dsize=self.size, borderValue=(114, 114, 114))\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSystemError: <built-in function warpAffine> returned a result with an exception set\n"
+}
