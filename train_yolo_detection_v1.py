@@ -2199,6 +2199,8 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_RECALL_DELTA", prepared.get("smart_early_stop_recall_delta"))
     _set_runtime_env_var("BIYESHEJI_PLOT_LABEL_MODE", prepared.get("plot_label_mode"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", prepared.get("smart_early_stop_val_delta"))
+    # Register custom blocks before any YOLO/custom checkpoint construction touches parse_model().
+    _patch_ultralytics_custom_modules(enable_custom_arch=bool(prepared.get("model_cfg")))
     _patch_ultralytics_amp_check()
     _patch_ultralytics_progressive_unfreeze()
     _patch_ultralytics_albumentations()
