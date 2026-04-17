@@ -27,7 +27,10 @@ Execution
 - GPU0：输出目录 `train_gpu0_yolo11l_medical_stable_r3_fastrecover_continue_20260417_215809`
 - GPU1：输出目录 `train_gpu1_yolo11l_medical_stable_r3_fastrecover_continue_20260417_215809`
 - GPU2：输出目录 `train_gpu2_yolo11l_medical_stable_r4_advanced1280_20260417_215809`，已进入 `Epoch 1/110`。
+- 继续监控确认三张卡均稳定运行中：`GPU0` 当前在 `Epoch 1/136`，显存约 `10.4G`；`GPU1` 当前在 `Epoch 1/136`，显存约 `11.4G`；`GPU2` 当前在 `Epoch 1/110`，显存约 `13.1G`，三者均未出现新的报错堆栈。
+- 已完成本轮 Git 备份与远端同步：提交 `c2d3eb1` 已成功推送到 `origin/master`。
 
 Result
 - 本轮已先完成“备份原目录 + 克隆续训目录 + 落三份 YAML + 写记录”，核心目标是保证续训绝不覆盖已训练成果。
 - 当前三张卡均已进入运行阶段，其中 GPU0/GPU1 采用安全 continue 方案，原始中断目录只保留不再写入；GPU2 已按 1280 进阶方案热启动训练。
+- 三份关键 YAML 当前已存在于仓库 `HEAD` 中，本轮额外完成了记录文件的远端同步，便于后续继续追踪训练过程。
