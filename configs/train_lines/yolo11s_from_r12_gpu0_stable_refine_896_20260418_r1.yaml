@@ -1,0 +1,100 @@
+# GPU0稳定精修线 - 从历史最强r12模型出发
+# 目标：在test mAP50-95=0.1563基础上稳定提升到0.165+
+# 策略：保守冻结 + 低学习率 + 中等batch + 渐进解冻
+
+# 模型：从r12最佳权重继续训练
+model: E:\biyesheji\runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260417_r12_breakout_120\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+# 基本训练参数
+epochs: 80
+patience: 15
+batch: 18
+imgsz: 896
+
+# 设备
+device: 0
+
+# 学习率 - 极低，适合从最强模型精修
+lr0: 5e-6
+lrf: 0.08
+warmup_epochs: 2
+warmup_momentum: 0.9
+warmup_bias_lr: 0.0001
+
+# 优化器
+optimizer: AdamW
+weight_decay: 0.0006
+momentum: 0.95
+
+# 冻结策略 - 保守冻结，前期稳定head
+freeze: 4
+progressive_unfreeze_epoch: 15
+progressive_unfreeze_freeze: 2
+
+# 损失权重
+box: 7.5
+cls: 0.6
+dfl: 1.4
+
+# Focal Loss - 温和聚焦难例
+focal_gamma: 0.8
+focal_alpha: 0.3
+
+# ROI精修 - 中等强度
+roi_crop_prob: 0.85
+roi_crop_margin: 0.06
+roi_min_area_ratio: 0.32
+
+# 医学增强 - 保守强度，避免破坏已有泛化
+clahe_prob: 0.12
+brightness_contrast_prob: 0.08
+gamma_prob: 0.06
+gauss_noise_prob: 0.04
+
+# 方向加权CIoU
+ciou_top_weight: 1.15
+ciou_bottom_weight: 1.05
+ciou_left_weight: 1.08
+ciou_right_weight: 1.08
+
+# 综合早停
+smart_early_stop: true
+smart_early_stop_min_epochs: 15
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.015
+smart_early_stop_val_delta: 0.02
+smart_early_stop_gap_ratio: 1.15
+smart_early_stop_plateau_window: 6
+smart_early_stop_plateau_spread: 0.008
+smart_early_stop_post_unfreeze_grace: 5
+smart_early_stop_degrade_patience: 4
+smart_early_stop_metric_drop: 0.012
+smart_early_stop_min_gain_after_unfreeze: 0.006
+smart_early_stop_precision_delta: 0.015
+smart_early_stop_recall_delta: 0.015
+
+# 数据加载
+workers: 8
+prefetch_factor: 4
+persistent_workers: true
+
+# 其他
+close_mosaic: 5
+cos_lr: true
+label_smoothing: 0.008
+multi_scale: false
+scale: 0.0
+degrees: 2.0
+translate: 0.05
+flipud: 0.0
+fliplr: 0.5
+mosaic: 0.6
+mixup: 0.0
+copy_paste: 0.0
+
+# 保存与输出
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
