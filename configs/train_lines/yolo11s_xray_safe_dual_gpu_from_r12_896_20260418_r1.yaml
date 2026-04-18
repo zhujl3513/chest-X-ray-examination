@@ -1,6 +1,6 @@
-# 双卡DDP并行训练 - 从r3优化模型配置初始化
-# 目标：从r3模型（SimAM+DCN+MedicalDetect）从零训练，利用双卡加速
-# 策略：r3架构 + 双卡40GB显存 + 更大batch + 线性缩放学习率
+# GPU1单卡训练 - 从r3优化模型配置初始化（DDP在Windows上对自定义模块支持不稳定）
+# 目标：从r3模型（SimAM+DCN+MedicalDetect）从零训练
+# 策略：r3架构 + 官方yolo11l预训练权重 + batch=16 + 精细调参
 
 # 模型：使用r3优化架构（从零训练，加载yolo11l官方预训练权重）
 model: E:\biyesheji\configs\models\yolo11l_medical_stable_r3.yaml
@@ -8,16 +8,16 @@ fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
 data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 
 # 基本训练参数
-epochs: 60
-patience: 12
-batch: 32  # 双卡各16，总计32
+epochs: 80
+patience: 16
+batch: 16  # 单卡batch=16（20GB显存安全值）
 imgsz: 896
 
-# 设备 - 使用GPU1和GPU2进行DDP并行
-device: 1,2
+# 设备 - 使用GPU1单卡
+device: 1
 
-# 学习率 - 极低起步，适合refine（batch翻倍，lr适度放大）
-lr0: 1.2e-5
+# 学习率 - 低起步，适合refine
+lr0: 8e-6
 lrf: 0.1
 warmup_epochs: 3
 warmup_momentum: 0.85
@@ -76,8 +76,8 @@ smart_early_stop_precision_delta: 0.02
 smart_early_stop_recall_delta: 0.02
 
 # 数据加载
-workers: 12  # 双卡加倍
-prefetch_factor: 4
+workers: 8
+prefetch_factor: 3
 persistent_workers: true
 
 # 其他
