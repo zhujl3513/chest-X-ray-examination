@@ -8,10 +8,10 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 
 epochs: 120
 patience: 25
-batch: 10
+batch: 8
 imgsz: 1152
-device: '0'
-workers: 5
+device: '2'
+workers: 8
 cache: ram
 nbs: 64
 optimizer: AdamW
