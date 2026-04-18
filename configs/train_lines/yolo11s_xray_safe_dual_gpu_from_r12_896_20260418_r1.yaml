@@ -7,10 +7,10 @@ model: E:\biyesheji\configs\models\yolo11l_medical_stable_r3.yaml
 fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
 data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 
-# 基本训练参数
-epochs: 80
-patience: 16
-batch: 16  # 单卡batch=16（20GB显存安全值）
+# 基本训练参数 - 优化速度版
+epochs: 100
+patience: 20
+batch: 20  # 单卡最大batch（20GB显存上限）
 imgsz: 896
 
 # 设备 - 使用GPU1单卡
@@ -28,10 +28,10 @@ optimizer: AdamW
 weight_decay: 0.0005
 momentum: 0.94
 
-# 冻结策略 - 高冻结起步，稳定后再解冻
-freeze: 6  # 冻结前6层，更保守
-progressive_unfreeze_epoch: 12  # 第12个epoch开始解冻
-progressive_unfreeze_freeze: 3  # 解冻到3层
+# 冻结策略 - 适度冻结，加快训练速度
+freeze: 3  # 只冻结前3层（backbone初期），其余全部训练
+progressive_unfreeze_epoch: 10  # 第10个epoch开始全解冻
+progressive_unfreeze_freeze: 0  # 全网络解冻
 
 # 损失权重
 box: 8.0
