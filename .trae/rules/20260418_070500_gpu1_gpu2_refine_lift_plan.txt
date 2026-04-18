@@ -1,0 +1,38 @@
+时间：2026-04-18 07:05:00
+Plan：
+1. 读取 `train_gpu1_yolo11l_medical_stable_r4_boost_20260418_022950` 与 `train_gpu2_yolo11l_medical_stable_r5_boost1152_20260418_022950` 的完整 `results.csv`，确认最佳 epoch、峰值指标和后期回落情况。
+2. 判断两条线的共同瓶颈是否来自“前期 boost 有效，但中后期解冻过早、增强过强，导致峰值难以继续抬高并稳定保持”。
+3. 新建两份基于各自 `best.pt` 的下一轮 refine 提升 YAML，不覆盖已完成 run。
+4. 优先采用“更稳的 refine 拉升”而不是再次激进冲高：适当提高冻结、延后解冻、降低 patch/ROI 扰动与 focal/dice 强度，必要时为 GPU1 提高训练分辨率到 1152 以争取小病灶收益。
+5. 完成后做诊断校验并直接启动 GPU1/GPU2 下一轮训练，再把结论写回本文件。
+
+Execution：
+1. 已读取两条已完成 run 的完整 `results.csv`：
+   - GPU1：`train_gpu1_yolo11l_medical_stable_r4_boost_20260418_022950`
+   - GPU2：`train_gpu2_yolo11l_medical_stable_r5_boost1152_20260418_022950`
+2. 结果复盘：
+   - GPU1 本轮最佳 `mAP50-95(B)=0.07850`，出现在 epoch 17，之后到 epoch 23 在 `0.075~0.078` 间震荡，没有继续上台阶。
+   - GPU2 本轮最佳 `mAP50-95(B)=0.08262`，同样出现在 epoch 17，随后回落并在 `0.079~0.081` 区间徘徊。
+3. 已确认两条线的共同特征：
+   - 前期从父 `best.pt` 出发是有效的，说明权重链路没有问题；
+   - 但 `freeze` 偏低、`progressive_unfreeze_epoch` 偏早、ROI/patch 扰动偏强，导致“峰值冲出来了，但没站住”，中后期更像高波动平台而不是继续稳步抬升。
+4. 已新增两份下一轮 refine 提升配置：
+   - `configs/train_lines/train_gpu1_yolo11l_medical_stable_r5_refine_lift1152_20260418_070500.yaml`
+   - `configs/train_lines/train_gpu2_yolo11l_medical_stable_r6_refine_lift1152_20260418_070500.yaml`
+5. 本轮参数思路：
+   - 两条线都改为更高冻结 `freeze: 5`，并把全网解冻延后到 epoch 8/9；
+   - 两条线都显著降低 `patch_crop_prob`、`roi_crop_prob`、`focal_gamma`、`dice_loss_gain`，减少“难例放大过头”带来的验证抖动；
+   - GPU1 额外把训练分辨率提到 `1152`，尝试在保持 best.pt 初始化的前提下争取小病灶收益；
+   - GPU2 继续保留 `1152`，但进一步走“稳 refine”路线，不再追求前几轮过猛抬升。
+6. 已完成静态检查：
+   - 两份 YAML 与本记录文件 `GetDiagnostics` 均无报错。
+7. 已启动下一轮训练：
+   - GPU1 命令 ID：`532a0e3c-af35-489b-b8ce-69a6c2d0b312`
+   - GPU2 命令 ID：`5eff3396-bca6-4a43-845a-2b8a8dc76a50`
+   - 两条线的 `experiment_manifest.json` 均已生成，说明启动成功。
+
+Result：
+1. 已完成“复盘已完成训练 -> 新一轮更稳 refine 配置 -> 直接启动”的闭环。
+2. 对“接着改进，快速提升”的本轮回答不是盲目再加激进参数，而是把上一轮已经证明有效的 `best.pt` 变成更稳定的提升起点。
+3. 这一轮最关键的目标不是让第 1 个 epoch 极端冲高，而是让 GPU1 稳定突破 `0.0785`、让 GPU2 稳定突破 `0.0826`，并把峰值维持更久。
+4. 如果这两条新线在前 3~5 个 epoch 内能维持在上一轮峰值附近且验证损失更稳，就说明方向正确；若仍旧“短暂冲高后回落”，下一步就转向更严格的二段式训练，把解冻点继续后移并进一步压缩增强。
