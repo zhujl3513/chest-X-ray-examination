@@ -1,13 +1,12 @@
-# yolo11l_medical_stable_r3 - GPU0 - 保守配置
+# yolo11l_medical_stable_r3 - GPU0 - 从头训练
 # 目标：mAP50-95 ≥ 40%, mAP50 ≥ 85%
 # 显存控制：约16G
 
 model: E:\biyesheji\configs\models\yolo11l_medical_stable_r3.yaml
-pretrained_weights: E:\biyesheji\runs\detect\train_gpu2_yolo11l_medical_stable_r5_boost1152_20260418_022950\weights\best.pt
 data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
 
-epochs: 120
-patience: 25
+epochs: 300
+patience: 50
 batch: 10
 imgsz: 896
 device: '0'
@@ -16,19 +15,17 @@ cache: ram
 nbs: 64
 optimizer: AdamW
 cos_lr: true
-freeze: 4
-progressive_unfreeze_epoch: 10
-progressive_unfreeze_freeze: 0
-close_mosaic: 8
+freeze: 0
+close_mosaic: 10
 amp: true
 
-lr0: 0.000045
-lrf: 0.20
-momentum: 0.93
-weight_decay: 0.0006
-warmup_epochs: 1.5
-warmup_momentum: 0.85
-warmup_bias_lr: 0.015
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
 
 box: 8.2
 cls: 1.0
