@@ -10,7 +10,7 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 # 基本训练参数 - 优化速度版
 epochs: 100
 patience: 20
-batch: 20  # 单卡最大batch（20GB显存上限）
+batch: 12  # 单卡最大batch（20GB显存上限）
 imgsz: 896
 
 # 设备 - 使用GPU1单卡
