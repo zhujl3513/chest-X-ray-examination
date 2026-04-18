@@ -1,0 +1,39 @@
+时间：2026-04-18 07:25:00
+Plan：
+1. 读取 `train_gpu0_yolo11l_medical_stable_r6_recover_boost_20260418_063500/results.csv`，确认本轮最佳值、平台位置和是否存在继续跑的价值。
+2. 对比 `r4_precision_guard`、`r3_fastrecover` 等历史 GPU0 关键 run，判断当前瓶颈是“过冲崩掉”还是“过稳不动”。
+3. 若确认 `r6` 属于过稳平台，则基于其 `best.pt` 新建一条更适合快速突破的平台突破线：提升到 1152、降低冻结保守度、适度恢复 ROI/patch 与学习率，但避免回到 `r5` 那种失控区。
+4. 完成后校验 YAML，直接启动 GPU0 下一轮训练，并把执行结论补写到本文件。
+
+Execution：
+1. 已读取 `train_gpu0_yolo11l_medical_stable_r6_recover_boost_20260418_063500/results.csv`：
+   - epoch 1~29 的 `mAP50-95(B)` 基本维持在 `0.08114 ~ 0.08168`；
+   - 最佳值仅为 `0.08168`，与历史 `r4_precision_guard` 的 `0.08178` 同量级，几乎没有实现显著突破；
+   - 训练/验证曲线表现为“非常稳，但几乎不再抬升”。
+2. 已对比历史 GPU0 关键 run：
+   - `r3_fastrecover` 能从较低起点一路爬升到 `0.07757`；
+   - `r4_precision_guard` 在极保守参数下也能稳定停在 `0.0813~0.0818`；
+   - `r6_recover_boost` 本质上延续了 `r4` 的高平台稳定性，但没有继续突破，说明瓶颈不是“训练不稳定”，而是“更新幅度太保守”。
+3. 已新增下一轮突破配置：
+   - `configs/train_lines/train_gpu0_yolo11l_medical_stable_r7_breakout1152_20260418_072500.yaml`
+4. 本轮突破线的核心思路：
+   - 训练分辨率从 `1024` 提到 `1152`，直接争取小病灶与边界收益；
+   - `freeze: 4`，较 `r6` 的 `5` 放松一档；
+   - `progressive_unfreeze_epoch: 6`，比 `r6` 的 `8` 更早释放全网微调；
+   - `lr0: 3.6e-5`，高于 `r6` 的 `3.0e-5`，但低于失控风险更高的 `r5`；
+   - `roi_crop_prob: 0.64`、`patch_crop_prob: 0.14`，适度恢复针对病灶区域的突破能力；
+   - `focal_gamma: 0.90`、`dice_loss_gain: 0.18`，比 `r6` 更积极，但不回到高波动区。
+5. 已完成静态校验：
+   - 新 YAML 与本记录文件 `GetDiagnostics` 均无报错。
+6. 已启动 GPU0 下一轮训练：
+   - 命令 ID：`39e5173e-69e1-4154-8e08-1691d1ce911b`
+   - 运行目录：`runs\detect\train_gpu0_yolo11l_medical_stable_r7_breakout1152_20260418_072500`
+   - 日志已确认成功加载 `r6` 的 `best.pt`，并按预期启用 `imgsz=1152`、`freeze=4`、`lr0=3.6e-5` 等参数。
+
+Result：
+1. 已完成“复盘 r6 平台期 -> 新建更强突破线 -> 直接启动”的闭环。
+2. 这次不是简单继续 refine，而是明确从“保住平台”切换到“冲出平台”。
+3. 当前最关键的短期判断标准是：
+   - 第 1 个完整 epoch 是否能显著高于 `0.08168`；
+   - 若首个验证就摸到 `0.083+`，说明这条线具备你要的“快速显著提升”潜力；
+   - 若仍卡在 `0.081x`，下一步就不再继续小修，而会直接改成更强的双阶段策略，比如先 1152 breakout，再接超低学习率 final refine。
