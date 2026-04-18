@@ -1,0 +1,101 @@
+# 双卡DDP并行训练配置 - GPU1+GPU2 (40GB总显存)
+# 目标：利用双卡加速训练，同时提升batch size和训练效果
+# 策略：SimAM+DCN+MedicalDetect + 双卡并行 + 更大batch + 线性缩放学习率
+
+# 模型配置
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r3.yaml
+fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+# 基本训练参数
+epochs: 80
+patience: 16
+batch: 32  # 双卡各16，总共32（相比单卡16翻倍）
+imgsz: 896
+
+# 设备 - 使用GPU1和GPU2进行DDP并行
+device: 1,2
+
+# 学习率 - 双卡线性缩放规则（batch翻倍，lr也翻倍）
+lr0: 1.6e-5
+lrf: 0.12
+warmup_epochs: 3
+warmup_momentum: 0.85
+warmup_bias_lr: 0.0002
+
+# 优化器
+optimizer: AdamW
+weight_decay: 0.0006
+momentum: 0.94
+
+# 冻结策略 - 高冻结起步
+freeze: 4  # 冻结前4层
+progressive_unfreeze_epoch: 16  # 第16个epoch开始解冻
+progressive_unfreeze_freeze: 2  # 解冻到2层
+
+# 损失权重
+box: 7.5
+cls: 0.5
+dfl: 1.5
+
+# Focal Loss - 增强难例学习
+focal_gamma: 0.8
+focal_alpha: 0.25
+
+# ROI精修 - 强化病灶区域
+roi_crop_prob: 0.9
+roi_crop_margin: 0.06
+roi_min_area_ratio: 0.3
+
+# 医学增强 - 中等强度
+clahe_prob: 0.15
+brightness_contrast_prob: 0.1
+gamma_prob: 0.08
+gauss_noise_prob: 0.05
+
+# 方向加权CIoU
+ciou_top_weight: 1.2
+ciou_bottom_weight: 1.05
+ciou_left_weight: 1.1
+ciou_right_weight: 1.1
+
+# 综合早停
+smart_early_stop: true
+smart_early_stop_min_epochs: 12
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.01
+smart_early_stop_val_delta: 0.015
+smart_early_stop_gap_ratio: 1.15
+smart_early_stop_plateau_window: 6
+smart_early_stop_plateau_spread: 0.005
+smart_early_stop_post_unfreeze_grace: 5
+smart_early_stop_degrade_patience: 3
+smart_early_stop_metric_drop: 0.008
+smart_early_stop_min_gain_after_unfreeze: 0.006
+smart_early_stop_precision_delta: 0.018
+smart_early_stop_recall_delta: 0.018
+
+# 数据加载 - 双卡需要更多workers
+workers: 12  # 双卡加倍
+prefetch_factor: 4
+persistent_workers: true
+
+# 其他
+close_mosaic: 8
+cos_lr: true
+label_smoothing: 0.015
+multi_scale: false
+scale: 0.0
+degrees: 3.0
+translate: 0.08
+flipud: 0.0
+fliplr: 0.5
+mosaic: 0.7
+mixup: 0.0
+copy_paste: 0.0
+
+# 保存与输出
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
