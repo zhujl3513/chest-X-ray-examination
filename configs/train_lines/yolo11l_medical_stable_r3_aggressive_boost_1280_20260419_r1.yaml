@@ -1,0 +1,124 @@
+# yolo11l_medical_stable_r3 激进优化
+# 目标：mAP50-95 ≥ 40%, mAP50 ≥ 85%
+# 策略：从yolo11l最佳模型继续 + 激进训练 + 强数据增强
+
+# 模型：必须使用 yolo11l_medical_stable_r3.yaml
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r3.yaml
+pretrained_weights: E:\biyesheji\runs\detect\train_gpu2_yolo11l_medical_stable_r5_boost1152_20260418_022950\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+# 基本训练参数
+epochs: 150
+patience: 30
+batch: 12
+imgsz: 1280
+device: '0'
+workers: 6
+cache: ram
+nbs: 64
+optimizer: AdamW
+cos_lr: true
+freeze: 4
+progressive_unfreeze_epoch: 12
+progressive_unfreeze_freeze: 0
+close_mosaic: 10
+amp: true
+
+# 学习率和优化器
+lr0: 0.00005
+lrf: 0.20
+momentum: 0.93
+weight_decay: 0.0006
+warmup_epochs: 2.0
+warmup_momentum: 0.85
+warmup_bias_lr: 0.01
+
+# 损失权重
+box: 8.5
+cls: 1.2
+dfl: 1.8
+
+# 医学数据增强（开启强增强）
+hsv_h: 0.012
+hsv_s: 0.6
+hsv_v: 0.15
+degrees: 3.0
+translate: 0.10
+scale: 0.15
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 0.8
+mixup: 0.15
+cutmix: 0.1
+copy_paste: 0.1
+erasing: 0.1
+auto_augment: randaugment
+
+# 医学专用增强
+to_gray_prob: 0.8
+clahe_prob: 0.3
+brightness_contrast_prob: 0.25
+gamma_prob: 0.15
+gauss_noise_prob: 0.08
+image_compression_prob: 0.0
+
+# Focal Loss - 强Focal，聚焦难样本
+focal_gamma: 2.0
+focal_alpha: 0.3
+
+# ROI精修
+roi_crop: true
+roi_crop_prob: 0.9
+roi_crop_margin: 0.1
+roi_min_area_ratio: 0.25
+patch_crop: true
+patch_crop_prob: 0.35
+patch_crop_min_scale: 0.25
+patch_crop_max_scale: 0.75
+patch_crop_jitter: 0.08
+patch_crop_focus_small: true
+
+# 方向加权CIoU
+ciou_top_weight: 1.2
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.3
+
+# 智能早停 - 更宽松的早停
+smart_early_stop: true
+smart_early_stop_min_epochs: 30
+smart_early_stop_overfit_patience: 12
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.015
+smart_early_stop_gap_ratio: 1.2
+smart_early_stop_plateau_window: 10
+smart_early_stop_plateau_spread: 0.0003
+smart_early_stop_post_unfreeze_grace: 10
+smart_early_stop_degrade_patience: 10
+smart_early_stop_metric_drop: 0.002
+smart_early_stop_min_gain_after_unfreeze: 0.0005
+smart_early_stop_precision_delta: 0.02
+smart_early_stop_recall_delta: 0.01
+
+# 训练和预测
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 42
+
+# 最终评估
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
