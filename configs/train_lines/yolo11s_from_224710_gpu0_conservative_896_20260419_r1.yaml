@@ -1,0 +1,100 @@
+# GPU0保守稳定优化 - 从224710的best.pt出发
+# 目标：val mAP50-95 从0.15805提升到0.162+
+# 策略：更保守的学习率 + 稍大的batch + 保守冻结
+
+# 模型：从224710的最佳权重继续训练
+model: E:\biyesheji\runs\detect\train_v1_from_scratch_currentparams_20260418_224710\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+# 基本训练参数
+epochs: 60
+patience: 12
+batch: 20
+imgsz: 896
+
+# 设备
+device: 0
+
+# 学习率 - 更保守，适合从已有模型精修
+lr0: 4e-6
+lrf: 0.08
+warmup_epochs: 2
+warmup_momentum: 0.9
+warmup_bias_lr: 0.0001
+
+# 优化器
+optimizer: AdamW
+weight_decay: 0.0006
+momentum: 0.945
+
+# 冻结策略 - 更保守的冻结
+freeze: 4
+progressive_unfreeze_epoch: 15
+progressive_unfreeze_freeze: 2
+
+# 损失权重
+box: 7.8
+cls: 0.6
+dfl: 1.4
+
+# Focal Loss - 平衡聚焦难例
+focal_gamma: 0.9
+focal_alpha: 0.3
+
+# ROI精修 - 中等强度
+roi_crop_prob: 0.86
+roi_crop_margin: 0.055
+roi_min_area_ratio: 0.32
+
+# 医学增强 - 保守强度
+clahe_prob: 0.12
+brightness_contrast_prob: 0.08
+gamma_prob: 0.06
+gauss_noise_prob: 0.04
+
+# 方向加权CIoU
+ciou_top_weight: 1.16
+ciou_bottom_weight: 1.06
+ciou_left_weight: 1.09
+ciou_right_weight: 1.09
+
+# 综合早停
+smart_early_stop: true
+smart_early_stop_min_epochs: 12
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.012
+smart_early_stop_val_delta: 0.018
+smart_early_stop_gap_ratio: 1.16
+smart_early_stop_plateau_window: 5
+smart_early_stop_plateau_spread: 0.006
+smart_early_stop_post_unfreeze_grace: 4
+smart_early_stop_degrade_patience: 3
+smart_early_stop_metric_drop: 0.01
+smart_early_stop_min_gain_after_unfreeze: 0.006
+smart_early_stop_precision_delta: 0.016
+smart_early_stop_recall_delta: 0.016
+
+# 数据加载
+workers: 8
+prefetch_factor: 4
+persistent_workers: true
+
+# 其他
+close_mosaic: 5
+cos_lr: true
+label_smoothing: 0.008
+multi_scale: false
+scale: 0.0
+degrees: 2.0
+translate: 0.05
+flipud: 0.0
+fliplr: 0.5
+mosaic: 0.6
+mixup: 0.0
+copy_paste: 0.0
+
+# 保存与输出
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
