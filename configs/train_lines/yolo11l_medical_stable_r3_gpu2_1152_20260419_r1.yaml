@@ -1,0 +1,112 @@
+# yolo11l_medical_stable_r3 - GPU2 - 激进配置
+# 目标：mAP50-95 ≥ 40%, mAP50 ≥ 85%
+# 显存控制：约16G
+
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r3.yaml
+pretrained_weights: E:\biyesheji\runs\detect\train_gpu2_yolo11l_medical_stable_r5_boost1152_20260418_022950\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+epochs: 120
+patience: 25
+batch: 10
+imgsz: 1152
+device: '0'
+workers: 5
+cache: ram
+nbs: 64
+optimizer: AdamW
+cos_lr: true
+freeze: 4
+progressive_unfreeze_epoch: 10
+progressive_unfreeze_freeze: 0
+close_mosaic: 8
+amp: true
+
+lr0: 0.000045
+lrf: 0.20
+momentum: 0.93
+weight_decay: 0.0006
+warmup_epochs: 1.5
+warmup_momentum: 0.85
+warmup_bias_lr: 0.015
+
+box: 8.2
+cls: 1.0
+dfl: 1.7
+
+hsv_h: 0.012
+hsv_s: 0.5
+hsv_v: 0.12
+degrees: 2.5
+translate: 0.08
+scale: 0.12
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 0.7
+mixup: 0.12
+cutmix: 0.08
+copy_paste: 0.08
+erasing: 0.08
+auto_augment: randaugment
+
+to_gray_prob: 0.75
+clahe_prob: 0.25
+brightness_contrast_prob: 0.2
+gamma_prob: 0.12
+gauss_noise_prob: 0.06
+image_compression_prob: 0.0
+
+focal_gamma: 1.8
+focal_alpha: 0.28
+
+roi_crop: true
+roi_crop_prob: 0.85
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.28
+patch_crop: true
+patch_crop_prob: 0.3
+patch_crop_min_scale: 0.3
+patch_crop_max_scale: 0.7
+patch_crop_jitter: 0.06
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.18
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.25
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 25
+smart_early_stop_overfit_patience: 10
+smart_early_stop_metric_delta: 0.0004
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.18
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.00025
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_degrade_patience: 8
+smart_early_stop_metric_drop: 0.0015
+smart_early_stop_min_gain_after_unfreeze: 0.0004
+smart_early_stop_precision_delta: 0.018
+smart_early_stop_recall_delta: 0.008
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 42
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
