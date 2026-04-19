@@ -1665,6 +1665,135 @@ def _set_runtime_env_var(name: str, value: Any) -> None:
     os.environ[name] = str(value)
 
 
+def _requested_device_count(device: Any) -> int:
+    if isinstance(device, (list, tuple, set)):
+        values = [str(item).strip() for item in device if str(item).strip()]
+        return max(1, len(values))
+    raw = str(device).strip()
+    if not raw or raw.lower() in {"cpu", "mps", "auto"}:
+        return 1
+    normalized = raw.replace("[", "").replace("]", "")
+    parts = [part.strip() for part in normalized.split(",") if part.strip()]
+    return max(1, len(parts))
+
+
+def _visible_cuda_device_ids(device: Any) -> list[int]:
+    count = _requested_device_count(device)
+    if count <= 0:
+        return []
+    return list(range(count))
+
+
+def _configure_windows_ddp_environment(device: Any) -> None:
+    if os.name != "nt":
+        return
+    if _requested_device_count(device) < 2:
+        return
+    if str(os.environ.get("USE_LIBUV", "")).strip() == "0":
+        return
+    os.environ["USE_LIBUV"] = "0"
+    print(
+        json.dumps(
+            {
+                "stage": "windows_ddp_libuv_compat",
+                "device": str(device),
+                "use_libuv": 0,
+                "reason": "PyTorch on Windows was built without libuv support; disable libuv for DDP rendezvous.",
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
+
+
+def _patch_ultralytics_windows_multi_gpu_data_parallel() -> None:
+    if os.name != "nt":
+        return
+
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    current_init = getattr(base_trainer, "__init__", None)
+    current_train = getattr(base_trainer, "train", None)
+    current_setup_train = getattr(base_trainer, "_setup_train", None)
+    if (
+        current_init is None
+        or current_train is None
+        or current_setup_train is None
+        or getattr(current_train, "_biyesheji_windows_data_parallel_patch", False)
+    ):
+        return
+
+    logger = getattr(trainer_module, "LOGGER", None)
+
+    def _should_use_data_parallel(args_device: Any) -> bool:
+        return (
+            "LOCAL_RANK" not in os.environ
+            and torch.cuda.is_available()
+            and len(_visible_cuda_device_ids(args_device)) >= 2
+        )
+
+    def patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
+        current_init(self, *args, **kwargs)
+        device_ids = _visible_cuda_device_ids(getattr(self.args, "device", None))
+        use_data_parallel = _should_use_data_parallel(getattr(self.args, "device", None))
+        self._biyesheji_windows_data_parallel = use_data_parallel
+        self._biyesheji_windows_data_parallel_device_ids = device_ids
+        if use_data_parallel and logger is not None:
+            logger.warning(
+                "Windows multi-GPU compatibility mode enabled: using torch.nn.DataParallel on CUDA devices "
+                f"{device_ids}. Model architecture, batch size, and training config stay unchanged."
+            )
+
+    def patched_train(self: Any) -> None:
+        if not getattr(self, "_biyesheji_windows_data_parallel", False):
+            return current_train(self)
+
+        if self.args.rect:
+            trainer_module.LOGGER.warning("'rect=True' is incompatible with Multi-GPU training, setting 'rect=False'")
+            self.args.rect = False
+        if self.args.batch < 1.0:
+            raise ValueError(
+                "AutoBatch with batch<1 not supported for Windows multi-GPU compatibility mode, "
+                "please specify an explicit batch size."
+            )
+
+        original_world_size = getattr(self, "world_size", 1)
+        original_ddp = getattr(self, "ddp", False)
+        self.world_size = 1
+        self.ddp = False
+        try:
+            self._do_train()
+        finally:
+            self.world_size = original_world_size
+            self.ddp = original_ddp
+
+    def patched_setup_train(self: Any) -> None:
+        current_setup_train(self)
+        if not getattr(self, "_biyesheji_windows_data_parallel", False):
+            return
+        device_ids = list(getattr(self, "_biyesheji_windows_data_parallel_device_ids", []) or [])
+        if len(device_ids) < 2 or isinstance(self.model, nn.parallel.DataParallel):
+            return
+
+        base_model = self.model
+        self.model = nn.parallel.DataParallel(base_model, device_ids=device_ids, output_device=device_ids[0])
+        for attr in ("names", "stride", "yaml", "nc", "args"):
+            if hasattr(base_model, attr) and not hasattr(self.model, attr):
+                setattr(self.model, attr, getattr(base_model, attr))
+        if logger is not None:
+            logger.info(
+                "Wrapped training model with torch.nn.DataParallel across CUDA devices "
+                f"{device_ids} for Windows multi-GPU compatibility."
+            )
+
+    patched_train._biyesheji_windows_data_parallel_patch = True
+    patched_init._biyesheji_windows_data_parallel_patch = True
+    patched_setup_train._biyesheji_windows_data_parallel_patch = True
+    base_trainer.__init__ = patched_init
+    base_trainer.train = patched_train
+    base_trainer._setup_train = patched_setup_train
+
+
 def _patch_ultralytics_amp_check() -> None:
     trainer_module = importlib.import_module("ultralytics.engine.trainer")
     checks_module = importlib.import_module("ultralytics.utils.checks")
@@ -2947,6 +3076,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_args_yaml_resume_flag()
     _patch_ultralytics_training_plot_labels()
     _patch_ultralytics_smart_early_stopping()
+    _patch_ultralytics_windows_multi_gpu_data_parallel()
     prepared = _default_train_config()
     yaml_config: dict[str, Any] = {}
     if config and config.get("config_yaml"):
@@ -2969,6 +3099,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     backup_dir = _backup_existing_run_artifacts(save_dir, resume_mode=resume_mode)
     dataset_meta = _read_dataset_meta(str(prepared["data"]))
     _configure_runtime_feature_flags(prepared, dataset_meta)
+    _configure_windows_ddp_environment(prepared.get("device"))
     ultralytics_resume_mode = False
     resume_epoch_offset = 0
     effective_epochs = int(prepared["epochs"])
@@ -3310,7 +3441,7 @@ def main() -> None:
     _bind_multiprocessing_to_current_python()
     defaults = _default_train_config()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config-yaml", dest="config_yaml", default=None)
+    parser.add_argument("--config", "--config-yaml", dest="config_yaml", default=None)
     parser.add_argument("--profile", default=defaults["profile"])
     parser.add_argument("--resume", nargs="?", const=True, default=defaults["resume"])
     parser.add_argument("--resume-checkpoint", dest="resume_checkpoint", default=defaults["resume_checkpoint"])
