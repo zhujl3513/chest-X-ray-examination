@@ -1174,9 +1174,60 @@ def _patch_ultralytics_detection_loss() -> None:
     setattr(loss_module, "MedicalBboxLoss", MedicalBboxLoss)
     globals()["MedicalBboxLoss"] = MedicalBboxLoss
 
+    def _resolve_loss_device(model: Any) -> torch.device:
+        parameter = next(model.parameters(), None)
+        if parameter is not None:
+            return parameter.device
+        buffer = next(model.buffers(), None)
+        if buffer is not None:
+            return buffer.device
+        layers = getattr(model, "model", None)
+        if isinstance(layers, (list, tuple, nn.ModuleList)):
+            for layer in reversed(layers):
+                parameter = next(layer.parameters(), None)
+                if parameter is not None:
+                    return parameter.device
+                buffer = next(layer.buffers(), None)
+                if buffer is not None:
+                    return buffer.device
+        if torch.cuda.is_available():
+            return torch.device("cuda", 0)
+        return torch.device("cpu")
+
+    def _safe_init_detection_loss(self: Any, model: Any, tal_topk: int = 10, tal_topk2: int | None = None) -> None:
+        device = _resolve_loss_device(model)
+        h = model.args
+        m = model.model[-1]
+        self.bce = nn.BCEWithLogitsLoss(reduction="none")
+        self.hyp = h
+        self.stride = m.stride
+        self.nc = m.nc
+        self.no = m.nc + m.reg_max * 4
+        self.reg_max = m.reg_max
+        self.device = device
+        self.use_dfl = m.reg_max > 1
+        assigner_kwargs = {
+            "topk": tal_topk,
+            "num_classes": self.nc,
+            "alpha": 0.5,
+            "beta": 6.0,
+            "stride": self.stride.tolist(),
+        }
+        if tal_topk2 is not None:
+            assigner_kwargs["topk2"] = tal_topk2
+        try:
+            self.assigner = loss_module.TaskAlignedAssigner(**assigner_kwargs)
+        except TypeError:
+            assigner_kwargs.pop("topk2", None)
+            self.assigner = loss_module.TaskAlignedAssigner(**assigner_kwargs)
+        self.bbox_loss = loss_module.BboxLoss(m.reg_max).to(device)
+        self.proj = torch.arange(m.reg_max, dtype=torch.float, device=device)
+
     def patched_init(self: Any, model: Any, tal_topk: int = 10, tal_topk2: int | None = None) -> None:
         try:
             original_init(self, model, tal_topk=tal_topk, tal_topk2=tal_topk2)
+        except StopIteration:
+            _safe_init_detection_loss(self, model, tal_topk=tal_topk, tal_topk2=tal_topk2)
         except TypeError as exc:
             if "tal_topk2" not in str(exc):
                 raise
