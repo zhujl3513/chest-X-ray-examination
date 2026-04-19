@@ -1058,7 +1058,32 @@ def _patch_ultralytics_ram_cache_check() -> None:
 def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
     cuda_alloc_conf = str(prepared.get("cuda_alloc_conf") or "").strip()
     if cuda_alloc_conf:
-        os.environ["PYTORCH_CUDA_ALLOC_CONF"] = cuda_alloc_conf
+        use_new_allocator_env = True
+        version_text = str(getattr(torch, "__version__", "") or "")
+        try:
+            version_parts = version_text.split(".")
+            major = int(version_parts[0])
+            minor_text = "".join(ch for ch in version_parts[1] if ch.isdigit()) if len(version_parts) > 1 else "0"
+            minor = int(minor_text or "0")
+            use_new_allocator_env = (major, minor) >= (2, 9)
+        except Exception:
+            use_new_allocator_env = True
+
+        allocator_env_name = "PYTORCH_ALLOC_CONF" if use_new_allocator_env else "PYTORCH_CUDA_ALLOC_CONF"
+        legacy_env_name = "PYTORCH_CUDA_ALLOC_CONF" if use_new_allocator_env else "PYTORCH_ALLOC_CONF"
+        os.environ[allocator_env_name] = cuda_alloc_conf
+        os.environ.pop(legacy_env_name, None)
+        print(
+            json.dumps(
+                {
+                    "stage": "torch_allocator_config",
+                    "env": allocator_env_name,
+                    "value": cuda_alloc_conf,
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
     if hasattr(torch, "set_float32_matmul_precision"):
         try:
             torch.set_float32_matmul_precision("high")
