@@ -10,7 +10,7 @@ eval_imgsz: 640
 multi_scale: 0.55
 rect: false
 
-device: "0"
+device: "1"
 workers: 10
 eval_workers: 3
 cache: disk
@@ -27,17 +27,16 @@ freeze: 0
 progressive_unfreeze_epoch: 12
 close_mosaic: 15
 
-# 核心修复1: from-scratch需要更高lr，0.00024太低
-lr0: 0.00055
+lr0: 0.00035
 lrf: 0.10
 momentum: 0.937
 weight_decay: 0.0005
 warmup_epochs: 4.0
 warmup_momentum: 0.85
-warmup_bias_lr: 0.05
+warmup_bias_lr: 0.001
 
-box: 7.5
-cls: 1.2
+box: 6.0
+cls: 3.0
 dfl: 1.5
 
 hsv_h: 0.015
@@ -64,18 +63,18 @@ gamma_prob: 0.15
 gauss_noise_prob: 0.08
 image_compression_prob: 0.0
 
-# 核心修复2: focal_gamma从2.2降为0.5
-# from-scratch训练时gamma=2.2会导致cls梯度趋近于0，分类完全崩溃
-focal_gamma: 0.5
-focal_alpha: 0.25
+# focal_alpha=0.75: 正样本(病灶)权重，之前0.25是反向的——0.25在压制病灶类别梯度
+# focal_gamma=1.0: 适中的难样本聚焦，不过度抑制简单样本
+focal_gamma: 1.0
+focal_alpha: 0.75
 
-# 核心修复3: roi_crop_prob从0.92降到0.50，过高会丢失全局上下文
+# roi_crop_prob从0.92降到0.45，过高裁剪丢失全局上下文并可能切断目标框
 roi_crop: true
-roi_crop_prob: 0.50
+roi_crop_prob: 0.45
 roi_crop_margin: 0.10
 roi_min_area_ratio: 0.22
 patch_crop: true
-patch_crop_prob: 0.30
+patch_crop_prob: 0.28
 patch_crop_min_scale: 0.22
 patch_crop_max_scale: 0.70
 patch_crop_jitter: 0.06
@@ -85,7 +84,7 @@ ciou_top_weight: 1.20
 ciou_bottom_weight: 1.0
 ciou_left_weight: 1.0
 ciou_right_weight: 1.0
-dice_loss_gain: 0.25
+dice_loss_gain: 0.20
 
 smart_early_stop: true
 smart_early_stop_min_epochs: 45
