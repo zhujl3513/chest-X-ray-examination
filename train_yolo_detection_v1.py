@@ -1175,6 +1175,11 @@ def _patch_ultralytics_detection_loss() -> None:
     globals()["MedicalBboxLoss"] = MedicalBboxLoss
 
     def _resolve_loss_device(model: Any) -> torch.device:
+        if torch.cuda.is_available():
+            try:
+                return torch.device("cuda", torch.cuda.current_device())
+            except Exception:
+                pass
         parameter = next(model.parameters(), None)
         if parameter is not None:
             return parameter.device
@@ -1200,7 +1205,7 @@ def _patch_ultralytics_detection_loss() -> None:
         m = model.model[-1]
         self.bce = nn.BCEWithLogitsLoss(reduction="none")
         self.hyp = h
-        self.stride = m.stride
+        self.stride = m.stride.to(device) if isinstance(m.stride, torch.Tensor) else m.stride
         self.nc = m.nc
         self.no = m.nc + m.reg_max * 4
         self.reg_max = m.reg_max
