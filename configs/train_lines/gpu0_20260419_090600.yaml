@@ -3,12 +3,12 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 
 epochs: 200
 patience: 30
-batch: 20
+batch: 16
 imgsz: 640
 eval_imgsz: 768
 device: '0'
-workers: 16
-cache: disk
+workers: 10
+cache: ram
 nbs: 64
 optimizer: AdamW
 cos_lr: true
