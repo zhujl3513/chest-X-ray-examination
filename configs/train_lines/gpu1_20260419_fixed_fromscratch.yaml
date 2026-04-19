@@ -3,8 +3,8 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 
 epochs: 180
 patience: 40
-batch: 16
-eval_batch: 12
+batch: 8
+eval_batch: 6
 imgsz: 640
 eval_imgsz: 640
 multi_scale: 0.55
