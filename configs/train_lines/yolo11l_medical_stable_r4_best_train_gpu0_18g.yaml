@@ -3,7 +3,7 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 
 epochs: 200
 patience: 40
-batch: 12
+batch: 11
 eval_batch: 8
 imgsz: 640
 eval_imgsz: 768
@@ -19,7 +19,7 @@ pin_memory: true
 persistent_workers: true
 ram_cache_max_workers: 1
 gpu_memory_fraction: 0.88
-cuda_alloc_conf: "max_split_size_mb:256,garbage_collection_threshold:0.8,expandable_segments:True"
+cuda_alloc_conf: "max_split_size_mb:256,garbage_collection_threshold:0.8"
 
 amp: true
 optimizer: AdamW
