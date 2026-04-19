@@ -3157,24 +3157,23 @@ def _coerce_cache_value(value: Any) -> bool | str:
     return str(value)
 
 
-def _coerce_multi_scale_value(value: Any) -> bool:
-    """Ultralytics expects bool for multi_scale in current versions."""
+def _coerce_multi_scale_value(value: Any) -> float:
+    """Preserve numeric multi-scale range instead of collapsing positive values to True."""
     if isinstance(value, bool):
-        return value
+        return 1.0 if value else 0.0
     if isinstance(value, (int, float)):
-        return float(value) > 0.0
+        return max(float(value), 0.0)
     if value is None:
-        return False
+        return 0.0
     text = str(value).strip().lower()
     if text in {"", "0", "0.0", "false", "none", "null", "off", "no"}:
-        return False
+        return 0.0
     if text in {"1", "1.0", "true", "on", "yes"}:
-        return True
-    # For legacy inputs like "0.6", treat positive numeric strings as enabled.
+        return 1.0
     try:
-        return float(text) > 0.0
+        return max(float(text), 0.0)
     except Exception:
-        return bool(text)
+        return 1.0 if bool(text) else 0.0
 
 
 def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) -> dict[str, Any]:
