@@ -1740,6 +1740,112 @@ def _visible_cuda_device_ids(device: Any) -> list[int]:
     return list(range(count))
 
 
+class YOLOBatchDataParallel(nn.DataParallel):
+    _target_tensor_keys = {"batch_idx", "cls", "bboxes", "masks", "keypoints", "segments", "obb"}
+
+    def __getattr__(self, name: str) -> Any:
+        try:
+            return super().__getattr__(name)
+        except AttributeError:
+            return getattr(self.module, name)
+
+    @staticmethod
+    def _batch_slices(batch_size: int, chunks: int) -> list[tuple[int, int]]:
+        if chunks <= 0:
+            return [(0, batch_size)]
+        base = batch_size // chunks
+        remainder = batch_size % chunks
+        spans: list[tuple[int, int]] = []
+        start = 0
+        for index in range(chunks):
+            extra = 1 if index < remainder else 0
+            end = start + base + extra
+            spans.append((start, end))
+            start = end
+        return spans
+
+    @staticmethod
+    def _move_value_to_device(value: Any, device: torch.device) -> Any:
+        if torch.is_tensor(value):
+            return value.to(device, non_blocking=True)
+        if isinstance(value, list):
+            return [YOLOBatchDataParallel._move_value_to_device(item, device) for item in value]
+        if isinstance(value, tuple):
+            return tuple(YOLOBatchDataParallel._move_value_to_device(item, device) for item in value)
+        if isinstance(value, dict):
+            return {key: YOLOBatchDataParallel._move_value_to_device(item, device) for key, item in value.items()}
+        return value
+
+    @classmethod
+    def _slice_batch_for_device(
+        cls, batch: dict[str, Any], start: int, end: int, device: torch.device
+    ) -> dict[str, Any]:
+        local_batch: dict[str, Any] = {}
+        batch_idx_tensor = batch.get("batch_idx")
+        target_mask = None
+        if torch.is_tensor(batch_idx_tensor):
+            target_mask = (batch_idx_tensor >= start) & (batch_idx_tensor < end)
+            local_batch["batch_idx"] = (batch_idx_tensor[target_mask] - start).to(device, non_blocking=True)
+
+        image_count = int(batch["img"].shape[0]) if torch.is_tensor(batch.get("img")) else None
+        for key, value in batch.items():
+            if key == "batch_idx":
+                continue
+            if torch.is_tensor(value):
+                if image_count is not None and value.ndim > 0 and value.shape[0] == image_count:
+                    local_batch[key] = value[start:end].to(device, non_blocking=True)
+                    continue
+                if (
+                    target_mask is not None
+                    and key in cls._target_tensor_keys
+                    and value.ndim > 0
+                    and value.shape[0] == batch_idx_tensor.shape[0]
+                ):
+                    local_batch[key] = value[target_mask].to(device, non_blocking=True)
+                    continue
+                local_batch[key] = value.to(device, non_blocking=True)
+                continue
+            if image_count is not None and isinstance(value, list) and len(value) == image_count:
+                local_batch[key] = value[start:end]
+                continue
+            if image_count is not None and isinstance(value, tuple) and len(value) == image_count:
+                local_batch[key] = value[start:end]
+                continue
+            local_batch[key] = cls._move_value_to_device(value, device)
+        return local_batch
+
+    def scatter(self, inputs: tuple[Any, ...], kwargs: dict[str, Any], device_ids: list[int]) -> tuple[tuple[Any, ...], tuple[dict[str, Any], ...]]:
+        if (
+            len(inputs) != 1
+            or not isinstance(inputs[0], dict)
+            or "img" not in inputs[0]
+            or not torch.is_tensor(inputs[0]["img"])
+        ):
+            return super().scatter(inputs, kwargs, device_ids)
+
+        batch = inputs[0]
+        spans = self._batch_slices(int(batch["img"].shape[0]), len(device_ids))
+        scattered_inputs: list[tuple[Any, ...]] = []
+        scattered_kwargs: list[dict[str, Any]] = []
+        for device_id, (start, end) in zip(device_ids, spans):
+            device = torch.device("cuda", device_id)
+            local_batch = self._slice_batch_for_device(batch, start, end, device)
+            scattered_inputs.append((local_batch,))
+            scattered_kwargs.append({})
+        return tuple(scattered_inputs), tuple(scattered_kwargs)
+
+    def gather(self, outputs: list[Any], output_device: int) -> Any:
+        if outputs and isinstance(outputs[0], tuple) and len(outputs[0]) == 2:
+            device = torch.device("cuda", output_device) if isinstance(output_device, int) else output_device
+            losses = []
+            loss_items = []
+            for loss, items in outputs:
+                losses.append(loss.to(device).sum().reshape(()))
+                loss_items.append(items.to(device).reshape(-1))
+            return torch.stack(losses, 0), torch.stack(loss_items, 0).mean(0)
+        return super().gather(outputs, output_device)
+
+
 def _configure_windows_ddp_environment(device: Any) -> None:
     if os.name != "nt":
         return
@@ -1828,17 +1934,14 @@ def _patch_ultralytics_windows_multi_gpu_data_parallel() -> None:
         if not getattr(self, "_biyesheji_windows_data_parallel", False):
             return
         device_ids = list(getattr(self, "_biyesheji_windows_data_parallel_device_ids", []) or [])
-        if len(device_ids) < 2 or isinstance(self.model, nn.parallel.DataParallel):
+        if len(device_ids) < 2 or isinstance(self.model, YOLOBatchDataParallel):
             return
 
         base_model = self.model
-        self.model = nn.parallel.DataParallel(base_model, device_ids=device_ids, output_device=device_ids[0])
-        for attr in ("names", "stride", "yaml", "nc", "args"):
-            if hasattr(base_model, attr) and not hasattr(self.model, attr):
-                setattr(self.model, attr, getattr(base_model, attr))
+        self.model = YOLOBatchDataParallel(base_model, device_ids=device_ids, output_device=device_ids[0])
         if logger is not None:
             logger.info(
-                "Wrapped training model with torch.nn.DataParallel across CUDA devices "
+                "Wrapped training model with YOLOBatchDataParallel across CUDA devices "
                 f"{device_ids} for Windows multi-GPU compatibility."
             )
 
