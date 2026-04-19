@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260419_111220",
+  "config_hash": "09614f4e18",
+  "run_name": "train_v1_from_scratch_currentparams_20260419_111135",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\train_v1_from_scratch_currentparams_20260419_111135",
+  "iteration_label": "baseline",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_stable_r4_best_full_fixed.yaml",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "error": "Caught RuntimeError in replica 1 on device 1.\nOriginal Traceback (most recent call last):\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\nn\\parallel\\parallel_apply.py\", line 99, in _worker\n    output = module(*input, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\biyesheji\\venv\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\ultralytics\\nn\\tasks.py\", line 141, in forward\n    return self.loss(x, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\ultralytics\\nn\\tasks.py\", line 335, in loss\n    return self.criterion(preds, batch)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\ultralytics\\utils\\loss.py\", line 463, in __call__\n    return self.loss(self.parse_output(preds), batch)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\ultralytics\\utils\\loss.py\", line 468, in loss\n    loss, loss_detach = self.get_assigned_targets_and_loss(preds, batch)[1:]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"Z:\\ProgramData\\miniconda3\\envs\\biyesheji312\\Lib\\site-packages\\ultralytics\\utils\\loss.py\", line 403, in get_assigned_targets_and_loss\n    imgsz = torch.tensor(preds[\"feats\"][0].shape[2:], device=self.device, dtype=dtype) * self.stride[0]\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!\n"
+}
