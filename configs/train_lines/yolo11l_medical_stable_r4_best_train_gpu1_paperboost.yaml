@@ -18,8 +18,8 @@ prefetch_factor: 2
 pin_memory: true
 persistent_workers: true
 ram_cache_max_workers: 1
-gpu_memory_fraction: 0.88
-cuda_alloc_conf: "max_split_size_mb:256,garbage_collection_threshold:0.8"
+gpu_memory_fraction: 0.90
+cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.8"
 
 amp: true
 optimizer: AdamW

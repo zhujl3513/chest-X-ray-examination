@@ -5,9 +5,11 @@ import gc
 import hashlib
 import importlib
 import json
+import math
 import multiprocessing
 import numpy as np
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -1108,7 +1110,14 @@ def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
             try:
                 fraction = float(gpu_memory_fraction)
                 if 0.0 < fraction <= 1.0:
-                    torch.cuda.set_per_process_memory_fraction(fraction, device=primary_device)
+                    torch.cuda.init()
+                    torch.cuda.set_device(primary_device)
+                    torch.cuda.current_device()
+                    memory_api = getattr(torch.cuda, "memory", None)
+                    setter = getattr(memory_api, "set_per_process_memory_fraction", None)
+                    if setter is None:
+                        setter = torch.cuda.set_per_process_memory_fraction
+                    setter(fraction)
                     print(
                         json.dumps(
                             {
@@ -1137,6 +1146,28 @@ def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
             torch.cuda.empty_cache()
         except Exception:
             pass
+
+
+def _numeric_multi_scale_value(value: Any) -> float:
+    if isinstance(value, bool):
+        return 1.0 if value else 0.0
+    if isinstance(value, (int, float)):
+        return max(float(value), 0.0)
+    if value is None:
+        return 0.0
+    text = str(value).strip().lower()
+    if text in {"", "none", "null", "false", "off", "no", "n", "0"}:
+        return 0.0
+    if text in {"true", "on", "yes", "y"}:
+        return 1.0
+    try:
+        return max(float(text), 0.0)
+    except Exception:
+        return 0.0
+
+
+def _ultralytics_multi_scale_enabled(value: Any) -> bool:
+    return _numeric_multi_scale_value(value) > 0.0
 
 
 def _patch_ultralytics_detection_loss() -> None:
@@ -1797,10 +1828,31 @@ def _requested_device_count(device: Any) -> int:
 
 
 def _visible_cuda_device_ids(device: Any) -> list[int]:
-    count = _requested_device_count(device)
-    if count <= 0:
+    if isinstance(device, (list, tuple, set)):
+        values = []
+        for item in device:
+            try:
+                values.append(int(str(item).strip()))
+            except Exception:
+                continue
+        return values
+    raw = str(device).strip()
+    if not raw or raw.lower() in {"cpu", "mps", "auto"}:
         return []
-    return list(range(count))
+    normalized = raw.replace("[", "").replace("]", "")
+    values = []
+    for part in normalized.split(","):
+        text = part.strip()
+        if not text:
+            continue
+        try:
+            values.append(int(text))
+        except Exception:
+            continue
+    if values:
+        return values
+    count = _requested_device_count(device)
+    return list(range(count)) if count > 0 else []
 
 
 def _primary_cuda_device_index(device: Any) -> int | None:
@@ -2091,6 +2143,78 @@ def _patch_ultralytics_eval_dataloader_limits() -> None:
 
     patched_get_dataloader._biyesheji_eval_dataloader_limit_patch = True
     detection_trainer_cls.get_dataloader = patched_get_dataloader
+
+
+def _patch_ultralytics_numeric_multi_scale() -> None:
+    detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
+    detection_trainer_cls = detect_train_module.DetectionTrainer
+    current = getattr(detection_trainer_cls, "preprocess_batch", None)
+    if current is None or getattr(current, "_biyesheji_numeric_multi_scale_patch", False):
+        return
+
+    logger = getattr(detect_train_module, "LOGGER", None)
+
+    def _env_optional_float(name: str) -> float | None:
+        raw = os.environ.get(name)
+        if raw is None:
+            return None
+        text = str(raw).strip()
+        if not text:
+            return None
+        try:
+            return float(text)
+        except Exception:
+            return None
+
+    def patched_preprocess_batch(self: Any, batch: dict[str, Any]) -> dict[str, Any]:
+        configured_multi_scale = _env_optional_float("BIYESHEJI_MULTI_SCALE_VALUE")
+        enabled = bool(getattr(self.args, "multi_scale", False))
+
+        original_multi_scale = getattr(self.args, "multi_scale", False)
+        try:
+            self.args.multi_scale = False
+            batch = current(self, batch)
+        finally:
+            self.args.multi_scale = original_multi_scale
+
+        if not enabled or configured_multi_scale is None or configured_multi_scale <= 0:
+            return batch
+
+        imgs = batch.get("img")
+        if not torch.is_tensor(imgs) or imgs.ndim != 4:
+            return batch
+
+        numeric_value = min(max(float(configured_multi_scale), 0.0), 1.0)
+        delta = 0.5 * numeric_value
+        min_scale = max(0.5, 1.0 - delta)
+        max_scale = 1.0 + delta
+
+        stride = int(getattr(self, "stride", 32) or 32)
+        base_imgsz = getattr(self.args, "imgsz", max(imgs.shape[2:]))
+        if isinstance(base_imgsz, (list, tuple)):
+            base_imgsz = max(int(x) for x in base_imgsz)
+        else:
+            base_imgsz = int(base_imgsz)
+
+        low = max(stride, int(base_imgsz * min_scale))
+        high = max(low + stride, int(base_imgsz * max_scale + stride))
+        sz = random.randrange(low, high) // stride * stride
+        sf = sz / max(imgs.shape[2:])
+        if sf != 1:
+            ns = [math.ceil(x * sf / stride) * stride for x in imgs.shape[2:]]
+            imgs = nn.functional.interpolate(imgs, size=ns, mode="bilinear", align_corners=False)
+            batch["img"] = imgs
+
+        if logger is not None and not getattr(self, "_biyesheji_logged_numeric_multi_scale", False):
+            logger.info(
+                "Applying numeric multi-scale override: "
+                f"value={numeric_value:.3f}, effective_scale=[{min_scale:.3f}, {max_scale:.3f}]."
+            )
+            self._biyesheji_logged_numeric_multi_scale = True
+        return batch
+
+    patched_preprocess_batch._biyesheji_numeric_multi_scale_patch = True
+    detection_trainer_cls.preprocess_batch = patched_preprocess_batch
 
 
 def _patch_ultralytics_amp_check() -> None:
@@ -2690,6 +2814,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PIN_MEMORY", prepared.get("pin_memory"))
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", prepared.get("persistent_workers"))
     _set_runtime_env_var("BIYESHEJI_RAM_CACHE_MAX_WORKERS", prepared.get("ram_cache_max_workers"))
+    _set_runtime_env_var("BIYESHEJI_MULTI_SCALE_VALUE", prepared.get("multi_scale"))
     _set_runtime_env_var("BIYESHEJI_EVAL_BATCH", prepared.get("eval_batch"))
     _set_runtime_env_var("BIYESHEJI_EVAL_WORKERS", prepared.get("eval_workers"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP", prepared.get("smart_early_stop"))
@@ -3184,21 +3309,7 @@ def _coerce_cache_value(value: Any) -> bool | str:
 
 def _coerce_multi_scale_value(value: Any) -> float:
     """Preserve numeric multi-scale range instead of collapsing positive values to True."""
-    if isinstance(value, bool):
-        return 1.0 if value else 0.0
-    if isinstance(value, (int, float)):
-        return max(float(value), 0.0)
-    if value is None:
-        return 0.0
-    text = str(value).strip().lower()
-    if text in {"", "0", "0.0", "false", "none", "null", "off", "no"}:
-        return 0.0
-    if text in {"1", "1.0", "true", "on", "yes"}:
-        return 1.0
-    try:
-        return max(float(text), 0.0)
-    except Exception:
-        return 1.0 if bool(text) else 0.0
+    return _numeric_multi_scale_value(value)
 
 
 def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) -> dict[str, Any]:
@@ -3393,6 +3504,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_smart_early_stopping()
     _patch_ultralytics_windows_multi_gpu_data_parallel()
     _patch_ultralytics_eval_dataloader_limits()
+    _patch_ultralytics_numeric_multi_scale()
     prepared = _default_train_config()
     yaml_config: dict[str, Any] = {}
     if config and config.get("config_yaml"):
@@ -3659,7 +3771,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "save_conf": bool(prepared.get("save_conf", False)),
         "save_crop": bool(prepared.get("save_crop", False)),
         "val": bool(prepared["val"]),
-        "multi_scale": _coerce_multi_scale_value(prepared["multi_scale"]),
+        "multi_scale": _ultralytics_multi_scale_enabled(prepared["multi_scale"]),
         "fraction": float(prepared["fraction"]),
         "erasing": float(prepared["erasing"]),
         "auto_augment": prepared["auto_augment"],
