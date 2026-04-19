@@ -1,0 +1,114 @@
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+epochs: 200
+patience: 40
+batch: 16                    # 总 batch=16（每卡8），显存控制在16GB左右
+imgsz: 640
+eval_imgsz: 768
+multi_scale: 0.55            # 自适应，解决大图截取问题
+rect: false
+
+device: '0,1'                # 双卡并行训练同一个模型
+workers: 8
+cache: disk
+amp: true
+optimizer: AdamW
+cos_lr: true
+freeze: 0
+progressive_unfreeze_epoch: 10
+close_mosaic: 15
+
+# 学习率（最强版优化）
+lr0: 0.00024
+lrf: 0.12
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 5.0
+warmup_momentum: 0.85
+warmup_bias_lr: 0.01
+
+# 损失权重（强力提升 recall）
+box: 7.5
+cls: 0.95                    # 最高强度，提升 recall
+dfl: 1.6
+
+# 全部医学增强（全部保留，最强设置）
+hsv_h: 0.015
+hsv_s: 0.6
+hsv_v: 0.15
+degrees: 3.0
+translate: 0.10
+scale: 0.5
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.08
+mosaic: 0.22
+mixup: 0.15
+cutmix: 0.12
+copy_paste: 0.10
+erasing: 0.10
+auto_augment: randaugment
+
+to_gray_prob: 1.0
+clahe_prob: 0.30
+brightness_contrast_prob: 0.25
+gamma_prob: 0.15
+gauss_noise_prob: 0.08
+image_compression_prob: 0.0
+
+# Focal Loss 最强
+focal_gamma: 2.0
+focal_alpha: 0.25
+
+# ROI + Patch 最强
+roi_crop: true
+roi_crop_prob: 0.90
+roi_crop_margin: 0.10
+roi_min_area_ratio: 0.25
+patch_crop: true
+patch_crop_prob: 0.35
+patch_crop_min_scale: 0.25
+patch_crop_max_scale: 0.75
+patch_crop_jitter: 0.08
+patch_crop_focus_small: true
+
+# CIoU 方向加权 + dice
+ciou_top_weight: 1.20
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.35
+
+# 严格且合理的早停机制（保留你最喜欢的参数）
+smart_early_stop: true
+smart_early_stop_min_epochs: 40
+smart_early_stop_overfit_patience: 12
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.18
+smart_early_stop_plateau_window: 10
+smart_early_stop_plateau_spread: 0.0003
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_degrade_patience: 10
+smart_early_stop_metric_drop: 0.0015
+smart_early_stop_min_gain_after_unfreeze: 0.0004
+smart_early_stop_precision_delta: 0.015
+smart_early_stop_recall_delta: 0.012
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 42
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: true
