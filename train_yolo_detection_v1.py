@@ -1056,6 +1056,9 @@ def _patch_ultralytics_ram_cache_check() -> None:
 
 
 def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
+    cuda_alloc_conf = str(prepared.get("cuda_alloc_conf") or "").strip()
+    if cuda_alloc_conf:
+        os.environ["PYTORCH_CUDA_ALLOC_CONF"] = cuda_alloc_conf
     if hasattr(torch, "set_float32_matmul_precision"):
         try:
             torch.set_float32_matmul_precision("high")
@@ -1072,6 +1075,41 @@ def _configure_torch_runtime(prepared: dict[str, Any]) -> None:
             pass
         try:
             torch.backends.cudnn.allow_tf32 = True
+        except Exception:
+            pass
+        gpu_memory_fraction = prepared.get("gpu_memory_fraction")
+        primary_device = _primary_cuda_device_index(prepared.get("device"))
+        if gpu_memory_fraction is not None and primary_device is not None:
+            try:
+                fraction = float(gpu_memory_fraction)
+                if 0.0 < fraction <= 1.0:
+                    torch.cuda.set_per_process_memory_fraction(fraction, device=primary_device)
+                    print(
+                        json.dumps(
+                            {
+                                "stage": "single_gpu_memory_fraction",
+                                "device": primary_device,
+                                "gpu_memory_fraction": fraction,
+                            },
+                            ensure_ascii=False,
+                        ),
+                        flush=True,
+                    )
+            except Exception as exc:
+                print(
+                    json.dumps(
+                        {
+                            "stage": "single_gpu_memory_fraction_warning",
+                            "device": primary_device,
+                            "gpu_memory_fraction": gpu_memory_fraction,
+                            "error": str(exc),
+                        },
+                        ensure_ascii=False,
+                    ),
+                    flush=True,
+                )
+        try:
+            torch.cuda.empty_cache()
         except Exception:
             pass
 
@@ -1740,6 +1778,25 @@ def _visible_cuda_device_ids(device: Any) -> list[int]:
     return list(range(count))
 
 
+def _primary_cuda_device_index(device: Any) -> int | None:
+    if isinstance(device, (list, tuple, set)):
+        for item in device:
+            try:
+                return int(str(item).strip())
+            except Exception:
+                continue
+        return None
+    raw = str(device).strip()
+    if not raw or raw.lower() in {"cpu", "mps", "auto"}:
+        return None
+    normalized = raw.replace("[", "").replace("]", "")
+    first = normalized.split(",", 1)[0].strip()
+    try:
+        return int(first)
+    except Exception:
+        return None
+
+
 class YOLOBatchDataParallel(nn.DataParallel):
     _target_tensor_keys = {"batch_idx", "cls", "bboxes", "masks", "keypoints", "segments", "obb"}
 
@@ -1951,6 +2008,64 @@ def _patch_ultralytics_windows_multi_gpu_data_parallel() -> None:
     base_trainer.__init__ = patched_init
     base_trainer.train = patched_train
     base_trainer._setup_train = patched_setup_train
+
+
+def _patch_ultralytics_eval_dataloader_limits() -> None:
+    detect_train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
+    detection_trainer_cls = detect_train_module.DetectionTrainer
+    current = getattr(detection_trainer_cls, "get_dataloader", None)
+    if current is None or getattr(current, "_biyesheji_eval_dataloader_limit_patch", False):
+        return
+
+    logger = getattr(detect_train_module, "LOGGER", None)
+
+    def _env_optional_int(name: str) -> int | None:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return None
+        return max(int(raw), 0)
+
+    def patched_get_dataloader(self: Any, dataset_path: str, batch_size: int = 16, rank: int = 0, mode: str = "train") -> Any:
+        assert mode in {"train", "val"}, f"Mode must be 'train' or 'val', not {mode}."
+        eval_batch = _env_optional_int("BIYESHEJI_EVAL_BATCH")
+        eval_workers = _env_optional_int("BIYESHEJI_EVAL_WORKERS")
+        effective_batch_size = int(batch_size)
+        if mode == "val" and eval_batch:
+            effective_batch_size = min(effective_batch_size, eval_batch)
+
+        with detect_train_module.torch_distributed_zero_first(rank):
+            dataset = self.build_dataset(dataset_path, mode, effective_batch_size)
+        shuffle = mode == "train"
+        if getattr(dataset, "rect", False) and shuffle and not np.all(dataset.batch_shapes == dataset.batch_shapes[0]):
+            detect_train_module.LOGGER.warning("'rect=True' is incompatible with DataLoader shuffle, setting shuffle=False")
+            shuffle = False
+
+        worker_count = self.args.workers if mode == "train" else self.args.workers * 2
+        if mode == "val" and eval_workers is not None:
+            worker_count = eval_workers
+        if (
+            mode == "val"
+            and logger is not None
+            and (effective_batch_size != int(batch_size) or eval_workers is not None)
+            and not getattr(self, "_biyesheji_logged_eval_loader_override", False)
+        ):
+            logger.info(
+                "Applying validation loader limits: "
+                f"batch={effective_batch_size}, workers={worker_count}."
+            )
+            self._biyesheji_logged_eval_loader_override = True
+
+        return detect_train_module.build_dataloader(
+            dataset,
+            batch=effective_batch_size,
+            workers=worker_count,
+            shuffle=shuffle,
+            rank=rank,
+            drop_last=self.args.compile and mode == "train",
+        )
+
+    patched_get_dataloader._biyesheji_eval_dataloader_limit_patch = True
+    detection_trainer_cls.get_dataloader = patched_get_dataloader
 
 
 def _patch_ultralytics_amp_check() -> None:
@@ -2550,6 +2665,8 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PIN_MEMORY", prepared.get("pin_memory"))
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", prepared.get("persistent_workers"))
     _set_runtime_env_var("BIYESHEJI_RAM_CACHE_MAX_WORKERS", prepared.get("ram_cache_max_workers"))
+    _set_runtime_env_var("BIYESHEJI_EVAL_BATCH", prepared.get("eval_batch"))
+    _set_runtime_env_var("BIYESHEJI_EVAL_WORKERS", prepared.get("eval_workers"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP", prepared.get("smart_early_stop"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MIN_EPOCHS", prepared.get("smart_early_stop_min_epochs"))
     _set_runtime_env_var(
@@ -3066,14 +3183,21 @@ def _run_post_training_evaluations(best_path: Path, prepared: dict[str, Any]) ->
     evaluation_summary: dict[str, Any] = {}
     model = YOLO(str(best_path))
     eval_imgsz = int(prepared.get("eval_imgsz") or prepared["imgsz"])
+    eval_batch = int(prepared.get("eval_batch") or prepared["batch"])
+    eval_workers = prepared.get("eval_workers")
+    if torch.cuda.is_available():
+        try:
+            torch.cuda.empty_cache()
+        except Exception:
+            pass
     for split in prepared["final_eval_splits"]:
         results = model.val(
             data=str(prepared["data"]),
             split=str(split),
             imgsz=eval_imgsz,
-            batch=int(prepared["batch"]),
+            batch=eval_batch,
             device=str(prepared["device"]),
-            workers=int(prepared["workers"]),
+            workers=int(eval_workers if eval_workers is not None else prepared["workers"]),
             conf=float(prepared["eval_conf"]),
             iou=float(prepared["eval_iou"]),
             augment=bool(prepared.get("eval_tta", False)),
@@ -3105,6 +3229,7 @@ def _default_train_config() -> dict[str, Any]:
         "workers": 8,
         "imgsz": 1024,
         "batch": 7,
+        "eval_batch": None,
         "seed": 42,
         "patience": 20,
         "cache": "ram",
@@ -3126,6 +3251,9 @@ def _default_train_config() -> dict[str, Any]:
         "pin_memory": True,
         "persistent_workers": True,
         "ram_cache_max_workers": 1,
+        "eval_workers": None,
+        "gpu_memory_fraction": None,
+        "cuda_alloc_conf": None,
         "save_json": True,
         "exist_ok": True,
         "deterministic": True,
@@ -3161,8 +3289,12 @@ def _default_train_config() -> dict[str, Any]:
         "degrees": 0.2,
         "translate": 0.02,
         "scale": 0.18,
+        "shear": 0.0,
+        "perspective": 0.0,
+        "flipud": 0.0,
         "mosaic": 0.35,
         "mixup": 0.04,
+        "cutmix": 0.0,
         "copy_paste": 0.02,
         "fliplr": 0.08,
         "erasing": 0.0,
@@ -3236,6 +3368,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_training_plot_labels()
     _patch_ultralytics_smart_early_stopping()
     _patch_ultralytics_windows_multi_gpu_data_parallel()
+    _patch_ultralytics_eval_dataloader_limits()
     prepared = _default_train_config()
     yaml_config: dict[str, Any] = {}
     if config and config.get("config_yaml"):
@@ -3330,7 +3463,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "fraction",
                 "imgsz",
                 "batch",
+                "eval_batch",
                 "workers",
+                "eval_workers",
                 "patience",
                 "cache",
                 "optimizer",
@@ -3343,6 +3478,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "pin_memory",
                 "persistent_workers",
                 "ram_cache_max_workers",
+                "gpu_memory_fraction",
+                "cuda_alloc_conf",
                 "save_period",
                 "plot_label_mode",
                 "lr0",
@@ -3385,8 +3522,12 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "degrees",
                 "translate",
                 "scale",
+                "shear",
+                "perspective",
+                "flipud",
                 "mosaic",
                 "mixup",
+                "cutmix",
                 "copy_paste",
                 "fliplr",
                 "erasing",
@@ -3516,8 +3657,12 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         "degrees": float(prepared["degrees"]),
         "translate": float(prepared["translate"]),
         "scale": float(prepared["scale"]),
+        "shear": float(prepared["shear"]),
+        "perspective": float(prepared["perspective"]),
+        "flipud": float(prepared["flipud"]),
         "mosaic": float(prepared["mosaic"]),
         "mixup": float(prepared["mixup"]),
+        "cutmix": float(prepared["cutmix"]),
         "copy_paste": float(prepared["copy_paste"]),
         "fliplr": float(prepared["fliplr"]),
     }
@@ -3622,6 +3767,7 @@ def main() -> None:
     parser.add_argument("--imgsz", type=int, default=defaults["imgsz"])
     parser.add_argument("--eval-imgsz", dest="eval_imgsz", type=int, default=defaults["eval_imgsz"])
     parser.add_argument("--batch", type=int, default=defaults["batch"])
+    parser.add_argument("--eval-batch", dest="eval_batch", type=int, default=defaults["eval_batch"])
     parser.add_argument("--seed", type=int, default=defaults["seed"])
     parser.add_argument("--patience", type=int, default=defaults["patience"])
     parser.add_argument("--epochs", type=int, default=defaults["epochs"])
@@ -3653,6 +3799,11 @@ def main() -> None:
     parser.add_argument(
         "--ram-cache-max-workers", dest="ram_cache_max_workers", type=int, default=defaults["ram_cache_max_workers"]
     )
+    parser.add_argument("--eval-workers", dest="eval_workers", type=int, default=defaults["eval_workers"])
+    parser.add_argument(
+        "--gpu-memory-fraction", dest="gpu_memory_fraction", type=float, default=defaults["gpu_memory_fraction"]
+    )
+    parser.add_argument("--cuda-alloc-conf", dest="cuda_alloc_conf", default=defaults["cuda_alloc_conf"])
     parser.add_argument("--fraction", type=float, default=defaults["fraction"])
     parser.add_argument("--lr0", type=float, default=defaults["lr0"])
     parser.add_argument("--lrf", type=float, default=defaults["lrf"])
@@ -3795,8 +3946,12 @@ def main() -> None:
     parser.add_argument("--degrees", type=float, default=defaults["degrees"])
     parser.add_argument("--translate", type=float, default=defaults["translate"])
     parser.add_argument("--scale", type=float, default=defaults["scale"])
+    parser.add_argument("--shear", type=float, default=defaults["shear"])
+    parser.add_argument("--perspective", type=float, default=defaults["perspective"])
+    parser.add_argument("--flipud", type=float, default=defaults["flipud"])
     parser.add_argument("--mosaic", type=float, default=defaults["mosaic"])
     parser.add_argument("--mixup", type=float, default=defaults["mixup"])
+    parser.add_argument("--cutmix", type=float, default=defaults["cutmix"])
     parser.add_argument("--copy-paste", dest="copy_paste", type=float, default=defaults["copy_paste"])
     parser.add_argument("--fliplr", type=float, default=defaults["fliplr"])
     parser.add_argument("--erasing", type=float, default=defaults["erasing"])
