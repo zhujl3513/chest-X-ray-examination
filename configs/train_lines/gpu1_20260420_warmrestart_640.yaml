@@ -89,19 +89,19 @@ ciou_right_weight: 1.0
 dice_loss_gain: 0.20
 
 smart_early_stop: true
-smart_early_stop_min_epochs: 20
-smart_early_stop_overfit_patience: 10
-smart_early_stop_metric_delta: 0.0005
-smart_early_stop_val_delta: 0.012
-smart_early_stop_gap_ratio: 1.20
-smart_early_stop_plateau_window: 10
-smart_early_stop_plateau_spread: 0.0003
-smart_early_stop_post_unfreeze_grace: 5
-smart_early_stop_degrade_patience: 10
-smart_early_stop_metric_drop: 0.0015
+smart_early_stop_min_epochs: 18
+smart_early_stop_overfit_patience: 6
+smart_early_stop_metric_delta: 0.0008
+smart_early_stop_val_delta: 0.008
+smart_early_stop_gap_ratio: 1.15
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0004
+smart_early_stop_post_unfreeze_grace: 0
+smart_early_stop_degrade_patience: 6
+smart_early_stop_metric_drop: 0.008
 smart_early_stop_min_gain_after_unfreeze: 0.0003
-smart_early_stop_precision_delta: 0.015
-smart_early_stop_recall_delta: 0.012
+smart_early_stop_precision_delta: 0.010
+smart_early_stop_recall_delta: 0.008
 
 single_cls: false
 val: true
