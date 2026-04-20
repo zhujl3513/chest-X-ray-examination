@@ -4,22 +4,22 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 # ===== 阶段一：896px，比GPU0更高分辨率，看稀有小目标 =====
 epochs: 250
 patience: 55
-batch: 5
-eval_batch: 4
+batch: 7
+eval_batch: 5
 imgsz: 896
 eval_imgsz: 896
 multi_scale: 0.45
 rect: false
 
 device: "1"
-workers: 8
-eval_workers: 3
+workers: 4
+eval_workers: 2
 cache: disk
 prefetch_factor: 2
-pin_memory: true
+pin_memory: false
 persistent_workers: true
-gpu_memory_fraction: 0.84
-cuda_alloc_conf: "max_split_size_mb:192,garbage_collection_threshold:0.75"
+gpu_memory_fraction: 0.90
+cuda_alloc_conf: "max_split_size_mb:512,garbage_collection_threshold:0.85"
 
 amp: true
 optimizer: AdamW
