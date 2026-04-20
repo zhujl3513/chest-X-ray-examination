@@ -89,19 +89,19 @@ ciou_right_weight: 1.0
 dice_loss_gain: 0.20
 
 smart_early_stop: true
-smart_early_stop_min_epochs: 20
-smart_early_stop_overfit_patience: 10
-smart_early_stop_metric_delta: 0.0005
-smart_early_stop_val_delta: 0.012
-smart_early_stop_gap_ratio: 1.20
-smart_early_stop_plateau_window: 10
-smart_early_stop_plateau_spread: 0.0003
-smart_early_stop_post_unfreeze_grace: 5
-smart_early_stop_degrade_patience: 10
-smart_early_stop_metric_drop: 0.0015
+smart_early_stop_min_epochs: 18           # 微调已有权重，不需要太长热身期
+smart_early_stop_overfit_patience: 6      # val_loss连续6轮上升即停（原10）
+smart_early_stop_metric_delta: 0.0008     # mAP提升门槛稍高，忽略微小抖动
+smart_early_stop_val_delta: 0.008         # val_loss改善门槛（原0.012降低更敏感）
+smart_early_stop_gap_ratio: 1.15          # train/val loss差距比例超过1.15即判过拟合（原1.20更严）
+smart_early_stop_plateau_window: 8        # 8轮内无进展判平台（原10）
+smart_early_stop_plateau_spread: 0.0004   # 平台判定扩散阈值
+smart_early_stop_post_unfreeze_grace: 0   # 无progressive_unfreeze，grace=0
+smart_early_stop_degrade_patience: 6      # 连续6轮mAP下降即停（原10）
+smart_early_stop_metric_drop: 0.008       # mAP从峰值下跌0.8%即触发退化停止（原0.0015更严格）
 smart_early_stop_min_gain_after_unfreeze: 0.0003
-smart_early_stop_precision_delta: 0.015
-smart_early_stop_recall_delta: 0.012
+smart_early_stop_precision_delta: 0.010
+smart_early_stop_recall_delta: 0.008
 
 single_cls: false
 val: true
