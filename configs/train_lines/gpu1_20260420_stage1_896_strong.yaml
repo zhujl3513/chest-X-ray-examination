@@ -4,8 +4,8 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 # ===== 阶段一：896px，比GPU0更高分辨率，看稀有小目标 =====
 epochs: 250
 patience: 55
-batch: 6
-eval_batch: 5
+batch: 5
+eval_batch: 4
 imgsz: 896
 eval_imgsz: 896
 multi_scale: 0.45
