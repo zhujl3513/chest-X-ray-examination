@@ -5,7 +5,7 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 # 目标：epoch80~120时 mAP50>0.45，recall>0.55，再切换阶段二
 epochs: 250
 patience: 55
-batch: 14
+batch: 12
 eval_batch: 10
 imgsz: 640
 eval_imgsz: 640
