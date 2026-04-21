@@ -4300,8 +4300,16 @@ def main() -> None:
     cli_overrides: dict[str, Any] = {}
     config_yaml_locked = bool(raw_args.get("config_yaml"))
     if config_yaml_locked:
+        config_yaml_allowed_override_keys = {"resume", "resume_checkpoint", "project", "name", "device"}
         cli_overrides["config_yaml"] = raw_args["config_yaml"]
-        ignored_keys = sorted(key for key in explicitly_provided_keys if key != "config_yaml")
+        for key in config_yaml_allowed_override_keys:
+            if key in explicitly_provided_keys or (
+                key in {"resume", "resume_checkpoint"} and raw_args.get(key)
+            ):
+                cli_overrides[key] = raw_args[key]
+        ignored_keys = sorted(
+            key for key in explicitly_provided_keys if key not in {"config_yaml", *config_yaml_allowed_override_keys}
+        )
         if ignored_keys:
             print(
                 json.dumps(
