@@ -5,16 +5,16 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 
 epochs: 120
 patience: 34
-batch: 6
-eval_batch: 4
+batch: 10
+eval_batch: 8
 imgsz: 800
 eval_imgsz: 896
 multi_scale: 0.40
 rect: false
 
 device: "1"
-workers: 6
-eval_workers: 3
+workers: 10
+eval_workers: 6
 cache: disk
 prefetch_factor: 2
 pin_memory: true
