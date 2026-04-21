@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260422_030359",
+  "config_hash": "f9dfba28a3",
+  "run_name": "train_v1_from_scratch_currentparams_20260422_003024",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\train_v1_from_scratch_currentparams_20260422_003024",
+  "iteration_label": "baseline",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\train_v1_from_scratch_currentparams_20260419_230303\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1\\data_rebalanced_t700_r3_bg60.yaml",
+  "metric": 0.14929883045155812,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.14621423197948702,
+      "results_dict": {
+        "metrics/precision(B)": 0.3232541927847487,
+        "metrics/recall(B)": 0.36152051936087354,
+        "metrics/mAP50(B)": 0.30481283010715676,
+        "metrics/mAP50-95(B)": 0.14621423197948702,
+        "fitness": 0.14621423197948702
+      }
+    },
+    "test": {
+      "metric": 0.14409043724442624,
+      "results_dict": {
+        "metrics/precision(B)": 0.36306586249154654,
+        "metrics/recall(B)": 0.3636127712801878,
+        "metrics/mAP50(B)": 0.3088092700246933,
+        "metrics/mAP50-95(B)": 0.14409043724442624,
+        "fitness": 0.14409043724442624
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\train_v1_from_scratch_currentparams_20260422_003024\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\train_v1_from_scratch_currentparams_20260422_003024\\weights\\last.pt"
+}
