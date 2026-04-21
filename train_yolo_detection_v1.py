@@ -916,15 +916,25 @@ def _patch_ultralytics_albumentations() -> None:
                     p=_env_float("BIYESHEJI_PATCH_CROP_P", 1.0),
                 )
             )
+        # 医学专用数据增强 - 论文 3.5 节
+        if _env_bool("BIYESHEJI_MEDICAL_ENHANCE", True):
+            # 对比度增强
+            if _env_float("BIYESHEJI_CLAHE_P", 0.1) > 0:
+                custom_transforms.append(A.CLAHE(p=_env_float("BIYESHEJI_CLAHE_P", 0.1)))
+            # 亮度对比度调整
+            if _env_float("BIYESHEJI_BRIGHTNESS_CONTRAST_P", 0.06) > 0:
+                custom_transforms.append(A.RandomBrightnessContrast(p=_env_float("BIYESHEJI_BRIGHTNESS_CONTRAST_P", 0.06)))
+            # Gamma调整
+            if _env_float("BIYESHEJI_GAMMA_P", 0.05) > 0:
+                custom_transforms.append(A.RandomGamma(p=_env_float("BIYESHEJI_GAMMA_P", 0.05)))
+            # 高斯噪声
+            if _env_float("BIYESHEJI_GAUSS_NOISE_P", 0.04) > 0:
+                custom_transforms.append(A.GaussNoise(p=_env_float("BIYESHEJI_GAUSS_NOISE_P", 0.04)))
         custom_transforms.extend(
             [
             A.Blur(p=0.01),
             A.MedianBlur(p=0.01),
             A.ToGray(p=_env_float("BIYESHEJI_TO_GRAY_P", 0.01)),
-            A.CLAHE(p=_env_float("BIYESHEJI_CLAHE_P", 0.01)),
-            A.RandomBrightnessContrast(p=_env_float("BIYESHEJI_BRIGHTNESS_CONTRAST_P", 0.0)),
-            A.RandomGamma(p=_env_float("BIYESHEJI_GAMMA_P", 0.0)),
-            A.GaussNoise(p=_env_float("BIYESHEJI_GAUSS_NOISE_P", 0.0)),
             A.ImageCompression(quality_range=(80, 100), p=_env_float("BIYESHEJI_IMAGE_COMPRESSION_P", 0.0)),
             ]
         )
