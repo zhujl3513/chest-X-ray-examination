@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import gc
 import hashlib
 import importlib
@@ -536,19 +537,59 @@ def _patch_ultralytics_csv_write_retry() -> None:
     if current is None or getattr(current, "_csv_retry_patch", False):
         return
 
+    def _read_csv_header(path: Path) -> list[str]:
+        if not path.exists() or path.stat().st_size == 0:
+            return []
+        with path.open("r", encoding="utf-8", newline="") as file:
+            header = file.readline().strip()
+        return [part.strip() for part in header.split(",")] if header else []
+
+    def _format_csv_value(value: Any) -> str:
+        if value is None:
+            return ""
+        try:
+            numeric = float(value)
+        except Exception:
+            return str(value)
+        if not math.isfinite(numeric):
+            return ""
+        return f"{numeric:.6g}"
+
+    def _rewrite_csv_with_header(path: Path, fieldnames: list[str]) -> None:
+        existing_rows: list[dict[str, Any]] = []
+        if path.exists() and path.stat().st_size > 0:
+            with path.open("r", encoding="utf-8", newline="") as file:
+                reader = csv.DictReader(file)
+                existing_rows = [dict(row) for row in reader]
+        temp_path = path.with_suffix(path.suffix + ".tmp")
+        with temp_path.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            for row in existing_rows:
+                writer.writerow({key: row.get(key, "") for key in fieldnames})
+        temp_path.replace(path)
+
     def save_metrics(self: Any, metrics: dict[str, Any]) -> None:
         keys, vals = list(metrics.keys()), list(metrics.values())
-        n = len(metrics) + 2
         t = time.time() - self.train_time_start
         self.csv.parent.mkdir(parents=True, exist_ok=True)
-        header = "" if self.csv.exists() else ("%s," * n % ("epoch", "time", *keys)).rstrip(",") + "\n"
         epoch_offset = int(str(os.environ.get("BIYESHEJI_CSV_EPOCH_OFFSET", "0")).strip() or "0")
-        row = header + ("%.6g," * n % (self.epoch + 1 + epoch_offset, t, *vals)).rstrip(",") + "\n"
+        row_values = {"epoch": self.epoch + 1 + epoch_offset, "time": t, **dict(zip(keys, vals))}
+        desired_fieldnames = ["epoch", "time", *keys]
         last_error: PermissionError | None = None
         for _ in range(30):
             try:
-                with open(self.csv, "a", encoding="utf-8") as file:
-                    file.write(row)
+                fieldnames = _read_csv_header(self.csv)
+                if not fieldnames:
+                    fieldnames = desired_fieldnames
+                    _rewrite_csv_with_header(self.csv, fieldnames)
+                missing = [key for key in desired_fieldnames if key not in fieldnames]
+                if missing:
+                    fieldnames = [*fieldnames, *missing]
+                    _rewrite_csv_with_header(self.csv, fieldnames)
+                with self.csv.open("a", encoding="utf-8", newline="") as file:
+                    writer = csv.DictWriter(file, fieldnames=fieldnames)
+                    writer.writerow({key: _format_csv_value(row_values.get(key, "")) for key in fieldnames})
                 return
             except PermissionError as exc:
                 last_error = exc
@@ -1182,12 +1223,19 @@ def _ultralytics_multi_scale_enabled(value: Any) -> bool:
 
 def _patch_ultralytics_detection_loss() -> None:
     loss_module = importlib.import_module("ultralytics.utils.loss")
+    train_module = importlib.import_module("ultralytics.models.yolo.detect.train")
     detection_loss_cls = loss_module.v8DetectionLoss
+    detection_trainer_cls = train_module.DetectionTrainer
     current = getattr(detection_loss_cls, "__init__", None)
     if current is None or getattr(current, "_biyesheji_loss_patch", False):
         return
 
     original_init = current
+    original_call = getattr(detection_loss_cls, "__call__", None)
+    original_trainer_init = getattr(detection_trainer_cls, "__init__", None)
+    original_label_loss_items = getattr(detection_trainer_cls, "label_loss_items", None)
+    if original_call is None or original_trainer_init is None or original_label_loss_items is None:
+        return
 
     def _env_float(name: str, default: float) -> float:
         raw = os.environ.get(name)
@@ -1355,8 +1403,117 @@ def _patch_ultralytics_detection_loss() -> None:
         if any(abs(value - 1.0) > 1e-6 for value in ciou_weights) or dice_gain > 0:
             self.bbox_loss = MedicalBboxLoss(self.reg_max)
 
+    def patched_call(self: Any, preds: Any, batch: dict[str, torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+        loss = torch.zeros(3, device=self.device)
+        feats = preds[1] if isinstance(preds, tuple) else preds
+        pred_distri, pred_scores = torch.cat([xi.view(feats[0].shape[0], self.no, -1) for xi in feats], 2).split(
+            (self.reg_max * 4, self.nc), 1
+        )
+
+        pred_scores = pred_scores.permute(0, 2, 1).contiguous()
+        pred_distri = pred_distri.permute(0, 2, 1).contiguous()
+
+        dtype = pred_scores.dtype
+        batch_size = pred_scores.shape[0]
+        imgsz = torch.tensor(feats[0].shape[2:], device=self.device, dtype=dtype) * self.stride[0]
+        anchor_points, stride_tensor = loss_module.make_anchors(feats, self.stride, 0.5)
+
+        targets = torch.cat((batch["batch_idx"].view(-1, 1), batch["cls"].view(-1, 1), batch["bboxes"]), 1)
+        targets = self.preprocess(targets, batch_size, scale_tensor=imgsz[[1, 0, 1, 0]])
+        gt_labels, gt_bboxes = targets.split((1, 4), 2)
+        mask_gt = gt_bboxes.sum(2, keepdim=True).gt_(0.0)
+
+        pred_bboxes = self.bbox_decode(anchor_points, pred_distri)
+
+        _, target_bboxes, target_scores, fg_mask, _ = self.assigner(
+            pred_scores.detach().sigmoid(),
+            (pred_bboxes.detach() * stride_tensor).type(gt_bboxes.dtype),
+            anchor_points * stride_tensor,
+            gt_labels,
+            gt_bboxes,
+            mask_gt,
+        )
+
+        target_scores_sum = max(target_scores.sum(), 1)
+
+        raw_bce = F.binary_cross_entropy_with_logits(pred_scores, target_scores.to(dtype), reduction="none")
+        raw_bce_cls_loss = raw_bce.sum() / target_scores_sum
+        self._biyesheji_last_raw_bce_cls_loss = (raw_bce_cls_loss * self.hyp.cls).detach()
+
+        loss[1] = self.bce(pred_scores, target_scores.to(dtype)).sum() / target_scores_sum
+
+        if fg_mask.sum():
+            loss[0], loss[2] = self.bbox_loss(
+                pred_distri,
+                pred_bboxes,
+                anchor_points,
+                target_bboxes / stride_tensor,
+                target_scores,
+                target_scores_sum,
+                fg_mask,
+            )
+
+        loss[0] *= self.hyp.box
+        loss[1] *= self.hyp.cls
+        loss[2] *= self.hyp.dfl
+
+        return loss * batch_size, loss.detach()
+
+    def patched_trainer_init(self: Any, *args: Any, **kwargs: Any) -> None:
+        original_trainer_init(self, *args, **kwargs)
+        if getattr(self, "_biyesheji_raw_bce_callbacks_installed", False):
+            return
+
+        def _on_train_epoch_start(trainer: Any) -> None:
+            trainer._biyesheji_raw_bce_cls_running = 0.0
+            trainer._biyesheji_raw_bce_cls_batches = 0
+            trainer._biyesheji_epoch_raw_bce_cls_loss = None
+
+        def _on_train_batch_end(trainer: Any) -> None:
+            model = getattr(trainer.model, "module", trainer.model)
+            criterion = getattr(model, "criterion", None)
+            raw_loss = getattr(criterion, "_biyesheji_last_raw_bce_cls_loss", None)
+            if raw_loss is None:
+                return
+            try:
+                value = float(raw_loss.detach().item()) if isinstance(raw_loss, torch.Tensor) else float(raw_loss)
+            except Exception:
+                return
+            count = int(getattr(trainer, "_biyesheji_raw_bce_cls_batches", 0)) + 1
+            previous = float(getattr(trainer, "_biyesheji_raw_bce_cls_running", 0.0))
+            average = value if count == 1 else (previous * (count - 1) + value) / count
+            trainer._biyesheji_raw_bce_cls_batches = count
+            trainer._biyesheji_raw_bce_cls_running = average
+            trainer._biyesheji_epoch_raw_bce_cls_loss = average
+
+        self.add_callback("on_train_epoch_start", _on_train_epoch_start)
+        self.add_callback("on_train_batch_end", _on_train_batch_end)
+        self._biyesheji_raw_bce_callbacks_installed = True
+
+    def patched_label_loss_items(self: Any, loss_items: list[float] | None = None, prefix: str = "train") -> Any:
+        payload = original_label_loss_items(self, loss_items=loss_items, prefix=prefix)
+        if prefix != "train":
+            return payload
+        key = f"{prefix}/raw_bce_cls_loss"
+        if loss_items is None:
+            if isinstance(payload, list) and key not in payload:
+                return [*payload, key]
+            return payload
+        raw_value = getattr(self, "_biyesheji_epoch_raw_bce_cls_loss", None)
+        if raw_value is None or not isinstance(payload, dict):
+            return payload
+        enriched = dict(payload)
+        enriched[key] = round(float(raw_value), 5)
+        return enriched
+
     patched_init._biyesheji_loss_patch = True
+    patched_call._biyesheji_raw_bce_patch = True
+    patched_trainer_init._biyesheji_raw_bce_patch = True
+    patched_label_loss_items._biyesheji_raw_bce_patch = True
     detection_loss_cls.__init__ = patched_init
+    detection_loss_cls.__call__ = patched_call
+    detection_trainer_cls.__init__ = patched_trainer_init
+    detection_trainer_cls.label_loss_items = patched_label_loss_items
 
 
 def _patch_ultralytics_multitask_detection() -> None:
