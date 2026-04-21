@@ -820,6 +820,8 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_min_gain_after_unfreeze",
         "smart_early_stop_precision_delta",
         "smart_early_stop_recall_delta",
+        "smart_early_stop_hard_patience",
+        "smart_early_stop_plateau_patience",
     }
 
 
@@ -2647,6 +2649,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 _env_int("BIYESHEJI_SMART_EARLY_STOP_DEGRADE_PATIENCE", default_degrade_patience),
                 1,
             )
+            self.hard_patience = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_HARD_PATIENCE", 0), 0)
             self.metric_drop = max(
                 _env_float("BIYESHEJI_SMART_EARLY_STOP_METRIC_DROP", max(self.metric_delta * 1.25, 0.0015)),
                 0.0,
@@ -2660,6 +2663,11 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             )
             self.precision_delta = max(_env_float("BIYESHEJI_SMART_EARLY_STOP_PRECISION_DELTA", 0.005), 0.0)
             self.recall_delta = max(_env_float("BIYESHEJI_SMART_EARLY_STOP_RECALL_DELTA", 0.005), 0.0)
+            default_plateau_patience = max(2, self.plateau_window - 1)
+            self.plateau_patience = max(
+                _env_int("BIYESHEJI_SMART_EARLY_STOP_PLATEAU_PATIENCE", default_plateau_patience),
+                1,
+            )
             self.best_metric = float("-inf")
             self.best_val_loss = float("inf")
             self.best_train_loss = float("inf")
@@ -2799,15 +2807,31 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             plateau_stop = reached_min_epochs and self.no_improve_epochs >= self.patience
             overfit_stop = reached_min_epochs and self.overfit_epochs >= self.overfit_patience
             degrade_stop = reached_min_epochs and self.degrade_epochs >= self.degrade_patience
-            strict_plateau_stop = reached_min_epochs and plateau_signal and self.no_improve_epochs >= max(2, self.plateau_window - 1)
+            hard_patience_stop = (
+                reached_min_epochs and self.hard_patience > 0 and self.no_improve_epochs >= self.hard_patience
+            )
+            strict_plateau_stop = (
+                reached_min_epochs and plateau_signal and self.no_improve_epochs >= self.plateau_patience
+            )
             post_unfreeze_plateau_stop = reached_min_epochs and plateau_signal and no_gain_after_unfreeze
             self.possible_stop = reached_min_epochs and (
-                self.no_improve_epochs >= (self.patience - 1) or self.overfit_epochs >= (self.overfit_patience - 1)
+                self.no_improve_epochs >= (self.patience - 1)
+                or self.overfit_epochs >= (self.overfit_patience - 1)
+                or (self.hard_patience > 0 and self.no_improve_epochs >= max(1, self.hard_patience - 1))
             )
-            stop = plateau_stop or overfit_stop or degrade_stop or strict_plateau_stop or post_unfreeze_plateau_stop
+            stop = (
+                plateau_stop
+                or overfit_stop
+                or degrade_stop
+                or hard_patience_stop
+                or strict_plateau_stop
+                or post_unfreeze_plateau_stop
+            )
             if stop:
                 if overfit_stop:
                     reason = "overfit trend"
+                elif hard_patience_stop:
+                    reason = "hard no-improve patience"
                 elif post_unfreeze_plateau_stop:
                     reason = "post-unfreeze no gain"
                 elif strict_plateau_stop:
@@ -3007,6 +3031,10 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
         "BIYESHEJI_SMART_EARLY_STOP_PRECISION_DELTA", prepared.get("smart_early_stop_precision_delta")
     )
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_RECALL_DELTA", prepared.get("smart_early_stop_recall_delta"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_HARD_PATIENCE", prepared.get("smart_early_stop_hard_patience"))
+    _set_runtime_env_var(
+        "BIYESHEJI_SMART_EARLY_STOP_PLATEAU_PATIENCE", prepared.get("smart_early_stop_plateau_patience")
+    )
     _set_runtime_env_var("BIYESHEJI_PLOT_LABEL_MODE", prepared.get("plot_label_mode"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", prepared.get("smart_early_stop_val_delta"))
     # Register custom blocks before any YOLO/custom checkpoint construction touches parse_model().
@@ -3582,6 +3610,8 @@ def _default_train_config() -> dict[str, Any]:
         "smart_early_stop_min_gain_after_unfreeze": 0.001,
         "smart_early_stop_precision_delta": 0.005,
         "smart_early_stop_recall_delta": 0.005,
+        "smart_early_stop_hard_patience": 0,
+        "smart_early_stop_plateau_patience": 0,
         "box": 6.3,
         "cls": 1.05,
         "dfl": 2.15,
@@ -3808,14 +3838,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "smart_early_stop_min_gain_after_unfreeze",
                 "smart_early_stop_precision_delta",
                 "smart_early_stop_recall_delta",
-                "box",
-                "smart_early_stop_plateau_spread",
-                "smart_early_stop_post_unfreeze_grace",
-                "smart_early_stop_degrade_patience",
-                "smart_early_stop_metric_drop",
-                "smart_early_stop_min_gain_after_unfreeze",
-                "smart_early_stop_precision_delta",
-                "smart_early_stop_recall_delta",
+                "smart_early_stop_hard_patience",
+                "smart_early_stop_plateau_patience",
                 "box",
                 "cls",
                 "dfl",
@@ -4203,6 +4227,18 @@ def main() -> None:
         dest="smart_early_stop_recall_delta",
         type=float,
         default=defaults["smart_early_stop_recall_delta"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-hard-patience",
+        dest="smart_early_stop_hard_patience",
+        type=int,
+        default=defaults["smart_early_stop_hard_patience"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-plateau-patience",
+        dest="smart_early_stop_plateau_patience",
+        type=int,
+        default=defaults["smart_early_stop_plateau_patience"],
     )
     parser.add_argument("--box", type=float, default=defaults["box"])
     parser.add_argument("--cls", type=float, default=defaults["cls"])
