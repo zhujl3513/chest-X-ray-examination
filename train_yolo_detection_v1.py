@@ -372,13 +372,31 @@ def _patch_matplotlib_font_manager() -> None:
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as file:
-        json.dump(payload, file, ensure_ascii=False, indent=2)
+    last_error: PermissionError | None = None
+    for _ in range(15):
+        try:
+            with path.open("w", encoding="utf-8") as file:
+                json.dump(payload, file, ensure_ascii=False, indent=2)
+            return
+        except PermissionError as exc:
+            last_error = exc
+            time.sleep(0.5)
+    if last_error is not None:
+        raise last_error
 
 
 def _write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    last_error: PermissionError | None = None
+    for _ in range(15):
+        try:
+            path.write_text(content, encoding="utf-8")
+            return
+        except PermissionError as exc:
+            last_error = exc
+            time.sleep(0.5)
+    if last_error is not None:
+        raise last_error
 
 
 def _backup_existing_run_artifacts(save_dir: Path, *, resume_mode: bool) -> Path | None:
@@ -1068,20 +1086,41 @@ def _patch_ultralytics_dataloader() -> None:
         prefetch_factor = None
         if nw > 0:
             prefetch_factor = max(_env_int("BIYESHEJI_DATALOADER_PREFETCH_FACTOR", 4), 1)
-        dataloader = build_module.InfiniteDataLoader(
-            dataset=dataset,
-            batch_size=batch,
-            shuffle=shuffle and sampler is None,
-            num_workers=nw,
-            sampler=sampler,
-            prefetch_factor=prefetch_factor,
-            pin_memory=nd > 0 and pin_memory and _env_bool("BIYESHEJI_DATALOADER_PIN_MEMORY", True),
-            persistent_workers=nw > 0 and _env_bool("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", True),
-            collate_fn=getattr(dataset, "collate_fn", None),
-            worker_init_fn=build_module.seed_worker,
-            generator=generator,
-            drop_last=drop_last and len(dataset) % batch != 0,
-        )
+        loader_kwargs = {
+            "dataset": dataset,
+            "batch_size": batch,
+            "shuffle": shuffle and sampler is None,
+            "num_workers": nw,
+            "sampler": sampler,
+            "prefetch_factor": prefetch_factor,
+            "pin_memory": nd > 0 and pin_memory and _env_bool("BIYESHEJI_DATALOADER_PIN_MEMORY", True),
+            "persistent_workers": nw > 0 and _env_bool("BIYESHEJI_DATALOADER_PERSISTENT_WORKERS", True),
+            "collate_fn": getattr(dataset, "collate_fn", None),
+            "worker_init_fn": build_module.seed_worker,
+            "generator": generator,
+            "drop_last": drop_last and len(dataset) % batch != 0,
+        }
+        try:
+            dataloader = build_module.InfiniteDataLoader(**loader_kwargs)
+        except PermissionError as exc:
+            if nw <= 0:
+                raise
+            print(
+                json.dumps(
+                    {
+                        "stage": "dataloader_worker_fallback",
+                        "reason": str(exc),
+                        "requested_workers": nw,
+                        "fallback_workers": 0,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+            loader_kwargs["num_workers"] = 0
+            loader_kwargs["prefetch_factor"] = None
+            loader_kwargs["persistent_workers"] = False
+            dataloader = build_module.InfiniteDataLoader(**loader_kwargs)
         return dataloader
 
     patched_build_dataloader._biyesheji_dataloader_patch = True
@@ -3136,8 +3175,28 @@ def _append_memory_entry(
         lines.append(f"- best_path: {summary.get('best_path')}")
     if error:
         lines.append(f"- error: {error}")
-    with MEMORY_PATH.open("a", encoding="utf-8") as file:
-        file.write("\n" + "\n".join(lines) + "\n")
+    last_error: PermissionError | None = None
+    for _ in range(20):
+        try:
+            with MEMORY_PATH.open("a", encoding="utf-8") as file:
+                file.write("\n" + "\n".join(lines) + "\n")
+            return
+        except PermissionError as exc:
+            last_error = exc
+            time.sleep(0.5)
+    if last_error is not None:
+        print(
+            json.dumps(
+                {
+                    "stage": "memory_append_skipped",
+                    "run_name": prepared["name"],
+                    "memory_file": str(MEMORY_PATH),
+                    "reason": str(last_error),
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
 
 
 def _run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
