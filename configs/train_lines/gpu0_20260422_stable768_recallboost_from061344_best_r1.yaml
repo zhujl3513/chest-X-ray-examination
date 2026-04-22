@@ -6,8 +6,8 @@ data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_
 # 目标：在 20GB 单卡内，用更高分辨率 + 中等增强拉高上限，同时用更严格的 smart early stop 防止后期掉点。
 epochs: 100
 patience: 16
-batch: 8
-eval_batch: 6
+batch: 11
+eval_batch: 8
 imgsz: 768
 eval_imgsz: 960
 multi_scale: 0.12
