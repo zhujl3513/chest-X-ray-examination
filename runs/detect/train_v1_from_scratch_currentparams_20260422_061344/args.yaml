@@ -1,0 +1,119 @@
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+model_cfg: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+pretrained_weights: E:\biyesheji\runs\detect\train_v1_from_scratch_currentparams_20260422_030522\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml
+
+epochs: 100
+patience: 24
+batch: 10
+eval_batch: 8
+imgsz: 704
+eval_imgsz: 960
+multi_scale: 0.10
+rect: false
+
+device: "0"
+workers: 10
+eval_workers: 3
+cache: disk
+prefetch_factor: 2
+pin_memory: true
+persistent_workers: true
+gpu_memory_fraction: 0.90
+cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.8"
+
+amp: true
+optimizer: AdamW
+cos_lr: true
+freeze: 0
+progressive_unfreeze_epoch: 0
+close_mosaic: 12
+
+lr0: 0.000020
+lrf: 0.22
+momentum: 0.937
+weight_decay: 0.00042
+warmup_epochs: 1.0
+warmup_momentum: 0.90
+warmup_bias_lr: 0.00005
+
+box: 5.72
+cls: 4.45
+dfl: 1.45
+
+hsv_h: 0.008
+hsv_s: 0.30
+hsv_v: 0.08
+degrees: 0.7
+translate: 0.025
+scale: 0.10
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.04
+mosaic: 0.008
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.006
+auto_augment: randaugment
+
+to_gray_prob: 1.0
+clahe_prob: 0.18
+brightness_contrast_prob: 0.12
+gamma_prob: 0.05
+gauss_noise_prob: 0.015
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.5
+
+roi_crop: true
+roi_crop_prob: 0.18
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.24
+patch_crop: true
+patch_crop_prob: 0.18
+patch_crop_min_scale: 0.22
+patch_crop_max_scale: 0.48
+patch_crop_jitter: 0.02
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.16
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.12
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 30
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.00030
+smart_early_stop_val_delta: 0.0038
+smart_early_stop_gap_ratio: 1.055
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.00016
+smart_early_stop_post_unfreeze_grace: 0
+smart_early_stop_degrade_patience: 5
+smart_early_stop_metric_drop: 0.0028
+smart_early_stop_min_gain_after_unfreeze: 0.00015
+smart_early_stop_precision_delta: 0.0045
+smart_early_stop_recall_delta: 0.0045
+smart_early_stop_hard_patience: 18
+smart_early_stop_plateau_patience: 5
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 44
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: true
