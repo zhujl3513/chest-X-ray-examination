@@ -461,6 +461,36 @@ def _read_results_last_epoch(results_csv_path: Path) -> int:
     return max(last_epoch, 0)
 
 
+def _read_results_best_row(results_csv_path: Path, metric_key: str = "metrics/mAP50-95(B)") -> dict[str, Any] | None:
+    """Best row by metric_key from Ultralytics results.csv.
+
+    Used for graceful summaries when training is interrupted (no results object returned).
+    """
+    if not results_csv_path.exists():
+        return None
+    best_row: dict[str, Any] | None = None
+    best_metric = float("-inf")
+    try:
+        with results_csv_path.open("r", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                if not row:
+                    continue
+                raw_metric = row.get(metric_key)
+                try:
+                    metric = float(raw_metric) if raw_metric is not None and str(raw_metric).strip() != "" else float("-inf")
+                except Exception:
+                    metric = float("-inf")
+                if not math.isfinite(metric):
+                    continue
+                if metric > best_metric:
+                    best_metric = metric
+                    best_row = dict(row)
+    except Exception:
+        return None
+    return best_row
+
+
 def _select_resume_results_source(save_dir: Path, backup_dir: Path | None = None) -> tuple[Path | None, int]:
     candidates: list[Path] = []
     direct_results = save_dir / "results.csv"
@@ -4096,6 +4126,57 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         )
         print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
         return summary
+    except KeyboardInterrupt:
+        best_path = save_dir / "weights" / "best.pt"
+        last_path = save_dir / "weights" / "last.pt"
+        best_row = _read_results_best_row(save_dir / "results.csv")
+        best_epoch: int | None = None
+        best_metric: float | None = None
+        if best_row:
+            epoch_text = best_row.get("epoch")
+            metric_text = best_row.get("metrics/mAP50-95(B)")
+            try:
+                best_epoch = int(float(epoch_text)) if epoch_text is not None and str(epoch_text).strip() else None
+            except Exception:
+                best_epoch = None
+            try:
+                best_metric = float(metric_text) if metric_text is not None and str(metric_text).strip() else None
+            except Exception:
+                best_metric = None
+        interrupted_summary = {
+            "mode": "detection_train",
+            "interrupted_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
+            "config_hash": manifest["config_hash"],
+            "run_name": prepared["name"],
+            "save_dir": str(save_dir),
+            "iteration_label": prepared["iteration_label"],
+            "parent_run_name": prepared["parent_run_name"],
+            "parent_checkpoint": prepared["parent_checkpoint"],
+            "profile": prepared["profile"],
+            "model_source": model_source,
+            "resolved_model": model_path,
+            "data": prepared["data"],
+            "metric": best_metric,
+            "best_epoch": best_epoch,
+            "best_results_row": best_row,
+            "best_path": str(best_path) if best_path.exists() else None,
+            "last_path": str(last_path) if last_path.exists() else None,
+        }
+        _write_json(save_dir / "experiment_summary.json", interrupted_summary)
+        _append_memory_entry(
+            prepared=prepared,
+            stage="training_interrupted",
+            model_source=model_source,
+            save_dir=save_dir,
+            summary=interrupted_summary,
+        )
+        _git_commit_training_record(
+            prepared=prepared,
+            save_dir=save_dir,
+            stage="interrupted",
+        )
+        print(json.dumps(interrupted_summary, ensure_ascii=False, indent=2), flush=True)
+        raise SystemExit(130)
     except Exception as exc:
         failure_summary = {
             "mode": "detection_train",
