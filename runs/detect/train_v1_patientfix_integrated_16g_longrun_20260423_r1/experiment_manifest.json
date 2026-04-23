@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260423_110632",
-  "config_hash": "62d1b649a0",
+  "created_at": "20260423_110848",
+  "config_hash": "c6c17bcf1b",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_stable_r4_best_full_fixed.yaml",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -58,7 +58,7 @@
     "imgsz": 736,
     "batch": 24,
     "eval_batch": 6,
-    "workers": 6,
+    "workers": 10,
     "eval_workers": 2,
     "patience": 30,
     "cache": "disk",
