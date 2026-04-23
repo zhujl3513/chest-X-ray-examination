@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260424_022111",
+  "config_hash": "2088eb69b8",
+  "run_name": "longpush10h2_20260424_stage4_clscover736_from_stage3_anchor_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\longpush10h2_20260424_stage4_clscover736_from_stage3_anchor_r1",
+  "iteration_label": "longpush10h2_stage4_clscover736_from_stage3_anchor_r1",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\longpush10h2_20260424_stage3_settle768_from_anchor_r1\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260423_clscover.yaml",
+  "metric": 0.1729089534763808,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.16912970978850594,
+      "results_dict": {
+        "metrics/precision(B)": 0.34746426631214267,
+        "metrics/recall(B)": 0.41600891630712195,
+        "metrics/mAP50(B)": 0.33743266947946,
+        "metrics/mAP50-95(B)": 0.16912970978850594,
+        "fitness": 0.16912970978850594
+      }
+    },
+    "test": {
+      "metric": 0.16402842781632138,
+      "results_dict": {
+        "metrics/precision(B)": 0.37905325222487357,
+        "metrics/recall(B)": 0.377990907593583,
+        "metrics/mAP50(B)": 0.3411252550443053,
+        "metrics/mAP50-95(B)": 0.16402842781632138,
+        "fitness": 0.16402842781632138
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\longpush10h2_20260424_stage4_clscover736_from_stage3_anchor_r1\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\longpush10h2_20260424_stage4_clscover736_from_stage3_anchor_r1\\weights\\last.pt"
+}
