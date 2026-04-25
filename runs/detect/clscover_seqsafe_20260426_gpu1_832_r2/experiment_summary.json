@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "interrupted_at": "20260426_015357",
-  "config_hash": "07a74d90b0",
+  "completed_at": "20260426_032348",
+  "config_hash": "3615a17833",
   "run_name": "clscover_seqsafe_20260426_gpu1_832_r2",
   "save_dir": "E:\\biyesheji\\runs\\detect\\clscover_seqsafe_20260426_gpu1_832_r2",
   "iteration_label": "clscover_seqsafe832_gpu1_r2",
@@ -11,25 +11,28 @@
   "model_source": "resume_weights_with_custom_cfg",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\longpush10h2_20260424_stage3_settle768_from_anchor_r1\\weights\\best.pt",
   "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260423_clscover.yaml",
-  "metric": 0.17433,
-  "best_epoch": 1,
-  "best_results_row": {
-    "epoch": "1",
-    "time": "121.315",
-    "train/box_loss": "1.0855",
-    "train/cls_loss": "0.00035",
-    "train/dfl_loss": "1.64432",
-    "train/raw_bce_cls_loss": "13.3915",
-    "metrics/precision(B)": "0.35722",
-    "metrics/recall(B)": "0.39443",
-    "metrics/mAP50(B)": "0.34121",
-    "metrics/mAP50-95(B)": "0.17433",
-    "val/box_loss": "1.47988",
-    "val/cls_loss": "0.00045",
-    "val/dfl_loss": "2.28241",
-    "lr/pg0": "4.6e-06",
-    "lr/pg1": "4.6e-06",
-    "lr/pg2": "4.6e-06"
+  "metric": 0.17509989391359917,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.15043838087022512,
+      "results_dict": {
+        "metrics/precision(B)": 0.3294319345518288,
+        "metrics/recall(B)": 0.3766297711491247,
+        "metrics/mAP50(B)": 0.3121476655395313,
+        "metrics/mAP50-95(B)": 0.15043838087022512,
+        "fitness": 0.15043838087022512
+      }
+    },
+    "test": {
+      "metric": 0.142913307149773,
+      "results_dict": {
+        "metrics/precision(B)": 0.33429189665076603,
+        "metrics/recall(B)": 0.3687765996326045,
+        "metrics/mAP50(B)": 0.2991456731238964,
+        "metrics/mAP50-95(B)": 0.142913307149773,
+        "fitness": 0.142913307149773
+      }
+    }
   },
   "best_path": "E:\\biyesheji\\runs\\detect\\clscover_seqsafe_20260426_gpu1_832_r2\\weights\\best.pt",
   "last_path": "E:\\biyesheji\\runs\\detect\\clscover_seqsafe_20260426_gpu1_832_r2\\weights\\last.pt"
