@@ -9,18 +9,18 @@ pretrained_weights: E:\biyesheji\runs\detect\weakclass_focus_20260425_localize73
 data: E:\biyesheji\configs\data_splits\data_patientfix_20260425_weakclass_focus.yaml
 
 epochs: 118
-patience: 118
+patience: 20
 fraction: 0.58
 batch: 18
-eval_batch: 2
+eval_batch: 6
 imgsz: 736
 eval_imgsz: 1024
 multi_scale: 0.0
 rect: false
 
 device: "0"
-workers: 6
-eval_workers: 2
+workers: 8
+eval_workers: 6
 cache: disk
 prefetch_factor: 2
 pin_memory: true
