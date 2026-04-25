@@ -9,18 +9,18 @@ pretrained_weights: E:\biyesheji\runs\detect\longpush10h2_20260424_stage3_settle
 data: E:\biyesheji\configs\data_splits\data_patientfix_20260423_clscover.yaml
 
 epochs: 460
-patience: 460
+patience: 40
 fraction: 0.72
 batch: 14
-eval_batch: 2
+eval_batch: 6
 imgsz: 832
 eval_imgsz: 1024
 multi_scale: 0.0
 rect: false
 
 device: "1"
-workers: 6
-eval_workers: 2
+workers: 8
+eval_workers: 6
 cache: disk
 prefetch_factor: 2
 pin_memory: true

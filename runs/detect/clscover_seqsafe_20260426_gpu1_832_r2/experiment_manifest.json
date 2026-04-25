@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260426_015406",
-  "config_hash": "d98a187483",
+  "created_at": "20260426_015524",
+  "config_hash": "3615a17833",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_stable_r4_best_full_fixed.yaml",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -60,7 +60,7 @@
     "eval_batch": 6,
     "workers": 8,
     "eval_workers": 6,
-    "patience": 40,
+    "patience": 30,
     "cache": "disk",
     "optimizer": "AdamW",
     "cos_lr": true,
