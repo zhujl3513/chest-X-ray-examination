@@ -872,8 +872,16 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_plateau_patience",
         "smart_early_stop_loss_patience",
         "smart_early_stop_val_box_delta",
+        "smart_early_stop_val_cls_delta",
         "smart_early_stop_val_dfl_delta",
         "smart_early_stop_raw_bce_delta",
+        "smart_early_stop_metric_floor",
+        "smart_early_stop_map50_floor",
+        "smart_early_stop_precision_floor",
+        "smart_early_stop_recall_floor",
+        "smart_early_stop_floor_patience",
+        "smart_early_stop_map50_delta",
+        "smart_early_stop_map50_drop",
     }
 
 
