@@ -1653,6 +1653,7 @@ def _patch_ultralytics_multitask_detection() -> None:
             aux_component = det_loss.new_zeros(1)
             aux_item = det_items.new_zeros(1)
             aux_logits = getattr(self._head, "last_aux_logits", None)
+            self._head.last_aux_logits = None
             if aux_logits is not None and aux_logits.numel():
                 logits = aux_logits.view(-1)
                 targets = torch.zeros_like(logits)
@@ -2008,16 +2009,24 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             )
             self.last_aux_logits: torch.Tensor | None = None
 
+        def _stride_ready(self) -> bool:
+            try:
+                stride = torch.as_tensor(self.stride).detach()
+                return bool(stride.numel() and float(stride.max().item()) > 0.0)
+            except Exception:
+                return False
+
         def forward(self, x: list[torch.Tensor]) -> list[torch.Tensor] | tuple:
             if self.end2end:
                 self.last_aux_logits = None
                 return super().forward(x)
             box_feats, cls_feats = self._refine_features(x)
             if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
-                self.last_aux_logits = self.aux_classifier(cls_feats).view(x[0].shape[0], 1)
+                aux_logits = self.aux_classifier(cls_feats).view(x[0].shape[0], 1)
             else:
                 pooled_features = [self.aux_pool(cls_feat).flatten(1) for cls_feat in cls_feats]
-                self.last_aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(x[0].shape[0], 1)
+                aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(x[0].shape[0], 1)
+            self.last_aux_logits = aux_logits if self._stride_ready() else None
             outputs = [
                 torch.cat((self.cv2[i](box_feats[i]), self.cv3[i](cls_feats[i])), 1)
                 for i in range(self.nl)
