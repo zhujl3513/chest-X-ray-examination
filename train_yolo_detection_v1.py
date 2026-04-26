@@ -19,6 +19,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+BOOTSTRAP_PROJECT_ROOT = Path(__file__).resolve().parent
+BOOTSTRAP_EMBEDDED_ULTRALYTICS = BOOTSTRAP_PROJECT_ROOT / "ultralytics"
+if BOOTSTRAP_EMBEDDED_ULTRALYTICS.is_dir():
+    embedded_ultralytics_path = str(BOOTSTRAP_EMBEDDED_ULTRALYTICS)
+    if embedded_ultralytics_path not in sys.path:
+        # Prefer the repo-pinned Ultralytics fork over whatever is installed in the venv.
+        sys.path.insert(0, embedded_ultralytics_path)
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
