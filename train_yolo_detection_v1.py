@@ -874,6 +874,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_val_box_delta",
         "smart_early_stop_val_cls_delta",
         "smart_early_stop_val_dfl_delta",
+        "smart_early_stop_aux_cls_delta",
         "smart_early_stop_raw_bce_delta",
         "smart_early_stop_metric_floor",
         "smart_early_stop_map50_floor",
@@ -1182,6 +1183,11 @@ def _patch_ultralytics_ram_cache_check() -> None:
         if raw is None or str(raw).strip() == "":
             return default
         return float(raw)
+
+    def _hyp_float(hyp: Any, key: str, default: float) -> float:
+        if isinstance(hyp, dict):
+            return float(hyp.get(key, default))
+        return float(getattr(hyp, key, default))
 
     def patched_check_cache_ram(self: Any, safety_margin: float = 0.5) -> bool:
         margin = max(_env_float("BIYESHEJI_RAM_CACHE_SAFETY_MARGIN", safety_margin), 0.0)
@@ -1518,10 +1524,13 @@ def _patch_ultralytics_detection_loss() -> None:
         )
 
         target_scores_sum = max(target_scores.sum(), 1)
+        box_gain = _hyp_float(self.hyp, "box", 1.0)
+        cls_gain = _hyp_float(self.hyp, "cls", 1.0)
+        dfl_gain = _hyp_float(self.hyp, "dfl", 1.0)
 
         raw_bce = F.binary_cross_entropy_with_logits(pred_scores, target_scores.to(dtype), reduction="none")
         raw_bce_cls_loss = raw_bce.sum() / target_scores_sum
-        self._biyesheji_last_raw_bce_cls_loss = (raw_bce_cls_loss * self.hyp.cls).detach()
+        self._biyesheji_last_raw_bce_cls_loss = (raw_bce_cls_loss * cls_gain).detach()
 
         loss[1] = self.bce(pred_scores, target_scores.to(dtype)).sum() / target_scores_sum
 
@@ -1536,9 +1545,9 @@ def _patch_ultralytics_detection_loss() -> None:
                 fg_mask,
             )
 
-        loss[0] *= self.hyp.box
-        loss[1] *= self.hyp.cls
-        loss[2] *= self.hyp.dfl
+        loss[0] *= box_gain
+        loss[1] *= cls_gain
+        loss[2] *= dfl_gain
 
         return loss * batch_size, loss.detach()
 
@@ -1970,8 +1979,13 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
 
     class MedicalMultiTaskDetect(MedicalDetect):
         def __init__(self, nc: int = 80, reg_max: int = 16, end2end: bool = False, ch: tuple = ()) -> None:
+            aux_channels = tuple(int(channel) for channel in ch) if ch else ()
+            if not aux_channels and isinstance(reg_max, (list, tuple)):
+                aux_channels = tuple(int(channel) for channel in reg_max)
+            if not aux_channels and isinstance(end2end, (list, tuple)):
+                aux_channels = tuple(int(channel) for channel in end2end)
             super().__init__(nc=nc, reg_max=reg_max, end2end=end2end, ch=ch)
-            aux_input_dim = max(sum(int(channel) for channel in ch), int(ch[-1]) if ch else 128)
+            aux_input_dim = max(sum(aux_channels), int(aux_channels[-1]) if aux_channels else 128)
             aux_hidden = max(min(aux_input_dim // 2, 512), 128)
             self.aux_pool = nn.AdaptiveAvgPool2d(1)
             aux_backbone = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_BACKBONE", "")).strip().lower()
@@ -1980,7 +1994,7 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             aux_backbone_dropout = _env_float("BIYESHEJI_MULTITASK_CLS_BACKBONE_DROPOUT", 0.10)
             if aux_backbone == "efficientnet_b0" and aux_backbone_path and Path(aux_backbone_path).exists():
                 self.aux_classifier = MedicalEfficientNetAuxClassifier(
-                    ch=tuple(int(channel) for channel in ch),
+                    ch=aux_channels,
                     model_path=aux_backbone_path,
                     dropout=aux_backbone_dropout,
                     trainable=aux_backbone_trainable,
@@ -1991,8 +2005,27 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
                     nn.SiLU(),
                     nn.Dropout(0.10),
                     nn.Linear(aux_hidden, 1),
-                )
+            )
             self.last_aux_logits: torch.Tensor | None = None
+
+        def forward(self, x: list[torch.Tensor]) -> list[torch.Tensor] | tuple:
+            if self.end2end:
+                self.last_aux_logits = None
+                return super().forward(x)
+            box_feats, cls_feats = self._refine_features(x)
+            if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
+                self.last_aux_logits = self.aux_classifier(cls_feats).view(x[0].shape[0], 1)
+            else:
+                pooled_features = [self.aux_pool(cls_feat).flatten(1) for cls_feat in cls_feats]
+                self.last_aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(x[0].shape[0], 1)
+            outputs = [
+                torch.cat((self.cv2[i](box_feats[i]), self.cv3[i](cls_feats[i])), 1)
+                for i in range(self.nl)
+            ]
+            if self.training:
+                return outputs
+            y = self._inference(outputs)
+            return y if self.export else (y, outputs)
 
         def forward_head(
             self, x: list[torch.Tensor], box_head: torch.nn.Module = None, cls_head: torch.nn.Module = None
@@ -2765,6 +2798,10 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 _env_float("BIYESHEJI_SMART_EARLY_STOP_VAL_CLS_DELTA", max(self.val_delta * 0.10, 0.00002)),
                 0.0,
             )
+            self.aux_cls_delta = max(
+                _env_float("BIYESHEJI_SMART_EARLY_STOP_AUX_CLS_DELTA", max(self.val_delta * 0.25, 0.0005)),
+                0.0,
+            )
             self.raw_bce_delta = max(
                 _env_float("BIYESHEJI_SMART_EARLY_STOP_RAW_BCE_DELTA", 0.035),
                 0.0,
@@ -2783,6 +2820,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             self.best_val_box_loss = float("inf")
             self.best_val_cls_loss = float("inf")
             self.best_val_dfl_loss = float("inf")
+            self.best_val_aux_cls_loss = float("inf")
+            self.best_train_aux_cls_loss = float("inf")
             self.best_raw_bce_cls_loss = float("inf")
             self.best_precision = float("-inf")
             self.best_recall = float("-inf")
@@ -2830,6 +2869,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             val_box_loss = float(self.context.get("val_box_loss", float("inf")))
             val_cls_loss = float(self.context.get("val_cls_loss", float("inf")))
             val_dfl_loss = float(self.context.get("val_dfl_loss", float("inf")))
+            val_aux_cls_loss = float(self.context.get("val_aux_cls_loss", float("inf")))
+            train_aux_cls_loss = float(self.context.get("train_aux_cls_loss", float("inf")))
             raw_bce_cls_loss = float(self.context.get("train_raw_bce_cls_loss", float("inf")))
             precision = float(self.context.get("precision", float("-inf")))
             recall = float(self.context.get("recall", float("-inf")))
@@ -2840,6 +2881,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             val_box_is_finite = np.isfinite(val_box_loss)
             val_cls_is_finite = np.isfinite(val_cls_loss)
             val_dfl_is_finite = np.isfinite(val_dfl_loss)
+            val_aux_cls_is_finite = np.isfinite(val_aux_cls_loss)
+            train_aux_cls_is_finite = np.isfinite(train_aux_cls_loss)
             raw_bce_is_finite = np.isfinite(raw_bce_cls_loss)
             precision_is_finite = np.isfinite(precision)
             recall_is_finite = np.isfinite(recall)
@@ -2853,6 +2896,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     "val_box": val_box_loss,
                     "val_cls": val_cls_loss,
                     "val_dfl": val_dfl_loss,
+                    "val_aux_cls": val_aux_cls_loss,
+                    "train_aux_cls": train_aux_cls_loss,
                     "raw_bce": raw_bce_cls_loss,
                     "precision": precision,
                     "recall": recall,
@@ -2900,6 +2945,10 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     self.best_val_cls_loss = min(self.best_val_cls_loss, val_cls_loss)
                 if val_dfl_is_finite:
                     self.best_val_dfl_loss = min(self.best_val_dfl_loss, val_dfl_loss)
+                if val_aux_cls_is_finite:
+                    self.best_val_aux_cls_loss = min(self.best_val_aux_cls_loss, val_aux_cls_loss)
+                if train_aux_cls_is_finite:
+                    self.best_train_aux_cls_loss = min(self.best_train_aux_cls_loss, train_aux_cls_loss)
                 if raw_bce_is_finite:
                     self.best_raw_bce_cls_loss = min(self.best_raw_bce_cls_loss, raw_bce_cls_loss)
                 if precision_is_finite:
@@ -2942,12 +2991,23 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 and np.isfinite(self.best_val_dfl_loss)
                 and val_dfl_loss > self.best_val_dfl_loss + self.val_dfl_delta
             )
+            val_aux_cls_worsening = (
+                val_aux_cls_is_finite
+                and np.isfinite(self.best_val_aux_cls_loss)
+                and val_aux_cls_loss > self.best_val_aux_cls_loss + self.aux_cls_delta
+            )
             raw_bce_worsening = (
                 raw_bce_is_finite
                 and np.isfinite(self.best_raw_bce_cls_loss)
                 and raw_bce_cls_loss > self.best_raw_bce_cls_loss + self.raw_bce_delta
             )
-            loss_regression_count = int(val_box_worsening) + int(val_cls_worsening) + int(val_dfl_worsening) + int(raw_bce_worsening)
+            loss_regression_count = (
+                int(val_box_worsening)
+                + int(val_cls_worsening)
+                + int(val_dfl_worsening)
+                + int(val_aux_cls_worsening)
+                + int(raw_bce_worsening)
+            )
             loss_regression_signal = (
                 loss_regression_count >= 2
                 and metric_is_finite
@@ -3042,6 +3102,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     f"current_mAP50-95={metric:.5f}, mAP50={map50:.5f}, precision={precision:.5f}, recall={recall:.5f}, "
                     f"train_loss_sum={train_total:.5f}, val_loss_sum={val_total:.5f}, "
                     f"val_box={val_box_loss:.5f}, val_cls={val_cls_loss:.5f}, val_dfl={val_dfl_loss:.5f}, "
+                    f"val_aux_cls={val_aux_cls_loss:.5f}, train_aux_cls={train_aux_cls_loss:.5f}, "
                     f"raw_bce_cls={raw_bce_cls_loss:.5f}, loss_regressions={loss_regression_count}, "
                     f"recent_spread={recent_spread:.5f}"
                 )
@@ -3061,9 +3122,13 @@ def _patch_ultralytics_smart_early_stopping() -> None:
         train_loss_items = self.label_loss_items(self.tloss)
         train_total_loss = float(sum(float(v) for v in train_loss_items.values()))
         val_total_loss = float(
-            sum(float(metrics.get(key, 0.0)) for key in ("val/box_loss", "val/cls_loss", "val/dfl_loss"))
+            sum(
+                float(metrics.get(key, 0.0))
+                for key in ("val/box_loss", "val/cls_loss", "val/dfl_loss", "val/aux_cls_loss")
+            )
         )
         train_raw_bce_cls_loss = float(train_loss_items.get("train/raw_bce_cls_loss", float("nan")))
+        train_aux_cls_loss = float(train_loss_items.get("train/aux_cls_loss", float("nan")))
         primary_metric = float(metrics.get("metrics/mAP50-95(B)", fitness))
         context = {
             "epoch": int(getattr(self, "epoch", -1)) + 1,
@@ -3074,10 +3139,12 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             "recall": float(metrics.get("metrics/recall(B)", float("nan"))),
             "train_total_loss": train_total_loss,
             "train_raw_bce_cls_loss": train_raw_bce_cls_loss,
+            "train_aux_cls_loss": train_aux_cls_loss,
             "val_total_loss": val_total_loss,
             "val_box_loss": float(metrics.get("val/box_loss", float("nan"))),
             "val_cls_loss": float(metrics.get("val/cls_loss", float("nan"))),
             "val_dfl_loss": float(metrics.get("val/dfl_loss", float("nan"))),
+            "val_aux_cls_loss": float(metrics.get("val/aux_cls_loss", float("nan"))),
             "val_to_train_ratio": float(val_total_loss / max(train_total_loss, 1e-6)),
         }
         if hasattr(self.stopper, "update_context"):
@@ -3243,6 +3310,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_BOX_DELTA", prepared.get("smart_early_stop_val_box_delta"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_CLS_DELTA", prepared.get("smart_early_stop_val_cls_delta"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DFL_DELTA", prepared.get("smart_early_stop_val_dfl_delta"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_AUX_CLS_DELTA", prepared.get("smart_early_stop_aux_cls_delta"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_RAW_BCE_DELTA", prepared.get("smart_early_stop_raw_bce_delta"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_METRIC_FLOOR", prepared.get("smart_early_stop_metric_floor"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MAP50_FLOOR", prepared.get("smart_early_stop_map50_floor"))
@@ -3852,6 +3920,7 @@ def _default_train_config() -> dict[str, Any]:
         "smart_early_stop_val_box_delta": 0.0012,
         "smart_early_stop_val_cls_delta": 0.00002,
         "smart_early_stop_val_dfl_delta": 0.0015,
+        "smart_early_stop_aux_cls_delta": 0.0008,
         "smart_early_stop_raw_bce_delta": 0.04,
         "smart_early_stop_metric_floor": float("-inf"),
         "smart_early_stop_map50_floor": float("-inf"),
@@ -4092,6 +4161,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "smart_early_stop_val_box_delta",
                 "smart_early_stop_val_cls_delta",
                 "smart_early_stop_val_dfl_delta",
+                "smart_early_stop_aux_cls_delta",
                 "smart_early_stop_raw_bce_delta",
                 "smart_early_stop_metric_floor",
                 "smart_early_stop_map50_floor",
@@ -4574,6 +4644,12 @@ def main() -> None:
         dest="smart_early_stop_val_dfl_delta",
         type=float,
         default=defaults["smart_early_stop_val_dfl_delta"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-aux-cls-delta",
+        dest="smart_early_stop_aux_cls_delta",
+        type=float,
+        default=defaults["smart_early_stop_aux_cls_delta"],
     )
     parser.add_argument(
         "--smart-early-stop-raw-bce-delta",
