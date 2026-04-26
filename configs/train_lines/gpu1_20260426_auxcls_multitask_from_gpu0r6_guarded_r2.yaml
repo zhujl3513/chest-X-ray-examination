@@ -1,5 +1,5 @@
-save_dir: E:\biyesheji\runs\detect\auxcls_multitask_20260426_gpu1_from_gpu0r6_guarded_r2
-iteration_label: auxcls_multitask_gpu1_from_gpu0r6_guarded_r2
+save_dir: E:\biyesheji\runs\detect\auxcls_multitask_20260426_gpu1_from_gpu0r6_guarded_gpu1fixed_r2
+iteration_label: auxcls_multitask_gpu1_from_gpu0r6_guarded_gpu1fixed_r2
 parent_run_name: weakclass_strictguard_20260426_gpu0_768_r6
 parent_checkpoint: E:\biyesheji\runs\detect\weakclass_strictguard_20260426_gpu0_768_r6\weights\best.pt
 
@@ -18,7 +18,8 @@ eval_imgsz: 1088
 multi_scale: 0.0
 rect: false
 
-device: "1"
+# Launch with CUDA_VISIBLE_DEVICES=1; cuda:0 maps to physical GPU1.
+device: "0"
 workers: 6
 eval_workers: 3
 cache: disk
@@ -147,4 +148,3 @@ final_eval_splits: [val, test]
 eval_conf: 0.001
 eval_iou: 0.6
 eval_tta: true
-
