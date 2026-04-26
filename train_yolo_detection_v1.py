@@ -1184,11 +1184,6 @@ def _patch_ultralytics_ram_cache_check() -> None:
             return default
         return float(raw)
 
-    def _hyp_float(hyp: Any, key: str, default: float) -> float:
-        if isinstance(hyp, dict):
-            return float(hyp.get(key, default))
-        return float(getattr(hyp, key, default))
-
     def patched_check_cache_ram(self: Any, safety_margin: float = 0.5) -> bool:
         margin = max(_env_float("BIYESHEJI_RAM_CACHE_SAFETY_MARGIN", safety_margin), 0.0)
         return current(self, safety_margin=margin)
@@ -1331,6 +1326,11 @@ def _patch_ultralytics_detection_loss() -> None:
         if raw is None or str(raw).strip() == "":
             return default
         return float(raw)
+
+    def _hyp_float(hyp: Any, key: str, default: float) -> float:
+        if isinstance(hyp, dict):
+            return float(hyp.get(key, default))
+        return float(getattr(hyp, key, default))
 
     class MedicalBboxLoss(loss_module.BboxLoss):
         def __init__(self, reg_max: int = 16) -> None:
