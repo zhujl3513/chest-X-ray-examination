@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260426_122244",
+  "config_hash": "a98c191237",
+  "run_name": "auxcls_multitask_20260426_gpu1_768_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\auxcls_multitask_20260426_gpu1_768_r1",
+  "iteration_label": "auxcls_multitask768_gpu1_r1",
+  "parent_run_name": "weakclass_focus_20260425_localize736_r1",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\weakclass_focus_20260425_localize736_r1\\weights\\best.pt",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\weakclass_focus_20260425_localize736_r1\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260425_weakclass_focus.yaml",
+  "error": "Only Tensors created explicitly by the user (graph leaves) support the deepcopy protocol at the moment.  If you were attempting to deepcopy a module, this may be because of a torch.nn.utils.weight_norm usage, see https://github.com/pytorch/pytorch/pull/103001"
+}
