@@ -870,6 +870,10 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_recall_delta",
         "smart_early_stop_hard_patience",
         "smart_early_stop_plateau_patience",
+        "smart_early_stop_loss_patience",
+        "smart_early_stop_val_box_delta",
+        "smart_early_stop_val_dfl_delta",
+        "smart_early_stop_raw_bce_delta",
     }
 
 
@@ -2737,14 +2741,34 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 _env_int("BIYESHEJI_SMART_EARLY_STOP_PLATEAU_PATIENCE", default_plateau_patience),
                 1,
             )
+            self.loss_patience = max(
+                _env_int("BIYESHEJI_SMART_EARLY_STOP_LOSS_PATIENCE", min(max(2, self.overfit_patience), 5)),
+                1,
+            )
+            self.val_box_delta = max(
+                _env_float("BIYESHEJI_SMART_EARLY_STOP_VAL_BOX_DELTA", max(self.val_delta * 0.35, 0.0006)),
+                0.0,
+            )
+            self.val_dfl_delta = max(
+                _env_float("BIYESHEJI_SMART_EARLY_STOP_VAL_DFL_DELTA", max(self.val_delta * 0.35, 0.0008)),
+                0.0,
+            )
+            self.raw_bce_delta = max(
+                _env_float("BIYESHEJI_SMART_EARLY_STOP_RAW_BCE_DELTA", 0.035),
+                0.0,
+            )
             self.best_metric = float("-inf")
             self.best_val_loss = float("inf")
             self.best_train_loss = float("inf")
+            self.best_val_box_loss = float("inf")
+            self.best_val_dfl_loss = float("inf")
+            self.best_raw_bce_cls_loss = float("inf")
             self.best_precision = float("-inf")
             self.best_recall = float("-inf")
             self.no_improve_epochs = 0
             self.overfit_epochs = 0
             self.degrade_epochs = 0
+            self.loss_worse_epochs = 0
             self.context: dict[str, float | int | str] = {}
             self.history: list[dict[str, float]] = []
             self.progressive_unfreeze_epoch = _env_int("BIYESHEJI_PROGRESSIVE_UNFREEZE_EPOCH", -1)
@@ -2779,11 +2803,17 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             metric = float(self.context.get("primary_metric", fitness))
             train_total = float(self.context.get("train_total_loss", float("inf")))
             val_total = float(self.context.get("val_total_loss", float("inf")))
+            val_box_loss = float(self.context.get("val_box_loss", float("inf")))
+            val_dfl_loss = float(self.context.get("val_dfl_loss", float("inf")))
+            raw_bce_cls_loss = float(self.context.get("train_raw_bce_cls_loss", float("inf")))
             precision = float(self.context.get("precision", float("-inf")))
             recall = float(self.context.get("recall", float("-inf")))
             metric_is_finite = np.isfinite(metric)
             train_is_finite = np.isfinite(train_total)
             val_is_finite = np.isfinite(val_total)
+            val_box_is_finite = np.isfinite(val_box_loss)
+            val_dfl_is_finite = np.isfinite(val_dfl_loss)
+            raw_bce_is_finite = np.isfinite(raw_bce_cls_loss)
             precision_is_finite = np.isfinite(precision)
             recall_is_finite = np.isfinite(recall)
             self.history.append(
@@ -2792,6 +2822,9 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     "metric": metric,
                     "train_total": train_total,
                     "val_total": val_total,
+                    "val_box": val_box_loss,
+                    "val_dfl": val_dfl_loss,
+                    "raw_bce": raw_bce_cls_loss,
                     "precision": precision,
                     "recall": recall,
                 }
@@ -2827,6 +2860,12 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     self.best_val_loss = min(self.best_val_loss, val_total)
                 if train_is_finite:
                     self.best_train_loss = min(self.best_train_loss, train_total)
+                if val_box_is_finite:
+                    self.best_val_box_loss = min(self.best_val_box_loss, val_box_loss)
+                if val_dfl_is_finite:
+                    self.best_val_dfl_loss = min(self.best_val_dfl_loss, val_dfl_loss)
+                if raw_bce_is_finite:
+                    self.best_raw_bce_cls_loss = min(self.best_raw_bce_cls_loss, raw_bce_cls_loss)
                 if precision_is_finite:
                     self.best_precision = max(self.best_precision, precision)
                 if recall_is_finite:
@@ -2834,6 +2873,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 self.no_improve_epochs = 0
                 self.overfit_epochs = 0
                 self.degrade_epochs = 0
+                self.loss_worse_epochs = 0
                 self.possible_stop = False
                 return False
 
@@ -2847,6 +2887,28 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             self.overfit_epochs = self.overfit_epochs + 1 if overfit_signal else 0
             degrade_signal = metric_is_finite and np.isfinite(self.best_metric) and metric <= self.best_metric - self.metric_drop
             self.degrade_epochs = self.degrade_epochs + 1 if degrade_signal else 0
+            val_box_worsening = (
+                val_box_is_finite
+                and np.isfinite(self.best_val_box_loss)
+                and val_box_loss > self.best_val_box_loss + self.val_box_delta
+            )
+            val_dfl_worsening = (
+                val_dfl_is_finite
+                and np.isfinite(self.best_val_dfl_loss)
+                and val_dfl_loss > self.best_val_dfl_loss + self.val_dfl_delta
+            )
+            raw_bce_worsening = (
+                raw_bce_is_finite
+                and np.isfinite(self.best_raw_bce_cls_loss)
+                and raw_bce_cls_loss > self.best_raw_bce_cls_loss + self.raw_bce_delta
+            )
+            loss_regression_count = int(val_box_worsening) + int(val_dfl_worsening) + int(raw_bce_worsening)
+            loss_regression_signal = (
+                loss_regression_count >= 2
+                and metric_is_finite
+                and metric <= metric_floor + self.metric_delta * 0.25
+            )
+            self.loss_worse_epochs = self.loss_worse_epochs + 1 if loss_regression_signal else 0
             recent_window = self.history[-self.plateau_window :] if self.plateau_window > 0 else []
             recent_metrics = [float(item["metric"]) for item in recent_window if np.isfinite(item["metric"])]
             recent_spread = (
@@ -2876,6 +2938,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             plateau_stop = reached_min_epochs and self.no_improve_epochs >= self.patience
             overfit_stop = reached_min_epochs and self.overfit_epochs >= self.overfit_patience
             degrade_stop = reached_min_epochs and self.degrade_epochs >= self.degrade_patience
+            loss_regression_stop = reached_min_epochs and self.loss_worse_epochs >= self.loss_patience
             hard_patience_stop = (
                 reached_min_epochs and self.hard_patience > 0 and self.no_improve_epochs >= self.hard_patience
             )
@@ -2892,6 +2955,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 plateau_stop
                 or overfit_stop
                 or degrade_stop
+                or loss_regression_stop
                 or hard_patience_stop
                 or strict_plateau_stop
                 or post_unfreeze_plateau_stop
@@ -2899,6 +2963,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             if stop:
                 if overfit_stop:
                     reason = "overfit trend"
+                elif loss_regression_stop:
+                    reason = "loss regression"
                 elif hard_patience_stop:
                     reason = "hard no-improve patience"
                 elif post_unfreeze_plateau_stop:
@@ -2914,7 +2980,10 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     f"{prefix}Stopping at epoch {epoch}. reason={reason}, best_epoch={self.best_epoch}, "
                     f"best_mAP50-95={self.best_metric if np.isfinite(self.best_metric) else metric:.5f}, "
                     f"current_mAP50-95={metric:.5f}, precision={precision:.5f}, recall={recall:.5f}, "
-                    f"train_loss_sum={train_total:.5f}, val_loss_sum={val_total:.5f}, recent_spread={recent_spread:.5f}"
+                    f"train_loss_sum={train_total:.5f}, val_loss_sum={val_total:.5f}, "
+                    f"val_box={val_box_loss:.5f}, val_dfl={val_dfl_loss:.5f}, "
+                    f"raw_bce_cls={raw_bce_cls_loss:.5f}, loss_regressions={loss_regression_count}, "
+                    f"recent_spread={recent_spread:.5f}"
                 )
             return stop
 
@@ -2934,6 +3003,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
         val_total_loss = float(
             sum(float(metrics.get(key, 0.0)) for key in ("val/box_loss", "val/cls_loss", "val/dfl_loss"))
         )
+        train_raw_bce_cls_loss = float(train_loss_items.get("train/raw_bce_cls_loss", float("nan")))
         primary_metric = float(metrics.get("metrics/mAP50-95(B)", fitness))
         context = {
             "epoch": int(getattr(self, "epoch", -1)) + 1,
@@ -2942,7 +3012,10 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             "precision": float(metrics.get("metrics/precision(B)", float("nan"))),
             "recall": float(metrics.get("metrics/recall(B)", float("nan"))),
             "train_total_loss": train_total_loss,
+            "train_raw_bce_cls_loss": train_raw_bce_cls_loss,
             "val_total_loss": val_total_loss,
+            "val_box_loss": float(metrics.get("val/box_loss", float("nan"))),
+            "val_dfl_loss": float(metrics.get("val/dfl_loss", float("nan"))),
             "val_to_train_ratio": float(val_total_loss / max(train_total_loss, 1e-6)),
         }
         if hasattr(self.stopper, "update_context"):
@@ -3104,6 +3177,10 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var(
         "BIYESHEJI_SMART_EARLY_STOP_PLATEAU_PATIENCE", prepared.get("smart_early_stop_plateau_patience")
     )
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_LOSS_PATIENCE", prepared.get("smart_early_stop_loss_patience"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_BOX_DELTA", prepared.get("smart_early_stop_val_box_delta"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DFL_DELTA", prepared.get("smart_early_stop_val_dfl_delta"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_RAW_BCE_DELTA", prepared.get("smart_early_stop_raw_bce_delta"))
     _set_runtime_env_var("BIYESHEJI_PLOT_LABEL_MODE", prepared.get("plot_label_mode"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", prepared.get("smart_early_stop_val_delta"))
     # Register custom blocks before any YOLO/custom checkpoint construction touches parse_model().
@@ -3701,6 +3778,10 @@ def _default_train_config() -> dict[str, Any]:
         "smart_early_stop_recall_delta": 0.005,
         "smart_early_stop_hard_patience": 0,
         "smart_early_stop_plateau_patience": 0,
+        "smart_early_stop_loss_patience": 4,
+        "smart_early_stop_val_box_delta": 0.0012,
+        "smart_early_stop_val_dfl_delta": 0.0015,
+        "smart_early_stop_raw_bce_delta": 0.04,
         "box": 6.3,
         "cls": 1.05,
         "dfl": 2.15,
@@ -3929,6 +4010,10 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "smart_early_stop_recall_delta",
                 "smart_early_stop_hard_patience",
                 "smart_early_stop_plateau_patience",
+                "smart_early_stop_loss_patience",
+                "smart_early_stop_val_box_delta",
+                "smart_early_stop_val_dfl_delta",
+                "smart_early_stop_raw_bce_delta",
                 "box",
                 "cls",
                 "dfl",
@@ -4379,6 +4464,30 @@ def main() -> None:
         dest="smart_early_stop_plateau_patience",
         type=int,
         default=defaults["smart_early_stop_plateau_patience"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-loss-patience",
+        dest="smart_early_stop_loss_patience",
+        type=int,
+        default=defaults["smart_early_stop_loss_patience"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-val-box-delta",
+        dest="smart_early_stop_val_box_delta",
+        type=float,
+        default=defaults["smart_early_stop_val_box_delta"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-val-dfl-delta",
+        dest="smart_early_stop_val_dfl_delta",
+        type=float,
+        default=defaults["smart_early_stop_val_dfl_delta"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-raw-bce-delta",
+        dest="smart_early_stop_raw_bce_delta",
+        type=float,
+        default=defaults["smart_early_stop_raw_bce_delta"],
     )
     parser.add_argument("--box", type=float, default=defaults["box"])
     parser.add_argument("--cls", type=float, default=defaults["cls"])
