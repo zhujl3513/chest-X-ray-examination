@@ -1647,7 +1647,7 @@ def _patch_ultralytics_multitask_detection() -> None:
             self.aux_gain = _env_float("BIYESHEJI_MULTITASK_CLS_GAIN", 0.35)
             self.aux_gamma = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", 1.5)
             self.aux_alpha = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", 0.25)
-            self.aux_mode = _env_str("BIYESHEJI_MULTITASK_CLS_MODE", "multilabel").lower()
+            self.aux_mode = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_MODE", "multilabel")).strip().lower()
 
         def _binary_focal_loss(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
             bce = F.binary_cross_entropy_with_logits(logits, targets, reduction="none")

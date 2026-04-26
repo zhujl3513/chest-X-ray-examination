@@ -1,5 +1,5 @@
-save_dir: E:\biyesheji\runs\detect\auxcls_multitask_20260426_gpu1_from_gpu0r6_bypassdet_multilabel_r3
-iteration_label: auxcls_multitask_gpu1_from_gpu0r6_bypassdet_multilabel_r3
+save_dir: E:\biyesheji\runs\detect\auxcls_multitask_20260426_gpu1_from_gpu0r6_bypassdet_multilabel_r3_fixed
+iteration_label: auxcls_multitask_gpu1_from_gpu0r6_bypassdet_multilabel_r3_fixed
 parent_run_name: weakclass_strictguard_20260426_gpu0_768_r6
 parent_checkpoint: E:\biyesheji\runs\detect\weakclass_strictguard_20260426_gpu0_768_r6\weights\best.pt
 
@@ -19,14 +19,15 @@ multi_scale: 0.0
 rect: false
 
 # Launch with CUDA_VISIBLE_DEVICES=1; cuda:0 maps to physical GPU1.
+# Windows-safe dataloader: avoid worker subprocess startup/permission failures.
 device: "0"
-workers: 6
-eval_workers: 3
+workers: 0
+eval_workers: 0
 cache: disk
-prefetch_factor: 2
+prefetch_factor: 1
 pin_memory: true
-persistent_workers: true
-ram_cache_max_workers: 1
+persistent_workers: false
+ram_cache_max_workers: 0
 gpu_memory_fraction: 0.76
 cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:160,garbage_collection_threshold:0.8"
 
@@ -151,4 +152,3 @@ final_eval_splits: [val, test]
 eval_conf: 0.001
 eval_iou: 0.6
 eval_tta: true
-
