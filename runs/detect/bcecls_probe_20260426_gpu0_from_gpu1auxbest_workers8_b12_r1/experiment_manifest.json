@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260426_184713",
-  "config_hash": "e51770fcd1",
+  "created_at": "20260426_192254",
+  "config_hash": "720c4dec8c",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_stable_r4_best_full_fixed.yaml",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -17,7 +17,7 @@
   "name": "bcecls_probe_20260426_gpu0_from_gpu1auxbest_workers8_b12_r1",
   "backup_dir": null,
   "resume_results_epoch": 0,
-  "effective_train_epochs": 10,
+  "effective_train_epochs": 20,
   "dataset": {
     "data_yaml": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260425_weakclass_focus.yaml",
     "path": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1",
@@ -53,14 +53,14 @@
     "patch_crop_focus_small": true
   },
   "hyperparameters": {
-    "epochs": 10,
+    "epochs": 20,
     "fraction": 0.82,
     "imgsz": 768,
     "batch": 12,
     "eval_batch": 4,
     "workers": 8,
     "eval_workers": 8,
-    "patience": 3,
+    "patience": 5,
     "cache": "disk",
     "optimizer": "AdamW",
     "cos_lr": true,
