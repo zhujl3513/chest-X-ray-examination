@@ -111,8 +111,16 @@ smart_early_stop_hard_patience: 8
 smart_early_stop_plateau_patience: 3
 smart_early_stop_loss_patience: 3
 smart_early_stop_val_box_delta: 0.0008
+smart_early_stop_val_cls_delta: 0.00002
 smart_early_stop_val_dfl_delta: 0.0010
 smart_early_stop_raw_bce_delta: 0.025
+smart_early_stop_metric_floor: 0.1700
+smart_early_stop_map50_floor: 0.3360
+smart_early_stop_precision_floor: 0.3520
+smart_early_stop_recall_floor: 0.3650
+smart_early_stop_floor_patience: 3
+smart_early_stop_map50_delta: 0.00035
+smart_early_stop_map50_drop: 0.00080
 
 single_cls: false
 val: true
