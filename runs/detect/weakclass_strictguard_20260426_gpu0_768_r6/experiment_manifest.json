@@ -1,7 +1,7 @@
 {
   "mode": "detection_train",
-  "created_at": "20260426_111606",
-  "config_hash": "58ffd813b9",
+  "created_at": "20260426_133131",
+  "config_hash": "8f63b25fb8",
   "model_source": "resume_weights",
   "resolved_model": "E:\\biyesheji\\configs\\models\\yolo11l_medical_stable_r4_best_full_fixed.yaml",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
@@ -105,6 +105,7 @@
     "smart_early_stop_val_box_delta": 0.0007,
     "smart_early_stop_val_cls_delta": 2e-05,
     "smart_early_stop_val_dfl_delta": 0.0009,
+    "smart_early_stop_aux_cls_delta": 0.0008,
     "smart_early_stop_raw_bce_delta": 0.02,
     "smart_early_stop_metric_floor": 0.1748,
     "smart_early_stop_map50_floor": 0.335,
