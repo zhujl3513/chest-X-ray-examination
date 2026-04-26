@@ -848,10 +848,13 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "multitask_cls_gain",
         "multitask_cls_focal_gamma",
         "multitask_cls_focal_alpha",
+        "multitask_cls_mode",
         "multitask_cls_backbone",
         "multitask_cls_backbone_path",
         "multitask_cls_backbone_trainable",
         "multitask_cls_backbone_dropout",
+        "multitask_cls_refine_det",
+        "multitask_cls_refine_aux",
         "progressive_unfreeze_epoch",
         "progressive_unfreeze_freeze",
         "smart_early_stop",
@@ -1183,6 +1186,12 @@ def _patch_ultralytics_ram_cache_check() -> None:
         if raw is None or str(raw).strip() == "":
             return default
         return float(raw)
+
+    def _env_str(name: str, default: str = "") -> str:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        return str(raw).strip()
 
     def patched_check_cache_ram(self: Any, safety_margin: float = 0.5) -> bool:
         margin = max(_env_float("BIYESHEJI_RAM_CACHE_SAFETY_MARGIN", safety_margin), 0.0)
@@ -1638,6 +1647,7 @@ def _patch_ultralytics_multitask_detection() -> None:
             self.aux_gain = _env_float("BIYESHEJI_MULTITASK_CLS_GAIN", 0.35)
             self.aux_gamma = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", 1.5)
             self.aux_alpha = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", 0.25)
+            self.aux_mode = _env_str("BIYESHEJI_MULTITASK_CLS_MODE", "multilabel").lower()
 
         def _binary_focal_loss(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
             bce = F.binary_cross_entropy_with_logits(logits, targets, reduction="none")
@@ -1655,17 +1665,26 @@ def _patch_ultralytics_multitask_detection() -> None:
             aux_logits = getattr(self._head, "last_aux_logits", None)
             self._head.last_aux_logits = None
             if aux_logits is not None and aux_logits.numel():
-                logits = aux_logits.view(-1)
+                logits = aux_logits if aux_logits.ndim == 2 else aux_logits.view(aux_logits.shape[0], -1)
                 targets = torch.zeros_like(logits)
                 batch_idx = batch.get("batch_idx")
                 if batch_idx is not None and batch_idx.numel():
-                    positive_indices = batch_idx.view(-1).long().to(logits.device)
-                    positive_indices = positive_indices[(positive_indices >= 0) & (positive_indices < logits.numel())]
-                    if positive_indices.numel():
-                        targets.scatter_(0, positive_indices.unique(), 1.0)
+                    image_indices = batch_idx.view(-1).long().to(logits.device)
+                    valid_images = (image_indices >= 0) & (image_indices < logits.shape[0])
+                    if self.aux_mode == "multilabel" and logits.shape[1] == self.nc:
+                        class_ids = batch.get("cls")
+                        if class_ids is not None and class_ids.numel():
+                            class_ids = class_ids.view(-1).long().to(logits.device)
+                            valid = valid_images & (class_ids >= 0) & (class_ids < logits.shape[1])
+                            if valid.any():
+                                targets[image_indices[valid], class_ids[valid]] = 1.0
+                    else:
+                        positive_indices = image_indices[valid_images]
+                        if positive_indices.numel():
+                            targets[positive_indices.unique(), 0] = 1.0
                 aux_raw = self._binary_focal_loss(logits, targets)
                 aux_item = aux_item + aux_raw.detach() * self.aux_gain
-                aux_component = aux_component + aux_raw * self.aux_gain * logits.shape[0]
+                aux_component = aux_component + aux_raw * self.aux_gain * max(logits.shape[0], 1)
             return torch.cat((det_loss, aux_component)), torch.cat((det_items, aux_item))
 
     MedicalMultiTaskDetectionLoss.__module__ = loss_module.__name__
@@ -1928,7 +1947,14 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             return dict(boxes=boxes, scores=scores, feats=cls_feats)
 
     class MedicalEfficientNetAuxClassifier(nn.Module):
-        def __init__(self, ch: tuple[int, ...], model_path: str, dropout: float = 0.10, trainable: bool = False) -> None:
+        def __init__(
+            self,
+            ch: tuple[int, ...],
+            model_path: str,
+            dropout: float = 0.10,
+            trainable: bool = False,
+            num_outputs: int = 1,
+        ) -> None:
             super().__init__()
             channels = tuple(int(channel) for channel in ch) if ch else (128,)
             fused_channels = 96
@@ -1942,7 +1968,7 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             self.backbone, hidden_dim = self._load_backbone(model_path)
             for parameter in self.backbone.parameters():
                 parameter.requires_grad = self.trainable
-            self.classifier = nn.Sequential(nn.Dropout(float(dropout)), nn.Linear(hidden_dim, 1))
+            self.classifier = nn.Sequential(nn.Dropout(float(dropout)), nn.Linear(hidden_dim, max(int(num_outputs), 1)))
 
         @staticmethod
         def _load_backbone(model_path: str) -> tuple[nn.Module, int]:
@@ -1993,19 +2019,24 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             aux_backbone_path = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_BACKBONE_PATH", "")).strip()
             aux_backbone_trainable = _env_bool("BIYESHEJI_MULTITASK_CLS_BACKBONE_TRAINABLE", False)
             aux_backbone_dropout = _env_float("BIYESHEJI_MULTITASK_CLS_BACKBONE_DROPOUT", 0.10)
+            aux_mode = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_MODE", "multilabel")).strip().lower()
+            aux_outputs = int(self.nc) if aux_mode == "multilabel" else 1
+            self.aux_refine_det = _env_bool("BIYESHEJI_MULTITASK_CLS_REFINE_DET", False)
+            self.aux_refine_aux = _env_bool("BIYESHEJI_MULTITASK_CLS_REFINE_AUX", False)
             if aux_backbone == "efficientnet_b0" and aux_backbone_path and Path(aux_backbone_path).exists():
                 self.aux_classifier = MedicalEfficientNetAuxClassifier(
                     ch=aux_channels,
                     model_path=aux_backbone_path,
                     dropout=aux_backbone_dropout,
                     trainable=aux_backbone_trainable,
+                    num_outputs=aux_outputs,
                 )
             else:
                 self.aux_classifier = nn.Sequential(
                     nn.Linear(aux_input_dim, aux_hidden),
                     nn.SiLU(),
                     nn.Dropout(0.10),
-                    nn.Linear(aux_hidden, 1),
+                    nn.Linear(aux_hidden, aux_outputs),
             )
             self.last_aux_logits: torch.Tensor | None = None
 
@@ -2020,15 +2051,21 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
             if self.end2end:
                 self.last_aux_logits = None
                 return super().forward(x)
-            box_feats, cls_feats = self._refine_features(x)
-            if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
-                aux_logits = self.aux_classifier(cls_feats).view(x[0].shape[0], 1)
+            if self.aux_refine_det or self.aux_refine_aux:
+                refined_box_feats, refined_cls_feats = self._refine_features(x)
             else:
-                pooled_features = [self.aux_pool(cls_feat).flatten(1) for cls_feat in cls_feats]
-                aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(x[0].shape[0], 1)
+                refined_box_feats, refined_cls_feats = x, x
+            det_box_feats = refined_box_feats if self.aux_refine_det else x
+            det_cls_feats = refined_cls_feats if self.aux_refine_det else x
+            aux_feats = refined_cls_feats if self.aux_refine_aux else x
+            if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
+                aux_logits = self.aux_classifier(aux_feats).view(x[0].shape[0], -1)
+            else:
+                pooled_features = [self.aux_pool(feat).flatten(1) for feat in aux_feats]
+                aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(x[0].shape[0], -1)
             self.last_aux_logits = aux_logits if self._stride_ready() else None
             outputs = [
-                torch.cat((self.cv2[i](box_feats[i]), self.cv3[i](cls_feats[i])), 1)
+                torch.cat((self.cv2[i](det_box_feats[i]), self.cv3[i](det_cls_feats[i])), 1)
                 for i in range(self.nl)
             ]
             if self.training:
@@ -2043,15 +2080,21 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False) -> None:
                 self.last_aux_logits = None
                 return dict()
             bs = x[0].shape[0]
-            box_feats, cls_feats = self._refine_features(x)
-            if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
-                self.last_aux_logits = self.aux_classifier(cls_feats).view(bs, 1)
+            if self.aux_refine_det or self.aux_refine_aux:
+                refined_box_feats, refined_cls_feats = self._refine_features(x)
             else:
-                pooled_features = [self.aux_pool(cls_feat).flatten(1) for cls_feat in cls_feats]
-                self.last_aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(bs, 1)
-            boxes = torch.cat([box_head[i](box_feats[i]).view(bs, 4 * self.reg_max, -1) for i in range(self.nl)], dim=-1)
-            scores = torch.cat([cls_head[i](cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
-            return dict(boxes=boxes, scores=scores, feats=cls_feats, aux_logits=self.last_aux_logits)
+                refined_box_feats, refined_cls_feats = x, x
+            det_box_feats = refined_box_feats if self.aux_refine_det else x
+            det_cls_feats = refined_cls_feats if self.aux_refine_det else x
+            aux_feats = refined_cls_feats if self.aux_refine_aux else x
+            if isinstance(self.aux_classifier, MedicalEfficientNetAuxClassifier):
+                self.last_aux_logits = self.aux_classifier(aux_feats).view(bs, -1)
+            else:
+                pooled_features = [self.aux_pool(feat).flatten(1) for feat in aux_feats]
+                self.last_aux_logits = self.aux_classifier(torch.cat(pooled_features, dim=1)).view(bs, -1)
+            boxes = torch.cat([box_head[i](det_box_feats[i]).view(bs, 4 * self.reg_max, -1) for i in range(self.nl)], dim=-1)
+            scores = torch.cat([cls_head[i](det_cls_feats[i]).view(bs, self.nc, -1) for i in range(self.nl)], dim=-1)
+            return dict(boxes=boxes, scores=scores, feats=det_cls_feats, aux_logits=self.last_aux_logits)
 
     for custom_cls in (
         MedicalSimAM,
@@ -3273,12 +3316,15 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_GAIN", prepared.get("multitask_cls_gain"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", prepared.get("multitask_cls_focal_gamma"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", prepared.get("multitask_cls_focal_alpha"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_MODE", prepared.get("multitask_cls_mode"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_BACKBONE", prepared.get("multitask_cls_backbone"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_BACKBONE_PATH", prepared.get("multitask_cls_backbone_path"))
     _set_runtime_env_var(
         "BIYESHEJI_MULTITASK_CLS_BACKBONE_TRAINABLE", prepared.get("multitask_cls_backbone_trainable")
     )
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_BACKBONE_DROPOUT", prepared.get("multitask_cls_backbone_dropout"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_REFINE_DET", prepared.get("multitask_cls_refine_det"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_REFINE_AUX", prepared.get("multitask_cls_refine_aux"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_RESUME_TRUE", prepared.get("resume"))
     _set_runtime_env_var("BIYESHEJI_FORCE_ARGS_SOURCE", prepared.get("config_yaml"))
     _set_runtime_env_var("BIYESHEJI_DATALOADER_PREFETCH_FACTOR", prepared.get("prefetch_factor"))
@@ -3988,10 +4034,13 @@ def _default_train_config() -> dict[str, Any]:
         "multitask_cls_gain": 0.35,
         "multitask_cls_focal_gamma": 1.5,
         "multitask_cls_focal_alpha": 0.25,
+        "multitask_cls_mode": "multilabel",
         "multitask_cls_backbone": None,
         "multitask_cls_backbone_path": None,
         "multitask_cls_backbone_trainable": False,
         "multitask_cls_backbone_dropout": 0.10,
+        "multitask_cls_refine_det": False,
+        "multitask_cls_refine_aux": False,
         "plot_label_mode": "index",
         "single_cls": False,
         "rect": False,
@@ -4229,10 +4278,13 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "multitask_cls_gain",
                 "multitask_cls_focal_gamma",
                 "multitask_cls_focal_alpha",
+                "multitask_cls_mode",
                 "multitask_cls_backbone",
                 "multitask_cls_backbone_path",
                 "multitask_cls_backbone_trainable",
                 "multitask_cls_backbone_dropout",
+                "multitask_cls_refine_det",
+                "multitask_cls_refine_aux",
                 "resume",
                 "final_eval",
                 "final_eval_splits",
@@ -4726,6 +4778,7 @@ def main() -> None:
         type=float,
         default=defaults["multitask_cls_focal_alpha"],
     )
+    parser.add_argument("--multitask-cls-mode", dest="multitask_cls_mode", default=defaults["multitask_cls_mode"])
     parser.add_argument(
         "--multitask-cls-backbone", dest="multitask_cls_backbone", default=defaults["multitask_cls_backbone"]
     )
@@ -4747,6 +4800,20 @@ def main() -> None:
         type=float,
         default=defaults["multitask_cls_backbone_dropout"],
     )
+    parser.add_argument(
+        "--multitask-cls-refine-det",
+        dest="multitask_cls_refine_det",
+        action="store_true",
+        default=defaults["multitask_cls_refine_det"],
+    )
+    parser.add_argument("--no-multitask-cls-refine-det", dest="multitask_cls_refine_det", action="store_false")
+    parser.add_argument(
+        "--multitask-cls-refine-aux",
+        dest="multitask_cls_refine_aux",
+        action="store_true",
+        default=defaults["multitask_cls_refine_aux"],
+    )
+    parser.add_argument("--no-multitask-cls-refine-aux", dest="multitask_cls_refine_aux", action="store_false")
     parser.add_argument("--hsv-h", dest="hsv_h", type=float, default=defaults["hsv_h"])
     parser.add_argument("--hsv-s", dest="hsv_s", type=float, default=defaults["hsv_s"])
     parser.add_argument("--hsv-v", dest="hsv_v", type=float, default=defaults["hsv_v"])
