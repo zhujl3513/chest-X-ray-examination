@@ -1,0 +1,39 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260426_225311",
+  "config_hash": "b3351e25d4",
+  "run_name": "bcecls_recall_probe_20260426_gpu1_from_gpu0r6_workers8_b12_r7",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\bcecls_recall_probe_20260426_gpu1_from_gpu0r6_workers8_b12_r7",
+  "iteration_label": "bcecls_recall_probe_gpu1_from_gpu0r6_workers8_b12_r7",
+  "parent_run_name": "bcecls_seedprobe_20260426_gpu0_from_gpu1bce_workers8_b12_r6",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\bcecls_seedprobe_20260426_gpu0_from_gpu1bce_workers8_b12_r6\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\bcecls_seedprobe_20260426_gpu0_from_gpu1bce_workers8_b12_r6\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260425_weakclass_focus.yaml",
+  "metric": 0.17707410864373144,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17051723956415135,
+      "results_dict": {
+        "metrics/precision(B)": 0.35570203784258697,
+        "metrics/recall(B)": 0.38949144069946734,
+        "metrics/mAP50(B)": 0.3392334137003918,
+        "metrics/mAP50-95(B)": 0.17051723956415135,
+        "fitness": 0.17051723956415135
+      }
+    },
+    "test": {
+      "metric": 0.17126530601298104,
+      "results_dict": {
+        "metrics/precision(B)": 0.38582429436568655,
+        "metrics/recall(B)": 0.4078040014466467,
+        "metrics/mAP50(B)": 0.35376410593767166,
+        "metrics/mAP50-95(B)": 0.17126530601298104,
+        "fitness": 0.17126530601298104
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\bcecls_recall_probe_20260426_gpu1_from_gpu0r6_workers8_b12_r7\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\bcecls_recall_probe_20260426_gpu1_from_gpu0r6_workers8_b12_r7\\weights\\last.pt"
+}
