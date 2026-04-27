@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260427_135429",
+  "config_hash": "25e450b3c1",
+  "run_name": "bcecls_auxbal_rescue_20260427_gpu0_from_stage1_b14w10_r14",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\bcecls_auxbal_rescue_20260427_gpu0_from_stage1_b14w10_r14",
+  "iteration_label": "bcecls_auxbal_rescue_gpu0_from_stage1_b14w10_r14",
+  "parent_run_name": "bcecls_seq10h_stage1_peaklock_20260427_gpuany_from_r10B_b14w10_r12",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\bcecls_seq10h_stage1_peaklock_20260427_gpuany_from_r10B_b14w10_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\bcecls_seq10h_stage1_peaklock_20260427_gpuany_from_r10B_b14w10_r12\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260425_weakclass_focus.yaml",
+  "metric": 0.17676314942229712,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.1710620035066979,
+      "results_dict": {
+        "metrics/precision(B)": 0.3529929989257252,
+        "metrics/recall(B)": 0.3928896116702391,
+        "metrics/mAP50(B)": 0.3392666167931809,
+        "metrics/mAP50-95(B)": 0.1710620035066979,
+        "fitness": 0.1710620035066979
+      }
+    },
+    "test": {
+      "metric": 0.1705631129944313,
+      "results_dict": {
+        "metrics/precision(B)": 0.3758892815190837,
+        "metrics/recall(B)": 0.4182452130913153,
+        "metrics/mAP50(B)": 0.35170452370133676,
+        "metrics/mAP50-95(B)": 0.1705631129944313,
+        "fitness": 0.1705631129944313
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\bcecls_auxbal_rescue_20260427_gpu0_from_stage1_b14w10_r14\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\bcecls_auxbal_rescue_20260427_gpu0_from_stage1_b14w10_r14\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\bcecls_auxbal_rescue_20260427_gpu0_from_stage1_b14w10_r14\\results.png",
+    "E:\\biyesheji\\runs\\detect\\bcecls_auxbal_rescue_20260427_gpu0_from_stage1_b14w10_r14\\results_all_metrics.png"
+  ]
+}
