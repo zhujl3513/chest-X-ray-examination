@@ -1027,6 +1027,9 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "init_from_scratch",
         "multitask_cls",
         "multitask_cls_gain",
+        "multitask_cls_loss",
+        "multitask_cls_pos_weight",
+        "multitask_cls_neg_weight",
         "multitask_cls_focal_gamma",
         "multitask_cls_focal_alpha",
         "multitask_cls_mode",
@@ -1750,23 +1753,41 @@ def _patch_ultralytics_detection_loss() -> None:
             trainer._biyesheji_raw_bce_cls_running = 0.0
             trainer._biyesheji_raw_bce_cls_batches = 0
             trainer._biyesheji_epoch_raw_bce_cls_loss = None
+            trainer._biyesheji_raw_aux_cls_running = 0.0
+            trainer._biyesheji_raw_aux_cls_batches = 0
+            trainer._biyesheji_epoch_raw_aux_cls_loss = None
 
         def _on_train_batch_end(trainer: Any) -> None:
             model = getattr(trainer.model, "module", trainer.model)
             criterion = getattr(model, "criterion", None)
             raw_loss = getattr(criterion, "_biyesheji_last_raw_bce_cls_loss", None)
-            if raw_loss is None:
-                return
-            try:
-                value = float(raw_loss.detach().item()) if isinstance(raw_loss, torch.Tensor) else float(raw_loss)
-            except Exception:
-                return
-            count = int(getattr(trainer, "_biyesheji_raw_bce_cls_batches", 0)) + 1
-            previous = float(getattr(trainer, "_biyesheji_raw_bce_cls_running", 0.0))
-            average = value if count == 1 else (previous * (count - 1) + value) / count
-            trainer._biyesheji_raw_bce_cls_batches = count
-            trainer._biyesheji_raw_bce_cls_running = average
-            trainer._biyesheji_epoch_raw_bce_cls_loss = average
+            if raw_loss is not None:
+                try:
+                    value = float(raw_loss.detach().item()) if isinstance(raw_loss, torch.Tensor) else float(raw_loss)
+                except Exception:
+                    value = None
+                if value is not None:
+                    count = int(getattr(trainer, "_biyesheji_raw_bce_cls_batches", 0)) + 1
+                    previous = float(getattr(trainer, "_biyesheji_raw_bce_cls_running", 0.0))
+                    average = value if count == 1 else (previous * (count - 1) + value) / count
+                    trainer._biyesheji_raw_bce_cls_batches = count
+                    trainer._biyesheji_raw_bce_cls_running = average
+                    trainer._biyesheji_epoch_raw_bce_cls_loss = average
+            raw_aux_loss = getattr(criterion, "_biyesheji_last_raw_aux_cls_loss", None)
+            if raw_aux_loss is not None:
+                try:
+                    value = (
+                        float(raw_aux_loss.detach().item()) if isinstance(raw_aux_loss, torch.Tensor) else float(raw_aux_loss)
+                    )
+                except Exception:
+                    value = None
+                if value is not None:
+                    count = int(getattr(trainer, "_biyesheji_raw_aux_cls_batches", 0)) + 1
+                    previous = float(getattr(trainer, "_biyesheji_raw_aux_cls_running", 0.0))
+                    average = value if count == 1 else (previous * (count - 1) + value) / count
+                    trainer._biyesheji_raw_aux_cls_batches = count
+                    trainer._biyesheji_raw_aux_cls_running = average
+                    trainer._biyesheji_epoch_raw_aux_cls_loss = average
 
         self.add_callback("on_train_epoch_start", _on_train_epoch_start)
         self.add_callback("on_train_batch_end", _on_train_batch_end)
@@ -1776,16 +1797,25 @@ def _patch_ultralytics_detection_loss() -> None:
         payload = original_label_loss_items(self, loss_items=loss_items, prefix=prefix)
         if prefix != "train":
             return payload
-        key = f"{prefix}/raw_bce_cls_loss"
+        bce_key = f"{prefix}/raw_bce_cls_loss"
+        aux_key = f"{prefix}/raw_aux_cls_loss"
         if loss_items is None:
-            if isinstance(payload, list) and key not in payload:
-                return [*payload, key]
+            if isinstance(payload, list):
+                enriched_keys = list(payload)
+                for key in (bce_key, aux_key):
+                    if key not in enriched_keys:
+                        enriched_keys.append(key)
+                return enriched_keys
             return payload
-        raw_value = getattr(self, "_biyesheji_epoch_raw_bce_cls_loss", None)
-        if raw_value is None or not isinstance(payload, dict):
+        if not isinstance(payload, dict):
             return payload
         enriched = dict(payload)
-        enriched[key] = round(float(raw_value), 5)
+        raw_value = getattr(self, "_biyesheji_epoch_raw_bce_cls_loss", None)
+        if raw_value is not None:
+            enriched[bce_key] = round(float(raw_value), 5)
+        raw_aux_value = getattr(self, "_biyesheji_epoch_raw_aux_cls_loss", None)
+        if raw_aux_value is not None:
+            enriched[aux_key] = round(float(raw_aux_value), 5)
         return enriched
 
     patched_init._biyesheji_loss_patch = True
@@ -1826,12 +1856,21 @@ def _patch_ultralytics_multitask_detection() -> None:
             super().__init__(model, tal_topk=tal_topk)
             self._head = model.model[-1]
             self.aux_gain = _env_float("BIYESHEJI_MULTITASK_CLS_GAIN", 0.35)
+            self.aux_loss_mode = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_LOSS", "focal")).strip().lower()
+            self.aux_pos_weight = max(_env_float("BIYESHEJI_MULTITASK_CLS_POS_WEIGHT", 1.0), 0.0)
+            self.aux_neg_weight = max(_env_float("BIYESHEJI_MULTITASK_CLS_NEG_WEIGHT", 1.0), 0.0)
             self.aux_gamma = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", 1.5)
             self.aux_alpha = _env_float("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", 0.25)
             self.aux_mode = str(os.environ.get("BIYESHEJI_MULTITASK_CLS_MODE", "multilabel")).strip().lower()
+            self._biyesheji_last_raw_aux_cls_loss = None
 
         def _binary_focal_loss(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
             bce = F.binary_cross_entropy_with_logits(logits, targets, reduction="none")
+            if self.aux_loss_mode in {"balanced_bce", "weighted_bce"}:
+                weights = targets * self.aux_pos_weight + (1.0 - targets) * self.aux_neg_weight
+                return (bce * weights).sum() / weights.sum().clamp_min(1.0)
+            if self.aux_loss_mode in {"bce", "plain_bce"}:
+                return bce.mean()
             if self.aux_gamma <= 0:
                 return bce.mean()
             probs = torch.sigmoid(logits)
@@ -1843,6 +1882,7 @@ def _patch_ultralytics_multitask_detection() -> None:
             det_loss, det_items = super().__call__(preds, batch)
             aux_component = det_loss.new_zeros(1)
             aux_item = det_items.new_zeros(1)
+            self._biyesheji_last_raw_aux_cls_loss = None
             aux_logits = getattr(self._head, "last_aux_logits", None)
             self._head.last_aux_logits = None
             if aux_logits is not None and aux_logits.numel():
@@ -1864,6 +1904,7 @@ def _patch_ultralytics_multitask_detection() -> None:
                         if positive_indices.numel():
                             targets[positive_indices.unique(), 0] = 1.0
                 aux_raw = self._binary_focal_loss(logits, targets)
+                self._biyesheji_last_raw_aux_cls_loss = aux_raw.detach()
                 aux_item = aux_item + aux_raw.detach() * self.aux_gain
                 aux_component = aux_component + aux_raw * self.aux_gain * max(logits.shape[0], 1)
             return torch.cat((det_loss, aux_component)), torch.cat((det_items, aux_item))
@@ -3353,7 +3394,13 @@ def _patch_ultralytics_smart_early_stopping() -> None:
         if not self.best_fitness or self.best_fitness < fitness:
             self.best_fitness = fitness
         train_loss_items = self.label_loss_items(self.tloss)
-        train_total_loss = float(sum(float(v) for v in train_loss_items.values()))
+        train_total_loss = float(
+            sum(
+                float(value)
+                for key, value in train_loss_items.items()
+                if not str(key).startswith("train/raw_")
+            )
+        )
         val_total_loss = float(
             sum(
                 float(metrics.get(key, 0.0))
@@ -3495,6 +3542,9 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_INIT_FROM_SCRATCH", prepared.get("init_from_scratch"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS", prepared.get("multitask_cls"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_GAIN", prepared.get("multitask_cls_gain"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_LOSS", prepared.get("multitask_cls_loss"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_POS_WEIGHT", prepared.get("multitask_cls_pos_weight"))
+    _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_NEG_WEIGHT", prepared.get("multitask_cls_neg_weight"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_FOCAL_GAMMA", prepared.get("multitask_cls_focal_gamma"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_FOCAL_ALPHA", prepared.get("multitask_cls_focal_alpha"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS_MODE", prepared.get("multitask_cls_mode"))
@@ -4213,6 +4263,9 @@ def _default_train_config() -> dict[str, Any]:
         "init_from_scratch": False,
         "multitask_cls": False,
         "multitask_cls_gain": 0.35,
+        "multitask_cls_loss": "focal",
+        "multitask_cls_pos_weight": 1.0,
+        "multitask_cls_neg_weight": 1.0,
         "multitask_cls_focal_gamma": 1.5,
         "multitask_cls_focal_alpha": 0.25,
         "multitask_cls_mode": "multilabel",
@@ -4458,6 +4511,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "init_from_scratch",
                 "multitask_cls",
                 "multitask_cls_gain",
+                "multitask_cls_loss",
+                "multitask_cls_pos_weight",
+                "multitask_cls_neg_weight",
                 "multitask_cls_focal_gamma",
                 "multitask_cls_focal_alpha",
                 "multitask_cls_mode",
@@ -4952,6 +5008,19 @@ def main() -> None:
     parser.add_argument("--multitask-cls", dest="multitask_cls", action="store_true", default=defaults["multitask_cls"])
     parser.add_argument("--no-multitask-cls", dest="multitask_cls", action="store_false")
     parser.add_argument("--multitask-cls-gain", dest="multitask_cls_gain", type=float, default=defaults["multitask_cls_gain"])
+    parser.add_argument("--multitask-cls-loss", dest="multitask_cls_loss", default=defaults["multitask_cls_loss"])
+    parser.add_argument(
+        "--multitask-cls-pos-weight",
+        dest="multitask_cls_pos_weight",
+        type=float,
+        default=defaults["multitask_cls_pos_weight"],
+    )
+    parser.add_argument(
+        "--multitask-cls-neg-weight",
+        dest="multitask_cls_neg_weight",
+        type=float,
+        default=defaults["multitask_cls_neg_weight"],
+    )
     parser.add_argument(
         "--multitask-cls-focal-gamma",
         dest="multitask_cls_focal_gamma",
