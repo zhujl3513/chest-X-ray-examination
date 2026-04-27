@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260428_001403",
+  "config_hash": "958d9af356",
+  "run_name": "pneupos_fnmicro350_precisionguard_20260427_gpu0_from_gpu0r20_b12w8_r30",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_fnmicro350_precisionguard_20260427_gpu0_from_gpu0r20_b12w8_r30",
+  "iteration_label": "pneupos_fnmicro350_precisionguard_gpu0_from_gpu0r20_b12w8_r30",
+  "parent_run_name": "pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_fnmicro350_u7k.yaml",
+  "metric": 0.1773454916525987,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17191641126714652,
+      "results_dict": {
+        "metrics/precision(B)": 0.3551824260168542,
+        "metrics/recall(B)": 0.3892784027369166,
+        "metrics/mAP50(B)": 0.3417023210334361,
+        "metrics/mAP50-95(B)": 0.17191641126714652,
+        "fitness": 0.17191641126714652
+      }
+    },
+    "test": {
+      "metric": 0.1709133639752145,
+      "results_dict": {
+        "metrics/precision(B)": 0.3922141089625678,
+        "metrics/recall(B)": 0.40388547683558057,
+        "metrics/mAP50(B)": 0.35076622685908243,
+        "metrics/mAP50-95(B)": 0.1709133639752145,
+        "fitness": 0.1709133639752145
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_fnmicro350_precisionguard_20260427_gpu0_from_gpu0r20_b12w8_r30\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_fnmicro350_precisionguard_20260427_gpu0_from_gpu0r20_b12w8_r30\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_fnmicro350_precisionguard_20260427_gpu0_from_gpu0r20_b12w8_r30\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_fnmicro350_precisionguard_20260427_gpu0_from_gpu0r20_b12w8_r30\\results_all_metrics.png"
+  ]
+}
