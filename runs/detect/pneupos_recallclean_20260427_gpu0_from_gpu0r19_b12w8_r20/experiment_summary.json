@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260427_194025",
+  "config_hash": "0a64ae1344",
+  "run_name": "pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "iteration_label": "pneupos_recallclean_gpu0_from_gpu0r19_b12w8_r20",
+  "parent_run_name": "recall2precision_20260427_gpu0_from_r18_b12w8_r19",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\recall2precision_20260427_gpu0_from_r18_b12w8_r19\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\recall2precision_20260427_gpu0_from_r18_b12w8_r19\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_recallclean_u7k.yaml",
+  "metric": 0.1767824477458805,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17118242209797693,
+      "results_dict": {
+        "metrics/precision(B)": 0.3519520924299329,
+        "metrics/recall(B)": 0.397940056537663,
+        "metrics/mAP50(B)": 0.3399284534245442,
+        "metrics/mAP50-95(B)": 0.17118242209797693,
+        "fitness": 0.17118242209797693
+      }
+    },
+    "test": {
+      "metric": 0.17174397416513537,
+      "results_dict": {
+        "metrics/precision(B)": 0.3845310111512047,
+        "metrics/recall(B)": 0.40809038879708887,
+        "metrics/mAP50(B)": 0.3521996212002177,
+        "metrics/mAP50-95(B)": 0.17174397416513537,
+        "fitness": 0.17174397416513537
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\results_all_metrics.png"
+  ]
+}
