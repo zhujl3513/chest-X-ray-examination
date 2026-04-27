@@ -499,6 +499,161 @@ def _read_results_best_row(results_csv_path: Path, metric_key: str = "metrics/mA
     return best_row
 
 
+def _float_or_none(value: Any) -> float | None:
+    try:
+        number = float(str(value).strip())
+    except Exception:
+        return None
+    return number if np.isfinite(number) else None
+
+
+def _read_numeric_results_rows(results_csv_path: Path) -> tuple[list[str], list[dict[str, float]]]:
+    if not results_csv_path.exists():
+        return [], []
+    with results_csv_path.open("r", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        raw_rows = [dict(row) for row in reader if row]
+    if not raw_rows:
+        return [], []
+
+    deduped_rows: dict[int, tuple[int, float, dict[str, float]]] = {}
+    ordered_rows: list[dict[str, float]] = []
+    for index, row in enumerate(raw_rows):
+        epoch = _float_or_none(row.get("epoch"))
+        if epoch is None:
+            continue
+        numeric_row: dict[str, float] = {"epoch": epoch}
+        for key, value in row.items():
+            key = str(key).strip()
+            if not key:
+                continue
+            number = _float_or_none(value)
+            if number is not None:
+                numeric_row[key] = number
+        epoch_key = int(epoch)
+        time_value = numeric_row.get("time", float(index))
+        previous = deduped_rows.get(epoch_key)
+        if previous is None or (time_value, index) >= (previous[1], previous[0]):
+            deduped_rows[epoch_key] = (index, time_value, numeric_row)
+    if deduped_rows:
+        ordered_rows = [item[2] for _, item in sorted(deduped_rows.items(), key=lambda pair: pair[0])]
+
+    numeric_keys: list[str] = []
+    for key in raw_rows[0].keys():
+        key = str(key).strip()
+        if key and key != "epoch" and any(key in row for row in ordered_rows):
+            numeric_keys.append(key)
+    return numeric_keys, ordered_rows
+
+
+def _smooth_points(values: list[float], window: int = 5) -> list[float]:
+    if len(values) < 3:
+        return values
+    window = min(max(int(window), 3), len(values))
+    if window % 2 == 0:
+        window -= 1
+    if window < 3:
+        return values
+    radius = window // 2
+    smoothed: list[float] = []
+    for idx in range(len(values)):
+        start = max(0, idx - radius)
+        end = min(len(values), idx + radius + 1)
+        smoothed.append(float(np.mean(values[start:end])))
+    return smoothed
+
+
+def _plot_results_all_metrics(
+    file: str | Path = "path/to/results.csv",
+    dir: str | Path = "",
+    on_plot: Any | None = None,
+) -> list[Path]:
+    import matplotlib.pyplot as plt
+
+    save_dir = Path(file).parent if file else Path(dir)
+    files = sorted(save_dir.glob("results*.csv"))
+    if not files:
+        raise AssertionError(f"No results.csv files found in {save_dir.resolve()}, nothing to plot.")
+
+    first_keys, _ = _read_numeric_results_rows(files[0])
+    columns = [key for key in first_keys if key != "epoch"]
+    if not columns:
+        raise AssertionError(f"No numeric result columns found in {files[0].resolve()}, nothing to plot.")
+
+    if "metrics/mAP50-95(B)" in columns:
+        columns = ["metrics/mAP50-95(B)"] + [key for key in columns if key != "metrics/mAP50-95(B)"]
+
+    ncols = 4 if len(columns) >= 9 else min(3, max(1, len(columns)))
+    nrows = int(math.ceil(len(columns) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(max(14, 4.2 * ncols), max(5, 2.75 * nrows)), squeeze=False)
+    flat_axes = axes.ravel()
+
+    for csv_file in files:
+        _, rows = _read_numeric_results_rows(csv_file)
+        if not rows:
+            continue
+        x_values = [row["epoch"] for row in rows]
+        for index, column in enumerate(columns):
+            values = [row.get(column, float("nan")) for row in rows]
+            if not any(np.isfinite(value) for value in values):
+                continue
+            ax = flat_axes[index]
+            is_primary = column == "metrics/mAP50-95(B)"
+            ax.plot(
+                x_values,
+                values,
+                marker=".",
+                linewidth=2.4 if is_primary else 1.5,
+                markersize=5 if is_primary else 3,
+                label=csv_file.stem,
+            )
+            if len(values) >= 5:
+                ax.plot(x_values, _smooth_points(values), ":", linewidth=1.5, label="smooth")
+            ax.set_title(column, fontsize=9, color="tab:red" if is_primary else "black")
+            ax.grid(True, linewidth=0.4, alpha=0.35)
+
+    for index in range(len(columns), len(flat_axes)):
+        flat_axes[index].axis("off")
+    handles, labels = flat_axes[0].get_legend_handles_labels()
+    if handles:
+        fig.legend(handles, labels, loc="upper center", ncol=min(len(labels), 4), fontsize=8)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+
+    output_paths = [save_dir / "results.png", save_dir / "results_all_metrics.png"]
+    for output_path in output_paths:
+        fig.savefig(output_path, dpi=220)
+        if on_plot:
+            on_plot(output_path)
+    plt.close(fig)
+    return output_paths
+
+
+def _patch_ultralytics_results_plotter() -> None:
+    plotting_module = importlib.import_module("ultralytics.utils.plotting")
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    current = getattr(plotting_module, "plot_results", None)
+    if getattr(current, "_biyesheji_all_metrics_plot_patch", False):
+        return
+
+    def patched_plot_results(
+        file: str = "path/to/results.csv",
+        dir: str = "",
+        on_plot: Any | None = None,
+    ) -> None:
+        try:
+            _plot_results_all_metrics(file=file, dir=dir, on_plot=on_plot)
+        except Exception as exc:
+            logger = getattr(plotting_module, "LOGGER", None)
+            if logger is not None:
+                logger.error(f"Plotting error for {file or dir}: {exc}")
+            else:
+                print(f"ERROR Plotting error for {file or dir}: {exc}", flush=True)
+
+    patched_plot_results._biyesheji_all_metrics_plot_patch = True
+    plotting_module.plot_results = patched_plot_results
+    trainer_module.plot_results = patched_plot_results
+
+
 def _select_resume_results_source(save_dir: Path, backup_dir: Path | None = None) -> tuple[Path | None, int]:
     candidates: list[Path] = []
     direct_results = save_dir / "results.csv"
