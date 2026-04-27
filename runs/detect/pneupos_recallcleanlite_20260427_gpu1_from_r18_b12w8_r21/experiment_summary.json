@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260427_200413",
+  "config_hash": "f6da47fc84",
+  "run_name": "pneupos_recallcleanlite_20260427_gpu1_from_r18_b12w8_r21",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_recallcleanlite_20260427_gpu1_from_r18_b12w8_r21",
+  "iteration_label": "pneupos_recallcleanlite_gpu1_from_r18_b12w8_r21",
+  "parent_run_name": "smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_recallcleanlite_u62k.yaml",
+  "metric": 0.17656476214183922,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17093837353641225,
+      "results_dict": {
+        "metrics/precision(B)": 0.3531020799730306,
+        "metrics/recall(B)": 0.3961618266362362,
+        "metrics/mAP50(B)": 0.340044771372422,
+        "metrics/mAP50-95(B)": 0.17093837353641225,
+        "fitness": 0.17093837353641225
+      }
+    },
+    "test": {
+      "metric": 0.17102164236702042,
+      "results_dict": {
+        "metrics/precision(B)": 0.379648244340605,
+        "metrics/recall(B)": 0.4085307267344028,
+        "metrics/mAP50(B)": 0.3529733735925507,
+        "metrics/mAP50-95(B)": 0.17102164236702042,
+        "fitness": 0.17102164236702042
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_recallcleanlite_20260427_gpu1_from_r18_b12w8_r21\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_recallcleanlite_20260427_gpu1_from_r18_b12w8_r21\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_recallcleanlite_20260427_gpu1_from_r18_b12w8_r21\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_recallcleanlite_20260427_gpu1_from_r18_b12w8_r21\\results_all_metrics.png"
+  ]
+}
