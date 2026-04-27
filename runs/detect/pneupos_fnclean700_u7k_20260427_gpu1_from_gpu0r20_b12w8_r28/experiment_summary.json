@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260427_232503",
+  "config_hash": "2e0822dbed",
+  "run_name": "pneupos_fnclean700_u7k_20260427_gpu1_from_gpu0r20_b12w8_r28",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_fnclean700_u7k_20260427_gpu1_from_gpu0r20_b12w8_r28",
+  "iteration_label": "pneupos_fnclean700_u7k_gpu1_from_gpu0r20_b12w8_r28",
+  "parent_run_name": "pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_fnclean700_u7k.yaml",
+  "metric": 0.1768639848908713,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17075534422525296,
+      "results_dict": {
+        "metrics/precision(B)": 0.35608814524114785,
+        "metrics/recall(B)": 0.39669572821776133,
+        "metrics/mAP50(B)": 0.34195623124734753,
+        "metrics/mAP50-95(B)": 0.17075534422525296,
+        "fitness": 0.17075534422525296
+      }
+    },
+    "test": {
+      "metric": 0.16979763108056267,
+      "results_dict": {
+        "metrics/precision(B)": 0.3927401821738492,
+        "metrics/recall(B)": 0.40247187407995355,
+        "metrics/mAP50(B)": 0.3491177646504924,
+        "metrics/mAP50-95(B)": 0.16979763108056267,
+        "fitness": 0.16979763108056267
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_fnclean700_u7k_20260427_gpu1_from_gpu0r20_b12w8_r28\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_fnclean700_u7k_20260427_gpu1_from_gpu0r20_b12w8_r28\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_fnclean700_u7k_20260427_gpu1_from_gpu0r20_b12w8_r28\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_fnclean700_u7k_20260427_gpu1_from_gpu0r20_b12w8_r28\\results_all_metrics.png"
+  ]
+}
