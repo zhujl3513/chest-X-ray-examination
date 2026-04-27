@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260427_170039",
+  "config_hash": "8445c532df",
+  "run_name": "midlocmix_locpolish_20260427_gpu0_from_smalllocmix_b16w8_r16",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\midlocmix_locpolish_20260427_gpu0_from_smalllocmix_b16w8_r16",
+  "iteration_label": "midlocmix_locpolish_gpu0_from_smalllocmix_b16w8_r16",
+  "parent_run_name": "smalllocmix_auxbal_20260427_gpu0_from_stage1_b16w10_r15",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\smalllocmix_auxbal_20260427_gpu0_from_stage1_b16w10_r15\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\smalllocmix_auxbal_20260427_gpu0_from_stage1_b16w10_r15\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_mid_locmix_u8k.yaml",
+  "metric": 0.17655811204347352,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.16577146719411825,
+      "results_dict": {
+        "metrics/precision(B)": 0.36248610975131174,
+        "metrics/recall(B)": 0.3888259266395489,
+        "metrics/mAP50(B)": 0.3366701815557401,
+        "metrics/mAP50-95(B)": 0.16577146719411825,
+        "fitness": 0.16577146719411825
+      }
+    },
+    "test": {
+      "metric": 0.16552597492297008,
+      "results_dict": {
+        "metrics/precision(B)": 0.3906644066934609,
+        "metrics/recall(B)": 0.38368458082395446,
+        "metrics/mAP50(B)": 0.3438290477663795,
+        "metrics/mAP50-95(B)": 0.16552597492297008,
+        "fitness": 0.16552597492297008
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\midlocmix_locpolish_20260427_gpu0_from_smalllocmix_b16w8_r16\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\midlocmix_locpolish_20260427_gpu0_from_smalllocmix_b16w8_r16\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\midlocmix_locpolish_20260427_gpu0_from_smalllocmix_b16w8_r16\\results.png",
+    "E:\\biyesheji\\runs\\detect\\midlocmix_locpolish_20260427_gpu0_from_smalllocmix_b16w8_r16\\results_all_metrics.png"
+  ]
+}
