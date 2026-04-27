@@ -628,6 +628,24 @@ def _plot_results_all_metrics(
     return output_paths
 
 
+def _try_write_results_all_metrics_plots(save_dir: Path) -> list[str]:
+    try:
+        return [str(path) for path in _plot_results_all_metrics(file=save_dir / "results.csv")]
+    except Exception as exc:
+        print(
+            json.dumps(
+                {
+                    "stage": "all_metrics_plot_skipped",
+                    "results_csv": str(save_dir / "results.csv"),
+                    "error": str(exc),
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+        return []
+
+
 def _patch_ultralytics_results_plotter() -> None:
     plotting_module = importlib.import_module("ultralytics.utils.plotting")
     trainer_module = importlib.import_module("ultralytics.engine.trainer")
@@ -4236,6 +4254,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_resume_runtime_overrides()
     _patch_ultralytics_args_yaml_resume_flag()
     _patch_ultralytics_training_plot_labels()
+    _patch_ultralytics_results_plotter()
     _patch_ultralytics_smart_early_stopping()
     _patch_ultralytics_windows_multi_gpu_data_parallel()
     _patch_ultralytics_eval_dataloader_limits()
@@ -4558,6 +4577,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         best_path = save_dir / "weights" / "best.pt"
         evaluation_summary = _run_post_training_evaluations(best_path, prepared)
         _write_json(save_dir / "evaluation_summary.json", evaluation_summary)
+        result_plot_paths = _try_write_results_all_metrics_plots(save_dir)
         summary = {
             "mode": "detection_train",
             "completed_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
@@ -4575,6 +4595,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "evaluation_summary": evaluation_summary,
             "best_path": str(best_path),
             "last_path": str(save_dir / "weights" / "last.pt"),
+            "result_plot_paths": result_plot_paths,
         }
         _write_json(save_dir / "experiment_summary.json", summary)
         _append_memory_entry(
@@ -4608,6 +4629,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 best_metric = float(metric_text) if metric_text is not None and str(metric_text).strip() else None
             except Exception:
                 best_metric = None
+        result_plot_paths = _try_write_results_all_metrics_plots(save_dir)
         interrupted_summary = {
             "mode": "detection_train",
             "interrupted_at": datetime.now().strftime("%Y%m%d_%H%M%S"),
@@ -4626,6 +4648,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
             "best_results_row": best_row,
             "best_path": str(best_path) if best_path.exists() else None,
             "last_path": str(last_path) if last_path.exists() else None,
+            "result_plot_paths": result_plot_paths,
         }
         _write_json(save_dir / "experiment_summary.json", interrupted_summary)
         _append_memory_entry(
