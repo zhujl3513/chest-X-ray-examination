@@ -1,0 +1,156 @@
+save_dir: E:\biyesheji\runs\detect\smalllocmix_iouaux_20260427_gpu1_from_stage1_b16w8_r15
+iteration_label: smalllocmix_iouaux_gpu1_from_stage1_b16w8_r15
+parent_run_name: bcecls_seq10h_stage1_peaklock_20260427_gpuany_from_r10B_b14w10_r12
+parent_checkpoint: E:\biyesheji\runs\detect\bcecls_seq10h_stage1_peaklock_20260427_gpuany_from_r10B_b14w10_r12\weights\best.pt
+
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+model_cfg: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+pretrained_weights: E:\biyesheji\runs\detect\bcecls_seq10h_stage1_peaklock_20260427_gpuany_from_r10B_b14w10_r12\weights\best.pt
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260427_small_locmix_u6k.yaml
+
+epochs: 22
+patience: 22
+fraction: 1.0
+batch: 16
+eval_batch: 4
+imgsz: 768
+eval_imgsz: 1152
+multi_scale: 0.0
+rect: false
+
+# Launch with CUDA_VISIBLE_DEVICES=1; cuda:0 maps to physical GPU1.
+device: "0"
+workers: 8
+eval_workers: 6
+cache: disk
+prefetch_factor: 2
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+gpu_memory_fraction: 0.84
+cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:160,garbage_collection_threshold:0.8"
+
+amp: true
+optimizer: AdamW
+cos_lr: true
+freeze: 14
+progressive_unfreeze_epoch: 99
+progressive_unfreeze_freeze: 14
+close_mosaic: 1
+
+lr0: 0.00000038
+lrf: 0.055
+momentum: 0.937
+weight_decay: 0.00050
+warmup_epochs: 0.06
+warmup_momentum: 0.90
+warmup_bias_lr: 0.0000018
+
+box: 6.08
+cls: 0.500
+dfl: 1.60
+
+hsv_h: 0.0008
+hsv_s: 0.022
+hsv_v: 0.008
+degrees: 0.008
+translate: 0.0010
+scale: 0.0030
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0008
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: randaugment
+
+to_gray_prob: 1.0
+clahe_prob: 0.012
+brightness_contrast_prob: 0.0035
+gamma_prob: 0.0005
+gauss_noise_prob: 0.0
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.50
+
+multitask_cls: true
+multitask_cls_mode: multilabel
+multitask_cls_loss: balanced_bce
+multitask_cls_gain: 0.0055
+multitask_cls_pos_weight: 3.6
+multitask_cls_neg_weight: 0.36
+multitask_cls_focal_gamma: 0.0
+multitask_cls_focal_alpha: 0.45
+multitask_cls_refine_det: false
+multitask_cls_refine_aux: true
+multitask_cls_backbone: null
+multitask_cls_backbone_path: null
+multitask_cls_backbone_trainable: false
+multitask_cls_backbone_dropout: 0.08
+
+roi_crop: true
+roi_crop_prob: 0.012
+roi_crop_margin: 0.075
+roi_min_area_ratio: 0.28
+patch_crop: true
+patch_crop_prob: 0.004
+patch_crop_min_scale: 0.28
+patch_crop_max_scale: 0.42
+patch_crop_jitter: 0.003
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.060
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.048
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 6
+smart_early_stop_overfit_patience: 2
+smart_early_stop_metric_delta: 0.000045
+smart_early_stop_val_delta: 0.00040
+smart_early_stop_gap_ratio: 1.014
+smart_early_stop_plateau_window: 3
+smart_early_stop_plateau_spread: 0.00008
+smart_early_stop_post_unfreeze_grace: 0
+smart_early_stop_degrade_patience: 2
+smart_early_stop_metric_drop: 0.00013
+smart_early_stop_min_gain_after_unfreeze: 0.00001
+smart_early_stop_precision_delta: 0.00048
+smart_early_stop_recall_delta: 0.00048
+smart_early_stop_hard_patience: 4
+smart_early_stop_plateau_patience: 2
+smart_early_stop_loss_patience: 2
+smart_early_stop_val_box_delta: 0.00032
+smart_early_stop_val_cls_delta: 0.016
+smart_early_stop_val_dfl_delta: 0.00038
+smart_early_stop_aux_cls_delta: 0.00018
+smart_early_stop_raw_bce_delta: 0.0060
+smart_early_stop_metric_floor: 0.17630
+smart_early_stop_map50_floor: 0.3376
+smart_early_stop_precision_floor: 0.3540
+smart_early_stop_recall_floor: 0.3680
+smart_early_stop_floor_patience: 2
+smart_early_stop_map50_delta: 0.00008
+smart_early_stop_map50_drop: 0.00020
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 5083
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: true
