@@ -1,0 +1,148 @@
+save_dir: E:\biyesheji\runs\detect\midlocmix_hiou_deeperunfreeze_20260428_gpu0_from_r18best_r19
+iteration_label: midlocmix_hiou_deeperunfreeze_gpu0_from_r18best_r19
+parent_run_name: midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18
+parent_checkpoint: E:\biyesheji\runs\detect\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\weights\best.pt
+
+model: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+model_cfg: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+pretrained_weights: E:\biyesheji\runs\detect\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\weights\best.pt
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260427_mid_locmix_u8k.yaml
+
+# r19: r18 已证明“解冻”是有效方向，但幅度还不够大。
+# 继续从 r18/best 出发，把冻结层进一步放开，让后期抬起来的 recall
+# 有机会真正转成 mAP50-95 的持续提升。
+epochs: 26
+patience: 18
+fraction: 1.0
+batch: 12
+eval_batch: 3
+imgsz: 832
+eval_imgsz: 1152
+multi_scale: 0.0
+rect: false
+
+device: "0"
+workers: 8
+eval_workers: 6
+cache: disk
+prefetch_factor: 2
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+gpu_memory_fraction: 0.86
+cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:160,garbage_collection_threshold:0.8"
+
+amp: true
+optimizer: AdamW
+cos_lr: true
+freeze: 8
+progressive_unfreeze_epoch: 1
+progressive_unfreeze_freeze: 4
+close_mosaic: 1
+
+# 相比 r18 轻微提高 lr，让更多解冻层真正参与更新，但避免回到大幅漂移。
+lr0: 0.0000022
+lrf: 0.055
+momentum: 0.937
+weight_decay: 0.00046
+warmup_epochs: 0.08
+warmup_momentum: 0.90
+warmup_bias_lr: 0.0000010
+
+box: 6.18
+cls: 0.490
+dfl: 1.64
+
+hsv_h: 0.0007
+hsv_s: 0.018
+hsv_v: 0.007
+degrees: 0.005
+translate: 0.0008
+scale: 0.0025
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0007
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: randaugment
+
+to_gray_prob: 1.0
+clahe_prob: 0.010
+brightness_contrast_prob: 0.003
+gamma_prob: 0.0004
+gauss_noise_prob: 0.0
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.50
+
+multitask_cls: true
+multitask_cls_mode: multilabel
+multitask_cls_loss: balanced_bce
+multitask_cls_gain: 0.0060
+multitask_cls_pos_weight: 3.8
+multitask_cls_neg_weight: 0.34
+multitask_cls_focal_gamma: 0.0
+multitask_cls_focal_alpha: 0.45
+multitask_cls_refine_det: false
+multitask_cls_refine_aux: true
+multitask_cls_backbone: null
+multitask_cls_backbone_path: null
+multitask_cls_backbone_trainable: false
+multitask_cls_backbone_dropout: 0.08
+
+roi_crop: true
+roi_crop_prob: 0.008
+roi_crop_margin: 0.075
+roi_min_area_ratio: 0.26
+patch_crop: true
+patch_crop_prob: 0.003
+patch_crop_min_scale: 0.28
+patch_crop_max_scale: 0.42
+patch_crop_jitter: 0.002
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.065
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.050
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 12
+smart_early_stop_overfit_patience: 2
+smart_early_stop_metric_delta: 0.000045
+smart_early_stop_val_delta: 0.00040
+smart_early_stop_gap_ratio: 1.014
+smart_early_stop_plateau_window: 7
+smart_early_stop_plateau_spread: 0.000070
+smart_early_stop_post_unfreeze_grace: 3
+smart_early_stop_degrade_patience: 2
+smart_early_stop_metric_drop: 0.0008
+smart_early_stop_min_gain_after_unfreeze: 0.000030
+smart_early_stop_precision_delta: 0.0015
+smart_early_stop_recall_delta: 0.0015
+smart_early_stop_hard_patience: 14
+smart_early_stop_plateau_patience: 5
+smart_early_stop_aux_cls_delta: 0.00018
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 71
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: true
+
