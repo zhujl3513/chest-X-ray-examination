@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260428_183441",
+  "config_hash": "5eed7dc2ff",
+  "run_name": "midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18",
+  "iteration_label": "midlocmix_hiou_unfreeze_gpu0_from_r17best_r18",
+  "parent_run_name": "midlocmix_hiou_lrrevive_20260428_gpu0_from_r16best_r17",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_lrrevive_20260428_gpu0_from_r16best_r17\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_lrrevive_20260428_gpu0_from_r16best_r17\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_mid_locmix_u8k.yaml",
+  "metric": 0.17735778362797472,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.16946833158808774,
+      "results_dict": {
+        "metrics/precision(B)": 0.36134133808912017,
+        "metrics/recall(B)": 0.3868105424507153,
+        "metrics/mAP50(B)": 0.3364037658341842,
+        "metrics/mAP50-95(B)": 0.16946833158808774,
+        "fitness": 0.16946833158808774
+      }
+    },
+    "test": {
+      "metric": 0.167349713495029,
+      "results_dict": {
+        "metrics/precision(B)": 0.38640577986542024,
+        "metrics/recall(B)": 0.397415473473013,
+        "metrics/mAP50(B)": 0.345609796487326,
+        "metrics/mAP50-95(B)": 0.167349713495029,
+        "fitness": 0.167349713495029
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\\results.png",
+    "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\\results_all_metrics.png"
+  ]
+}
