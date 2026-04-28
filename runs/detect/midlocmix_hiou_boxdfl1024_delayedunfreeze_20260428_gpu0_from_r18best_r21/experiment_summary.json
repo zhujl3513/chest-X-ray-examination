@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260429_002131",
+  "config_hash": "9e86b86806",
+  "run_name": "midlocmix_hiou_boxdfl1024_delayedunfreeze_20260428_gpu0_from_r18best_r21",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_boxdfl1024_delayedunfreeze_20260428_gpu0_from_r18best_r21",
+  "iteration_label": "midlocmix_hiou_boxdfl1024_delayedunfreeze_gpu0_from_r18best_r21",
+  "parent_run_name": "midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_mid_locmix_u8k.yaml",
+  "metric": 0.15300772172575972,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17046582827648915,
+      "results_dict": {
+        "metrics/precision(B)": 0.3428185465030214,
+        "metrics/recall(B)": 0.4204942050905379,
+        "metrics/mAP50(B)": 0.33342810938135514,
+        "metrics/mAP50-95(B)": 0.17046582827648915,
+        "fitness": 0.17046582827648915
+      }
+    },
+    "test": {
+      "metric": 0.1647202099715576,
+      "results_dict": {
+        "metrics/precision(B)": 0.37478621948728097,
+        "metrics/recall(B)": 0.4066631444254511,
+        "metrics/mAP50(B)": 0.3423657279150341,
+        "metrics/mAP50-95(B)": 0.1647202099715576,
+        "fitness": 0.1647202099715576
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_boxdfl1024_delayedunfreeze_20260428_gpu0_from_r18best_r21\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_boxdfl1024_delayedunfreeze_20260428_gpu0_from_r18best_r21\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_boxdfl1024_delayedunfreeze_20260428_gpu0_from_r18best_r21\\results.png",
+    "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_boxdfl1024_delayedunfreeze_20260428_gpu0_from_r18best_r21\\results_all_metrics.png"
+  ]
+}
