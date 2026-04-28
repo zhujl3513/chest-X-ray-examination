@@ -1,6 +1,6 @@
 {
   "mode": "detection_train",
-  "completed_at": "20260428_183441",
+  "completed_at": "20260428_192915",
   "config_hash": "5eed7dc2ff",
   "run_name": "midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18",
   "save_dir": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_unfreeze_20260428_gpu0_from_r17best_r18",
@@ -11,26 +11,26 @@
   "model_source": "resume_weights_with_custom_cfg",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\midlocmix_hiou_lrrevive_20260428_gpu0_from_r16best_r17\\weights\\best.pt",
   "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_mid_locmix_u8k.yaml",
-  "metric": 0.17735778362797472,
+  "metric": 0.17786772415883373,
   "evaluation_summary": {
     "val": {
-      "metric": 0.16946833158808774,
+      "metric": 0.1703968229284204,
       "results_dict": {
-        "metrics/precision(B)": 0.36134133808912017,
-        "metrics/recall(B)": 0.3868105424507153,
-        "metrics/mAP50(B)": 0.3364037658341842,
-        "metrics/mAP50-95(B)": 0.16946833158808774,
-        "fitness": 0.16946833158808774
+        "metrics/precision(B)": 0.35078949992622205,
+        "metrics/recall(B)": 0.3920184327942722,
+        "metrics/mAP50(B)": 0.3387908443800232,
+        "metrics/mAP50-95(B)": 0.1703968229284204,
+        "fitness": 0.1703968229284204
       }
     },
     "test": {
-      "metric": 0.167349713495029,
+      "metric": 0.16705005817874918,
       "results_dict": {
-        "metrics/precision(B)": 0.38640577986542024,
-        "metrics/recall(B)": 0.397415473473013,
-        "metrics/mAP50(B)": 0.345609796487326,
-        "metrics/mAP50-95(B)": 0.167349713495029,
-        "fitness": 0.167349713495029
+        "metrics/precision(B)": 0.39257375088863916,
+        "metrics/recall(B)": 0.39108322550139146,
+        "metrics/mAP50(B)": 0.34605101584798736,
+        "metrics/mAP50-95(B)": 0.16705005817874918,
+        "fitness": 0.16705005817874918
       }
     }
   },
