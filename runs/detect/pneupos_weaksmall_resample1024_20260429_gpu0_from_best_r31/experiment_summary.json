@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260429_042154",
+  "config_hash": "7426b9d4fe",
+  "run_name": "pneupos_weaksmall_resample1024_20260429_gpu0_from_best_r31",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_weaksmall_resample1024_20260429_gpu0_from_best_r31",
+  "iteration_label": "pneupos_weaksmall_resample1024_gpu0_from_best_r31",
+  "parent_run_name": "pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260429_pneupos_recallclean_u7k_weaksmall_resample.yaml",
+  "metric": 0.15450183039840804,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17019996595305256,
+      "results_dict": {
+        "metrics/precision(B)": 0.34459787108337797,
+        "metrics/recall(B)": 0.42272697923302616,
+        "metrics/mAP50(B)": 0.33600835355663283,
+        "metrics/mAP50-95(B)": 0.17019996595305256,
+        "fitness": 0.17019996595305256
+      }
+    },
+    "test": {
+      "metric": 0.16477453379596532,
+      "results_dict": {
+        "metrics/precision(B)": 0.37512483688084597,
+        "metrics/recall(B)": 0.3869466847133948,
+        "metrics/mAP50(B)": 0.33858369690167384,
+        "metrics/mAP50-95(B)": 0.16477453379596532,
+        "fitness": 0.16477453379596532
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_weaksmall_resample1024_20260429_gpu0_from_best_r31\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_weaksmall_resample1024_20260429_gpu0_from_best_r31\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_weaksmall_resample1024_20260429_gpu0_from_best_r31\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_weaksmall_resample1024_20260429_gpu0_from_best_r31\\results_all_metrics.png"
+  ]
+}
