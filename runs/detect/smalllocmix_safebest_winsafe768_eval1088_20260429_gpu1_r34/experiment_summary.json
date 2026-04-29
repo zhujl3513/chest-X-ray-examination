@@ -1,14 +1,43 @@
 {
   "mode": "detection_train",
-  "failed_at": "20260429_113545",
+  "completed_at": "20260429_125627",
   "config_hash": "8913216cfb",
   "run_name": "smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34",
   "save_dir": "E:\\biyesheji\\runs\\detect\\smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34",
   "iteration_label": "smalllocmix_safebest_winsafe768_eval1088_gpu1_r34",
   "parent_run_name": "smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18",
   "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18\\weights\\best.pt",
+  "profile": "legacy_default",
   "model_source": "resume_weights_with_custom_cfg",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18\\weights\\best.pt",
   "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_small_locmix_u6k.yaml",
-  "error": "Invalid CUDA 'device=0' requested. Use 'device=cpu' or pass valid CUDA device(s) if available, i.e. 'device=0' or 'device=0,1,2,3' for Multi-GPU.\n\ntorch.cuda.is_available(): False\ntorch.cuda.device_count(): 0\nos.environ['CUDA_VISIBLE_DEVICES']: 1\nSee https://pytorch.org/get-started/locally/ for up-to-date torch install instructions if no CUDA devices are seen by torch.\n"
+  "metric": 0.17701404006220892,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.1719276470688636,
+      "results_dict": {
+        "metrics/precision(B)": 0.3629278913680036,
+        "metrics/recall(B)": 0.39090898415911496,
+        "metrics/mAP50(B)": 0.3421309228961378,
+        "metrics/mAP50-95(B)": 0.1719276470688636,
+        "fitness": 0.1719276470688636
+      }
+    },
+    "test": {
+      "metric": 0.17123462774644116,
+      "results_dict": {
+        "metrics/precision(B)": 0.3941345708359699,
+        "metrics/recall(B)": 0.40394277546171276,
+        "metrics/mAP50(B)": 0.35311068351713887,
+        "metrics/mAP50-95(B)": 0.17123462774644116,
+        "fitness": 0.17123462774644116
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34\\results.png",
+    "E:\\biyesheji\\runs\\detect\\smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34\\results_all_metrics.png"
+  ]
 }
