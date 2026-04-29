@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260429_104914",
+  "config_hash": "832086c01c",
+  "run_name": "pneupos_r20best_peaklock896_eval1152_20260429_gpu0_r32",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_r20best_peaklock896_eval1152_20260429_gpu0_r32",
+  "iteration_label": "pneupos_r20best_peaklock896_eval1152_gpu0_r32",
+  "parent_run_name": "pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_recallclean_u7k.yaml",
+  "metric": 0.17100411314003222,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.16813957990110845,
+      "results_dict": {
+        "metrics/precision(B)": 0.3670422544212644,
+        "metrics/recall(B)": 0.38386211034727724,
+        "metrics/mAP50(B)": 0.33968063124106224,
+        "metrics/mAP50-95(B)": 0.16813957990110845,
+        "fitness": 0.16813957990110845
+      }
+    },
+    "test": {
+      "metric": 0.1646976851007086,
+      "results_dict": {
+        "metrics/precision(B)": 0.38159096630086975,
+        "metrics/recall(B)": 0.38834052541112885,
+        "metrics/mAP50(B)": 0.34266895920327195,
+        "metrics/mAP50-95(B)": 0.1646976851007086,
+        "fitness": 0.1646976851007086
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_r20best_peaklock896_eval1152_20260429_gpu0_r32\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_r20best_peaklock896_eval1152_20260429_gpu0_r32\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_r20best_peaklock896_eval1152_20260429_gpu0_r32\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_r20best_peaklock896_eval1152_20260429_gpu0_r32\\results_all_metrics.png"
+  ]
+}
