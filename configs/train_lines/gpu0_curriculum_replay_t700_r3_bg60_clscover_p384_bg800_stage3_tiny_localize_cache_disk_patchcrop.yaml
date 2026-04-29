@@ -1,12 +1,12 @@
-save_dir: E:\biyesheji\runs\detect\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage3_tiny_localize_cache_disk
-iteration_label: curriculum_replay_stage3_tiny_localize_cache_disk_patchcrop
+save_dir: E:\biyesheji\runs\detect\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage3_tiny_localize_v2_mixall_cache_disk
+iteration_label: curriculum_replay_stage3_tiny_localize_v2_mixall_cache_disk_patchcrop
 
 model: E:\biyesheji\models\curriculum_replay_stage2_best_gpu0.pt
 fallback_model: E:\biyesheji\models\curriculum_replay_stage2_best_gpu0.pt
 model_cfg: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
 pretrained_weights: E:\biyesheji\models\curriculum_replay_stage2_best_gpu0.pt
 
-data: E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_03_stage3_tiny_localize.yaml
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60_clscover_p384_bg800.yaml
 
 device: "0"
 workers: 9
@@ -17,8 +17,8 @@ persistent_workers: true
 ram_cache_max_workers: 1
 
 imgsz: 896
-batch: 5
-epochs: 45
+batch: 6
+epochs: 35
 patience: 20
 
 optimizer: AdamW
@@ -27,7 +27,7 @@ close_mosaic: 6
 amp: true
 seed: 42
 
-lr0: 8.0e-05
+lr0: 7.0e-05
 lrf: 0.09
 weight_decay: 0.0010
 warmup_epochs: 1.5
@@ -72,7 +72,7 @@ roi_min_area_ratio: 0.36
 
 # 小目标/局部裁剪：在 stage3 打开 patch_crop
 patch_crop: true
-patch_crop_prob: 0.25
+patch_crop_prob: 0.20
 patch_crop_min_scale: 0.16
 patch_crop_max_scale: 0.55
 patch_crop_jitter: 0.02
@@ -82,7 +82,7 @@ ciou_top_weight: 1.2
 ciou_bottom_weight: 1.0
 ciou_left_weight: 1.05
 ciou_right_weight: 1.05
-dice_loss_gain: 0.15
+dice_loss_gain: 0.10
 
 enable_dcnv2: false
 
