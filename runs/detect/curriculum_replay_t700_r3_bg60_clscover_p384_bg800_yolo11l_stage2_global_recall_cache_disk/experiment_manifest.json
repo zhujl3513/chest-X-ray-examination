@@ -1,8 +1,8 @@
 {
   "mode": "detection_train",
-  "created_at": "20260429_194239",
+  "created_at": "20260429_204115",
   "config_hash": "657df31e66",
-  "model_source": "resume_last_checkpoint",
+  "model_source": "resume_weights_continue",
   "resolved_model": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\weights\\last.pt",
   "python_executable": "E:\\biyesheji\\venv\\Scripts\\python.exe",
   "requested_model": "E:\\biyesheji\\models\\curriculum_replay_stage1_best_gpu0.pt",
@@ -15,9 +15,9 @@
   "profile": "legacy_default",
   "project": "E:\\biyesheji\\runs\\detect",
   "name": "curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk",
-  "backup_dir": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\backup_before_resume_20260429_194152",
-  "resume_results_epoch": 5,
-  "effective_train_epochs": 40,
+  "backup_dir": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\backup_before_resume_20260429_204113",
+  "resume_results_epoch": 14,
+  "effective_train_epochs": 26,
   "dataset": {
     "data_yaml": "E:\\biyesheji\\configs\\data_splits\\curriculum_replay_20260429\\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml",
     "path": "C:\\Users\\46523\\Desktop\\datasets\\yolo_detection_dataset_v1",
