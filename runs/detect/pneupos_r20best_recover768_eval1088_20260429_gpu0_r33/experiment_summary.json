@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260429_114158",
+  "config_hash": "8f48089bd6",
+  "run_name": "pneupos_r20best_recover768_eval1088_20260429_gpu0_r33",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pneupos_r20best_recover768_eval1088_20260429_gpu0_r33",
+  "iteration_label": "pneupos_r20best_recover768_eval1088_gpu0_r33",
+  "parent_run_name": "pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pneupos_recallclean_20260427_gpu0_from_gpu0r19_b12w8_r20\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_recallclean_u7k.yaml",
+  "metric": 0.17692171473880852,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.17129789567661702,
+      "results_dict": {
+        "metrics/precision(B)": 0.352723155720562,
+        "metrics/recall(B)": 0.3940400132549229,
+        "metrics/mAP50(B)": 0.34033909701254406,
+        "metrics/mAP50-95(B)": 0.17129789567661702,
+        "fitness": 0.17129789567661702
+      }
+    },
+    "test": {
+      "metric": 0.17005849210668744,
+      "results_dict": {
+        "metrics/precision(B)": 0.3862279845741858,
+        "metrics/recall(B)": 0.40711778762734,
+        "metrics/mAP50(B)": 0.34972853305294566,
+        "metrics/mAP50-95(B)": 0.17005849210668744,
+        "fitness": 0.17005849210668744
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pneupos_r20best_recover768_eval1088_20260429_gpu0_r33\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pneupos_r20best_recover768_eval1088_20260429_gpu0_r33\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pneupos_r20best_recover768_eval1088_20260429_gpu0_r33\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pneupos_r20best_recover768_eval1088_20260429_gpu0_r33\\results_all_metrics.png"
+  ]
+}
