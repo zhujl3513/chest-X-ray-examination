@@ -9,7 +9,7 @@ pretrained_weights: E:\biyesheji\models\yolov11\yolo11l.pt
 data: E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_01_stage1_anchor_strong.yaml
 
 device: "0"
-workers: 8
+workers: 9
 cache: disk
 prefetch_factor: 4
 pin_memory: true
@@ -17,9 +17,9 @@ persistent_workers: true
 ram_cache_max_workers: 1
 
 imgsz: 896
-batch: 6
-epochs: 20
-patience: 8
+batch: 7
+epochs: 60
+patience: 20
 
 optimizer: AdamW
 cos_lr: true
@@ -27,54 +27,54 @@ close_mosaic: 10
 amp: true
 seed: 42
 
-lr0: 4.0e-05
-lrf: 0.08
+lr0: 1.8e-04
+lrf: 0.12
 weight_decay: 0.0010
-warmup_epochs: 1.5
-warmup_momentum: 0.80
-warmup_bias_lr: 0.01
+warmup_epochs: 3.0
+warmup_momentum: 0.85
+warmup_bias_lr: 0.03
 
-box: 6.8
-cls: 1.05
-dfl: 2.0
+box: 7.6
+cls: 0.62
+dfl: 1.50
 
 hsv_h: 0.0
 hsv_s: 0.0
 hsv_v: 0.0
-degrees: 0.2
-translate: 0.01
-scale: 0.15
+degrees: 0.0
+translate: 0.02
+scale: 0.12
 shear: 0.0
 perspective: 0.0
 flipud: 0.0
-fliplr: 0.5
+fliplr: 0.10
 
-mosaic: 0.30
+mosaic: 0.15
 mixup: 0.0
 cutmix: 0.0
 copy_paste: 0.0
 erasing: 0.0
-auto_augment: randaugment
+auto_augment: null
 
 to_gray_prob: 1.0
-clahe_prob: 0.25
-brightness_contrast_prob: 0.15
-gamma_prob: 0.08
-gauss_noise_prob: 0.05
+clahe_prob: 0.10
+brightness_contrast_prob: 0.08
+gamma_prob: 0.06
+gauss_noise_prob: 0.01
 image_compression_prob: 0.0
 focal_gamma: 0.0
 focal_alpha: 0.25
 
 roi_crop: true
-roi_crop_prob: 1.0
+roi_crop_prob: 0.35
 roi_crop_margin: 0.08
-roi_min_area_ratio: 0.35
+roi_min_area_ratio: 0.36
 
-patch_crop: false
-patch_crop_prob: 0.0
-patch_crop_min_scale: 0.16
-patch_crop_max_scale: 0.55
-patch_crop_jitter: 0.02
+patch_crop: true
+patch_crop_prob: 0.08
+patch_crop_min_scale: 0.44
+patch_crop_max_scale: 0.72
+patch_crop_jitter: 0.04
 patch_crop_focus_small: true
 
 ciou_top_weight: 1.2
@@ -87,12 +87,12 @@ enable_dcnv2: false
 
 val: true
 save: true
-save_period: 2
+save_period: 1
 plots: true
 save_json: true
 exist_ok: true
 deterministic: false
-resume: false
+resume: true
 
 final_eval: true
 final_eval_splits: [val, test]
