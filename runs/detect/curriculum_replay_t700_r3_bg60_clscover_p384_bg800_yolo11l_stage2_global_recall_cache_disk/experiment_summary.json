@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260429_202937",
+  "config_hash": "657df31e66",
+  "run_name": "curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk",
+  "iteration_label": "curriculum_replay_stage2_global_recall_cache_disk",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "resume_last_checkpoint",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\weights\\last.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\curriculum_replay_20260429\\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml",
+  "metric": 0.10055337638550813,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.08784530241546123,
+      "results_dict": {
+        "metrics/precision(B)": 0.2494037769319494,
+        "metrics/recall(B)": 0.27030961447669716,
+        "metrics/mAP50(B)": 0.20591291556541358,
+        "metrics/mAP50-95(B)": 0.08784530241546123,
+        "fitness": 0.08784530241546123
+      }
+    },
+    "test": {
+      "metric": 0.08768569339616472,
+      "results_dict": {
+        "metrics/precision(B)": 0.2421902519985125,
+        "metrics/recall(B)": 0.273425007242113,
+        "metrics/mAP50(B)": 0.20671641372471786,
+        "metrics/mAP50-95(B)": 0.08768569339616472,
+        "fitness": 0.08768569339616472
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\results.png",
+    "E:\\biyesheji\\runs\\detect\\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage2_global_recall_cache_disk\\results_all_metrics.png"
+  ]
+}
