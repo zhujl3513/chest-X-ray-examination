@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260429_113545",
+  "config_hash": "8913216cfb",
+  "run_name": "smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\smalllocmix_safebest_winsafe768_eval1088_20260429_gpu1_r34",
+  "iteration_label": "smalllocmix_safebest_winsafe768_eval1088_gpu1_r34",
+  "parent_run_name": "smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18\\weights\\best.pt",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\smalllocmix_safe_20260427_gpu1_from_stage1_b12w8_r18\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_small_locmix_u6k.yaml",
+  "error": "Invalid CUDA 'device=0' requested. Use 'device=cpu' or pass valid CUDA device(s) if available, i.e. 'device=0' or 'device=0,1,2,3' for Multi-GPU.\n\ntorch.cuda.is_available(): False\ntorch.cuda.device_count(): 0\nos.environ['CUDA_VISIBLE_DEVICES']: 1\nSee https://pytorch.org/get-started/locally/ for up-to-date torch install instructions if no CUDA devices are seen by torch.\n"
+}
