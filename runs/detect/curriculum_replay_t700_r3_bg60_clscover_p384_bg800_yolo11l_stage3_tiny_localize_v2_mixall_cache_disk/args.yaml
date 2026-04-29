@@ -1,0 +1,105 @@
+save_dir: E:\biyesheji\runs\detect\curriculum_replay_t700_r3_bg60_clscover_p384_bg800_yolo11l_stage3_tiny_localize_v2_mixall_cache_disk
+iteration_label: curriculum_replay_stage3_tiny_localize_v2_mixall_cache_disk_patchcrop
+
+model: E:\biyesheji\models\curriculum_replay_stage2_best_gpu0.pt
+fallback_model: E:\biyesheji\models\curriculum_replay_stage2_best_gpu0.pt
+model_cfg: E:\biyesheji\configs\models\yolo11l_medical_stable_r4_best_full_fixed.yaml
+pretrained_weights: E:\biyesheji\models\curriculum_replay_stage2_best_gpu0.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60_clscover_p384_bg800.yaml
+
+device: "0"
+workers: 9
+cache: disk
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+
+imgsz: 896
+batch: 6
+epochs: 35
+patience: 20
+
+optimizer: AdamW
+cos_lr: true
+close_mosaic: 6
+amp: true
+seed: 42
+
+lr0: 7.0e-05
+lrf: 0.09
+weight_decay: 0.0010
+warmup_epochs: 1.5
+warmup_momentum: 0.85
+warmup_bias_lr: 0.03
+
+box: 7.6
+cls: 0.62
+dfl: 1.50
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.02
+scale: 0.12
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.10
+
+mosaic: 0.05
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+
+to_gray_prob: 1.0
+clahe_prob: 0.10
+brightness_contrast_prob: 0.08
+gamma_prob: 0.06
+gauss_noise_prob: 0.01
+image_compression_prob: 0.0
+focal_gamma: 0.0
+focal_alpha: 0.25
+
+roi_crop: true
+roi_crop_prob: 0.35
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.36
+
+# 小目标/局部裁剪：在 stage3 打开 patch_crop
+patch_crop: true
+patch_crop_prob: 0.20
+patch_crop_min_scale: 0.16
+patch_crop_max_scale: 0.55
+patch_crop_jitter: 0.02
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.2
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.05
+ciou_right_weight: 1.05
+dice_loss_gain: 0.10
+
+enable_dcnv2: false
+
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+resume: false
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_imgsz: 896
+eval_batch: 4
+eval_tta: true
+
