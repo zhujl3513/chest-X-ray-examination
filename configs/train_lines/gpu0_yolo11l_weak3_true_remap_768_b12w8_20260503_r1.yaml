@@ -10,15 +10,15 @@ data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
 epochs: 80
 patience: 18
 fraction: 1.0
-batch: 12
-eval_batch: 8
+batch: 16
+eval_batch: 10
 imgsz: 768
 eval_imgsz: 960
 multi_scale: 0.0
 rect: false
 
 device: "0"
-workers: 8
+workers: 10
 eval_workers: 6
 cache: disk
 prefetch_factor: 2
