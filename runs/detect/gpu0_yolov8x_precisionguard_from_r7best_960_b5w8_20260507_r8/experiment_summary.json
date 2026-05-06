@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260507_075636",
+  "config_hash": "ab384a1d49",
+  "run_name": "gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8",
+  "iteration_label": "gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8",
+  "parent_run_name": "gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260503_weak3_remap.yaml",
+  "metric": 0.026839422624649976,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.024656260552414846,
+      "results_dict": {
+        "metrics/precision(B)": 0.15216566543781795,
+        "metrics/recall(B)": 0.14743439796071375,
+        "metrics/mAP50(B)": 0.08013100647903178,
+        "metrics/mAP50-95(B)": 0.024656260552414846,
+        "fitness": 0.024656260552414846
+      }
+    },
+    "test": {
+      "metric": 0.023883683310615824,
+      "results_dict": {
+        "metrics/precision(B)": 0.1307859882739487,
+        "metrics/recall(B)": 0.20261194029850746,
+        "metrics/mAP50(B)": 0.07861717908568196,
+        "metrics/mAP50-95(B)": 0.023883683310615824,
+        "fitness": 0.023883683310615824
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_precisionguard_from_r7best_960_b5w8_20260507_r8\\results_all_metrics.png"
+  ]
+}
