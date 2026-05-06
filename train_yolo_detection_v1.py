@@ -1747,6 +1747,11 @@ def _patch_ultralytics_detection_loss() -> None:
             cls_weights = torch.full_like(target_scores_for_cls, float(getattr(self, "cls_neg_weight", 1.0)))
             cls_weights[pos_mask] = float(getattr(self, "cls_pos_weight", 1.0))
             loss[1] = (raw_bce * cls_weights).sum() / cls_weights.sum().clamp_min(1.0)
+        elif cls_loss_mode in {"pos_norm_bce", "positive_norm_bce", "target_norm_bce", "target_normalized_bce"}:
+            pos_mask = target_scores_for_cls > 0
+            cls_weights = torch.full_like(target_scores_for_cls, float(getattr(self, "cls_neg_weight", 1.0)))
+            cls_weights[pos_mask] = float(getattr(self, "cls_pos_weight", 1.0))
+            loss[1] = (raw_bce * cls_weights).sum() / target_scores_sum
         elif cls_loss_mode in {"quality_focal_bce", "qfocal_bce", "quality_bce"}:
             quality_target = target_scores_for_cls
             min_score = float(getattr(self, "cls_quality_min_score", 0.0))
