@@ -1005,6 +1005,11 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "image_compression_prob",
         "focal_gamma",
         "focal_alpha",
+        "cls_loss_mode",
+        "cls_pos_weight",
+        "cls_neg_weight",
+        "cls_quality_min_score",
+        "cls_quality_gamma",
         "roi_crop",
         "roi_crop_prob",
         "roi_crop_margin",
@@ -1675,6 +1680,11 @@ def _patch_ultralytics_detection_loss() -> None:
         alpha = _env_float("BIYESHEJI_FOCAL_ALPHA", 0.25)
         if gamma > 0:
             self.bce = loss_module.FocalLoss(gamma=gamma, alpha=alpha)
+        self.cls_loss_mode = str(os.environ.get("BIYESHEJI_CLS_LOSS_MODE", "auto")).strip().lower()
+        self.cls_pos_weight = max(_env_float("BIYESHEJI_CLS_POS_WEIGHT", 1.0), 0.0)
+        self.cls_neg_weight = max(_env_float("BIYESHEJI_CLS_NEG_WEIGHT", 1.0), 0.0)
+        self.cls_quality_min_score = min(max(_env_float("BIYESHEJI_CLS_QUALITY_MIN_SCORE", 0.0), 0.0), 1.0)
+        self.cls_quality_gamma = max(_env_float("BIYESHEJI_CLS_QUALITY_GAMMA", 2.0), 0.0)
         ciou_weights = (
             _env_float("BIYESHEJI_CIOU_TOP_WEIGHT", 1.0),
             _env_float("BIYESHEJI_CIOU_BOTTOM_WEIGHT", 1.0),
@@ -1725,7 +1735,34 @@ def _patch_ultralytics_detection_loss() -> None:
         raw_bce_cls_loss = raw_bce.sum() / target_scores_sum
         self._biyesheji_last_raw_bce_cls_loss = (raw_bce_cls_loss * cls_gain).detach()
 
-        loss[1] = self.bce(pred_scores, target_scores.to(dtype)).sum() / target_scores_sum
+        target_scores_for_cls = target_scores.to(dtype)
+        cls_loss_mode = getattr(self, "cls_loss_mode", "auto")
+        if cls_loss_mode in {"", "auto"}:
+            cls_loss_mode = "focal" if _env_float("BIYESHEJI_FOCAL_GAMMA", 0.0) > 0 else "bce"
+
+        if cls_loss_mode in {"balanced_bce", "weighted_bce"}:
+            pos_mask = target_scores_for_cls > 0
+            cls_weights = torch.full_like(target_scores_for_cls, float(getattr(self, "cls_neg_weight", 1.0)))
+            cls_weights[pos_mask] = float(getattr(self, "cls_pos_weight", 1.0))
+            loss[1] = (raw_bce * cls_weights).sum() / cls_weights.sum().clamp_min(1.0)
+        elif cls_loss_mode in {"quality_focal_bce", "qfocal_bce", "quality_bce"}:
+            quality_target = target_scores_for_cls
+            min_score = float(getattr(self, "cls_quality_min_score", 0.0))
+            if min_score > 0:
+                pos_mask = quality_target > 0
+                quality_target = quality_target.clone()
+                quality_target[pos_mask] = torch.clamp(quality_target[pos_mask], min=min_score, max=1.0)
+            prob = pred_scores.sigmoid()
+            pt = prob * quality_target + (1.0 - prob) * (1.0 - quality_target)
+            alpha_factor = quality_target * float(getattr(self, "cls_pos_weight", 1.0)) + (1.0 - quality_target) * float(
+                getattr(self, "cls_neg_weight", 1.0)
+            )
+            modulating = (1.0 - pt).pow(float(getattr(self, "cls_quality_gamma", 2.0)))
+            loss[1] = (raw_bce * alpha_factor * modulating).sum() / alpha_factor.sum().clamp_min(1.0)
+        elif cls_loss_mode in {"bce", "plain_bce"}:
+            loss[1] = raw_bce.sum() / target_scores_sum
+        else:
+            loss[1] = self.bce(pred_scores, target_scores_for_cls).sum() / target_scores_sum
 
         if fg_mask.sum():
             loss[0], loss[2] = self.bbox_loss(
@@ -3508,6 +3545,11 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_IMAGE_COMPRESSION_P", prepared.get("image_compression_prob"))
     _set_runtime_env_var("BIYESHEJI_FOCAL_GAMMA", prepared.get("focal_gamma"))
     _set_runtime_env_var("BIYESHEJI_FOCAL_ALPHA", prepared.get("focal_alpha"))
+    _set_runtime_env_var("BIYESHEJI_CLS_LOSS_MODE", prepared.get("cls_loss_mode"))
+    _set_runtime_env_var("BIYESHEJI_CLS_POS_WEIGHT", prepared.get("cls_pos_weight"))
+    _set_runtime_env_var("BIYESHEJI_CLS_NEG_WEIGHT", prepared.get("cls_neg_weight"))
+    _set_runtime_env_var("BIYESHEJI_CLS_QUALITY_MIN_SCORE", prepared.get("cls_quality_min_score"))
+    _set_runtime_env_var("BIYESHEJI_CLS_QUALITY_GAMMA", prepared.get("cls_quality_gamma"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP", prepared.get("roi_crop") or dataset_meta.get("roi_crop"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP_P", prepared.get("roi_crop_prob") or dataset_meta.get("roi_crop_prob"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP_MARGIN", prepared.get("roi_crop_margin") or dataset_meta.get("roi_crop_margin"))
@@ -4242,6 +4284,11 @@ def _default_train_config() -> dict[str, Any]:
         "image_compression_prob": 0.0,
         "focal_gamma": 0.0,
         "focal_alpha": 0.25,
+        "cls_loss_mode": "auto",
+        "cls_pos_weight": 1.0,
+        "cls_neg_weight": 1.0,
+        "cls_quality_min_score": 0.0,
+        "cls_quality_gamma": 2.0,
         "roi_crop": False,
         "roi_crop_prob": 0.0,
         "roi_crop_margin": 0.08,
@@ -4490,6 +4537,11 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "image_compression_prob",
                 "focal_gamma",
                 "focal_alpha",
+                "cls_loss_mode",
+                "cls_pos_weight",
+                "cls_neg_weight",
+                "cls_quality_min_score",
+                "cls_quality_gamma",
                 "roi_crop",
                 "roi_crop_prob",
                 "roi_crop_margin",
@@ -5005,6 +5057,21 @@ def main() -> None:
     parser.add_argument("--box", type=float, default=defaults["box"])
     parser.add_argument("--cls", type=float, default=defaults["cls"])
     parser.add_argument("--dfl", type=float, default=defaults["dfl"])
+    parser.add_argument("--cls-loss-mode", dest="cls_loss_mode", default=defaults["cls_loss_mode"])
+    parser.add_argument("--cls-pos-weight", dest="cls_pos_weight", type=float, default=defaults["cls_pos_weight"])
+    parser.add_argument("--cls-neg-weight", dest="cls_neg_weight", type=float, default=defaults["cls_neg_weight"])
+    parser.add_argument(
+        "--cls-quality-min-score",
+        dest="cls_quality_min_score",
+        type=float,
+        default=defaults["cls_quality_min_score"],
+    )
+    parser.add_argument(
+        "--cls-quality-gamma",
+        dest="cls_quality_gamma",
+        type=float,
+        default=defaults["cls_quality_gamma"],
+    )
     parser.add_argument("--multitask-cls", dest="multitask_cls", action="store_true", default=defaults["multitask_cls"])
     parser.add_argument("--no-multitask-cls", dest="multitask_cls", action="store_false")
     parser.add_argument("--multitask-cls-gain", dest="multitask_cls_gain", type=float, default=defaults["multitask_cls_gain"])
