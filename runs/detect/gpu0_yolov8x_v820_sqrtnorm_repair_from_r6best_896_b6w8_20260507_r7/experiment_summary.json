@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260507_072447",
+  "config_hash": "bc728598dc",
+  "run_name": "gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7",
+  "iteration_label": "gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7",
+  "parent_run_name": "gpu0_yolov8x_v820_posnormbce_weak3_896_b8w8_20260507_r6",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_posnormbce_weak3_896_b8w8_20260507_r6\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_posnormbce_weak3_896_b8w8_20260507_r6\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260503_weak3_remap.yaml",
+  "metric": 0.025234612347948226,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.02522286840202658,
+      "results_dict": {
+        "metrics/precision(B)": 0.11449541276022357,
+        "metrics/recall(B)": 0.18781226570700257,
+        "metrics/mAP50(B)": 0.0766672539256374,
+        "metrics/mAP50-95(B)": 0.02522286840202658,
+        "fitness": 0.02522286840202658
+      }
+    },
+    "test": {
+      "metric": 0.02763648162840774,
+      "results_dict": {
+        "metrics/precision(B)": 0.11529217952607966,
+        "metrics/recall(B)": 0.17856550580431177,
+        "metrics/mAP50(B)": 0.08901213825950881,
+        "metrics/mAP50-95(B)": 0.02763648162840774,
+        "fitness": 0.02763648162840774
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\results_all_metrics.png"
+  ]
+}
