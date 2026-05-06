@@ -1010,6 +1010,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "cls_neg_weight",
         "cls_quality_min_score",
         "cls_quality_gamma",
+        "cls_loss_display_scale",
         "roi_crop",
         "roi_crop_prob",
         "roi_crop_margin",
@@ -1685,6 +1686,7 @@ def _patch_ultralytics_detection_loss() -> None:
         self.cls_neg_weight = max(_env_float("BIYESHEJI_CLS_NEG_WEIGHT", 1.0), 0.0)
         self.cls_quality_min_score = min(max(_env_float("BIYESHEJI_CLS_QUALITY_MIN_SCORE", 0.0), 0.0), 1.0)
         self.cls_quality_gamma = max(_env_float("BIYESHEJI_CLS_QUALITY_GAMMA", 2.0), 0.0)
+        self.cls_loss_display_scale = max(_env_float("BIYESHEJI_CLS_LOSS_DISPLAY_SCALE", 1.0), 0.0)
         ciou_weights = (
             _env_float("BIYESHEJI_CIOU_TOP_WEIGHT", 1.0),
             _env_float("BIYESHEJI_CIOU_BOTTOM_WEIGHT", 1.0),
@@ -1839,14 +1841,27 @@ def _patch_ultralytics_detection_loss() -> None:
         if loss_items is None:
             if isinstance(payload, list):
                 enriched_keys = list(payload)
-                for key in (bce_key, aux_key):
-                    if key not in enriched_keys:
+                cls_scale = float(os.environ.get("BIYESHEJI_CLS_LOSS_DISPLAY_SCALE", "1.0") or 1.0)
+                scale_key = (
+                    f"{prefix}/cls_loss_x{int(cls_scale) if cls_scale.is_integer() else cls_scale}"
+                    if cls_scale > 1.0
+                    else None
+                )
+                for key in (scale_key, bce_key, aux_key):
+                    if key and key not in enriched_keys:
                         enriched_keys.append(key)
                 return enriched_keys
             return payload
         if not isinstance(payload, dict):
             return payload
         enriched = dict(payload)
+        cls_scale = float(os.environ.get("BIYESHEJI_CLS_LOSS_DISPLAY_SCALE", "1.0") or 1.0)
+        cls_key = f"{prefix}/cls_loss"
+        if cls_scale > 1.0 and cls_key in enriched:
+            enriched[f"{prefix}/cls_loss_x{int(cls_scale) if cls_scale.is_integer() else cls_scale}"] = round(
+                float(enriched[cls_key]) * cls_scale,
+                5,
+            )
         raw_value = getattr(self, "_biyesheji_epoch_raw_bce_cls_loss", None)
         if raw_value is not None:
             enriched[bce_key] = round(float(raw_value), 5)
@@ -3550,6 +3565,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CLS_NEG_WEIGHT", prepared.get("cls_neg_weight"))
     _set_runtime_env_var("BIYESHEJI_CLS_QUALITY_MIN_SCORE", prepared.get("cls_quality_min_score"))
     _set_runtime_env_var("BIYESHEJI_CLS_QUALITY_GAMMA", prepared.get("cls_quality_gamma"))
+    _set_runtime_env_var("BIYESHEJI_CLS_LOSS_DISPLAY_SCALE", prepared.get("cls_loss_display_scale"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP", prepared.get("roi_crop") or dataset_meta.get("roi_crop"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP_P", prepared.get("roi_crop_prob") or dataset_meta.get("roi_crop_prob"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP_MARGIN", prepared.get("roi_crop_margin") or dataset_meta.get("roi_crop_margin"))
@@ -4289,6 +4305,7 @@ def _default_train_config() -> dict[str, Any]:
         "cls_neg_weight": 1.0,
         "cls_quality_min_score": 0.0,
         "cls_quality_gamma": 2.0,
+        "cls_loss_display_scale": 1.0,
         "roi_crop": False,
         "roi_crop_prob": 0.0,
         "roi_crop_margin": 0.08,
@@ -4542,6 +4559,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "cls_neg_weight",
                 "cls_quality_min_score",
                 "cls_quality_gamma",
+                "cls_loss_display_scale",
                 "roi_crop",
                 "roi_crop_prob",
                 "roi_crop_margin",
@@ -5071,6 +5089,12 @@ def main() -> None:
         dest="cls_quality_gamma",
         type=float,
         default=defaults["cls_quality_gamma"],
+    )
+    parser.add_argument(
+        "--cls-loss-display-scale",
+        dest="cls_loss_display_scale",
+        type=float,
+        default=defaults["cls_loss_display_scale"],
     )
     parser.add_argument("--multitask-cls", dest="multitask_cls", action="store_true", default=defaults["multitask_cls"])
     parser.add_argument("--no-multitask-cls", dest="multitask_cls", action="store_false")
