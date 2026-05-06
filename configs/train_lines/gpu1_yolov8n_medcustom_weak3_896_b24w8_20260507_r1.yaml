@@ -1,0 +1,138 @@
+save_dir: E:\biyesheji\runs\detect\gpu1_yolov8n_medcustom_weak3_896_b24w8_20260507_r1
+iteration_label: gpu1_yolov8n_medcustom_weak3_896_b24w8_20260507_r1
+
+model: E:\biyesheji\models\yolov8\yolov8n.pt
+fallback_model: E:\biyesheji\models\yolov8\yolov8n.pt
+model_cfg: E:\biyesheji\configs\models\yolov8n_medical_custom_weak3_20260507.yaml
+pretrained_weights: E:\biyesheji\models\yolov8\yolov8n.pt
+init_from_scratch: false
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+epochs: 90
+patience: 16
+fraction: 1.0
+batch: 24
+eval_batch: 16
+imgsz: 896
+eval_imgsz: 1024
+multi_scale: 0.0
+rect: false
+
+device: "0"
+workers: 8
+eval_workers: 4
+cache: disk
+prefetch_factor: 2
+pin_memory: true
+persistent_workers: false
+ram_cache_max_workers: 1
+gpu_memory_fraction: 0.82
+cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:160,garbage_collection_threshold:0.8"
+
+amp: true
+optimizer: AdamW
+cos_lr: true
+freeze: 2
+progressive_unfreeze_epoch: 8
+progressive_unfreeze_freeze: 0
+close_mosaic: 2
+
+lr0: 0.00012
+lrf: 0.10
+momentum: 0.937
+weight_decay: 0.00055
+warmup_epochs: 1.0
+warmup_momentum: 0.88
+warmup_bias_lr: 0.00003
+
+box: 8.2
+cls: 2.2
+dfl: 1.65
+
+hsv_h: 0.003
+hsv_s: 0.08
+hsv_v: 0.025
+degrees: 0.10
+translate: 0.012
+scale: 0.10
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.02
+mosaic: 0.14
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: randaugment
+
+to_gray_prob: 1.0
+clahe_prob: 0.16
+brightness_contrast_prob: 0.06
+gamma_prob: 0.03
+gauss_noise_prob: 0.003
+image_compression_prob: 0.0
+
+focal_gamma: 2.0
+focal_alpha: 0.52
+
+roi_crop: true
+roi_crop_prob: 0.26
+roi_crop_margin: 0.12
+roi_min_area_ratio: 0.18
+patch_crop: true
+patch_crop_prob: 0.14
+patch_crop_min_scale: 0.18
+patch_crop_max_scale: 0.42
+patch_crop_jitter: 0.02
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.25
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.25
+enable_dcnv2: false
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 18
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.00035
+smart_early_stop_val_delta: 0.0012
+smart_early_stop_gap_ratio: 1.05
+smart_early_stop_plateau_window: 7
+smart_early_stop_plateau_spread: 0.00018
+smart_early_stop_post_unfreeze_grace: 4
+smart_early_stop_degrade_patience: 4
+smart_early_stop_metric_drop: 0.001
+smart_early_stop_min_gain_after_unfreeze: 0.00008
+smart_early_stop_precision_delta: 0.0015
+smart_early_stop_recall_delta: 0.0015
+smart_early_stop_hard_patience: 18
+smart_early_stop_plateau_patience: 8
+smart_early_stop_loss_patience: 5
+smart_early_stop_map50_delta: 0.0006
+smart_early_stop_map50_drop: 0.0012
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 5707
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+notes:
+  objective: yolov8n nano baseline with repo-local medical custom modules and weak3 true detector head
+  source_weights: E:\biyesheji\models\yolov8\yolov8n.pt
+  custom_model_cfg: E:\biyesheji\configs\models\yolov8n_medical_custom_weak3_20260507.yaml
+  target_classes: [Other lesion, Atelectasis, Pleural thickening]
+  real_data_only: true
