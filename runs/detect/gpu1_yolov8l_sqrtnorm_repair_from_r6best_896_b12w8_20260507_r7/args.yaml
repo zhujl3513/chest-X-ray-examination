@@ -1,0 +1,147 @@
+save_dir: E:\biyesheji\runs\detect\gpu1_yolov8l_sqrtnorm_repair_from_r6best_896_b12w8_20260507_r7
+iteration_label: gpu1_yolov8l_sqrtnorm_repair_from_r6best_896_b12w8_20260507_r7
+parent_run_name: gpu1_yolov8l_posnormbce_weak3_896_b12w8_20260507_r6
+parent_checkpoint: E:\biyesheji\runs\detect\gpu1_yolov8l_posnormbce_weak3_896_b12w8_20260507_r6\weights\best.pt
+
+model: E:\biyesheji\runs\detect\gpu1_yolov8l_posnormbce_weak3_896_b12w8_20260507_r6\weights\best.pt
+fallback_model: E:\biyesheji\models\yolov8\yolov8l.pt
+model_cfg:
+pretrained_weights:
+init_from_scratch: false
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+epochs: 22
+patience: 8
+fraction: 1.0
+batch: 12
+eval_batch: 8
+imgsz: 896
+eval_imgsz: 1024
+multi_scale: 0.0
+rect: false
+
+device: "0"
+workers: 8
+eval_workers: 4
+cache: disk
+prefetch_factor: 2
+pin_memory: true
+persistent_workers: false
+ram_cache_max_workers: 1
+gpu_memory_fraction: 0.88
+cuda_alloc_conf: "expandable_segments:True,max_split_size_mb:192,garbage_collection_threshold:0.8"
+
+amp: true
+optimizer: AdamW
+cos_lr: true
+freeze: 0
+progressive_unfreeze_epoch:
+progressive_unfreeze_freeze: 0
+close_mosaic: 1
+
+lr0: 0.000045
+lrf: 0.18
+momentum: 0.937
+weight_decay: 0.0003
+warmup_epochs: 0.8
+warmup_momentum: 0.90
+warmup_bias_lr: 0.000015
+
+box: 8.1
+cls: 2.6
+dfl: 1.7
+
+cls_loss_mode: sqrt_norm_bce
+cls_pos_weight: 5.5
+cls_neg_weight: 0.45
+cls_quality_min_score: 0.0
+cls_quality_gamma: 2.0
+cls_loss_display_scale: 1000
+focal_gamma: 0.0
+focal_alpha: 0.25
+
+hsv_h: 0.0015
+hsv_s: 0.03
+hsv_v: 0.012
+degrees: 0.03
+translate: 0.005
+scale: 0.05
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.008
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: randaugment
+
+to_gray_prob: 1.0
+clahe_prob: 0.08
+brightness_contrast_prob: 0.015
+gamma_prob: 0.004
+gauss_noise_prob: 0.0
+image_compression_prob: 0.0
+
+roi_crop: true
+roi_crop_prob: 0.08
+roi_crop_margin: 0.12
+roi_min_area_ratio: 0.18
+patch_crop: false
+patch_crop_prob: 0.0
+patch_crop_min_scale: 0.20
+patch_crop_max_scale: 0.42
+patch_crop_jitter: 0.02
+patch_crop_focus_small: true
+
+ciou_top_weight: 1.16
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.16
+enable_dcnv2: false
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 6
+smart_early_stop_overfit_patience: 3
+smart_early_stop_metric_delta: 0.0002
+smart_early_stop_val_delta: 0.001
+smart_early_stop_gap_ratio: 1.08
+smart_early_stop_plateau_window: 4
+smart_early_stop_plateau_spread: 0.0001
+smart_early_stop_post_unfreeze_grace: 2
+smart_early_stop_degrade_patience: 3
+smart_early_stop_metric_drop: 0.001
+smart_early_stop_min_gain_after_unfreeze: 0.00005
+smart_early_stop_precision_delta: 0.001
+smart_early_stop_recall_delta: 0.001
+smart_early_stop_hard_patience: 8
+smart_early_stop_plateau_patience: 5
+smart_early_stop_loss_patience: 3
+smart_early_stop_raw_bce_delta: 1.0
+smart_early_stop_map50_delta: 0.0005
+smart_early_stop_map50_drop: 0.001
+
+single_cls: false
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+deterministic: false
+seed: 5724
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+notes:
+  objective: repair GPU1 r6 by keeping recall gains but reducing over-strong classification pressure
+  source_best_val_map: 0.01609
+  source_best_test_map: 0.01610
+  target_classes: [Other lesion, Atelectasis, Pleural thickening]
+  real_data_only: true
