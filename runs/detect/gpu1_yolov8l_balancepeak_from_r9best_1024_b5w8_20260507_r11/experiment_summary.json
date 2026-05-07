@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260507_084634",
+  "config_hash": "d52941ec26",
+  "run_name": "gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11",
+  "iteration_label": "gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11",
+  "parent_run_name": "gpu1_yolov8l_boxdfl_polish_from_r8best_1024_b6w8_20260507_r9",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_boxdfl_polish_from_r8best_1024_b6w8_20260507_r9\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_boxdfl_polish_from_r8best_1024_b6w8_20260507_r9\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260503_weak3_remap.yaml",
+  "metric": 0.02223464480970329,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.027760646467083174,
+      "results_dict": {
+        "metrics/precision(B)": 0.13957245437273527,
+        "metrics/recall(B)": 0.15219073324336482,
+        "metrics/mAP50(B)": 0.08215106208993816,
+        "metrics/mAP50-95(B)": 0.027760646467083174,
+        "fitness": 0.027760646467083174
+      }
+    },
+    "test": {
+      "metric": 0.031190566671480124,
+      "results_dict": {
+        "metrics/precision(B)": 0.156328708572158,
+        "metrics/recall(B)": 0.17856550580431177,
+        "metrics/mAP50(B)": 0.08423293420453316,
+        "metrics/mAP50-95(B)": 0.031190566671480124,
+        "fitness": 0.031190566671480124
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_balancepeak_from_r9best_1024_b5w8_20260507_r11\\results_all_metrics.png"
+  ]
+}
