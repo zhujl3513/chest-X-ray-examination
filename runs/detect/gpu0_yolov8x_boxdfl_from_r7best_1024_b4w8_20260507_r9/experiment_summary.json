@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260507_082220",
+  "config_hash": "d3fffa1a26",
+  "run_name": "gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9",
+  "iteration_label": "gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9",
+  "parent_run_name": "gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_v820_sqrtnorm_repair_from_r6best_896_b6w8_20260507_r7\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260503_weak3_remap.yaml",
+  "metric": 0.0253952933756977,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.021854312504516527,
+      "results_dict": {
+        "metrics/precision(B)": 0.1166929188735627,
+        "metrics/recall(B)": 0.1913510271405008,
+        "metrics/mAP50(B)": 0.07685231684137034,
+        "metrics/mAP50-95(B)": 0.021854312504516527,
+        "fitness": 0.021854312504516527
+      }
+    },
+    "test": {
+      "metric": 0.023194236810482282,
+      "results_dict": {
+        "metrics/precision(B)": 0.1112972466022036,
+        "metrics/recall(B)": 0.22583335069804042,
+        "metrics/mAP50(B)": 0.07814706770790743,
+        "metrics/mAP50-95(B)": 0.023194236810482282,
+        "fitness": 0.023194236810482282
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolov8x_boxdfl_from_r7best_1024_b4w8_20260507_r9\\results_all_metrics.png"
+  ]
+}
