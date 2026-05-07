@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260507_082423",
+  "config_hash": "7847ec04e2",
+  "run_name": "gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10",
+  "iteration_label": "gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10",
+  "parent_run_name": "gpu1_yolov8l_boxdfl_polish_from_r8best_1024_b6w8_20260507_r9",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_boxdfl_polish_from_r8best_1024_b6w8_20260507_r9\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_boxdfl_polish_from_r8best_1024_b6w8_20260507_r9\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260503_weak3_remap.yaml",
+  "metric": 0.023136670975664107,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.027092512946923365,
+      "results_dict": {
+        "metrics/precision(B)": 0.13122491539790446,
+        "metrics/recall(B)": 0.17040635777477883,
+        "metrics/mAP50(B)": 0.07952715816038614,
+        "metrics/mAP50-95(B)": 0.027092512946923365,
+        "fitness": 0.027092512946923365
+      }
+    },
+    "test": {
+      "metric": 0.030684673794605866,
+      "results_dict": {
+        "metrics/precision(B)": 0.16961972815593052,
+        "metrics/recall(B)": 0.16438640132669982,
+        "metrics/mAP50(B)": 0.08357627328465711,
+        "metrics/mAP50-95(B)": 0.030684673794605866,
+        "fitness": 0.030684673794605866
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolov8l_hires_micro_from_r9best_1088_b4w8_20260507_r10\\results_all_metrics.png"
+  ]
+}
