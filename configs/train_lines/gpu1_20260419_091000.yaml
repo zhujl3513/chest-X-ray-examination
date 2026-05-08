@@ -7,7 +7,7 @@ batch: 16
 imgsz: 640
 eval_imgsz: 768
 device: '0'
-workers: 12
+workers: 10
 cache: disk
 nbs: 64
 optimizer: AdamW
