@@ -1010,6 +1010,8 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "cls_neg_weight",
         "cls_quality_min_score",
         "cls_quality_gamma",
+        "cls_per_class_weights",
+        "cls_per_class_weights_mode",
         "cls_loss_display_scale",
         "roi_crop",
         "roi_crop_prob",
@@ -1687,6 +1689,12 @@ def _patch_ultralytics_detection_loss() -> None:
         self.cls_quality_min_score = min(max(_env_float("BIYESHEJI_CLS_QUALITY_MIN_SCORE", 0.0), 0.0), 1.0)
         self.cls_quality_gamma = max(_env_float("BIYESHEJI_CLS_QUALITY_GAMMA", 2.0), 0.0)
         self.cls_loss_display_scale = max(_env_float("BIYESHEJI_CLS_LOSS_DISPLAY_SCALE", 1.0), 0.0)
+        per_class_env = os.environ.get("BIYESHEJI_CLS_PER_CLASS_WEIGHTS", "").strip()
+        if per_class_env:
+            weights = [float(w.strip()) for w in per_class_env.split(",") if w.strip()]
+            self.cls_per_class_weights = torch.tensor(weights, dtype=torch.float32)
+        else:
+            self.cls_per_class_weights = None
         ciou_weights = (
             _env_float("BIYESHEJI_CIOU_TOP_WEIGHT", 1.0),
             _env_float("BIYESHEJI_CIOU_BOTTOM_WEIGHT", 1.0),
@@ -1734,6 +1742,9 @@ def _patch_ultralytics_detection_loss() -> None:
         dfl_gain = _hyp_float(self.hyp, "dfl", 1.0)
 
         raw_bce = F.binary_cross_entropy_with_logits(pred_scores, target_scores.to(dtype), reduction="none")
+        cls_per_class_weights = getattr(self, "cls_per_class_weights", None)
+        if cls_per_class_weights is not None and not isinstance(cls_per_class_weights, bool):
+            raw_bce = raw_bce * cls_per_class_weights.to(device=raw_bce.device, dtype=raw_bce.dtype).view(1, -1)
         raw_bce_cls_loss = raw_bce.sum() / target_scores_sum
         self._biyesheji_last_raw_bce_cls_loss = (raw_bce_cls_loss * cls_gain).detach()
 
@@ -3580,6 +3591,26 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CLS_NEG_WEIGHT", prepared.get("cls_neg_weight"))
     _set_runtime_env_var("BIYESHEJI_CLS_QUALITY_MIN_SCORE", prepared.get("cls_quality_min_score"))
     _set_runtime_env_var("BIYESHEJI_CLS_QUALITY_GAMMA", prepared.get("cls_quality_gamma"))
+    per_class_weights_mode = str(prepared.get("cls_per_class_weights_mode", "")).strip()
+    per_class_weights_manual = str(prepared.get("cls_per_class_weights", "")).strip()
+    if per_class_weights_manual:
+        _set_runtime_env_var("BIYESHEJI_CLS_PER_CLASS_WEIGHTS", per_class_weights_manual)
+        print(
+            json.dumps({"stage": "per_class_weights", "source": "manual", "mode": "manual"}, ensure_ascii=False),
+            flush=True,
+        )
+    elif per_class_weights_mode:
+        data_path = prepared.get("data", "")
+        weights = _build_per_class_weights(str(data_path), mode=per_class_weights_mode)
+        if weights:
+            _set_runtime_env_var("BIYESHEJI_CLS_PER_CLASS_WEIGHTS", ",".join(f"{w:.6f}" for w in weights))
+            print(
+                json.dumps(
+                    {"stage": "per_class_weights", "source": "auto", "mode": per_class_weights_mode, "weights": weights},
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
     _set_runtime_env_var("BIYESHEJI_CLS_LOSS_DISPLAY_SCALE", prepared.get("cls_loss_display_scale"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP", prepared.get("roi_crop") or dataset_meta.get("roi_crop"))
     _set_runtime_env_var("BIYESHEJI_ROI_CROP_P", prepared.get("roi_crop_prob") or dataset_meta.get("roi_crop_prob"))
@@ -3962,6 +3993,53 @@ def _apply_resume_args_yaml_override(prepared: dict[str, Any], save_dir: Path) -
             ),
             flush=True,
         )
+
+
+def _build_per_class_weights(data_yaml_path: str, mode: str = "inverse_log", nc: int = 14) -> list[float] | None:
+    """扫描训练集标签，按统计频率计算每个类别的损失权重"""
+    try:
+        root = yaml.safe_load(Path(data_yaml_path).read_text(encoding="utf-8")) or {}
+    except Exception:
+        return None
+    base = Path(root.get("path", "")) if root.get("path") else Path(data_yaml_path).parent
+    train_image_dir = root.get("train")
+    if not train_image_dir or not base.exists():
+        return None
+    train_path = Path(train_image_dir)
+    train_label_dir = base / "labels" / train_path.name
+    if not train_label_dir.exists():
+        return None
+    class_counts = [0.0] * nc
+    label_files = sorted(train_label_dir.glob("*.txt"))
+    for lf in label_files:
+        try:
+            for line in lf.read_text().strip().splitlines():
+                cls_id_str = line.strip().split()[0] if line.strip().split() else None
+                if cls_id_str is not None:
+                    cid = int(cls_id_str)
+                    if 0 <= cid < nc:
+                        class_counts[cid] += 1
+        except Exception:
+            continue
+    min_count = max(min(c for c in class_counts if c > 0), 1.0)
+    max_count = max(max(class_counts), min_count + 1.0)
+    if mode in {"effective_num", "cbl"}:
+        beta = float(os.environ.get("BIYESHEJI_CBL_BETA", "0.9999"))
+        weights = [(1.0 - beta) / max(1.0 - beta ** (c + 1.0), 1e-6) for c in class_counts]
+    elif mode in {"inverse", "inverse_freq"}:
+        weights = [min_count / max(c, 1.0) for c in class_counts]
+    elif mode in {"inverse_sqrt", "sqrt"}:
+        weights = [(min_count / max(c, 1.0)) ** 0.5 for c in class_counts]
+    elif mode in {"inverse_log", "log"}:
+        weights = [1.0 / max(1.0 + (c / max_count) * 4.0, 1.0) for c in class_counts]
+    elif mode in {"balanced", "cui"}:
+        cmax = max(max_count, 1.0)
+        weights = [cmax / max(c, 1.0) for c in class_counts]
+    else:
+        return None
+    w_mean = max(sum(weights) / max(len(weights), 1), 1e-6)
+    weights = [w / w_mean for w in weights]
+    return [float(round(w, 4)) for w in weights]
 
 
 def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
@@ -4360,6 +4438,8 @@ def _default_train_config() -> dict[str, Any]:
         "cls_neg_weight": 1.0,
         "cls_quality_min_score": 0.0,
         "cls_quality_gamma": 2.0,
+        "cls_per_class_weights": "",
+        "cls_per_class_weights_mode": "",
         "cls_loss_display_scale": 1.0,
         "roi_crop": False,
         "roi_crop_prob": 0.0,
@@ -4622,6 +4702,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "cls_neg_weight",
                 "cls_quality_min_score",
                 "cls_quality_gamma",
+                "cls_per_class_weights",
+                "cls_per_class_weights_mode",
                 "cls_loss_display_scale",
                 "roi_crop",
                 "roi_crop_prob",
@@ -5152,6 +5234,21 @@ def main() -> None:
         dest="cls_quality_gamma",
         type=float,
         default=defaults["cls_quality_gamma"],
+    )
+    parser.add_argument(
+        "--cls-per-class-weights",
+        dest="cls_per_class_weights",
+        type=str,
+        default=defaults["cls_per_class_weights"],
+        help="手动指定按类加权(逗号分隔14个浮点数)，默认空字符串表示自动计算",
+    )
+    parser.add_argument(
+        "--cls-per-class-weights-mode",
+        dest="cls_per_class_weights_mode",
+        type=str,
+        default=defaults["cls_per_class_weights_mode"],
+        choices=["", "inverse", "inverse_sqrt", "inverse_log", "balanced", "effective_num"],
+        help="自动按类加权模式: inverse/inverse_sqrt/inverse_log/balanced/effective_num",
     )
     parser.add_argument(
         "--cls-loss-display-scale",
