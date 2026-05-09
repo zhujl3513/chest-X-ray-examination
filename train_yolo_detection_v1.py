@@ -3924,6 +3924,46 @@ def _resolve_resume_checkpoint(prepared: dict[str, Any]) -> Path:
     return checkpoint_path
 
 
+def _apply_resume_args_yaml_override(prepared: dict[str, Any], save_dir: Path) -> None:
+    """续训时从 save_dir 目录加载 args.yaml 并覆盖关键配置"""
+    args_yaml_path = save_dir / "args.yaml"
+    if not args_yaml_path.exists():
+        return
+    try:
+        saved_args = yaml.safe_load(args_yaml_path.read_text(encoding="utf-8")) or {}
+        if not isinstance(saved_args, dict):
+            return
+        loaded = _normalize_yaml_payload_keys(saved_args)
+        resume_sync_keys = {
+            "data", "imgsz", "batch", "eval_batch", "epochs", "patience",
+            "device", "workers", "eval_workers", "close_mosaic", "freeze",
+            "multi_scale", "amp", "cache", "rect", "single_cls",
+        }
+        for key in resume_sync_keys:
+            if key in loaded:
+                prepared[key] = loaded[key]
+        print(
+            json.dumps(
+                {
+                    "stage": "resume_args_yaml_loaded",
+                    "source": str(args_yaml_path),
+                    "synced_keys": sorted(resume_sync_keys & loaded.keys()),
+                    "data": prepared.get("data"),
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+    except Exception as exc:
+        print(
+            json.dumps(
+                {"stage": "resume_args_yaml_load_warning", "error": str(exc)},
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+
 def _read_dataset_meta(data_yaml: str) -> dict[str, Any]:
     data_yaml_path = Path(data_yaml)
     with data_yaml_path.open("r", encoding="utf-8") as file:
@@ -4411,6 +4451,14 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     save_dir = Path(str(prepared["project"])) / str(prepared["name"])
     save_dir.mkdir(parents=True, exist_ok=True)
     backup_dir = _backup_existing_run_artifacts(save_dir, resume_mode=resume_mode)
+    if resume_mode and prepared.get("resume_checkpoint"):
+        resume_cp = Path(str(prepared["resume_checkpoint"]))
+        if resume_cp.exists():
+            run_dir = resume_cp.parent.parent
+            _apply_resume_args_yaml_override(prepared, run_dir)
+            prepared["project"] = str(run_dir.parent)
+            prepared["name"] = run_dir.name
+            save_dir = run_dir
     dataset_meta = _read_dataset_meta(str(prepared["data"]))
     _configure_runtime_feature_flags(prepared, dataset_meta)
     _configure_windows_ddp_environment(prepared.get("device"))
