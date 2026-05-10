@@ -1,0 +1,23 @@
+# 2026-05-10 21:00:00 | fix_rfdetr_resume_cli_bug
+
+## Plan
+- 用户反映续训命令从epoch 0重新开始而不是从中断点继续
+- 检查训练脚本续训逻辑找出bug
+- 修复并给出正确续训命令
+
+## Execution
+- 已确认checkpoint文件未被覆盖（GPU0: checkpoint_0-4.ckpt，GPU1: checkpoint_0-12.ckpt）
+- 定位到train_rf_detr_detection_v1.py第3300-3305行的bug：
+  当使用--config-yaml时，代码只加载YAML配置传给run_training_experiment，
+  CLI传递的--resume参数完全被忽略！
+  YAML中resume: false → 脚本总是从epoch 0开始训练
+- 修复：在main函数中增加将CLI --resume值合并到yaml_config的逻辑（第3304-3306行）
+  if resume_value and resume_value != defaults["resume"]:
+      yaml_config["resume"] = resume_value
+- py_compile和GetDiagnostics校验通过
+
+## Result
+- Bug已修复，现在--config-yaml时--resume参数会被正确传递
+- GPU0应继续从checkpoint_4.ckpt（epoch 4→5）恢复
+- GPU1应继续从checkpoint_12.ckpt（epoch 12→13）恢复
+- 先Ctrl+C停掉当前从epoch 0的训练，然后重新执行续训命令即可
