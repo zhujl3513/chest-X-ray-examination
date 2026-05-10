@@ -2421,42 +2421,34 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                         eql_gamma = float(_RF_DETR_EQL_GAMMA)
                         eql_lambda = float(_RF_DETR_EQL_LAMBDA)
                         eql_threshold = float(_RF_DETR_EQL_FREQ_THRESHOLD)
+                        num_classes = src_logits.size(-1)
                         with torch.no_grad():
-                            per_class_count = torch.zeros(src_logits.size(-1), device=src_logits.device)
+                            per_class_count = torch.zeros(num_classes, device=src_logits.device)
                             unique_cls, cls_counts = torch.unique(target_classes_o, return_counts=True)
                             per_class_count[unique_cls] = cls_counts.float()
                             class_freq = per_class_count / (per_class_count.sum() + 1e-8)
-                            loss_ce_detached = loss_ce.detach()
-                            for class_idx in range(src_logits.size(-1)):
-                                if class_freq[class_idx] > eql_threshold and torch.rand(1, device=src_logits.device).item() < eql_gamma:
+                            dominant_mask = class_freq > eql_threshold
+                            dominant_classes = dominant_mask.nonzero(as_tuple=False).squeeze(-1).tolist()
+                            if isinstance(dominant_classes, int):
+                                dominant_classes = [dominant_classes]
+                            for class_idx in dominant_classes:
+                                if torch.rand(1, device=src_logits.device).item() < eql_gamma:
                                     loss_ce[:, class_idx] = loss_ce[:, class_idx] * eql_lambda
 
                     if _RF_DETR_SEESAW_ENABLED:
-                        seesaw_p = float(_RF_DETR_SEESAW_P)
-                        seesaw_m = float(_RF_DETR_SEESAW_M)
+                        cfnw_p = float(_RF_DETR_SEESAW_P)
+                        cfnw_m = float(_RF_DETR_SEESAW_M)
                         num_classes = src_logits.size(-1)
                         with torch.no_grad():
-                            unique_cls_s = torch.unique(target_classes_o)
-                            if unique_cls_s.numel() > 1:
-                                prob_clamped = prob.clamp(min=1e-7, max=1.0 - 1e-7)
-                                per_class_prob_mean = torch.zeros(num_classes, device=src_logits.device)
-                                for c_idx in unique_cls_s.tolist():
-                                    cls_mask = target_classes_o == c_idx
-                                    if cls_mask.any():
-                                        per_class_prob_mean[c_idx] = prob_clamped[tuple(pos_ind)][cls_mask].mean()
-                                per_class_prob_mean = per_class_prob_mean.clamp(min=1e-6)
-                                seesaw_mitigation = {}
-                                for i in unique_cls_s.tolist():
-                                    for j in unique_cls_s.tolist():
-                                        if i == j:
-                                            continue
-                                        ratio = (per_class_prob_mean[j] ** seesaw_p) / (per_class_prob_mean[i] ** seesaw_p + 1e-8)
-                                        factor = ratio * seesaw_m + (1.0 - seesaw_m)
-                                        if j not in seesaw_mitigation or factor < seesaw_mitigation[j]:
-                                            seesaw_mitigation[j] = min(factor, 1.0)
-                                for class_idx, saw_factor in seesaw_mitigation.items():
-                                    if saw_factor < 1.0:
-                                        loss_ce[:, class_idx] = loss_ce[:, class_idx] * saw_factor
+                            per_class_count = torch.zeros(num_classes, device=src_logits.device)
+                            unique_cls, cls_counts = torch.unique(target_classes_o, return_counts=True)
+                            per_class_count[unique_cls] = cls_counts.float()
+                            class_freq = per_class_count / (per_class_count.sum() + 1e-8)
+                            max_freq = class_freq.max().clamp(min=1e-6)
+                            freq_ratio = class_freq / max_freq
+                            attenuation = 1.0 - (1.0 - cfnw_m) * (freq_ratio ** cfnw_p)
+                            attenuation = attenuation.clamp(min=cfnw_m, max=1.0)
+                            loss_ce = loss_ce * attenuation.unsqueeze(0)
 
                     loss_ce = loss_ce.sum() / num_boxes
                     losses = {"loss_ce": loss_ce}

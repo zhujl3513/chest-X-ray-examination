@@ -1,0 +1,45 @@
+# 2026-05-11 09:00:00 | fix_cfnw_and_final_optimize
+
+## 发现的重大问题
+1. Seesaw Loss方向完全反了：原实现对弱类施加衰减，对主流类反而保留完整梯度。这直接导致弱3类越来越差。
+2. EQL在空batch时会在range(src_logits.size(-1))上循环，边界安全但低效。
+3. class_repeat_factors只支持dict/str输入，不支持YAML list格式。
+
+## 修复内容
+
+### 1. Seesaw→CFNWA (Class Frequency Neg-Weight Attenuation)
+- 正确公式: attenuation = 1.0 - (1.0 - m) * (freq_ratio ** p)
+- freq_ratio=1(主流类): attenuation=m=0.10 → 90%梯度衰减
+- freq_ratio=0(弱类): attenuation=1.0 → 完整梯度
+- 旧实现: 弱类衰减到0.15x → 致命错误
+
+### 2. EQL向量化改进
+- 用dominant_mask.nonzero()替代range循环
+- 处理dominant_classes为单int的边界情况
+
+### 3. class_repeat_factors支持list格式
+- _build_class_repeat_factor_map新增list/tuple处理
+- 使用base-1索引(与类别名映射一致)
+
+### 4. 新增class_box_weights支持
+- loss_boxes已有完整实现(之前写的)
+- 本次只在config中添加权重值
+
+## 最终配置
+
+### GPU0: gpu0_rfdetr_full14_weak3_repeatboost_eql_cfnw_896_20260511_r1
+- 数据突破: class_repeat_factors=[1,9,1,1,1,1,1,1,1,5,1,7,1,1]
+- EQL(随机屏蔽主流类80%梯度) + CFNWA(主流类90%衰减) + Weak3Boost(3.0x)
+- class_pos_weights + class_box_weights双重增强
+- patience=6, 从rf-detr预训练权重开始
+
+### GPU1: gpu1_rfdetr_full14_strict_refine_eql_cfnw_960_20260511_r2
+- 从r1最佳EMA续训, lr=1.5e-5, patience=5
+- EQL + CFNWA + Weak3Boost(2.5x) + class_box_weights
+- epochs=20, 严格控制资源
+
+## Result
+- py_compile通过, 无诊断报错
+- YAML全部通过解析验证
+- EQL/CFNWA/Weak3Boost/class_box_weights四重保护
+- 旧configs保留作参考,新configs用cfnw命名区分

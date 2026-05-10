@@ -1,0 +1,162 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_full14_stage2_refine_vf_960_20260510_r1\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_full14_strict_refine_eql_cfnw_960_20260511_r2
+iteration_label: gpu1_rfdetr_full14_strict_refine_eql_cfnw_960_20260511_r2
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 20
+batch: 3
+batch_size: 3
+grad_accum_steps: 3
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+ram_cache_max_items: 0
+
+resolution: 960
+imgsz: 960
+
+lr0: 1.5e-05
+lr: 1.5e-05
+lr_encoder: 5.0e-06
+weight_decay: 1.0e-04
+warmup_epochs: 1.0
+lr_scheduler: cosine
+lr_min_factor: 0.05
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 1.25
+bbox_loss_coef: 5.00
+giou_loss_coef: 2.00
+set_cost_class: 2.00
+set_cost_bbox: 5.00
+set_cost_giou: 2.00
+focal_alpha: 0.25
+focal_gamma: 1.5
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+
+eql_enabled: true
+eql_gamma: 0.80
+eql_lambda: 0.01
+eql_freq_threshold: 0.18
+
+seesaw_enabled: true
+seesaw_p: 0.6
+seesaw_m: 0.10
+
+weak3_boost_classes: [1, 9, 11]
+weak3_boost_factor: 2.5
+
+class_pos_weights:
+- 1.10
+- 2.80
+- 1.15
+- 1.08
+- 1.20
+- 1.18
+- 1.12
+- 1.05
+- 1.22
+- 2.50
+- 1.15
+- 2.30
+- 1.10
+- 1.25
+
+class_box_weights:
+- 1.00
+- 2.30
+- 1.00
+- 1.00
+- 1.10
+- 1.10
+- 1.00
+- 1.00
+- 1.10
+- 2.00
+- 1.00
+- 1.80
+- 1.00
+- 1.10
+
+use_ema: true
+ema_decay: 0.9996
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 5
+early_stopping_min_delta: 0.0005
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_curriculum_gpu1_res832\stage2'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.18
+max_training_hours: 5
+strategy_note: >
+  STRICT REFINE from r1 best EMA (mAP50-95 peak=0.1678, epoch 8).
+  ALGORITHM: EQL randomly drops dominant class gradients (gamma=0.80).
+  CFNWA (Class Frequency Neg-Weight Attenuation) reduces loss for
+  frequent/dominant classes by up to 90% (m=0.10).
+  Weak3Boost at 2.5x + class_box_weights for weak3.
+  Lower LR=1.5e-5 for precision near best point.
+  STRICT EARLY STOP: patience=5, min_delta=0.0005.
+  Goal: recover r1 peak and push weak3 AP higher.
