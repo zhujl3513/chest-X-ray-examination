@@ -1,0 +1,172 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_precision_push_20260508\checkpoint_best_total.pth'
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 896
+model_init_patch_size: 16
+model_init_positional_encoding_size: 56
+
+data: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_large_weak3_varifocal_896_20260510_r2
+iteration_label: gpu0_rfdetr_large_weak3_varifocal_896_20260510_r2
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 40
+batch: 7
+batch_size: 7
+grad_accum_steps: 2
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+cache: disk
+cache_mode: disk
+ram_cache_max_items: 0
+
+resolution: 896
+imgsz: 896
+
+lr0: 5.0e-05
+lr: 5.0e-05
+lr_encoder: 1.0e-05
+weight_decay: 6.0e-05
+warmup_epochs: 2.0
+lr_scheduler: cosine
+lr_min_factor: 0.10
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 1.20
+bbox_loss_coef: 5.50
+giou_loss_coef: 2.28
+set_cost_class: 2.30
+set_cost_bbox: 5.50
+set_cost_giou: 2.28
+focal_alpha: 0.25
+focal_gamma: 1.2
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+class_pos_weights: [1.45, 1.20, 1.30]
+class_box_weights: [1.50, 1.28, 1.32]
+iou_aware_low_quality_threshold: 0.35
+iou_aware_low_quality_weight: 0.42
+
+use_ema: true
+ema_decay: 0.9995
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 12
+early_stopping_min_delta: 0.0001
+strict_guard_enabled: true
+strict_guard_baseline_map50_95: 0.070
+strict_guard_min_delta: 0.0001
+strict_guard_max_drift: 0.003
+strict_guard_min_map50_95: 0.065
+strict_guard_min_precision: 0.20
+strict_guard_min_recall: 0.22
+strict_guard_priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strict_guard_min_class_ap: 0.030
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rfdetr_weak3_coco_disk_replayboost_20260506_r17'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.014
+max_repeat_factor: 5
+class_repeat_factors: {Other lesion: 3, Atelectasis: 2, Pleural thickening: 2}
+
+offline_aug_enabled: true
+offline_aug_splits: train
+offline_aug_positive_only: true
+offline_aug_probability: 0.40
+offline_aug_variants_per_image: 1
+offline_aug_clahe_p: 0.15
+offline_aug_gamma_p: 0.12
+offline_aug_gamma_limit: [92, 110]
+offline_aug_noise_p: 0.06
+offline_aug_noise_std_range: [0.01, 0.025]
+offline_aug_elastic_p: 0.0
+offline_aug_affine_p: 0.10
+offline_aug_rotate_limit: 2.0
+offline_aug_scale_limit: 0.04
+offline_aug_translate_limit: 0.02
+offline_aug_coarse_dropout_p: 0.0
+offline_aug_horizontal_flip_p: 0.0
+offline_aug_min_visibility: 0.22
+
+roi_replay_enabled: true
+roi_replay_splits: train
+roi_replay_variants_per_image: 2
+roi_replay_margin: 0.38
+roi_replay_min_crop_ratio: 0.35
+roi_replay_min_visibility: 0.24
+roi_replay_small_box_only: true
+aug_seed: 81009
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.12
+max_training_hours: 10
+target_recall: 0.40
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strategy_note: >
+  FIXED the critical LR bug from r1 (lr was 4e-8, now 5e-5 = 1250x higher).
+  Added proper warmup (2 epochs). Extended epochs from 16 to 40.
+  Lowered focal_gamma from 2.3 to 1.2 (less aggressive on easy samples).
+  Improved EMA decay from 0.993 to 0.9995.
+  Boosted Other lesion class weight (1.45x pos, 1.50x box) since it was worst at 0.042 AP.
+  Relaxed strict guard to avoid premature stop during early warmup phase.
+  Reusing existing 896 prepared dataset (rfdetr_weak3_coco_disk_replayboost_20260506_r17).
+  Single pretrain weight instead of merged 3-way.
+  Target: push weak3 mAP50-95 from ~0.077 toward 0.10-0.12 territory.

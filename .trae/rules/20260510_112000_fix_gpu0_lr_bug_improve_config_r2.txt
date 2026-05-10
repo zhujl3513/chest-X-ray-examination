@@ -1,0 +1,36 @@
+# 2026-05-10 11:20:00 | fix_gpu0_lr_bug_and_improve_config_r2
+
+## Plan
+- 分析GPU0弱3类训练(r1)结果，找出mAP50-95仅0.0774的根本原因
+- 创建修正版配置文件r2，修复所有已发现问题
+- 给出训练命令
+
+## Execution (Analysis of r1)
+- r1训练10 epoch，最佳mAP50-95=0.0774，训练损失几乎不变(178.8→178.6)
+- 根本原因：lr=4e-8，比正常值低了1000-2500倍，模型几乎没学到东西
+- 其他问题：无warmup、focal_gamma=2.3过高、EMA衰减0.993太快、3路权重合并策略不优、strict_guard过严
+- 另发现：r1实际使用了960分辨率和新处理的数据集，YAML的896修正未生效
+
+## Execution (r2 Config Creation)
+- 创建了r2配置文件: configs/train_lines/gpu0_rfdetr_large_weak3_varifocal_896_20260510_r2.yaml
+- 核心改动：
+  1. LR: 4e-8 → 5e-5 (1250倍提升)
+  2. lr_encoder: 3.5e-9 → 1e-5
+  3. warmup_epochs: 0 → 2
+  4. epochs: 16 → 40
+  5. focal_gamma: 2.3 → 1.2
+  6. focal_alpha: 0.26 → 0.25
+  7. ema_decay: 0.993 → 0.9995
+  8. class_pos_weights: [1.22,1.38,1.30] → [1.45,1.20,1.30] (加大Other lesion权重)
+  9. class_box_weights: [1.35,1.42,1.32] → [1.50,1.28,1.32]
+  10. pretrain: 3路合并 → 单路checkpoint_best_total
+  11. prepared_dataset_dir: 复用已有896数据集
+  12. strict_guard放宽: baseline 0.074→0.070, min_delta 2e-5→1e-4, max_drift 0.00025→0.003
+  13. early_stopping_patience: 4→12
+  14. batch: 6→7, grad_accum: 3→2, workers: 8→6, persistent_workers: false→true
+- YAML校验通过：139 keys, lr=5e-5, epochs=40, res=896
+- 所有文件路径存在性验证通过
+
+## Result
+- r2配置文件已创建，目标将弱3类mAP50-95从0.077推向0.10-0.12区间
+- 预期训练时长约4-6小时（40 epoch, 11048 train images, effective batch=14）
