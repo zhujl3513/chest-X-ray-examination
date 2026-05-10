@@ -35,6 +35,16 @@ _RF_DETR_DATASET_CACHE_MODE: str = "none"
 _RF_DETR_DATASET_CACHE_MAX_ITEMS: int = 0
 _RF_DETR_IOU_AWARE_LOW_QUALITY_THRESHOLD: float | None = None
 _RF_DETR_IOU_AWARE_LOW_QUALITY_WEIGHT: float | None = None
+_RF_DETR_EQL_ENABLED: bool = False
+_RF_DETR_EQL_GAMMA: float = 0.9
+_RF_DETR_EQL_LAMBDA: float = 0.02
+_RF_DETR_EQL_FREQ_THRESHOLD: float = 0.25
+_RF_DETR_SEESAW_ENABLED: bool = False
+_RF_DETR_SEESAW_P: float = 0.8
+_RF_DETR_SEESAW_M: float = 0.2
+_RF_DETR_WEAK3_BOOST_CLASSES: list[int] | None = None
+_RF_DETR_WEAK3_BOOST_FACTOR: float = 1.0
+_RF_DETR_SEESAW_ACCUM: dict[int, float] = {}
 _RF_DETR_LOG_HANDLES: list[Any] = []
 _UNICODE_TRANSLATION = str.maketrans(
     {
@@ -1554,6 +1564,15 @@ def _default_config() -> dict[str, Any]:
         "ram_cache_max_items": 0,
         "iou_aware_low_quality_threshold": None,
         "iou_aware_low_quality_weight": None,
+        "eql_enabled": False,
+        "eql_gamma": 0.9,
+        "eql_lambda": 0.02,
+        "eql_freq_threshold": 0.25,
+        "seesaw_enabled": False,
+        "seesaw_p": 0.8,
+        "seesaw_m": 0.2,
+        "weak3_boost_classes": None,
+        "weak3_boost_factor": 1.0,
         "strict_guard_enabled": True,
         "strict_guard_baseline_map50_95": None,
         "strict_guard_min_delta": 0.0005,
@@ -1662,6 +1681,19 @@ def _parse_float_list(value: Any) -> list[float] | None:
         numbers = [float(item) for item in value]
         return numbers or None
     raise TypeError(f"无法解析浮点列表: {value!r}")
+
+
+def _parse_int_list(value: Any) -> list[int] | None:
+    if value in (None, "", False):
+        return None
+    if isinstance(value, str):
+        parts = [part.strip() for part in value.split(",")]
+        numbers = [int(part) for part in parts if part]
+        return numbers or None
+    if isinstance(value, (list, tuple)):
+        numbers = [int(item) for item in value]
+        return numbers or None
+    raise TypeError(f"\u65e0\u6cd5\u89e3\u6790\u6574\u6570\u5217\u8868: {value!r}")
 
 
 def _parse_string_list(value: Any) -> list[str]:
@@ -1887,6 +1919,32 @@ def _apply_rfdetr_runtime_overrides(config: dict[str, Any]) -> None:
     class_box_weights = _parse_float_list(config.get("class_box_weights"))
     if class_box_weights:
         _RF_DETR_CLASS_BOX_WEIGHTS = class_box_weights
+
+    global _RF_DETR_EQL_ENABLED
+    global _RF_DETR_EQL_GAMMA
+    global _RF_DETR_EQL_LAMBDA
+    global _RF_DETR_EQL_FREQ_THRESHOLD
+    global _RF_DETR_SEESAW_ENABLED
+    global _RF_DETR_SEESAW_P
+    global _RF_DETR_SEESAW_M
+    global _RF_DETR_WEAK3_BOOST_CLASSES
+    global _RF_DETR_WEAK3_BOOST_FACTOR
+
+    _RF_DETR_EQL_ENABLED = _parse_bool(config.get("eql_enabled", False))
+    _RF_DETR_EQL_GAMMA = float(_optional_float(config.get("eql_gamma")) or 0.9)
+    _RF_DETR_EQL_LAMBDA = float(_optional_float(config.get("eql_lambda")) or 0.02)
+    _RF_DETR_EQL_FREQ_THRESHOLD = float(_optional_float(config.get("eql_freq_threshold")) or 0.25)
+
+    _RF_DETR_SEESAW_ENABLED = _parse_bool(config.get("seesaw_enabled", False))
+    _RF_DETR_SEESAW_P = float(_optional_float(config.get("seesaw_p")) or 0.8)
+    _RF_DETR_SEESAW_M = float(_optional_float(config.get("seesaw_m")) or 0.2)
+
+    weak3_boost_classes = _parse_int_list(config.get("weak3_boost_classes"))
+    if weak3_boost_classes:
+        _RF_DETR_WEAK3_BOOST_CLASSES = weak3_boost_classes
+    else:
+        _RF_DETR_WEAK3_BOOST_CLASSES = None
+    _RF_DETR_WEAK3_BOOST_FACTOR = float(_optional_float(config.get("weak3_boost_factor")) or 1.0)
 
 
 def _normalize_dataloader_config(config: dict[str, Any]) -> None:
@@ -2285,6 +2343,9 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                     and abs(float(_RF_DETR_FOCAL_GAMMA) - 2.0) < 1e-12
                     and _RF_DETR_IOU_AWARE_LOW_QUALITY_THRESHOLD is None
                     and _RF_DETR_IOU_AWARE_LOW_QUALITY_WEIGHT is None
+                    and not _RF_DETR_EQL_ENABLED
+                    and not _RF_DETR_SEESAW_ENABLED
+                    and _RF_DETR_WEAK3_BOOST_CLASSES is None
                 ):
                     return original_loss_labels(self, outputs, targets, indices, num_boxes, log=log)
 
@@ -2334,9 +2395,62 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                             quality_scale[low_quality_mask] = float(_RF_DETR_IOU_AWARE_LOW_QUALITY_WEIGHT)
                             t = t * quality_scale
 
+                    weak3_boost_scale: Any | None = None
+                    weak3_classes = _RF_DETR_WEAK3_BOOST_CLASSES
+                    weak3_factor = float(_RF_DETR_WEAK3_BOOST_FACTOR)
+                    if weak3_classes and weak3_factor > 1.0 and target_classes_o.numel() > 0:
+                        weak3_boost_scale = torch.ones_like(t)
+                        for wc in weak3_classes:
+                            match_mask = target_classes_o == wc
+                            if match_mask.any():
+                                weak3_boost_scale[match_mask] = weak3_factor
+                        t = t * weak3_boost_scale
+
                     pos_weights[tuple(pos_ind)] = t.to(pos_weights.dtype)
                     neg_weights[tuple(pos_ind)] = 1 - torch.clamp(t, 0.0, 0.999).to(neg_weights.dtype)
                     loss_ce = neg_weights * src_logits - torch_nn_functional.logsigmoid(src_logits) * (pos_weights + neg_weights)
+
+                    if _RF_DETR_EQL_ENABLED:
+                        eql_gamma = float(_RF_DETR_EQL_GAMMA)
+                        eql_lambda = float(_RF_DETR_EQL_LAMBDA)
+                        eql_threshold = float(_RF_DETR_EQL_FREQ_THRESHOLD)
+                        with torch.no_grad():
+                            per_class_count = torch.zeros(src_logits.size(-1), device=src_logits.device)
+                            unique_cls, cls_counts = torch.unique(target_classes_o, return_counts=True)
+                            per_class_count[unique_cls] = cls_counts.float()
+                            class_freq = per_class_count / (per_class_count.sum() + 1e-8)
+                            loss_ce_detached = loss_ce.detach()
+                            for class_idx in range(src_logits.size(-1)):
+                                if class_freq[class_idx] > eql_threshold and torch.rand(1, device=src_logits.device).item() < eql_gamma:
+                                    loss_ce[:, class_idx] = loss_ce[:, class_idx] * eql_lambda
+
+                    if _RF_DETR_SEESAW_ENABLED:
+                        seesaw_p = float(_RF_DETR_SEESAW_P)
+                        seesaw_m = float(_RF_DETR_SEESAW_M)
+                        num_classes = src_logits.size(-1)
+                        with torch.no_grad():
+                            unique_cls_s = torch.unique(target_classes_o)
+                            if unique_cls_s.numel() > 1:
+                                prob_clamped = prob.clamp(min=1e-7, max=1.0 - 1e-7)
+                                per_class_prob_mean = torch.zeros(num_classes, device=src_logits.device)
+                                for c_idx in unique_cls_s.tolist():
+                                    cls_mask = target_classes_o == c_idx
+                                    if cls_mask.any():
+                                        per_class_prob_mean[c_idx] = prob_clamped[tuple(pos_ind)][cls_mask].mean()
+                                per_class_prob_mean = per_class_prob_mean.clamp(min=1e-6)
+                                seesaw_mitigation = {}
+                                for i in unique_cls_s.tolist():
+                                    for j in unique_cls_s.tolist():
+                                        if i == j:
+                                            continue
+                                        ratio = (per_class_prob_mean[j] ** seesaw_p) / (per_class_prob_mean[i] ** seesaw_p + 1e-8)
+                                        factor = ratio * seesaw_m + (1.0 - seesaw_m)
+                                        if j not in seesaw_mitigation or factor < seesaw_mitigation[j]:
+                                            seesaw_mitigation[j] = min(factor, 1.0)
+                                for class_idx, saw_factor in seesaw_mitigation.items():
+                                    if saw_factor < 1.0:
+                                        loss_ce[:, class_idx] = loss_ce[:, class_idx] * saw_factor
+
                     loss_ce = loss_ce.sum() / num_boxes
                     losses = {"loss_ce": loss_ce}
                     if log:
@@ -2976,6 +3090,15 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "ram_cache_max_items",
                 "iou_aware_low_quality_threshold",
                 "iou_aware_low_quality_weight",
+                "eql_enabled",
+                "eql_gamma",
+                "eql_lambda",
+                "eql_freq_threshold",
+                "seesaw_enabled",
+                "seesaw_p",
+                "seesaw_m",
+                "weak3_boost_classes",
+                "weak3_boost_factor",
                 "eval_interval",
                 "eval_max_dets",
                 "drop_path",
@@ -3290,6 +3413,17 @@ def main() -> None:
     parser.add_argument("--class-repeat-factors", dest="class_repeat_factors", default=defaults["class_repeat_factors"])
     parser.add_argument("--box-iou-loss-type", dest="box_iou_loss_type", default=defaults["box_iou_loss_type"])
     parser.add_argument("--focal-gamma", dest="focal_gamma", type=float, default=defaults["focal_gamma"])
+    parser.add_argument("--eql-enabled", dest="eql_enabled", action="store_true", default=defaults["eql_enabled"])
+    parser.add_argument("--no-eql-enabled", dest="eql_enabled", action="store_false")
+    parser.add_argument("--eql-gamma", dest="eql_gamma", type=float, default=defaults["eql_gamma"])
+    parser.add_argument("--eql-lambda", dest="eql_lambda", type=float, default=defaults["eql_lambda"])
+    parser.add_argument("--eql-freq-threshold", dest="eql_freq_threshold", type=float, default=defaults["eql_freq_threshold"])
+    parser.add_argument("--seesaw-enabled", dest="seesaw_enabled", action="store_true", default=defaults["seesaw_enabled"])
+    parser.add_argument("--no-seesaw-enabled", dest="seesaw_enabled", action="store_false")
+    parser.add_argument("--seesaw-p", dest="seesaw_p", type=float, default=defaults["seesaw_p"])
+    parser.add_argument("--seesaw-m", dest="seesaw_m", type=float, default=defaults["seesaw_m"])
+    parser.add_argument("--weak3-boost-classes", dest="weak3_boost_classes", default=defaults["weak3_boost_classes"])
+    parser.add_argument("--weak3-boost-factor", dest="weak3_boost_factor", type=float, default=defaults["weak3_boost_factor"])
     parser.add_argument("--early-stopping", dest="early_stopping", action="store_true", default=defaults["early_stopping"])
     parser.add_argument("--no-early-stopping", dest="early_stopping", action="store_false")
     parser.add_argument("--tensorboard", dest="tensorboard", action="store_true", default=defaults["tensorboard"])

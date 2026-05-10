@@ -1,0 +1,58 @@
+# 2026-05-11 | implement_eql_seesaw_weak3boost_for_14class
+
+## Plan
+- 分析弱3类单独训练 vs 全14类训练的巨大差距，借鉴弱3类数据处理策略
+- 在train_rf_detr_detection_v1.py中实现三种算法层面改进
+- 创建两套改进后的训练配置
+
+## 差距分析
+弱3类在全14类中的AP vs 弱3类单独训练：
+- Other lesion: 0.0307 (14类) vs 0.205 (单独) — 6.7x差距
+- Atelectasis: 0.0777 (14类) vs 0.210 (单独) — 2.7x差距
+- Pleural thickening: 0.0673 (14类) vs 0.291 (单独) — 4.3x差距
+
+根因：主流类（Cardiomegaly AP=0.546, Aortic enlargement AP=0.500）梯度压制弱3类
+
+弱3类数据处理策略(build_weak3_posheavy_detection_subset.py)：
+- Atelectasis 12x重复，组合10x重复
+- 仅600张负样本
+- 只有3个类别，无主流类竞争
+
+## 算法改进实现
+
+### 1. Equalization Loss (EQL)
+- 在loss_labels中随机抑制高频类梯度
+- eql_gamma=0.85: 85%概率忽略高频类梯度
+- eql_lambda=0.015: 忽略时仅保留1.5%梯度(非零)
+- eql_freq_threshold=0.20: 占比>20%的类视为高频
+- 全局变量+配置读取+CLI参数完整透传
+
+### 2. Seesaw Loss动态平衡
+- 基于各类预测概率均值计算梯度累积比率
+- seesaw_p=0.75: 幂次控制衰减速度
+- seesaw_m=0.15: 基础缓解因子
+- 对高频类施加额外损失衰减
+
+### 3. Weak3 Boost专项增强
+- 对弱3类索引[1,9,11]施加额外损失乘数
+- weak3_boost_factor=2.5(保守)/3.0(激进)
+- class_pos_weights: Atelectasis=2.8-3.0, Other lesion=2.6-2.8, Pleural thickening=2.4-2.5
+
+## 新增配置
+
+### GPU1: gpu1_rfdetr_full14_eql_seesaw_weak3boost_960_20260511_r2
+- 从r1 best EMA继续，lr=2e-5(降低)，30 epochs
+- EQL+Seesaw+弱3类boost全部启用
+- 训练命令: python train_rf_detr_detection_v1.py --config-yaml configs/train_lines/gpu1_rfdetr_full14_eql_seesaw_weak3boost_960_20260511_r2.yaml
+
+### GPU0: gpu0_rfdetr_weak3backbone_full14_eql_seesaw_896_20260511_r1
+- 用弱3类r2 best.pt做backbone预训练(strict=False)
+- 14类分类头随机初始化
+- 弱3类boost factor=3.0(更激进)
+- 训练命令: python train_rf_detr_detection_v1.py --config-yaml configs/train_lines/gpu0_rfdetr_weak3backbone_full14_eql_seesaw_896_20260511_r1.yaml
+
+## Result
+- train_rf_detr_detection_v1.py py_compile通过
+- 两份YAML配置无诊断报错
+- 新增全局变量、配置读取、CLI参数、manifest记录全部完整
+- 所有改进向后兼容，已有配置不受影响
