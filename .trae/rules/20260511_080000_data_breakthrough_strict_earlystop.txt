@@ -1,0 +1,52 @@
+# 2026-05-11 08:00:00 | data_level_breakthrough_strict_earlystop
+
+## 当前训练分析
+GPU1 r1 (14类refine, lr=5e-5, patience=10):
+- 峰值epoch 8: mAP50-95=0.1678
+- epoch 15: mAP50-95=0.1503 — 从峰值回落10.4%
+- 弱3类AP: Atelectasis 0.080, Other lesion 0.031, Pleural thickening 0.053
+- 从epoch 8到epoch 15已浪费7个epoch在无效训练上
+
+GPU0 r3 (弱3类refine, lr=1.5e-5):
+- 峰值epoch 3: mAP50-95=0.0755
+- epoch 11: mAP50-95=0.0619 — 长期横盘+缓慢退化
+- r1/r2/r3三轮都无法突破0.077的天花板
+
+根本原因：
+1. 14类中弱3类被主流类梯度压制
+2. 弱3类数据量不足 相比单一弱3类数据集(12x重复)
+3. 早停patience=10过于宽松
+
+## 改进措施
+
+### 1. 收紧早停机制
+- patience: 10→5 (refine), 6 (from-scratch)
+- min_delta: 0.0001→0.0005
+- 减少无效epoch浪费7+→2-3个
+
+### 2. 数据层面突破（核心竞争力）
+- 新增class_repeat_factors列表格式支持(base-1索引)
+- GPU0配置: Atelectasis=8x, Other lesion=5x, Pleural thickening=7x
+- 直接借鉴build_weak3_posheavy_detection_subset.py的12x/3x/1x策略
+
+### 3. 算法层面三管齐下
+- EQL: 随机屏蔽主流类85%梯度，仅保留1.5%
+- Seesaw: 基于各类预测概率动态平衡
+- Weak3Boost: 弱3类2.5-3.0x损失乘数
+
+## 新增配置
+
+### GPU0: gpu0_rfdetr_full14_weak3_repeatboost_eql_seesaw_896_20260511_r1
+- 数据级突破: class_repeat_factors列表[1,8,1,1,1,1,1,1,1,5,1,7,1,1]
+- 全新训练(从RF-DETR预训练权重开始)
+- 命令: python train_rf_detr_detection_v1.py --config-yaml configs/train_lines/gpu0_rfdetr_full14_weak3_repeatboost_eql_seesaw_896_20260511_r1.yaml
+
+### GPU1: gpu1_rfdetr_full14_strict_refine_eql_seesaw_960_20260511_r2
+- 从r1 best EMA继续(峰值epoch 8)
+- lr降到1.5e-5, patience收紧到5
+- 命令: python train_rf_detr_detection_v1.py --config-yaml configs/train_lines/gpu1_rfdetr_full14_strict_refine_eql_seesaw_960_20260511_r2.yaml
+
+## Result
+- py_compile通过, 无诊断报错
+- _build_class_repeat_factor_map支持list/tuple输入
+- 所有改进向后兼容

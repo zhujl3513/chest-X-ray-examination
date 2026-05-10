@@ -709,6 +709,13 @@ def _build_class_repeat_factor_map(value: Any, categories: list[dict[str, Any]])
         return {}
     if isinstance(value, dict):
         raw_items = value.items()
+    elif isinstance(value, (list, tuple)):
+        repeat_factors: dict[int, int] = {}
+        for index, factor in enumerate(value):
+            factor_int = int(factor)
+            if factor_int > 1:
+                repeat_factors[index + 1] = factor_int
+        return repeat_factors
     elif isinstance(value, str):
         parsed_items: list[tuple[str, str]] = []
         for chunk in value.split(","):
