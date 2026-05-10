@@ -1,0 +1,39 @@
+# 2026-05-10 12:00:00 | gpu1_curriculum_stage2_review_and_next_refine
+
+## Plan
+- 检查GPU1课程学习stage2训练效果（进行到epoch 21/25）
+- 分析训练曲线和根本原因
+- 给出下一轮训练命令
+
+## Execution (Stage2 Analysis)
+- 训练配置：14-class, 896 res, lr=1.2e-5, no warmup, focal_gamma=2.0, no class weights
+- 21 epoch val metrics progression:
+  - Epoch 0: mAP50-95=0.062
+  - Epoch 6: mAP50-95=0.111 (fast improvement phase)
+  - Epoch 18: mAP50-95=0.1424 (peak, regular)
+  - Epoch 19: EMA mAP50-95=0.1428 (peak, EMA)
+  - Epoch 20: mAP50-95=0.1384 (slight decline, plateauing)
+- 结论：训练已进入平台期，当前LR=1.2e-5仍偏低但比GPU0 r1的4e-8已高300倍，模型确实学到了东西
+- 优点：EMA权重稳定优于regular，Recall达到0.37，14-class mAP50-95=0.142在无class weighting条件下表现不错
+
+## Execution (Next Round Config)
+- 创建了下一轮refine配置: gpu1_rfdetr_full14_stage2_refine_vf_960_20260510_r1.yaml
+- 核心改动：
+  1. pretrain: 使用stage2最佳EMA权重 (mAP50-95=0.1428)
+  2. LR: 1.2e-5 → 5e-5 (4倍提升)
+  3. lr_encoder: 2e-6 → 8e-6
+  4. warmup: 0 → 2 epochs
+  5. focal_gamma: 2.0 → 1.5
+  6. 新增 varifocal_loss + position_supervised_loss
+  7. EMA decay: 0.993 → 0.9995
+  8. resolution: 896 → 960
+  9. epochs: 25 → 35
+  10. weight_decay: 8e-5 → 9e-5
+- 复用stage2已处理好的prepared dataset，不重复处理数据
+- YAML校验通过：93 keys, lr=5e-5, epochs=35, res=960
+- 所有路径存在性验证通过
+
+## Result
+- Stage2训练效果：14-class mAP50-95达0.1428 (EMA)，处于平台期，仍有提升空间
+- 主要原因：LR偏低(1.2e-5)、无warmup、无varifocal loss、focal gamma偏高
+- 新配置基于stage2最佳权重做refine，目标将14-class mAP50-95推向0.16-0.18
