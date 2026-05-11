@@ -1,0 +1,56 @@
+# 2026-05-11 09:00:00 | full_medical_report_pipeline_improvement
+
+## 改进前的问题
+1. generate_medical_report使用硬编码模板，所有病例输出相同的治疗建议
+2. 没有结构化中间格式，无法验证报告质量
+3. 前端展示简单(纯st.markdown)，无交互性
+4. 缺少类别级医学知识库，报告内容空洞
+5. 无严重程度评估和风险分层
+6. VLM路径依赖大模型，非VLM路径质量差
+
+## 改进措施
+
+### 1. 新建 medical_report_engine.py 核心引擎
+包含四大模块：
+- **14类医学知识库**：每类病变含描述/病因/建议/警示信号
+- **结构化报告中间格式**：JSON格式，含元数据/患者信息/发现列表/综合评价
+- **多格式输出**：Markdown/HTML/JSON/纯文本摘要
+- **报告质量验证**：检查格式完整性/置信度范围/边界框有效性
+
+### 2. 报告生成全流程
+检测结果 → build_structured_report（构建JSON中间格式）
+          → validate_report（质量验证）
+          → structured_to_markdown（生成专业Markdown报告）
+          → structured_to_html（生成前端展示HTML）
+
+### 3. 严重程度评估引擎
+综合考虑：疾病临床意义 + AI置信度 + 病变面积 + 位置
+分级：mild/moderate/severe/critical
+
+### 4. 前端展示改进
+- 患者信息用st.metric卡片展示
+- 检测发现用st.dataframe表格
+- 逐项分析用st.expander折叠面板(危急的默认展开)
+- 警示信号用st.warning高亮
+
+### 5. 向下兼容
+- 引擎导入失败时自动降级到备用方案
+- VLM报告路径保持不变
+- 旧检测格式(class_index/class_id/category_id)全兼容
+
+## 测试验证
+- 3病灶测试：实变(critical)+胸腔积液(critical)+肺不张(moderate)
+- 风险等级正确判定：高风险(危急)
+- 报告验证通过(0 issues)
+- Markdown 2112字符，HTML 3752字符
+
+## 修改文件
+- NEW: medical_report_engine.py
+- MODIFIED: app_streamlit.py (导入新引擎+替换generate/display函数)
+
+## 论文写作参考
+可在论文"系统设计与实现"章节描述：
+- 14类胸部病变医学知识库的构建方法
+- 结构化报告中间格式的设计思路
+- 从检测结果到自然语言报告的转换流程
+- 严重程度评估的多因素综合评分算法
