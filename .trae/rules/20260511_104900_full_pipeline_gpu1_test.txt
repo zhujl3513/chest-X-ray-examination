@@ -1,0 +1,59 @@
+# 2026-05-11 10:49:00 | full_pipeline_gpu1_test
+
+## Plan
+- 使用指定RF-DETR检测模型: gpu0_rfdetr_large_weak3_varifocal_ms960_20260510_r1/checkpoint_best_total.pth
+- 使用指定图片: C:\Users\46523\Desktop\7.jpg (1024x1024灰度图)
+- 所有结果保存到: C:\Users\46523\Desktop\yolo\
+- 分析LLM vs VLM哪个更适合医学报告生成
+- GPU1全流程测试: 检测->结构化报告->Markdown/HTML/JSON输出
+- 使用模拟患者信息: 张建国, 62岁男, 咳嗽发热2周
+
+## LLM/VLM分析结论
+- VLM(NV-Reason-CXR-3B): 最优方案，可直接看X光片+生成自然语言报告，但模型文件(E:\NV-Reason-CXR-3B)不存在
+- LLM(MedGemma/Qwen LoRA): 项目中有适配器，可做文本增强但不能看图
+- Rules-based Engine v2.0: 当前最佳实际方案，质量评分100/100 A级
+- 推荐优先级: VLM > Rules Engine v2.0 > LLM
+
+## Execution
+1. 模型加载(RFDETRLarge num_classes=3 resolution=960 positional_encoding_size=60):
+   - 加载设备: CUDA (GPU1, 20GB)
+   - 类别: ['Other lesion', 'Atelectasis', 'Pleural thickening']
+   - 加载成功(Warning: PE调整提示正常)
+
+2. 检测推理:
+   - 图片尺寸: 1024x1024, 模式L->RGB
+   - 检测结果: 1个目标
+     - Atelectasis(肺不张): conf=0.3135, bbox=[740.1,712.5,851.7,792.0] (右肺野外带下部)
+   - 置信度阈值: 0.15
+   - 所有检测数据均来自真实模型推理, 无模拟数据
+
+3. 报告生成(v2.0引擎):
+   - Markdown报告: 2275字符
+   - 结构化质量评分: 100/100 (A级优秀)
+   - 快速评分: 85/100 (A级)
+   - 五分项满分: 完整性/专业性/临床价值/结构/安全
+   - 双部分结构: AI影像报告 + 深度剖析与临床路径
+
+4. 输出文件:
+   - annotated_image.jpg (83.1KB, 检测标注)
+   - detection_result.json (检测原始结果)
+   - medical_report.md (Markdown报告)
+   - medical_report.html (HTML报告)
+   - medical_report_structured.json (结构化JSON)
+   - medical_report_summary.txt (摘要)
+   - report_quality_score.json (质量评分)
+   - pipeline_run_log.txt (运行日志)
+
+5. 报告质量分析:
+   - 鉴别诊断: 阻塞性肺炎(高)/肺实变(中)/胸腔积液(中)
+   - 证据交叉验证: 文本症状+影像发现一致性分析
+   - 治疗路径: 早期活动/体位引流/祛痰药物
+   - 风险等级: 低-中等, 处置紧急程度: 常规
+
+## Result
+- 全流程端到端测试成功(5步全部通过)
+- 模型正确加载在GPU1(20GB CUDA)
+- 检测到1处肺不张病灶(conf=0.3135)
+- 医学报告质量评分100/100 A级
+- 7个输出文件保存到桌面yolo文件夹
+- 关于LLM/VLM: VLM最优但模型不可用, Rules Engine v2.0是当前最佳方案
