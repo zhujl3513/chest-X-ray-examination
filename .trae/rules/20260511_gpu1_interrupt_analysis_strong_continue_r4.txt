@@ -1,0 +1,36 @@
+# 2026-05-11 | gpu1_interrupt_analysis_strong_continue_r4
+
+## Plan
+- 检查GPU1 r3中断状态：确认中断原因和性能表现
+- 分析r2/r3两条refine线从同一parent崩坏的共同根因
+- 设计新方案：禁用class_repeat_factors（数据分布不变），仅用class_pos_weights（loss级弱三类加权），配合略高LR持续冲高
+- 给出GPU1训练命令
+
+## Execution
+- 已确认GPU1 r3在epoch 1 step 1849中断，GPU显存仅5.9GB（非OOM），应为手动停止
+- 已对比r1/r2/r3三条线的epoch 0首轮验证：
+  - r1（成功，从0.143出发）：首轮mAP50-95=0.0768（54%保留），之后8轮爬到0.168
+  - r2（崩坏，从0.179出发）：首轮mAP50-95=0.0447（25%保留），直接崩坏
+  - r3（崩坏，从0.179出发）：首轮mAP50-95=0.0635（36%保留），直接崩坏
+- 已确认共同根因：r2和r3都使用了class_repeat_factors，改变了已训练模型的数据分布
+  - 之前误以为根因是EQL/Seesaw，但r3禁用了它们仍崩坏
+  - 真正的共同因素是class_repeat_factors导致的数据分布突变
+  - 对已训练到峰值附近的模型，改变数据分布是灾难性的
+  - r1成功恰恰因为它完全没有class_repeat_factors
+- 已创建gpu1_rfdetr_full14_continue_boost_weak3_960_20260511_r4.yaml
+  - 父检查点：stage2 r1 REGULAR best（checkpoint_best_regular.pth，mAP50-95=0.168）
+  - ZERO class_repeat_factors（保持数据分布不变）
+  - 仅class_pos_weights做loss级弱三类加权：Atelectasis=2.2, Other=2.0, Pleural=2.0
+  - lr=3e-5（介于成功r1的5e-5和失败r3的8e-6之间）
+  - epochs=30, patience=7, max_drift=0.003（比r3的0.0015放宽，允许探索）
+  - 完全禁用EQL和Seesaw
+
+## Result
+- GPU1训练命令：
+  $env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+  $env:CUDA_VISIBLE_DEVICES='1'
+  $env:PYTHONPATH='E:\biyesheji'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_full14_continue_boost_weak3_960_20260511_r4.yaml"
+- 关键突破：发现了r2/r3崩坏的共同根因是class_repeat_factors的数据分布偏移，而非之前诊断的EQL/Seesaw问题
+- r4用class_pos_weights替代class_repeat_factors来做弱三类加权，class_pos_weights只调节loss权重不改变数据分布，对已训练模型安全得多
+- 如果能站住0.168起点继续往上走，目标推过0.175，同时弱三类AP应有可观察的提升

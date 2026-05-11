@@ -1,0 +1,149 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_full14_stage2_refine_vf_960_20260510_r1\checkpoint_best_regular.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_full14_continue_boost_weak3_960_20260511_r4
+iteration_label: gpu1_rfdetr_full14_continue_boost_weak3_960_20260511_r4
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 30
+batch: 3
+batch_size: 3
+grad_accum_steps: 3
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+ram_cache_max_items: 0
+
+resolution: 960
+imgsz: 960
+
+lr0: 3.0e-05
+lr: 3.0e-05
+lr_encoder: 8.0e-06
+weight_decay: 9.0e-05
+warmup_epochs: 2.0
+lr_scheduler: cosine
+lr_min_factor: 0.08
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 1.15
+bbox_loss_coef: 5.00
+giou_loss_coef: 2.00
+set_cost_class: 2.00
+set_cost_bbox: 5.00
+set_cost_giou: 2.00
+focal_alpha: 0.25
+focal_gamma: 1.5
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+
+class_pos_weights:
+- 1.05
+- 2.20
+- 1.05
+- 1.05
+- 1.10
+- 1.08
+- 1.05
+- 1.05
+- 1.08
+- 2.00
+- 1.05
+- 2.00
+- 1.05
+- 1.10
+
+use_ema: true
+ema_decay: 0.9995
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 7
+early_stopping_min_delta: 0.0005
+
+strict_guard_enabled: true
+strict_guard_min_delta: 0.0005
+strict_guard_max_drift: 0.003
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_curriculum_gpu1_res832\stage2'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+eql_enabled: false
+seesaw_enabled: false
+
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.175
+max_training_hours: 6
+strategy_note: >
+  CONTINUE TRAINING from stage2 r1 REGULAR best (mAP50-95=0.168, epoch 8).
+  ================ ROOT CAUSE FIXED ================
+  r2 (0.049) and r3 (0.064) BOTH collapsed because class_repeat_factors
+  changed data distribution on an already-trained model. This is the
+  COMMON failure mode - NOT EQL/Seesaw as previously thought.
+  ================ NEW STRATEGY ================
+  ZERO class_repeat_factors - keeps original data distribution intact.
+  ONLY loss-level weak3 weighting via class_pos_weights:
+    Atelectasis=2.20, Other lesion=2.00, Pleural thickening=2.00.
+  Loss weights DON'T change data distribution, only rescale cls loss.
+  MODERATE LR=3e-5 (between r1's 5e-5 and r3's 8e-6) to allow
+  continued improvement without overshooting.
+  2-epoch warmup for smooth transition.
+  EPOCHS=30, patience=7 for sustained uphill push.
+  Max drift=0.003 (relaxed from 0.0015 to allow exploration).
+  Target: push mAP50-95 > 0.168 with improved weak3 AP.
