@@ -1,0 +1,37 @@
+# 2026-05-11 | gpu0_interrupt_analysis_continue_r3
+
+## Plan
+- 检查GPU0 r2中断状态
+- 分析r2从0.071恢复到0.161的轨迹，找出初始大跌原因
+- 设计r3：保证从父检查点无缝衔接，不做数据分布改动，仅用loss级弱三类加权
+- 给出GPU0训练命令
+
+## Execution
+- 已确认GPU0 r2在epoch 5 step 7049中断（心搏最后一个时间戳2026-05-11 16:19）
+- 已分析r2的训练轨迹：
+  - Epoch 0: __rfdetr_effective_map__ = 0.071（大跌）
+  - Epoch 1: 0.107 (+0.037)
+  - Epoch 2: 0.126 (+0.018)
+  - Epoch 3: 0.146 (+0.021)
+  - Epoch 4: 0.161 (+0.015)
+  - 4个epoch从0.071恢复到0.161，上升势头强劲，加载正确的话早就超过父检查点了
+- 已找出r2初始大跌（0.179→0.071）的双重原因：
+  原因1：分辨率不匹配（父检查点960→r2用896），PE张量大小不同（60→56），模型骨架被部分重置
+  原因2：class_repeat_factors改变数据分布，已训练模型在小LR下恢复需要额外时间
+- 已创建gpu0_rfdetr_full14_continue_strong_weak3_960_20260511_r3.yaml：
+  - 父检查点：stage2 r1 REGULAR best（checkpoint_best_regular.pth，mAP50-95=0.168）
+  - 分辨率=960，与父完全一致，无PE mismatch（根本性修复）
+  - ZERO class_repeat_factors（不改变数据分布）
+  - 仅class_pos_weights做loss级弱三类加权：Atelectasis=2.3, Other=2.1, Pleural=2.1（比GPU1 r4略高，GPU0探索性更强）
+  - lr0=3.5e-5, lr_encoder=1e-5（比GPU1 r4的3e-5/8e-6更高，给GPU0更多上升空间）
+  - batch=4, grad_accum=2（有效batch=8，比GPU1的9略小但更快）
+  - epochs=28, patience=7, max_drift=0.003
+
+## Result
+- GPU0训练命令：
+  $env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+  $env:CUDA_VISIBLE_DEVICES='0'
+  $env:PYTHONPATH='E:\biyesheji'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_full14_continue_strong_weak3_960_20260511_r3.yaml"
+- 与GPU1 r4的分工：GPU0探索性更强（lr=3.5e-5，class_pos_weights更高），GPU1更保守（lr=3e-5，class_pos_weights更温和）
+- r2的教训：分辨率必须与父检查点一致，否则PE张量不匹配会导致模型骨架部分重新初始化
