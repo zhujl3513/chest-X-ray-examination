@@ -44,6 +44,8 @@ _RF_DETR_SEESAW_P: float = 0.8
 _RF_DETR_SEESAW_M: float = 0.2
 _RF_DETR_WEAK3_BOOST_CLASSES: list[int] | None = None
 _RF_DETR_WEAK3_BOOST_FACTOR: float = 1.0
+_RF_DETR_OPTIMIZATION_MODULES: dict[str, Any] | None = None
+_RF_DETR_OPTIMIZATION_CONFIG: Any = None
 _RF_DETR_SEESAW_ACCUM: dict[int, float] = {}
 _RF_DETR_LOG_HANDLES: list[Any] = []
 _UNICODE_TRANSLATION = str.maketrans(
@@ -1662,6 +1664,29 @@ def _default_config() -> dict[str, Any]:
         "subset_positive_fraction": 0.75,
         "subset_seed": 42,
         "prepare_only": False,
+        "ghm_enabled": False,
+        "ghm_bins": 10,
+        "ghm_momentum": 0.75,
+        "ghm_loss_weight": 0.5,
+        "dynamic_weight_enabled": False,
+        "dynamic_weight_boost_start": 3.0,
+        "dynamic_weight_boost_end": 1.2,
+        "dynamic_weight_decay": "cosine",
+        "laplace_weight_enabled": False,
+        "laplace_smoothing": 1.0,
+        "laplace_momentum": 0.9,
+        "medical_feature_enabled": False,
+        "medical_feature_channels": 256,
+        "medical_feature_reduction": 4,
+        "weak3_aug_enabled": False,
+        "weak3_aug_clahe_prob": 0.4,
+        "weak3_aug_gamma_prob": 0.3,
+        "weak3_aug_roi_prob": 0.35,
+        "hard_example_mining": False,
+        "hard_example_topk_ratio": 0.3,
+        "hard_example_weak3_multiplier": 2.0,
+        "iou_aware_loss": False,
+        "iou_aware_weight": 0.5,
     }
 
 
@@ -1952,6 +1977,44 @@ def _apply_rfdetr_runtime_overrides(config: dict[str, Any]) -> None:
     else:
         _RF_DETR_WEAK3_BOOST_CLASSES = None
     _RF_DETR_WEAK3_BOOST_FACTOR = float(_optional_float(config.get("weak3_boost_factor")) or 1.0)
+
+    global _RF_DETR_OPTIMIZATION_MODULES
+    global _RF_DETR_OPTIMIZATION_CONFIG
+    _RF_DETR_OPTIMIZATION_MODULES = None
+    _RF_DETR_OPTIMIZATION_CONFIG = None
+    has_opt = any(
+        _parse_bool(config.get(k, False))
+        for k in (
+            "ghm_enabled", "dynamic_weight_enabled", "laplace_weight_enabled",
+            "medical_feature_enabled", "weak3_aug_enabled", "hard_example_mining",
+            "iou_aware_loss",
+        )
+    )
+    if has_opt:
+        try:
+            from rf_detr_optimization import (
+                RFDETROptimizationConfig,
+                create_optimization_modules,
+            )
+            _RF_DETR_OPTIMIZATION_CONFIG = RFDETROptimizationConfig(config)
+            epoch_count = int(config.get("epochs", 30))
+            warmup = float(config.get("warmup_epochs", 0) or 0)
+            _RF_DETR_OPTIMIZATION_MODULES = create_optimization_modules(
+                _RF_DETR_OPTIMIZATION_CONFIG,
+                num_classes=int(config.get("num_classes", 14) or 14),
+                total_epochs=epoch_count,
+                warmup_epochs=int(warmup),
+                base_class_weights=_RF_DETR_CLASS_POS_WEIGHTS,
+            )
+            _write_log_line(
+                _RF_DETR_OPTIMIZATION_CONFIG.summary() + "\n"
+            )
+        except Exception:
+            _RF_DETR_OPTIMIZATION_MODULES = None
+            _RF_DETR_OPTIMIZATION_CONFIG = None
+            _write_log_line(
+                "[WARN] Optimization module initialization failed, continuing without optimizations\n"
+            )
 
 
 def _normalize_dataloader_config(config: dict[str, Any]) -> None:
@@ -2451,6 +2514,42 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                             loss_ce = loss_ce * attenuation.unsqueeze(0)
 
                     loss_ce = loss_ce.sum() / num_boxes
+
+                    if _RF_DETR_OPTIMIZATION_MODULES is not None:
+                        opt_config = _RF_DETR_OPTIMIZATION_CONFIG
+                        if opt_config.ghm_enabled and "ghm_loss" in _RF_DETR_OPTIMIZATION_MODULES:
+                            try:
+                                target_one_hot = torch.zeros_like(src_logits)
+                                target_one_hot.scatter_(1, target_classes_o.unsqueeze(-1).long(), 1)
+                                ghm_loss = _RF_DETR_OPTIMIZATION_MODULES["ghm_loss"](
+                                    src_logits, target_one_hot
+                                )
+                                ghm_loss_val = ghm_loss.mean(1).sum() / max(num_boxes, 1)
+                                loss_ce = (
+                                    1 - opt_config.ghm_loss_weight
+                                ) * loss_ce + opt_config.ghm_loss_weight * ghm_loss_val
+                            except Exception:
+                                pass
+                        if opt_config.hard_example_mining and target_classes_o.numel() > 0:
+                            try:
+                                per_sample = src_logits.sigmoid()
+                                max_conf = per_sample.max(dim=1).values
+                                num_samples = max_conf.numel()
+                                topk = max(1, int(num_samples * opt_config.hard_example_topk_ratio))
+                                _, low_conf_idx = torch.topk(max_conf, topk, largest=False)
+                                hard_mask = torch.zeros(num_samples, device=max_conf.device)
+                                hard_mask[low_conf_idx] = 1.0
+                                for cls_idx in [1, 9, 11]:
+                                    weak3_mask = target_classes_o == cls_idx
+                                    if weak3_mask.any():
+                                        hard_mask[weak3_mask] = (
+                                            hard_mask[weak3_mask] + opt_config.hard_example_weak3_multiplier
+                                        ).clamp(min=1.0)
+                                hard_boost = 1.0 + 0.5 * hard_mask
+                                loss_ce = loss_ce * hard_boost.mean()
+                            except Exception:
+                                pass
+
                     losses = {"loss_ce": loss_ce}
                     if log:
                         losses["class_error"] = 100 - criterion_module.accuracy(src_logits[idx], target_classes_o)[0]

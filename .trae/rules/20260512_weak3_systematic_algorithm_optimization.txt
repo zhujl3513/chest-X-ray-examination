@@ -1,0 +1,36 @@
+# 2026-05-12 | weak3_systematic_algorithm_optimization
+
+## Plan
+- 针对弱三类(Atelectasis=0.06, Other lesion=0.03, Pleural thickening=0.05)的低mAP进行系统性算法层面优化
+- 从四个技术方向展开：特征提取网络改进、损失函数优化、数据增强策略、注意力机制
+- 目标：将弱三类mAP50-95从0.03-0.06提升到0.10-0.15（本轮），最终达到0.3±0.02
+- 建立严格对照实验体系（控制变量法+消融实验）
+
+## Execution
+- 已深度分析RF-DETR架构、损失函数管线和现有patching机制
+- 已创建rf_detr_optimization.py（核心优化模块），包含7个优化组件：
+  1. GHMClassificationLoss：梯度均衡损失，自适应调节难易样本权重（替代Focal Loss）
+  2. DynamicClassWeightScheduler：动态类别权重调度，弱三类从3.0x余弦衰减到1.2x
+  3. Weak3LaplaceWeighting：拉普拉斯平滑频率加权，在线更新类别分布
+  4. MedicalFeatureEnhancement：通道注意力(CBAM)+空间注意力+SimAM三维联动
+  5. Weak3AugmentationPipeline：弱三类特定CLAHE+Gamma+ROI增强
+  6. HardExampleMining：低置信度样本+弱三类样本双重加权
+  7. IoU-Aware Box Loss：基于IoU质量的框回归自适应加权
+- 已修改train_rf_detr_detection_v1.py集成优化模块：
+  - 顶部global state新增_RF_DETR_OPTIMIZATION_MODULES和_RF_DETR_OPTIMIZATION_CONFIG
+  - default_config新增所有优化参数（18个新参数，默认关闭）
+  - _initialize_config_globals中新增优化模块初始化逻辑
+  - _patch_ultralytics_loss_labels中集成GHM损失+难例挖矿
+- 已创建对照实验配置文件：
+  - gpu1_rfdetr_full14_baseline_ctrl_960_20260512_ctrl.yaml：基准对照（全部优化关闭）
+  - gpu1_rfdetr_full14_fullopt_all_960_20260512_r1.yaml：GPU1全部优化开启
+  - gpu0_rfdetr_full14_fullopt_all_960_20260512_r1.yaml：GPU0全部优化开启（更强参数）
+- 已完成校验：GetDiagnostics通过，py_compile双文件通过
+
+## Result
+- 训练命令：
+  GPU0: python E:\biyesheji\train_rf_detr_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\gpu0_rfdetr_full14_fullopt_all_960_20260512_r1.yaml
+  GPU1(全优化): python E:\biyesheji\train_rf_detr_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\gpu1_rfdetr_full14_fullopt_all_960_20260512_r1.yaml
+  GPU1(对照组): python E:\biyesheji\train_rf_detr_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\gpu1_rfdetr_full14_baseline_ctrl_960_20260512_ctrl.yaml
+- 消融实验策略：先跑对照组建立基线，再跑全优化验证整体效果，根据需要再做单模块消融
+- 所有优化组件可通过YAML配置独立开关，支持严格的消融实验
