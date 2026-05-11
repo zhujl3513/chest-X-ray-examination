@@ -56,16 +56,32 @@ else:
 # 加载肺炎诊断提示词
 def load_pneumonia_prompt():
     """加载肺炎诊断提示词"""
-    prompt_path = r"e:\biyesheji\肺炎诊断提示词.md"
-    try:
-        if os.path.exists(prompt_path):
-            with open(prompt_path, 'r', encoding='utf-8') as f:
-                return f.read()
-    except Exception as e:
-        print(f"加载提示词失败: {e}")
+    for prompt_name in ["肺炎诊断提示词1.md", "肺炎诊断提示词.md"]:
+        prompt_path = Path("e:/biyesheji") / prompt_name
+        try:
+            if prompt_path.exists():
+                with open(prompt_path, 'r', encoding='utf-8') as f:
+                    return f.read()
+        except Exception as e:
+            print(f"加载提示词 {prompt_name} 失败: {e}")
     return ""
 
 PNEUMONIA_PROMPT = load_pneumonia_prompt()
+
+def load_reference_reports():
+    """加载优秀医疗报告范例"""
+    refs = {}
+    for ref_name in ["优秀医疗报告1.txt", "优秀医疗报告2.txt"]:
+        ref_path = Path("e:/biyesheji") / ref_name
+        try:
+            if ref_path.exists():
+                with open(ref_path, 'r', encoding='utf-8') as f:
+                    refs[ref_name] = f.read()
+        except Exception as e:
+            print(f"加载参考报告 {ref_name} 失败: {e}")
+    return refs
+
+REFERENCE_REPORTS = load_reference_reports()
 
 st.set_page_config(
     page_title="🏥 智能肺炎辅助诊断系统",
@@ -688,7 +704,7 @@ def _generate_fallback_report(detections: list, patient_info: dict, image_shape:
 
 
 def display_medical_report(detections: list, patient_info: dict, image_shape: tuple, medical_report: str | None = None):
-    """使用Streamlit组件美观地显示报告（接入新版报告引擎）。"""
+    """使用Streamlit组件美观地显示报告（v2.0增强版）。"""
     img_h, img_w = image_shape[:2]
 
     if medical_report:
@@ -706,14 +722,39 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
             patient_info=patient_info,
             image_shape=image_shape,
         )
+        quality = score_report_quality(structured)
     except Exception as e:
         print(f"结构化报告构建失败: {e}")
         _show_legacy_display(detections, patient_info, image_shape)
         return
 
-    st.header("医学影像AI辅助分析报告")
-    st.caption(f"生成时间：{structured['report_metadata']['generated_at']}")
-    st.caption(f"报告编号：{structured['report_metadata']['report_id']}")
+    # ═══ 报告头部 ═══
+    st.header("医学影像AI辅助分析报告 v2.0")
+    meta = structured["report_metadata"]
+    col1, col2, col3 = st.columns(3)
+    col1.caption(f"生成时间：{meta['generated_at']}")
+    col2.caption(f"报告编号：{meta['report_id']}")
+    col3.caption(f"引擎版本：{meta.get('engine_version', '2.0')}")
+
+    # 质量评分卡片
+    if quality:
+        pct = quality["percentage"]
+        grade = quality["grade"]
+        color = "green" if pct >= 85 else "orange" if pct >= 70 else "red"
+        with st.expander(f"报告质量评估：{grade} ({pct}%)", expanded=False):
+            dims = quality.get("dimension_scores", {})
+            dim_max = quality.get("dimension_max", {})
+            for dim_name, dim_label in [
+                ("completeness", "完整性"), ("professionalism", "专业性"),
+                ("clinical_value", "临床价值"), ("structure", "结构规范"), ("safety", "安全性")
+            ]:
+                s = dims.get(dim_name, 0)
+                m = dim_max.get(dim_name, 1)
+                st.progress(s / m if m > 0 else 0, f"{dim_label}: {s}/{m}")
+
+    # ═══ 第一部分：标准化AI影像报告 ═══
+    st.divider()
+    st.subheader("第一部分：智能医学影像分析报告")
 
     with st.expander("患者基本信息", expanded=True):
         patient = structured["patient_info"]
@@ -722,6 +763,7 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
         cols[1].metric("年龄", f"{patient['age']} 岁" if patient["age"] != "未填写" else "未填写")
         cols[2].metric("性别", patient["gender"])
         st.caption(f"主要症状：{patient['chief_complaint']}")
+        st.caption(f"症状持续时间：{patient['symptom_duration']}")
         st.caption(f"既往病史：{patient['medical_history']}")
 
     st.divider()
@@ -731,51 +773,119 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
         st.info("✅ AI模型未检测到明显的病理性改变，建议结合临床症状综合判断。")
     else:
         overall = structured.get("overall_assessment", {})
-        risk_color = {"高风险（危急）": "red", "中-高风险": "orange", "中等风险": "orange", "低-中等风险": "blue", "低风险": "green"}
-        color = risk_color.get(overall.get("risk_level", ""), "blue")
-        st.subheader(f"综合分析结论")
-        cols = st.columns(3)
-        cols[0].metric("风险等级", overall.get("risk_level", "待评估"))
-        cols[1].metric("紧急程度", overall.get("urgency", "常规"))
-        cols[2].metric("检测发现数", len(findings))
-        st.markdown(overall.get("summary", ""))
 
-        st.divider()
-        st.subheader("检测发现概览")
+        st.subheader("🔍 影像学发现")
+        st.markdown(f"共检测到 **{len(findings)}** 处异常区域")
         _show_detection_summary_table(detections)
 
-        st.divider()
-        st.subheader("逐项详细分析")
+        # 主要发现
+        primary = structured.get("primary_finding", {})
+        if primary:
+            st.subheader("主要发现")
+            st.markdown(f"**主要病变：** {primary['class_name_cn']}（AI置信度 {primary['confidence_str']}）")
+            st.markdown(f"**影像学特征：** {primary.get('imaging_terms', primary.get('description', ''))}")
+            st.markdown(f"**位置：** {primary['location_description']}")
+            st.markdown(f"**临床意义：** {primary['clinical_significance']}")
+
+        # 逐项详析
+        st.subheader("逐项详析")
         for f in findings:
             sev = f["severity"]
             sev_icon = {"critical": "🛑", "severe": "🔴", "moderate": "🟡", "mild": "🟢"}.get(sev, "⚪")
             sev_label = {"critical": "危急", "severe": "严重", "moderate": "中等", "mild": "轻度"}.get(sev, "待评估")
             with st.expander(f"{sev_icon} 发现{f['id']}：{f['class_name_cn']}（置信度 {f['confidence_str']}, {sev_label}）", expanded=(sev in ("critical", "severe"))):
-                st.markdown(f"**病变描述：** {f['description']}")
+                st.markdown(f"**影像学特征：** {f.get('imaging_terms', f.get('description', ''))}")
                 st.markdown(f"**位置：** {f['location_description']}")
-                st.markdown(f"**可能原因：** {'; '.join(f['common_causes'])}")
-                st.markdown("**临床建议：**")
-                for rec in f.get("recommendations", [])[:4]:
-                    st.markdown(f"- {rec}")
+                st.markdown(f"**可能病因：** {'; '.join(f['common_causes'])}")
+                if f.get("clinical_correlation"):
+                    st.markdown(f"**临床关联：** {f['clinical_correlation']}")
                 if f.get("red_flags"):
                     st.warning("⚠️ 警示信号：" + "；".join(f["red_flags"]))
 
-        st.divider()
-        st.subheader("临床建议汇总")
-        all_recs: list[str] = []
-        for f in findings:
-            for rec in f.get("recommendations", [])[:2]:
-                if rec not in all_recs:
-                    all_recs.append(rec)
-        for r in all_recs[:10]:
+    # ═══ 第二部分：高阶临床决策支持 ═══
+    st.divider()
+    st.subheader("第二部分：病情深度剖析与临床路径建议")
+
+    if findings:
+        overall = structured.get("overall_assessment", {})
+
+        # 🩺 鉴别诊断
+        st.subheader("🩺 鉴别诊断分析")
+        st.markdown("**A. 多模态证据交叉验证**")
+        from medical_report_engine import _build_textual_evidence, _build_imaging_evidence, _analyze_consistency
+        textual = _build_textual_evidence(structured["patient_info"])
+        imaging = _build_imaging_evidence(findings)
+        consistency = _analyze_consistency(findings, structured["patient_info"])
+        st.caption(f"文本证据：{textual}")
+        st.caption(f"影像证据：{imaging}")
+        st.markdown(f"**一致性分析：** {consistency}")
+
+        # 鉴别诊断列表
+        from medical_report_engine import _collect_differential_diagnoses
+        all_ddx = _collect_differential_diagnoses(findings, structured["patient_info"])
+        if all_ddx:
+            st.markdown("**B. 鉴别诊断列表（按可能性排序）**")
+            ddx_data = []
+            for rank, ddx in enumerate(all_ddx[:8], 1):
+                ddx_data.append({
+                    "排序": rank,
+                    "疾病": ddx["condition"],
+                    "可能性": ddx["probability"],
+                    "排除/支持依据": ddx["differentiator"],
+                })
+            st.dataframe(ddx_data, use_container_width=True, hide_index=True)
+
+        # ⚠️ 风险分层
+        st.subheader("⚠️ 风险分层与预警")
+        cols = st.columns(3)
+        cols[0].metric("综合风险等级", overall.get("risk_level", "待评估"))
+        cols[1].metric("处置紧急程度", overall.get("urgency", "常规"))
+        cols[2].metric("异常发现数", len(findings))
+        if overall.get("emergency_signs"):
+            for sign in overall["emergency_signs"]:
+                st.error(f"🚨 {sign}")
+
+        # ✅ 临床路径
+        st.subheader("✅ 临床路径建议")
+
+        from medical_report_engine import _collect_urgent_actions, _collect_unique_recommendations, _collect_treatment_pathways
+        urgent = _collect_urgent_actions(findings)
+        if urgent:
+            st.markdown("**A. 紧急行动项**")
+            for a in urgent[:5]:
+                st.error(f"• {a}")
+        else:
+            st.caption("暂无需要立即执行的紧急处理措施")
+
+        st.markdown("**B. 建议进一步检查**")
+        recs = _collect_unique_recommendations(findings)
+        for r in recs[:8]:
             st.markdown(f"- {r}")
 
-    st.divider()
+        tx = _collect_treatment_pathways(findings)
+        if tx:
+            st.markdown("**C. 治疗路径建议**")
+            for t in tx[:6]:
+                st.markdown(f"- {t}")
+
+        st.markdown("**D. 随访与预防**")
+        st.caption("1. 影像随访：若有阳性发现或不确定病灶，建议1-3月内复查胸部X线或CT平扫。")
+        st.caption("2. 临床随访：定期监测血压及心脏功能（如有心血管相关发现）。")
+        st.caption("3. 疫苗接种：建议中老年人（>65岁）接种肺炎球菌疫苗及每年流感疫苗。")
+
+        # 📌 总结
+        st.subheader("📌 总结")
+        st.markdown(overall.get("summary", ""))
+        from medical_report_engine import _build_core_problem, _build_management_principle
+        st.markdown(f"**核心问题：** {_build_core_problem(findings, overall)}")
+        st.markdown(f"**处置原则：** {_build_management_principle(overall)}")
+
+    # AI推理流程
     with st.expander("AI推理流程"):
-        st.markdown("1. **图像预处理**：灰度归一化、对比度增强、尺寸标准化")
+        st.markdown("1. **图像预处理**：灰度归一化、对比度增强、尺寸标准化(896×896)")
         st.markdown("2. **深度学习特征提取**：多尺度特征提取与特征金字塔融合")
-        st.markdown("3. **病变识别与定位**：检测异常区域并精确标注边界框")
-        st.markdown("4. **医学知识增强**：结合14类胸部病变知识库生成诊断建议")
+        st.markdown(f"3. **病变识别与定位**：检测到{meta['total_findings']}处异常区域，逐一精确标注")
+        st.markdown("4. **医学知识增强**：结合14类胸部病变专业知识库，生成结构化诊断与临床建议")
 
     st.divider()
     st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
