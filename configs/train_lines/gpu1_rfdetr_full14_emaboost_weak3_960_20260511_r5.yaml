@@ -1,0 +1,170 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_full14_continue_boost_weak3_960_20260511_r4\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_02_stage2_global_recall.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_full14_emaboost_weak3_960_20260511_r5
+iteration_label: gpu1_rfdetr_full14_emaboost_weak3_960_20260511_r5
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 18
+batch: 3
+batch_size: 3
+grad_accum_steps: 3
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+ram_cache_max_items: 0
+
+resolution: 960
+imgsz: 960
+
+lr0: 1.5e-05
+lr: 1.5e-05
+lr_encoder: 5.0e-06
+weight_decay: 9.0e-05
+warmup_epochs: 1.5
+lr_scheduler: cosine
+lr_min_factor: 0.06
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 1.20
+bbox_loss_coef: 5.00
+giou_loss_coef: 2.00
+set_cost_class: 2.00
+set_cost_bbox: 5.00
+set_cost_giou: 2.00
+focal_alpha: 0.25
+focal_gamma: 1.5
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+
+class_pos_weights:
+- 1.05
+- 2.10
+- 1.05
+- 1.05
+- 1.08
+- 1.05
+- 1.05
+- 1.05
+- 1.08
+- 1.90
+- 1.05
+- 1.90
+- 1.05
+- 1.08
+
+class_box_weights:
+- 1.05
+- 2.00
+- 1.05
+- 1.05
+- 1.05
+- 1.05
+- 1.05
+- 1.05
+- 1.05
+- 1.80
+- 1.05
+- 1.80
+- 1.05
+- 1.05
+
+weak3_boost_classes:
+- 1
+- 9
+- 11
+weak3_boost_factor: 2.0
+
+use_ema: true
+ema_decay: 0.9995
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 6
+early_stopping_min_delta: 0.0005
+
+strict_guard_enabled: true
+strict_guard_min_delta: 0.0005
+strict_guard_max_drift: 0.004
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_curriculum_gpu1_res832\stage2'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+eql_enabled: false
+seesaw_enabled: false
+
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.180
+max_training_hours: 5
+strategy_note: >
+  EMA-BOOST from r4 EMA checkpoint (mAP50-95=0.177 EMA).
+  ===== R4 ANALYSIS =====
+  class_pos_weights alone could NOT improve weak3 AP:
+    Atelectasis: 0.062→0.058, Other=0.045→0.032, Pleural=0.057→0.052.
+  Weak3 AP barely moved while mAP declined 0.168→0.148.
+  ===== R5 STRATEGY =====
+  NEW: weak3_boost_classes=[1,9,11] + weak3_boost_factor=2.0
+  — detection-head level boost during matching, NOT just loss weight.
+  ADDED: class_box_weights (Atelectasis=2.0, Other=1.8, Pleural=1.8)
+  — improves bbox regression for weak3 classes too.
+  cls_loss_coef=1.20 — slightly higher cls emphasis.
+  LOWER lr=1.5e-5 — prevent overshoot from r4 pattern.
+  RELAXED max_drift=0.004 — give room for weak3 boost to work.
+  Target: hold or slightly improve overall mAP while significantly
+  boosting weak3 per-class AP (target: +0.01~0.02 each).

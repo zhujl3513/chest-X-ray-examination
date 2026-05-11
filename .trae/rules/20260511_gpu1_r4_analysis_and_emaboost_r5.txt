@@ -1,0 +1,33 @@
+# 2026-05-11 | gpu1_r4_analysis_and_emaboost_r5
+
+## Plan
+- 检查GPU1 r4训练完成结果
+- 对比r4与父检查点(stage2 r1)的弱三类AP和整体mAP
+- 分析class_pos_weights效果，设计更强的弱三类提升方案
+- 创建r5配置并给出训练命令
+
+## Execution
+- 已确认GPU1 r4完成(20260511_203924)，8轮验证(epochs 0-7)
+- r4结果：best epoch 0 (0.165), EMA=0.177, 最后epoch 7降到0.148
+- 已对照父stage2 r1 epoch 8的弱三类AP：
+  r1: Atelectasis=0.062, Other=0.045, Pleural=0.057, mAP=0.168
+  r4: Atelectasis=0.058, Other=0.032, Pleural=0.052, mAP=0.148
+- 结论：class_pos_weights单独无法显著改善弱三类，整体mAP反而从父的0.168降到0.148
+- 根本原因：class_pos_weights只调节分类loss权重，不改检测头的匹配/分配逻辑。弱三类需要检测头级别的针对性强化
+- 已创建gpu1_rfdetr_full14_emaboost_weak3_960_20260511_r5.yaml：
+  - 父检查点：r4 EMA (0.177，保持稳定)
+  - 新增weak3_boost_classes=[1,9,11] + weak3_boost_factor=2.0（检测头匹配时强化弱三类，之前只在r2用过但被EQL/Seesaw/class_repeat_factors淹没）
+  - 新增class_box_weights（Atelectasis=2.0, Other=1.8, Pleural=1.8，bbox回归也强化弱三类）
+  - cls_loss_coef=1.20（略增强分类权重）
+  - lr=1.5e-5（比r4的3e-5低一半，防止过冲）
+  - max_drift=0.004（比r4的0.003放宽，给弱三类boost留生效空间）
+  - epochs=18, patience=6
+
+## Result
+- GPU1训练命令：
+  $env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+  $env:CUDA_VISIBLE_DEVICES='1'
+  $env:PYTHONPATH='E:\biyesheji'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_full14_emaboost_weak3_960_20260511_r5.yaml"
+- r5与r4的核心区别：从单机制(仅class_pos_weights)升级为三管齐下(weak3_boost检测头boost + class_pos分类权重 + class_box回归权重)，且用更低lr防止过冲
+- r5弱三类目标：Atelectasis从0.058冲向0.07+, Other从0.032冲向0.05+, Pleural从0.052冲向0.065+
