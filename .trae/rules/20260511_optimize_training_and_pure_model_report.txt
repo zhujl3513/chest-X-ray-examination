@@ -1,0 +1,42 @@
+# 2026-05-11 | optimize_training_configs_and_pure_model_report
+
+## Plan
+- 检查GPU0和GPU1最新训练结果，确认当前最佳checkpoint和问题根因
+- 创建GPU0优化训练配置：从stage2 r1 EMA(0.179)出发，仅用class_repeat_factors+class_pos_weights（禁用Seesaw/EQL），严格早停
+- 创建GPU1超保守refine配置：从stage2 r1 EMA(0.179)出发，超低lr=8e-6，仅class_repeat_factors（无pos_weights），极严早停(patience=3)
+- 编写纯本地模型医学报告生成管线：RF-DETR(14类检测) → MedGemma VLM(影像分析) → Qwen3.5-4B(报告格式化)
+- 静态检查+Git备份
+
+## Execution
+- 已确认当前训练状态：
+  - GPU1 r2: mAP50-95=0.049，从0.168父检查点完全崩坏
+  - GPU0 r1: mAP50-95=0.154(EMA=0.157)，但Seesaw用了错误方向
+  - 最佳可用：GPU1 stage2 r1 EMA (mAP50-95=0.179)
+- 已分析GPU1 r2崩坏根因：
+  - EQL(gamma=0.80) + Seesaw(错误方向) + CFNWA + class_pos_weights + class_box_weights + weak3_boost 六个机制同时作用
+  - Seesaw有已知bug：减少的是弱类loss而非主导类loss
+  - 结论：Seesaw和EQL必须在本轮训练中完全禁用
+- 已创建gpu0_rfdetr_full14_reboost_weak3repeat_896_20260511_r2.yaml：
+  - 父检查点：stage2 r1 EMA
+  - NO Seesaw, NO EQL
+  - 仅class_repeat_factors（Atelectasis=3.0x, Other lesion=2.5x, Pleural thickening=2.5x）+ class_pos_weights
+  - lr0=2e-5, epochs=20, patience=5, max_drift=0.002
+- 已创建gpu1_rfdetr_full14_conservative_refine_960_20260511_r3.yaml：
+  - 父检查点：stage2 r1 EMA
+  - NO Seesaw, NO EQL, NO class_pos_weights, NO class_box_weights, NO weak3_boost
+  - 仅class_repeat_factors（Atelectasis=2.5x, Other=2.0x, Pleural thickening=2.0x）
+  - lr0=8e-6, lr_encoder=2e-6, epochs=10, patience=3, max_drift=0.0015
+- 已编写test_xray_report_pure_model_pipeline.py：
+  - 三段式纯本地模型管线：RF-DETR → MedGemma VLM → Qwen3.5-4B LLM
+  - 支持--use-lora（MedGemma+专家LoRA）和--skip-vlm/--skip-llm参数
+  - 输出report_data.json和report.txt到C:\Users\46523\Desktop\yolo\
+- 已完成校验：GetDiagnostics全部通过，py_compile通过
+
+## Result
+- 训练命令：
+  GPU0: $env:CUDA_VISIBLE_DEVICES='0'; python E:\biyesheji\train_rf_detr_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\gpu0_rfdetr_full14_reboost_weak3repeat_896_20260511_r2.yaml
+  GPU1: $env:CUDA_VISIBLE_DEVICES='1'; python E:\biyesheji\train_rf_detr_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\gpu1_rfdetr_full14_conservative_refine_960_20260511_r3.yaml
+- 医学报告命令：
+  python E:\biyesheji\test_xray_report_pure_model_pipeline.py --image "X光图片路径" --patient-info "患者ID:xxx, 性别:男, 年龄:45"
+- 两条训练线可并行启动，GPU0做适度reboost（可探索），GPU1做超保守refine（保底不崩坏）
+- 两条线都完全禁用了Seesaw（已知bug）和EQL（对refine太激进），只保留最简单有效的数据级和loss级类平衡
