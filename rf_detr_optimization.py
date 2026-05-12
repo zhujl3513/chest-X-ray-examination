@@ -31,6 +31,7 @@ class RFDETROptimizationConfig:
     ghm_momentum: float = 0.75
     ghm_cls_weight: float = 1.0
     ghm_reg_weight: float = 0.3
+    ghm_loss_weight: float = 0.5
 
     dynamic_weight_enabled: bool = False
     dynamic_weight_alpha: float = 0.25
@@ -55,6 +56,7 @@ class RFDETROptimizationConfig:
     hard_example_mining: bool = False
     hem_topk_ratio: float = 0.30
     hem_focal_gamma: float = 2.0
+    hard_example_weak3_multiplier: float = 2.0
 
     iou_aware_loss: bool = False
     iou_loss_weight: float = 0.4
@@ -67,6 +69,7 @@ class RFDETROptimizationConfig:
         self.ghm_momentum = float(raw_config.get("ghm_momentum", 0.75) or 0.75)
         self.ghm_cls_weight = float(raw_config.get("ghm_cls_weight", 1.0) or 1.0)
         self.ghm_reg_weight = float(raw_config.get("ghm_reg_weight", 0.3) or 0.3)
+        self.ghm_loss_weight = float(raw_config.get("ghm_loss_weight", 0.5) or 0.5)
 
         self.dynamic_weight_enabled = _parse(raw_config, "dynamic_weight_enabled", False)
         self.dynamic_weight_alpha = float(raw_config.get("dynamic_weight_alpha", 0.25) or 0.25)
@@ -89,15 +92,16 @@ class RFDETROptimizationConfig:
         self.weak3_class_boost = _parse_int_list(raw_config.get("weak3_class_boost", "0,1,3,8,12"))
 
         self.hard_example_mining = _parse(raw_config, "hard_example_mining", False)
-        self.hem_topk_ratio = float(raw_config.get("hem_topk_ratio", 0.30) or 0.30)
-        self.hem_focal_gamma = float(raw_config.get("hem_focal_gamma", 2.0) or 2.0)
+        self.hem_topk_ratio = float(raw_config.get("hem_topk_ratio", raw_config.get("hard_example_topk_ratio", 0.30)) or 0.30)
+        self.hem_focal_gamma = float(raw_config.get("hem_focal_gamma", raw_config.get("hard_example_focal_gamma", 2.0)) or 2.0)
+        self.hard_example_weak3_multiplier = float(raw_config.get("hard_example_weak3_multiplier", raw_config.get("hem_weak3_multiplier", 2.0)) or 2.0)
 
         self.iou_aware_loss = _parse(raw_config, "iou_aware_loss", False)
         self.iou_loss_weight = float(raw_config.get("iou_loss_weight", 0.4) or 0.4)
 
     def summary(self) -> str:
         lines = ["[RF-DETR Optimization Modules]"]
-        lines.append(f"  GHM: {'ON' if self.ghm_enabled else 'OFF'} (bins={self.ghm_bins}, cls_w={self.ghm_cls_weight}, reg_w={self.ghm_reg_weight})")
+        lines.append(f"  GHM: {'ON' if self.ghm_enabled else 'OFF'} (bins={self.ghm_bins}, cls_w={self.ghm_cls_weight}, reg_w={self.ghm_reg_weight}, mix={self.ghm_loss_weight})")
         lines.append(f"  MedicalMamba: {'ON' if self.medical_feature_enabled else 'OFF'} (d_state={self.mamba_d_state}, d_inner={self.mamba_d_inner}, layers={self.mamba_num_layers})")
         lines.append(f"  DynamicWeight: {'ON' if self.dynamic_weight_enabled else 'OFF'} (alpha={self.dynamic_weight_alpha}, gamma={self.dynamic_weight_gamma})")
         lines.append(f"  HardExampleMining: {'ON' if self.hard_example_mining else 'OFF'} (topk={self.hem_topk_ratio}, focal={self.hem_focal_gamma})")

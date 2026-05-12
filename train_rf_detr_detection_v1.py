@@ -2049,12 +2049,24 @@ def _patch_rfdetr_inject_mamba_backbone(model: Any, mamba_extractor: Any) -> Non
     Patches Joiner.forward to apply SS2D mamba enhancement after DinoV2 backbone +
     MultiScaleProjector but before position embedding computation.  The extractor
     operates on 2D feature maps (B, C, H, W) at each pyramid scale P3-P6.
+
+    Model hierarchy: RFDETRLarge → .model(ModelContext) → .model(LWDETR) → .backbone(Joiner)
     """
     import types
 
     from rfdetr.utilities.tensors import NestedTensor
 
-    original_joiner_forward = model.backbone.forward
+    context = getattr(model, "model", None)
+    if context is None:
+        raise AttributeError("RFDETRLarge has no '.model' (ModelContext) attribute")
+    nn_model = getattr(context, "model", None)
+    if nn_model is None:
+        raise AttributeError("ModelContext has no '.model' (LWDETR) attribute")
+    joiner = getattr(nn_model, "backbone", None)
+    if joiner is None:
+        raise AttributeError("LWDETR has no '.backbone' (Joiner) attribute")
+
+    original_joiner_forward = joiner.forward
 
     def mamba_joiner_forward(self: Any, tensor_list: Any) -> Any:
         x = self[0](tensor_list)
@@ -2068,8 +2080,8 @@ def _patch_rfdetr_inject_mamba_backbone(model: Any, mamba_extractor: Any) -> Non
             pos.append(self[1](x_, align_dim_orders=False).to(x_.tensors.dtype))
         return enhanced_x, pos
 
-    model.backbone.forward = types.MethodType(mamba_joiner_forward, model.backbone)
-    model.add_module('_mamba_extractor', mamba_extractor)
+    joiner.forward = types.MethodType(mamba_joiner_forward, joiner)
+    nn_model.add_module('_mamba_extractor', mamba_extractor)
 
 
 def _patch_rfdetr_position_embedding_resize() -> None:
@@ -2571,16 +2583,18 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                                 per_sample = src_logits.sigmoid()
                                 max_conf = per_sample.max(dim=1).values
                                 num_samples = max_conf.numel()
-                                topk = max(1, int(num_samples * opt_config.hard_example_topk_ratio))
+                                topk = max(1, int(num_samples * opt_config.hem_topk_ratio))
                                 _, low_conf_idx = torch.topk(max_conf, topk, largest=False)
                                 hard_mask = torch.zeros(num_samples, device=max_conf.device)
                                 hard_mask[low_conf_idx] = 1.0
-                                for cls_idx in [1, 9, 11]:
-                                    weak3_mask = target_classes_o == cls_idx
-                                    if weak3_mask.any():
-                                        hard_mask[weak3_mask] = (
-                                            hard_mask[weak3_mask] + opt_config.hard_example_weak3_multiplier
-                                        ).clamp(min=1.0)
+                                weak3_boost_cls = opt_config.weak3_class_boost
+                                if weak3_boost_cls:
+                                    for cls_idx in weak3_boost_cls:
+                                        weak3_mask = target_classes_o == cls_idx
+                                        if weak3_mask.any():
+                                            hard_mask[weak3_mask] = (
+                                                hard_mask[weak3_mask] + opt_config.hard_example_weak3_multiplier
+                                            ).clamp(min=1.0)
                                 hard_boost = 1.0 + 0.5 * hard_mask
                                 loss_ce = loss_ce * hard_boost.mean()
                             except Exception:
