@@ -1,0 +1,66 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+pretrained_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_01_stage1_anchor_strong.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_curriculum_stage1_anchor_strong_res832_ep30_bs2_ckpt1
+iteration_label: gpu1_rfdetr_curriculum_stage1_anchor_strong_res832_ep30_bs2_ckpt1
+
+device: cuda
+epochs: 30
+batch: 2
+batch_size: 2
+grad_accum_steps: 4
+workers: 1
+num_workers: 1
+persistent_workers: false
+prefetch_factor: 1
+
+resolution: 832
+imgsz: 832
+
+lr0: 3.0e-05
+lr: 3.0e-05
+lr_encoder: 3.0e-06
+weight_decay: 1.0e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: false
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_curriculum_gpu1_res832\stage1
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 1
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 1
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 200
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 42
+

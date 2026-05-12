@@ -1,0 +1,49 @@
+task: detect
+mode: train
+
+model: yolo11l_medical_stable.yaml
+data: your_dataset.yaml
+
+epochs: 200
+batch: 10
+imgsz: 1024
+
+device: 0
+
+optimizer: AdamW
+lr0: 0.0005
+lrf: 0.01
+weight_decay: 0.0005
+
+warmup_epochs: 5
+warmup_momentum: 0.8
+
+# 🔥 医学增强（关键）
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+
+flipud: 0.0
+fliplr: 0.5
+
+# 🔥 禁止破坏医学结构
+mosaic: 0.3
+mixup: 0.0
+
+# 🔥 提升检测能力
+box: 7.5
+cls: 1.0
+dfl: 1.5
+
+# 🔥 防过拟合
+dropout: 0.1
+
+workers: 8
+cache: True
+
+# 🔥 验证
+val: True
+plots: True
+
+# 🔥 TTA
+augment: True

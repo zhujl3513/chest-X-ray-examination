@@ -1,0 +1,67 @@
+# RF-DETR-Large r11: 从 r10/best_total 继续精修（更低 lr，尽量稳住不再震荡下行）
+
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+pretrained_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+model_class: RFDETRLarge
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260428_all14_subset3500.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_all14_subset3500_from_r10best_lrpolish_20260428_r11
+iteration_label: rfdetr_large2026_all14_subset3500_from_r10best_lrpolish_20260428_r11
+
+device: cuda
+
+# 从 r10 的 epoch=29 继续跑到 40（多给 10~12 个 epoch 的收敛空间）
+epochs: 40
+batch: 7
+batch_size: 7
+grad_accum_steps: 2
+imgsz: 704
+resolution: 704
+workers: 2
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+
+# r10 已经把震荡压住并小幅抬升；r11 继续降低 lr 做“稳定精修”
+lr0: 0.0000018
+lr: 0.0000018
+lr_encoder: 0.00000018
+weight_decay: 0.00012
+
+use_ema: true
+gradient_checkpointing: true
+early_stopping: true
+early_stopping_patience: 12
+early_stopping_min_delta: 0.00010
+
+save: true
+save_period: 1
+checkpoint_interval: 1
+plots: true
+tensorboard: false
+wandb: false
+
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_all14_subset3500_from_r9best_lrrevive_20260428_r10\checkpoint_best_total.pth
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_all14_subset3500_20260428
+refresh_prepared_data: false
+image_link_mode: hardlink
+save_train_images: true
+train_image_save_mode: hardlink
+include_npy_images: false
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 2
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4285
+

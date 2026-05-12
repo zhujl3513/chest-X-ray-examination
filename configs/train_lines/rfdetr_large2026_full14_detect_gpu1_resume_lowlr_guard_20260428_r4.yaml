@@ -1,0 +1,48 @@
+# RF-DETR-Large 2026 continuation with lower LR and per-epoch checkpoints.
+# Resumes the interrupted r2 run from last.ckpt, keeping full data and no subset sampling.
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_recallclean_u7k.yaml
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large2026_20260428
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_full14_detect_gpu1_vram17g_8h_20260428_r2
+iteration_label: rfdetr_large2026_full14_detect_gpu1_resume_lowlr_guard_20260428_r4
+
+target_class_names: ""
+model_class: RFDETRLarge
+pretrain_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+device: cuda
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_full14_detect_gpu1_vram17g_8h_20260428_r2\last.ckpt
+
+epochs: 36
+batch_size: 10
+grad_accum_steps: 2
+resolution: 704
+lr: 0.000025
+lr_encoder: 0.0000025
+weight_decay: 0.0001
+
+num_workers: 4
+persistent_workers: true
+prefetch_factor: 2
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 1
+early_stopping: true
+early_stopping_patience: 6
+early_stopping_min_delta: 0.0003
+tensorboard: false
+wandb: false
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 2
+include_npy_images: false
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4284

@@ -1,0 +1,48 @@
+# One-epoch RF-DETR smoke continuation for error/log validation.
+# max epochs is set to 15 so checkpoint_13.ckpt can advance roughly one epoch.
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260428_all14_subset3500.yaml
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_all14_subset3500_20260428
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_all14_subset3500_smoke1ep_from_ckpt13_20260428_r7
+iteration_label: rfdetr_large2026_all14_subset3500_smoke1ep_from_ckpt13_20260428_r7
+
+target_class_names: ""
+model_class: RFDETRLarge
+pretrain_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+device: cuda
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_full14_detect_gpu1_vram17g_8h_20260428_r2\checkpoint_13.ckpt
+
+epochs: 15
+batch_size: 9
+grad_accum_steps: 2
+resolution: 704
+lr: 0.00002
+lr_encoder: 0.000002
+weight_decay: 0.0001
+
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 1
+early_stopping: false
+early_stopping_patience: 6
+early_stopping_min_delta: 0.0003
+tensorboard: false
+wandb: false
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 2
+include_npy_images: false
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4284

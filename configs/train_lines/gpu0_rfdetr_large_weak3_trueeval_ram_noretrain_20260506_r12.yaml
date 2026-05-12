@@ -1,0 +1,115 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_cleanprep_peakhold1088_from_r6best_b4ga4w0_20260505_r7\checkpoint_best_total.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_cleanprep_peakhold1088_from_r6best_b4ga4w0_20260505_r7\checkpoint_best_total.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_cleanprep_peakhold1088_from_r6best_b4ga4w0_20260505_r7\checkpoint_best_total.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_large_weak3_trueeval_ram_noretrain_20260506_r12
+iteration_label: gpu0_rfdetr_large_weak3_trueeval_ram_noretrain_20260506_r12
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 1
+batch: 10
+batch_size: 8
+grad_accum_steps: 4
+workers: 0
+num_workers: 8
+persistent_workers: false
+prefetch_factor:
+pin_memory: true
+cache: ram
+cache_mode: ram
+ram_cache_max_items: 0
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 1.0e-09
+lr: 1.0e-09
+lr_encoder: 1.0e-10
+weight_decay: 5.0e-05
+warmup_epochs: 0.0
+lr_scheduler: cosine
+lr_min_factor: 1.0
+lr_drop: 100
+lr_component_decay: 1.0
+lr_vit_layer_decay: 1.0
+
+ia_bce_loss: true
+cls_loss_coef: 1.0
+bbox_loss_coef: 5.0
+giou_loss_coef: 2.0
+set_cost_class: 2.0
+set_cost_bbox: 5.0
+set_cost_giou: 2.0
+focal_alpha: 0.25
+focal_gamma: 2.0
+box_iou_loss_type: giou
+sum_group_losses: true
+
+use_ema: true
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: false
+expanded_scales: false
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: false
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+early_stopping: true
+early_stopping_patience: 1
+early_stopping_min_delta: 0.0
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu0_weak3_trueeval_ram_20260506_r12
+
+target_class_names: ""
+repeat_splits: train
+class_repeat_splits: train
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 3
+
+offline_aug_enabled: false
+offline_aug_variants_per_image: 0
+roi_replay_enabled: false
+roi_replay_variants_per_image: 0
+aug_seed: 5632
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+tensorboard: false
+wandb: false
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5632
+strategy_note: true-eval diagnostic line; valid/test are not repeated, so metrics are not directly comparable with r7/r9 historical repeated-eval numbers.

@@ -28,18 +28,30 @@ save_json: true
 exist_ok: true
 optimizer: AdamW
 cos_lr: true
-freeze: 3
+freeze: 0
 progressive_unfreeze_epoch: 8
 progressive_unfreeze_freeze: 0
 close_mosaic: 10
 amp: true
-multi_scale: 0.0
+multi_scale: 0.5
 prefetch_factor: 4
 pin_memory: true
 persistent_workers: true
 ram_cache_max_workers: 1
 deterministic: false
 seed: 42
+
+mosaic: 0.15                  # 加强
+mixup: 0.08
+fliplr: 0.08                  # 医学图像不要翻转太多
+scale: 0.5
+translate: 0.1
+
+to_gray_prob: 1.0
+clahe_prob: 0.15
+brightness_contrast_prob: 0.12
+roi_crop_prob: 0.35
+patch_crop_prob: 0.08
 
 smart_early_stop: true
 smart_early_stop_min_epochs: 24

@@ -30,6 +30,8 @@ from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms
 
+from common.device_utils import resolve_device
+
 yaml: Any = importlib.import_module("yaml")
 PROJECT_ROOT = Path(__file__).resolve().parent
 MEMORY_PATH = PROJECT_ROOT / "记忆.md"
@@ -278,9 +280,7 @@ def _seed_everything(seed: int) -> None:
 
 
 def _resolve_device(target: str) -> torch.device:
-    if target == "auto":
-        return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    return torch.device(target)
+    return resolve_device(target)
 
 
 def _read_yaml(path: Path) -> dict[str, Any]:

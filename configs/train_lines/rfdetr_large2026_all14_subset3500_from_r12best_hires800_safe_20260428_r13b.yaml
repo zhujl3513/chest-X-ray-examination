@@ -1,0 +1,66 @@
+# RF-DETR-Large r13b:
+# 修复 r13 的高分辨率失败风险，保留“冲 mAP50-95”的方向，但改成更稳可跑的安全参数。
+
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+pretrained_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+model_class: RFDETRLarge
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260428_all14_subset3500.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_all14_subset3500_from_r12best_hires800_safe_20260428_r13b
+iteration_label: rfdetr_large2026_all14_subset3500_from_r12best_hires800_safe_20260428_r13b
+
+# 运行 GPU1 时：请在命令前设置 `CUDA_VISIBLE_DEVICES='1'`，并保持 device=cuda。
+# 只暴露单卡时可见 GPU 会被重编号为 [0]。
+device: cuda
+epochs: 52
+batch: 3
+batch_size: 3
+grad_accum_steps: 4
+imgsz: 800
+resolution: 800
+workers: 1
+num_workers: 1
+persistent_workers: false
+prefetch_factor: 1
+
+lr0: 0.0000022
+lr: 0.0000022
+lr_encoder: 0.00000022
+weight_decay: 0.00010
+
+use_ema: true
+gradient_checkpointing: true
+early_stopping: true
+early_stopping_patience: 8
+early_stopping_min_delta: 0.00012
+
+save: true
+save_period: 1
+checkpoint_interval: 1
+plots: true
+tensorboard: false
+wandb: false
+
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_all14_subset3500_from_r11bestregular_recallrevive_20260428_r12\checkpoint_best_total.pth
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_all14_subset3500_20260428
+refresh_prepared_data: false
+image_link_mode: hardlink
+save_train_images: true
+train_image_save_mode: hardlink
+include_npy_images: false
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.018
+max_repeat_factor: 4
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4285

@@ -1,0 +1,39 @@
+task: detect
+mode: train
+
+model: yolo11l_medical_stable.yaml
+data: your_dataset.yaml
+
+epochs: 200
+batch: 8
+imgsz: 1024
+
+device: 1
+
+optimizer: AdamW
+lr0: 0.0003   # 🔥 更稳
+lrf: 0.01
+weight_decay: 0.0007
+
+warmup_epochs: 8
+
+# 🔥 更强正则（防过拟合）
+dropout: 0.15
+
+# 数据增强稍弱（稳定对比）
+mosaic: 0.2
+mixup: 0.0
+
+flipud: 0.0
+fliplr: 0.5
+
+box: 7.5
+cls: 1.0
+dfl: 1.5
+
+workers: 8
+cache: True
+
+val: True
+plots: True
+augment: True

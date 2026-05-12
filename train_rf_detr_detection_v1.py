@@ -2042,6 +2042,35 @@ def _is_dataloader_memory_error(exc: Exception) -> bool:
     return any(marker in message for marker in ("MemoryError", "ArrayMemoryError", "Unable to allocate"))
 
 
+def _patch_rfdetr_inject_mamba_backbone(model: Any, mamba_extractor: Any) -> None:
+    """Inject MedicalMambaFeatureExtractor into RF-DETR backbone for SS2D feature enhancement.
+
+    Patches Joiner.forward to apply SS2D mamba enhancement after DinoV2 backbone +
+    MultiScaleProjector but before position embedding computation.  The extractor
+    operates on 2D feature maps (B, C, H, W) at each pyramid scale P3-P6.
+    """
+    import types
+
+    from rfdetr.utilities.tensors import NestedTensor
+
+    original_joiner_forward = model.backbone.forward
+
+    def mamba_joiner_forward(self: Any, tensor_list: Any) -> Any:
+        x = self[0](tensor_list)
+        enhanced_x = []
+        for feat_nested in x:
+            feat_2d = feat_nested.tensors
+            enhanced_2d = mamba_extractor(feat_2d)
+            enhanced_x.append(NestedTensor(enhanced_2d, feat_nested.mask))
+        pos = []
+        for x_ in enhanced_x:
+            pos.append(self[1](x_, align_dim_orders=False).to(x_.tensors.dtype))
+        return enhanced_x, pos
+
+    model.backbone.forward = types.MethodType(mamba_joiner_forward, model.backbone)
+    model.add_module('_mamba_extractor', mamba_extractor)
+
+
 def _patch_rfdetr_position_embedding_resize() -> None:
     """Allow high-resolution RF-DETR finetuning from lower-resolution checkpoints."""
     def _resize_position_embedding(source: Any, target: Any) -> Any:
@@ -2527,7 +2556,10 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                                 ghm_loss = _RF_DETR_OPTIMIZATION_MODULES["ghm_loss"](
                                     src_logits, target_one_hot
                                 )
-                                ghm_loss_val = ghm_loss.mean(1).sum() / max(num_boxes, 1)
+                                if ghm_loss.ndim == 0:
+                                    ghm_loss_val = ghm_loss
+                                else:
+                                    ghm_loss_val = ghm_loss.mean(1).sum() / max(num_boxes, 1)
                                 loss_ce = (
                                     1 - opt_config.ghm_loss_weight
                                 ) * loss_ce + opt_config.ghm_loss_weight * ghm_loss_val
@@ -3301,6 +3333,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         model_class = _load_rf_detr_model_class(str(prepared["model_class"]))
         model_init_kwargs = _build_model_init_kwargs(prepared)
         model = model_class(**model_init_kwargs)
+        if _RF_DETR_OPTIMIZATION_MODULES is not None and _RF_DETR_OPTIMIZATION_CONFIG is not None:
+            if _RF_DETR_OPTIMIZATION_CONFIG.medical_feature_enabled and _RF_DETR_OPTIMIZATION_MODULES.mamba_extractor is not None:
+                _patch_rfdetr_inject_mamba_backbone(model, _RF_DETR_OPTIMIZATION_MODULES.mamba_extractor)
         train_kwargs: dict[str, Any] = {
             "dataset_dir": prepared_summary["prepared_root"],
             "output_dir": str(save_dir),

@@ -1,0 +1,86 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260502_fullu7k_weak6_priority.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260502_fullu7k_weak6_priority.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1
+iteration_label: gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1
+
+device: cuda
+epochs: 28
+batch: 5
+batch_size: 5
+grad_accum_steps: 4
+workers: 8
+num_workers: 8
+persistent_workers: true
+prefetch_factor: 4
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 8.5e-06
+lr: 8.5e-06
+lr_encoder: 8.5e-07
+weight_decay: 1.1e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 4
+early_stopping_min_delta: 0.00055
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_fullu7k_weak6_priority_res1088_b5w8_20260502_r1
+
+# Keep all 14 categories active. This branch is slightly more aggressive than GPU0.
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 3
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 100
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 43
+
+target_metric_map50_95: 0.3
+target_recall: 0.7
+
+priority_classes:
+- Atelectasis
+- Calcification
+- Consolidation
+- Other lesion
+- Pleural thickening
+- Pulmonary fibrosis
+baseline_best_map50_95: 0.18180333077907562
+strategy_note: aggressive six weak-lesion priority replay with stronger small-box pressure; 14-class head unchanged and early stop protects global AP

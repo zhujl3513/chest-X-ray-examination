@@ -1,0 +1,83 @@
+framework: rf-detr
+task: detect
+plan_name: rfdetr_fullu7k_incremental_gate_plan_20260502
+base_checkpoint: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+base_best_map50_95: 0.18180333077907562
+gate_metric: val/AP/<class>
+global_guard_metric: val/mAP_50_95
+global_guard_min_map50_95: 0.176
+head_policy: keep all 14 classes active; do not collapse RF-DETR head to single-class for the main chain
+data_policy: use real-positive replay from existing train lists only; keep validation/test unchanged; no fake or synthetic data
+advance_policy: advance when the stage class reaches pass_ap_threshold and global val/mAP50-95 stays above global_guard_min_map50_95
+fallback_policy: if class AP passes but global mAP drops below guard, keep the checkpoint as class specialist only and do not promote it to the main chain
+stages:
+- stage: 1
+  class_name: Other lesion
+  current_best_ap_reference: 0.0352
+  pass_ap_threshold: 0.10
+  reason: weakest AP; ambiguous labels and cross-dataset noise, needs cautious real-positive replay
+- stage: 2
+  class_name: Pleural thickening
+  current_best_ap_reference: 0.0722
+  pass_ap_threshold: 0.10
+  reason: many small boxes but low AP; needs localization-focused replay
+- stage: 3
+  class_name: Atelectasis
+  current_best_ap_reference: 0.0866
+  pass_ap_threshold: 0.10
+  reason: only 227 train-positive images; low-data class
+- stage: 4
+  class_name: Consolidation
+  current_best_ap_reference: 0.0926
+  pass_ap_threshold: 0.10
+  reason: low AP and only 275 train-positive images
+- stage: 5
+  class_name: Nodule/Mass
+  current_best_ap_reference: 0.1046
+  pass_ap_threshold: 0.15
+  reason: small-object heavy class; needs small-box replay
+- stage: 6
+  class_name: Lung Opacity
+  current_best_ap_reference: 0.1101
+  pass_ap_threshold: 0.15
+  reason: dominant pneumonia-related class but still low AP50-95, should be raised after rare-class stabilization
+- stage: 7
+  class_name: Pulmonary fibrosis
+  current_best_ap_reference: 0.1107
+  pass_ap_threshold: 0.15
+  reason: cross-dataset positive reinjection helped but final AP still low
+- stage: 8
+  class_name: Calcification
+  current_best_ap_reference: 0.1149
+  pass_ap_threshold: 0.15
+  reason: small-object class with enough positives for moderate replay
+- stage: 9
+  class_name: Pleural effusion
+  current_best_ap_reference: 0.1233
+  pass_ap_threshold: 0.15
+  reason: medium difficulty; avoid overfitting before weak classes pass
+- stage: 10
+  class_name: Infiltration
+  current_best_ap_reference: 0.1580
+  pass_ap_threshold: 0.20
+  reason: already above 0.15, target 0.20 next
+- stage: 11
+  class_name: ILD
+  current_best_ap_reference: 0.1738
+  pass_ap_threshold: 0.20
+  reason: moderate AP but cross-dataset semantics can drift
+- stage: 12
+  class_name: Pneumothorax
+  current_best_ap_reference: 0.2066
+  pass_ap_threshold: 0.22
+  reason: rarest class by train-positive images, but current AP is relatively high; protect while improving
+- stage: 13
+  class_name: Aortic enlargement
+  current_best_ap_reference: 0.5335
+  pass_ap_threshold: 0.55
+  reason: strong class; polish late so it does not dominate early training
+- stage: 14
+  class_name: Cardiomegaly
+  current_best_ap_reference: 0.6229
+  pass_ap_threshold: 0.64
+  reason: strongest class; final polish only after weak classes are stabilized

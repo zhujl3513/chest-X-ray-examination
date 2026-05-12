@@ -1,0 +1,117 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_true_target_res1088_b4w8_20260503_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_true_target_res1088_b4w8_20260503_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_true_target_res1088_b4w8_20260503_r1\checkpoint_best_regular.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_large_weak3_peakrescue1088_from_bestregular_b4ga4w0_20260505_r6
+iteration_label: gpu1_rfdetr_large_weak3_peakrescue1088_from_bestregular_b4ga4w0_20260505_r6
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 10
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 0
+num_workers: 0
+persistent_workers: false
+prefetch_factor:
+pin_memory: true
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 1.9e-06
+lr: 1.9e-06
+lr_encoder: 1.6e-07
+weight_decay: 7.5e-05
+warmup_epochs: 0.25
+lr_scheduler: cosine
+lr_min_factor: 0.30
+lr_drop: 100
+lr_component_decay: 0.88
+lr_vit_layer_decay: 0.88
+
+ia_bce_loss: true
+cls_loss_coef: 1.05
+bbox_loss_coef: 5.30
+giou_loss_coef: 2.18
+set_cost_class: 2.08
+set_cost_bbox: 5.30
+set_cost_giou: 2.18
+focal_alpha: 0.29
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.10, 1.18, 1.02]
+class_box_weights: [1.10, 1.13, 1.04]
+
+use_ema: true
+gradient_checkpointing: true
+drop_path: 0.02
+multi_scale: true
+expanded_scales: false
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: false
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 3
+early_stopping_min_delta: 0.00015
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_weak3_true_target_res1088_b4w8_20260503_r1
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 4
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5517
+
+target_metric_map50_95: 0.078
+target_recall: 0.34
+
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+baseline_best_map50_95: 0.07333479076623917
+strategy_note: replace failed devices=0 r5 with a clean gpu1 peak-rescue run from the best-regular checkpoint; keep stable weak3 remap data, single-process loading, and mild rare-class weighting to avoid the selective-replay regression

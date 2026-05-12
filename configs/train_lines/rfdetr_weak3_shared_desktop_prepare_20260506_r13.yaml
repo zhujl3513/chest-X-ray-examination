@@ -1,0 +1,71 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights: 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_cleanprep_peakhold1088_from_r6best_b4ga4w0_20260505_r7\checkpoint_best_total.pth'
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 896
+model_init_patch_size: 16
+model_init_positional_encoding_size: 56
+
+data: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: rfdetr_weak3_shared_desktop_prepare_20260506_r13
+iteration_label: rfdetr_weak3_shared_desktop_prepare_20260506_r13
+
+device: cpu
+epochs: 1
+batch: 10
+batch_size: 10
+grad_accum_steps: 1
+workers: 8
+num_workers: 8
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+cache: ram
+cache_mode: ram
+ram_cache_max_items: 0
+
+resolution: 896
+imgsz: 896
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+progress_bar: tqdm
+
+prepare_only: true
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rfdetr_weak3_coco_histmetric_shared_20260506_r13'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 3
+
+offline_aug_enabled: false
+offline_aug_variants_per_image: 0
+roi_replay_enabled: false
+roi_replay_variants_per_image: 0
+aug_seed: 56013
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 56013
+

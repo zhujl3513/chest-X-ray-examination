@@ -1,0 +1,39 @@
+# DETR-family candidate selection plan.
+# Dataset is unchanged. All candidates use the existing patientfix split yaml.
+# Primary metric for model selection should be pneumonia-related class AP/recall,
+# not overall 14-class mAP only.
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260423_patientfix.yaml
+target_class_ids: [4, 6, 7, 10]
+target_class_names: [Consolidation, Infiltration, Lung Opacity, Pleural effusion]
+selection_metric: pneumonia_related_mAP50_95_then_recall
+eval_conf: 0.001
+eval_iou: 0.5
+
+recommended_order:
+  - rf_detr_base2_existingdata_pneurelated_20260428
+  - rf_detr_large_existingdata_pneurelated_20260428
+  - rtdetrv2_r50vd6x_existingdata_pneurelated_20260428
+  - rtdetrv1_r101vd2x_existingdata_pneurelated_20260428
+
+candidates:
+  - name: rf_detr_base2_existingdata_pneurelated_20260428
+    config: E:\biyesheji\configs\train_lines\rf_detr_base2_existingdata_pneurelated_20260428.yaml
+    framework: rf-detr
+    weight: E:\biyesheji\models\rf-detr\rf-detr-base-2.pth
+    status: directly_supported_by_train_rf_detr_detection_v1
+  - name: rf_detr_large_existingdata_pneurelated_20260428
+    config: E:\biyesheji\configs\train_lines\rf_detr_large_existingdata_pneurelated_20260428.yaml
+    framework: rf-detr
+    weight: E:\biyesheji\models\rf-detr\rf-detr-large.pth
+    status: directly_supported_by_train_rf_detr_detection_v1_if_rfdetr_package_exists
+  - name: rtdetrv2_r50vd6x_existingdata_pneurelated_20260428
+    config: E:\biyesheji\configs\train_lines\rtdetrv2_r50vd6x_existingdata_pneurelated_20260428.yaml
+    framework: rtdetrv2_pytorch
+    weight: E:\biyesheji\models\RT-DETR\rtdetrv2_r50vd_6x_coco_ema.pth
+    status: requires_original_rtdetr_loader_or_weight_conversion
+  - name: rtdetrv1_r101vd2x_existingdata_pneurelated_20260428
+    config: E:\biyesheji\configs\train_lines\rtdetrv1_r101vd2x_existingdata_pneurelated_20260428.yaml
+    framework: rtdetr_pytorch
+    weight: E:\biyesheji\models\RT-DETR-v1\rtdetr_r101vd_2x_coco_objects365_from_paddle.pth
+    status: requires_original_rtdetr_loader_or_weight_conversion

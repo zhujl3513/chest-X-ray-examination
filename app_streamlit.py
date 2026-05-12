@@ -150,7 +150,7 @@ DISEASE_CN = {
     "Other Lesion": "其他病变",
     "Pleural Effusion": "胸腔积液",
     "Pleural Thickening": "胸膜增厚",
-    "Pneumonia": "肺炎",
+    "Pneumonia": "肺纤维化",
     "Pneumothorax": "气胸"
 }
 

@@ -1,0 +1,30 @@
+{
+  "classification_selected_sources": [
+    {
+      "name": "xiongbu_image_split",
+      "path": "Z:\\datasets\\xiongbu_image_split"
+    },
+    {
+      "name": "chest_xray",
+      "path": "Z:\\datasets\\chest_xray"
+    }
+  ],
+  "classification_targets": {
+    "binary_normal_abnormal": {
+      "labels": [
+        "NORMAL",
+        "ABNORMAL"
+      ],
+      "target_root": "F:\\medical_dataset_line_v1\\classification\\binary_normal_abnormal"
+    },
+    "triage_3class": {
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "target_root": "F:\\medical_dataset_line_v1\\classification\\triage_3class"
+    }
+  },
+  "detection_registry_path": "F:\\medical_dataset_line_v1\\detection\\dataset_registry.json"
+}

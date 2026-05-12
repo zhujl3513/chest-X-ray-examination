@@ -95,6 +95,17 @@ class RFDETROptimizationConfig:
         self.iou_aware_loss = _parse(raw_config, "iou_aware_loss", False)
         self.iou_loss_weight = float(raw_config.get("iou_loss_weight", 0.4) or 0.4)
 
+    def summary(self) -> str:
+        lines = ["[RF-DETR Optimization Modules]"]
+        lines.append(f"  GHM: {'ON' if self.ghm_enabled else 'OFF'} (bins={self.ghm_bins}, cls_w={self.ghm_cls_weight}, reg_w={self.ghm_reg_weight})")
+        lines.append(f"  MedicalMamba: {'ON' if self.medical_feature_enabled else 'OFF'} (d_state={self.mamba_d_state}, d_inner={self.mamba_d_inner}, layers={self.mamba_num_layers})")
+        lines.append(f"  DynamicWeight: {'ON' if self.dynamic_weight_enabled else 'OFF'} (alpha={self.dynamic_weight_alpha}, gamma={self.dynamic_weight_gamma})")
+        lines.append(f"  HardExampleMining: {'ON' if self.hard_example_mining else 'OFF'} (topk={self.hem_topk_ratio}, focal={self.hem_focal_gamma})")
+        lines.append(f"  IoUAwareLoss: {'ON' if self.iou_aware_loss else 'OFF'} (weight={self.iou_loss_weight})")
+        lines.append(f"  Weak3Aug: {'ON' if self.weak3_aug_enabled else 'OFF'} (gamma={self.weak3_focal_gamma}, classes={self.weak3_class_boost})")
+        lines.append(f"  LaplaceWeight: {'ON' if self.laplace_weight_enabled else 'OFF'} (beta={self.laplace_beta})")
+        return "\n".join(lines)
+
 
 def _parse(cfg: dict, key: str, default: bool) -> bool:
     val = cfg.get(key)
@@ -422,6 +433,16 @@ class OptimizationModules:
         if self.iou_loss is not None:
             self.iou_loss = self.iou_loss.to(device)
         return self
+
+    def __getitem__(self, key: str):
+        attr = getattr(self, key, None)
+        if attr is None:
+            raise KeyError(key)
+        return attr
+
+    def __contains__(self, key: str) -> bool:
+        attr = getattr(self, key, None)
+        return attr is not None
 
 
 def create_optimization_modules(config: RFDETROptimizationConfig,

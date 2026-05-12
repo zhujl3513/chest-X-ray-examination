@@ -1,0 +1,169 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_total.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_total.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_total.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_large_weak3_roiattack1088_from_r1besttotal_20260506_r10
+iteration_label: gpu1_rfdetr_large_weak3_roiattack1088_from_r1besttotal_20260506_r10
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 8
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 0
+num_workers: 0
+persistent_workers: false
+prefetch_factor:
+pin_memory: true
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 2.6e-07
+lr: 2.6e-07
+lr_encoder: 2.6e-08
+weight_decay: 5.0e-05
+warmup_epochs: 0.0
+lr_scheduler: cosine
+lr_min_factor: 0.70
+lr_drop: 100
+lr_component_decay: 0.96
+lr_vit_layer_decay: 0.96
+
+ia_bce_loss: true
+cls_loss_coef: 1.08
+bbox_loss_coef: 5.70
+giou_loss_coef: 2.35
+set_cost_class: 2.05
+set_cost_bbox: 5.55
+set_cost_giou: 2.25
+focal_alpha: 0.29
+focal_gamma: 2.8
+box_iou_loss_type: ciou
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.18, 1.30, 1.22]
+class_box_weights: [1.22, 1.36, 1.26]
+class_repeat_factors:
+  Other lesion: 3
+  Atelectasis: 4
+  Pleural thickening: 3
+iou_aware_low_quality_threshold: 0.32
+iou_aware_low_quality_weight: 0.38
+
+use_ema: true
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: false
+expanded_scales: false
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: false
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 2
+early_stopping_min_delta: 0.00030
+strict_guard_enabled: true
+strict_guard_baseline_map50_95: 0.07076328992843628
+strict_guard_min_delta: 0.00045
+strict_guard_max_drift: 0.00180
+strict_guard_min_map50_95: 0.0715
+strict_guard_min_precision: 0.235
+strict_guard_min_recall: 0.255
+strict_guard_priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strict_guard_min_class_ap: 0.039
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_weak3_roiattack1088_20260506_r10
+
+target_class_names: ""
+repeat_splits: train
+class_repeat_splits: train
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.017
+max_repeat_factor: 4
+
+offline_aug_enabled: true
+offline_aug_splits: train
+offline_aug_positive_only: true
+offline_aug_probability: 1.0
+offline_aug_variants_per_image: 1
+offline_aug_clahe_p: 0.60
+offline_aug_gamma_p: 0.60
+offline_aug_gamma_limit: [88, 118]
+offline_aug_noise_p: 0.28
+offline_aug_noise_std_range: [0.014, 0.038]
+offline_aug_elastic_p: 0.24
+offline_aug_elastic_alpha: 8.0
+offline_aug_elastic_sigma: 46.0
+offline_aug_affine_p: 0.45
+offline_aug_rotate_limit: 5.0
+offline_aug_scale_limit: 0.08
+offline_aug_translate_limit: 0.03
+offline_aug_coarse_dropout_p: 0.10
+offline_aug_horizontal_flip_p: 0.0
+offline_aug_min_visibility: 0.20
+
+roi_replay_enabled: true
+roi_replay_splits: train
+roi_replay_variants_per_image: 2
+roi_replay_margin: 0.48
+roi_replay_min_crop_ratio: 0.30
+roi_replay_min_visibility: 0.26
+roi_replay_small_box_only: false
+aug_seed: 5611
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5611
+
+target_metric_map50_95: 0.0755
+target_recall: 0.32
+
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+baseline_best_map50_95: 0.07076328992843628
+strategy_note: attack the weak3 ceiling with stronger class-aware replay plus two ROI-replay variants per positive image; this line is more aggressive on recall and small-lesion localization than gpu0

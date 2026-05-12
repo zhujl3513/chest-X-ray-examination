@@ -10,11 +10,11 @@ iteration_label: yolo11s_large_roi_gpu1_fastboost_1280
 parent_run_name: yolo11s_large_roi_safe_1280_gpu0_20260414_live3
 parent_checkpoint: E:\biyesheji\runs\detect\yolo11s_large_roi_safe_1280_gpu0_20260414_live3\weights\best.pt
 device: '1'
-workers: 8
+workers: 6
 cache: disk
 imgsz: 1280
-batch: 10
-epochs: 80
+batch: 4
+epochs: 100
 patience: 16
 save: true
 save_period: 1

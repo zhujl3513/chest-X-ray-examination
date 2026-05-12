@@ -1,0 +1,138 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights: 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_total.pth'
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 896
+model_init_patch_size: 16
+model_init_positional_encoding_size: 56
+
+data: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_large_weak3_seq01_recallguard896_b10w8_sharedprep_20260506_r13
+iteration_label: gpu1_rfdetr_large_weak3_seq01_recallguard896_b10w8_sharedprep_20260506_r13
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 3
+batch: 10
+batch_size: 10
+grad_accum_steps: 1
+workers: 8
+num_workers: 8
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+cache: ram
+cache_mode: ram
+ram_cache_max_items: 0
+
+resolution: 896
+imgsz: 896
+
+lr0: 4.6e-07
+lr: 4.6e-07
+lr_encoder: 4.6e-08
+weight_decay: 4.5e-05
+warmup_epochs: 0.0
+lr_scheduler: cosine
+lr_min_factor: 0.82
+lr_drop: 100
+lr_component_decay: 0.98
+lr_vit_layer_decay: 0.98
+
+ia_bce_loss: true
+cls_loss_coef: 1.12
+bbox_loss_coef: 5.10
+giou_loss_coef: 2.08
+set_cost_class: 2.14
+set_cost_bbox: 5.10
+set_cost_giou: 2.08
+focal_alpha: 0.31
+focal_gamma: 2.2
+box_iou_loss_type: giou
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.10, 1.24, 1.12]
+class_box_weights: [1.05, 1.12, 1.07]
+iou_aware_low_quality_threshold: 0.30
+iou_aware_low_quality_weight: 0.56
+
+use_ema: true
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: false
+expanded_scales: false
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: false
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 2
+early_stopping_min_delta: 0.00012
+strict_guard_enabled: true
+strict_guard_baseline_map50_95: 0.07076328992843628
+strict_guard_min_delta: 0.00030
+strict_guard_max_drift: 0.00150
+strict_guard_min_map50_95: 0.0713
+strict_guard_min_precision: 0.24
+strict_guard_min_recall: 0.27
+strict_guard_priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strict_guard_min_class_ap: 0.038
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rfdetr_weak3_coco_histmetric_shared_20260506_r13'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 3
+
+offline_aug_enabled: false
+offline_aug_variants_per_image: 0
+roi_replay_enabled: false
+roi_replay_variants_per_image: 0
+aug_seed: 56110
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 56110
+
+target_metric_map50_95: 0.50
+target_recall: 0.36
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strategy_note: gpu1 stage 1, recall-biased line from gpu1 historical best with shared prepared COCO.
+

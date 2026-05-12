@@ -1,0 +1,79 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_inc02_atelectasis_from_gpu1besttotal_res1088_b5w8_es5_20260502_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_inc02_atelectasis_from_gpu1besttotal_res1088_b5w8_es5_20260502_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_inc02_atelectasis_from_gpu1besttotal_res1088_b5w8_es5_20260502_r1\checkpoint_best_regular.pth
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260429_pneupos_recallclean_u7k_weaksmall_light2.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260429_pneupos_recallclean_u7k_weaksmall_light2.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1
+iteration_label: gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1
+
+device: cuda
+epochs: 26
+batch: 5
+batch_size: 5
+grad_accum_steps: 4
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 8.0e-06
+lr: 8.0e-06
+lr_encoder: 8.0e-07
+weight_decay: 1.0e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 4
+early_stopping_min_delta: 0.0008
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu0_fullu7k_stable_res1088_b5w6_20260502_r1
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.012
+max_repeat_factor: 2
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 200
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 42
+
+target_metric_map50_95: 0.3
+target_recall: 0.7
+
+baseline_best_map50_95: 0.1807953417301178
+baseline_best_recall: 0.39598172903060913
+strategy_note: conservative full-u7k stabilization from current best checkpoint

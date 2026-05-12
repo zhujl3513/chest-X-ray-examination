@@ -1,0 +1,79 @@
+# RF-DETR-Large r15 GPU1:
+# - 1024 high-resolution finetune from the best completed r14 checkpoint
+# - reset scheduler/optimizer by loading r14 best as pretrain_weights, not resume
+# - train-list-only weak/small-class resampling; validation/test are unchanged
+# - target runtime is around one long overnight run on a single RTX 3080 20GB
+
+task: detect
+framework: rf-detr
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260429_pneupos_recallclean_u7k_rfdetr_weaksmall1024.yaml
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_weaksmall1024_from_r14best_gpu1_20260429_r15
+iteration_label: rfdetr_large2026_weaksmall1024_from_r14best_gpu1_20260429_r15
+
+target_class_names: ""
+model_class: RFDETRLarge
+
+# This is intentionally the trained r14 best checkpoint. Do not set resume here:
+# scheduler/optimizer must restart for the weak-class 1024 pass.
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_full14_recallclean_u7k_from_r12best_strict_20260428_r14\checkpoint_best_total.pth
+resume: false
+
+# GPU1 launch pattern:
+#   $env:CUDA_VISIBLE_DEVICES='1'
+#   device=cuda
+device: cuda
+
+# 1024 requires position-embedding interpolation in train_rf_detr_detection_v1.py.
+imgsz: 1024
+resolution: 1024
+
+epochs: 12
+batch: 3
+batch_size: 3
+grad_accum_steps: 8
+
+lr0: 0.0000018
+lr: 0.0000018
+lr_encoder: 0.00000018
+weight_decay: 0.00010
+
+workers: 2
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 1
+
+early_stopping: true
+early_stopping_patience: 7
+early_stopping_min_delta: 0.00012
+tensorboard: false
+wandb: false
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+
+# Weak-class sampling is already encoded in source_data_yaml train rows.
+# Keep RF-DETR's generic repeaters off so global recall/background coverage is not crushed.
+target_image_repeat_factor: 1
+small_box_repeat_factor: 1
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 1
+
+include_npy_images: false
+save_train_images: true
+train_image_save_mode: hardlink
+progress_interval: 200
+
+# Keep the 1024 run near a 10h budget while sampling from the weak-biased train list.
+# Validation/test are kept full and unchanged.
+subset_train_images: 6000
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.82
+subset_seed: 4292
+

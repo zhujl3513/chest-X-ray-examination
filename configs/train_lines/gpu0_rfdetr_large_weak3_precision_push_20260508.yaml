@@ -1,0 +1,163 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_r21_peaklock896_from_r17best_b8ga2w8_20260507\checkpoint_best_regular.pth'
+- 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_r17_disk_replayboost896_from_gpu0r16_b10w8\checkpoint_best_total.pth'
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_r19_precisionrecover896_from_gpu1r17best_b8w8\checkpoint_best_total.pth'
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 896
+model_init_patch_size: 16
+model_init_positional_encoding_size: 56
+
+data: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_large_weak3_precision_push_20260508
+iteration_label: gpu0_rfdetr_large_weak3_precision_push_20260508
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 12
+batch: 8
+batch_size: 8
+grad_accum_steps: 2
+workers: 8
+num_workers: 8
+persistent_workers: false
+prefetch_factor: 1
+pin_memory: true
+cache: disk
+cache_mode: disk
+ram_cache_max_items: 0
+
+resolution: 896
+imgsz: 896
+
+lr0: 2.0e-08
+lr: 2.0e-08
+lr_encoder: 2.0e-09
+weight_decay: 5.0e-05
+warmup_epochs: 0.0
+lr_scheduler: cosine
+lr_min_factor: 0.992
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 1.03
+bbox_loss_coef: 5.42
+giou_loss_coef: 2.22
+set_cost_class: 2.08
+set_cost_bbox: 5.42
+set_cost_giou: 2.22
+focal_alpha: 0.24
+focal_gamma: 2.1
+box_iou_loss_type: giou
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.02, 1.05, 1.01]
+class_box_weights: [1.16, 1.13, 1.10]
+iou_aware_low_quality_threshold: 0.32
+iou_aware_low_quality_weight: 0.36
+
+use_ema: true
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: false
+expanded_scales: false
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: false
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 3
+early_stopping_min_delta: 0.00002
+strict_guard_enabled: true
+strict_guard_baseline_map50_95: 0.07471321523189545
+strict_guard_min_delta: 0.00001
+strict_guard_max_drift: 0.00020
+strict_guard_min_map50_95: 0.07460
+strict_guard_min_precision: 0.280
+strict_guard_min_recall: 0.262
+strict_guard_priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strict_guard_min_class_ap: 0.045
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rfdetr_weak3_coco_disk_replayboost_20260506_r17'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 4
+
+offline_aug_enabled: true
+offline_aug_splits: train
+offline_aug_positive_only: true
+offline_aug_probability: 0.38
+offline_aug_variants_per_image: 1
+offline_aug_clahe_p: 0.15
+offline_aug_gamma_p: 0.12
+offline_aug_gamma_limit: [94, 108]
+offline_aug_noise_p: 0.06
+offline_aug_noise_std_range: [0.01, 0.02]
+offline_aug_elastic_p: 0.0
+offline_aug_affine_p: 0.10
+offline_aug_rotate_limit: 1.5
+offline_aug_scale_limit: 0.03
+offline_aug_translate_limit: 0.015
+offline_aug_coarse_dropout_p: 0.0
+offline_aug_horizontal_flip_p: 0.0
+offline_aug_min_visibility: 0.24
+
+roi_replay_enabled: true
+roi_replay_splits: train
+roi_replay_variants_per_image: 1
+roi_replay_margin: 0.34
+roi_replay_min_crop_ratio: 0.38
+roi_replay_min_visibility: 0.26
+roi_replay_small_box_only: true
+aug_seed: 71009
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 71009
+
+target_metric_map50_95: 0.50
+max_training_hours: 6
+target_recall: 0.35
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strategy_note: precision-push line paired with gpu1 guard line. Uses slightly stronger learning than the guard line while still staying conservative on positives and augmentations, aiming to lift weak3 precision without reopening the false-positive problem.

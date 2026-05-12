@@ -1,0 +1,78 @@
+# RF-DETR-Large r14 one-epoch (GPU1 smoke / quick validation)
+# Goal: confirm the pipeline runs end-to-end on GPU1 and completes exactly 1 more epoch
+# when resuming from r12 best checkpoint.
+
+task: detect
+framework: rf-detr
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_recallclean_u7k.yaml
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large20260428_from_r12_r14
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_full14_recallclean_u7k_from_r12best_strict_20260428_r14_one_epoch
+iteration_label: rfdetr_large2026_full14_recallclean_u7k_from_r12best_strict_20260428_r14_one_epoch
+
+target_class_names: ""
+model_class: RFDETRLarge
+pretrain_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+
+# GPU1 launch pattern (Windows):
+#   $env:CUDA_VISIBLE_DEVICES='1'
+#   device=cuda  (visible GPU is remapped to index 0 inside the process)
+device: cuda
+
+# Resume from r12 best checkpoint. This file contains epoch_progress.completed=38,
+# so setting epochs=39 runs exactly one additional epoch and then stops.
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_all14_subset3500_from_r11bestregular_recallrevive_20260428_r12\checkpoint_best_total.pth
+
+# 1-epoch continuation target (see note above).
+epochs: 39
+
+batch: 6
+batch_size: 6
+grad_accum_steps: 3
+
+# rf-detr-large-2026.pth is trained at resolution 704 (patch_size=16 -> 44x44+1=1937 pos tokens).
+# Using 768 would trigger the position_embeddings mismatch.
+imgsz: 704
+resolution: 704
+
+lr0: 0.0000028
+lr: 0.0000028
+lr_encoder: 0.00000028
+weight_decay: 0.00010
+
+workers: 2
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+
+# Early stop still enabled (should not trigger in 1 epoch, but keeps config consistent).
+early_stopping: true
+early_stopping_patience: 7
+early_stopping_min_delta: 0.00018
+
+tensorboard: false
+wandb: false
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 2
+include_npy_images: false
+save_train_images: true
+train_image_save_mode: hardlink
+progress_interval: 200
+
+# Keep full dataset for this validation run.
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4285
+

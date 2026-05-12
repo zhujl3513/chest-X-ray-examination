@@ -1,0 +1,82 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260502_fullu7k_inc04_pneumothorax_adapt.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260502_fullu7k_inc04_pneumothorax_adapt.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_fullu7k_inc04_pneumothorax_adapt_from_gpu0bestregular_res1088_b5w6_es3_saveall_20260502_r1
+iteration_label: gpu0_rfdetr_fullu7k_inc04_pneumothorax_adapt_from_gpu0bestregular_res1088_b5w6_es3_saveall_20260502_r1
+
+device: cuda
+epochs: 18
+batch: 5
+batch_size: 5
+grad_accum_steps: 4
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 5.0e-06
+lr: 5.0e-06
+lr_encoder: 5.0e-07
+weight_decay: 1.1e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 3
+early_stopping_min_delta: 0.00035
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu0_fullu7k_inc04_pneumothorax_adapt_res1088_b5w6_20260502_r1
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.012
+max_repeat_factor: 3
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 100
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 54
+
+target_metric_map50_95: 0.3
+target_recall: 0.7
+
+incremental_focus_stage: 4
+incremental_focus_class: Pneumothorax
+incremental_focus_policy: adaptive real-positive replay for the rarest lesion class while keeping all 14 classes active
+baseline_best_map50_95: 0.18180333077907562
+baseline_best_recall: 0.4169183075428009
+strategy_note: rare-lesion incremental stage; Pneumothorax has only 128 unique train-positive images, so this uses real-positive replay plus small-box repeat with low LR and peak protection.

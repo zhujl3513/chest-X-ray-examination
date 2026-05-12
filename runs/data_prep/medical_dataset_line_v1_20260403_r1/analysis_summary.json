@@ -1,0 +1,157 @@
+{
+  "run_name": "medical_dataset_line_v1_20260403_r1",
+  "z_root": "Z:\\datasets",
+  "inventory_count": 22,
+  "largest_datasets": [
+    {
+      "name": "BIMCV-PadChest-FULL",
+      "path": "Z:\\datasets\\BIMCV-PadChest-FULL",
+      "type": "detection",
+      "size_bytes": 1039572726883,
+      "size_gb": 968.178
+    },
+    {
+      "name": "vinbigdata-chest-xray-abnormalities-detection",
+      "path": "Z:\\datasets\\vinbigdata-chest-xray-abnormalities-detection",
+      "type": "detection",
+      "size_bytes": 205962827994,
+      "size_gb": 191.818
+    },
+    {
+      "name": "NLMCXR",
+      "path": "Z:\\datasets\\NLMCXR",
+      "type": "unknown",
+      "size_bytes": 118786199141,
+      "size_gb": 110.628
+    },
+    {
+      "name": "manifest-1759971202593",
+      "path": "Z:\\datasets\\manifest-1759971202593",
+      "type": "detection",
+      "size_bytes": 102793865200,
+      "size_gb": 95.734
+    },
+    {
+      "name": "full_audio",
+      "path": "Z:\\datasets\\full_audio",
+      "type": "detection",
+      "size_bytes": 33334528838,
+      "size_gb": 31.045
+    },
+    {
+      "name": "ChestX-ray14",
+      "path": "Z:\\datasets\\ChestX-ray14",
+      "type": "unknown",
+      "size_bytes": 28750281137,
+      "size_gb": 26.776
+    },
+    {
+      "name": "Coswara-Data-master",
+      "path": "Z:\\datasets\\Coswara-Data-master",
+      "type": "detection",
+      "size_bytes": 13003772928,
+      "size_gb": 12.111
+    },
+    {
+      "name": "chexpert",
+      "path": "Z:\\datasets\\chexpert",
+      "type": "unknown",
+      "size_bytes": 11966960299,
+      "size_gb": 11.145
+    },
+    {
+      "name": "archive",
+      "path": "Z:\\datasets\\archive",
+      "type": "classification",
+      "size_bytes": 11471429175,
+      "size_gb": 10.684
+    },
+    {
+      "name": "COVID-19 CT scans",
+      "path": "Z:\\datasets\\COVID-19 CT scans",
+      "type": "detection",
+      "size_bytes": 7910518772,
+      "size_gb": 7.367
+    }
+  ],
+  "classification_prepared": {
+    "binary_normal_abnormal": {
+      "copied_count": 10956,
+      "skipped_duplicates": 44,
+      "split_counts": {
+        "train": {
+          "ABNORMAL": 6555,
+          "NORMAL": 2225
+        },
+        "val": {
+          "ABNORMAL": 589,
+          "NORMAL": 198
+        },
+        "test": {
+          "ABNORMAL": 968,
+          "NORMAL": 421
+        }
+      }
+    },
+    "binary_normal_abnormal_xiongbu": {
+      "copied_count": 5132,
+      "skipped_duplicates": 12,
+      "split_counts": {
+        "train": {
+          "ABNORMAL": 2705,
+          "NORMAL": 885
+        },
+        "val": {
+          "ABNORMAL": 581,
+          "NORMAL": 190
+        },
+        "test": {
+          "ABNORMAL": 581,
+          "NORMAL": 190
+        }
+      }
+    },
+    "triage_3class": {
+      "copied_count": 10956,
+      "skipped_duplicates": 44,
+      "split_counts": {
+        "train": {
+          "COVID19": 322,
+          "NORMAL": 2225,
+          "PNEUMONIA": 6233
+        },
+        "val": {
+          "COVID19": 69,
+          "NORMAL": 198,
+          "PNEUMONIA": 520
+        },
+        "test": {
+          "COVID19": 69,
+          "NORMAL": 421,
+          "PNEUMONIA": 899
+        }
+      }
+    },
+    "triage_3class_xiongbu": {
+      "copied_count": 5132,
+      "skipped_duplicates": 12,
+      "split_counts": {
+        "train": {
+          "COVID19": 322,
+          "NORMAL": 885,
+          "PNEUMONIA": 2383
+        },
+        "val": {
+          "COVID19": 69,
+          "NORMAL": 190,
+          "PNEUMONIA": 512
+        },
+        "test": {
+          "COVID19": 69,
+          "NORMAL": 190,
+          "PNEUMONIA": 512
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+# Standard Ultralytics YOLO cfg for RT-DETR-L detection training on GPU1.
+# Launch from E:\biyesheji\models\yolov11 so AMP check uses the valid local yolo11n.pt there.
+
+task: detect
+mode: train
+model: E:\biyesheji\rtdetr-l.pt
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260428_all14_subset3500.yaml
+project: E:\biyesheji\runs\detect_rtdetr
+name: rtdetr_l_all14_subset3500_yolo_standard_gpu1_20260428_r13
+exist_ok: true
+
+single_cls: false
+imgsz: 960
+batch: 8
+nbs: 32
+epochs: 36
+patience: 8
+device: 0
+workers: 4
+cache: disk
+amp: true
+deterministic: false
+seed: 6413
+
+optimizer: AdamW
+cos_lr: true
+lr0: 0.00004
+lrf: 0.08
+momentum: 0.937
+weight_decay: 0.00045
+warmup_epochs: 1.5
+warmup_momentum: 0.85
+warmup_bias_lr: 0.0002
+
+rect: false
+multi_scale: false
+close_mosaic: 0
+pretrained: true
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+verbose: true
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.006
+degrees: 0.0
+translate: 0.008
+scale: 0.035
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null

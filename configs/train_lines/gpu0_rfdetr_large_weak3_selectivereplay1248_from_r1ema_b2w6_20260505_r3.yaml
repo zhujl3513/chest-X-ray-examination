@@ -1,0 +1,101 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_peaklock_fullimg1248_from_gpu0weak3best_b2w6_20260505_r1\checkpoint_best_ema.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_peaklock_fullimg1248_from_gpu0weak3best_b2w6_20260505_r1\checkpoint_best_ema.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_peaklock_fullimg1248_from_gpu0weak3best_b2w6_20260505_r1\checkpoint_best_ema.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1248
+model_init_patch_size: 16
+model_init_positional_encoding_size: 78
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260505_weak3_selective_replay.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260505_weak3_selective_replay.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_large_weak3_selectivereplay1248_from_r1ema_b2w6_20260505_r3
+iteration_label: gpu0_rfdetr_large_weak3_selectivereplay1248_from_r1ema_b2w6_20260505_r3
+
+device: cuda
+epochs: 10
+batch: 2
+batch_size: 2
+grad_accum_steps: 8
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 1248
+imgsz: 1248
+
+lr0: 1.0e-06
+lr: 1.0e-06
+lr_encoder: 1.0e-07
+weight_decay: 6.8e-05
+warmup_epochs: 0.5
+lr_scheduler: cosine
+lr_min_factor: 0.18
+
+cls_loss_coef: 1.10
+bbox_loss_coef: 6.8
+giou_loss_coef: 2.6
+set_cost_class: 2.2
+set_cost_bbox: 6.2
+set_cost_giou: 2.5
+focal_alpha: 0.30
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.35, 1.55, 1.00]
+class_box_weights: [1.15, 1.35, 1.00]
+
+use_ema: true
+gradient_checkpointing: true
+multi_scale: true
+expanded_scales: false
+do_random_resize_via_padding: true
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+
+early_stopping: true
+early_stopping_patience: 4
+early_stopping_min_delta: 0.00010
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_weak3_selectivereplay1248_20260505_r3
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 1
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 1
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 500
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 5508
+
+target_metric_map50_95: 0.08
+target_recall: 0.30
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+baseline_best_map50_95: 0.05357756465673447
+strategy_note: abandon the regressed all-positive line, restart from the best available 1248 weak3 ema checkpoint, and use selective replay with only mild weighting so recall rises without collapsing Other lesion AP

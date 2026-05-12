@@ -1,0 +1,117 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_peaklock_fullimg1088_from_gpu1weak3best_b4w8_20260505_r1\checkpoint_best_regular.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_large_weak3_repeat4_recover1088_from_r1bestregular_b4ga4w4_20260505_r8
+iteration_label: gpu1_rfdetr_large_weak3_repeat4_recover1088_from_r1bestregular_b4ga4w4_20260505_r8
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 8
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 4
+num_workers: 4
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 8.5e-07
+lr: 8.5e-07
+lr_encoder: 8.5e-08
+weight_decay: 6.0e-05
+warmup_epochs: 0.05
+lr_scheduler: cosine
+lr_min_factor: 0.50
+lr_drop: 100
+lr_component_decay: 0.93
+lr_vit_layer_decay: 0.93
+
+ia_bce_loss: true
+cls_loss_coef: 1.04
+bbox_loss_coef: 5.10
+giou_loss_coef: 2.08
+set_cost_class: 2.03
+set_cost_bbox: 5.10
+set_cost_giou: 2.08
+focal_alpha: 0.28
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.08, 1.16, 1.04]
+class_box_weights: [1.08, 1.14, 1.05]
+
+use_ema: true
+gradient_checkpointing: true
+drop_path: 0.01
+multi_scale: false
+expanded_scales: false
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: false
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 3
+early_stopping_min_delta: 0.00005
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_weak3_repeat4_recover1088_20260505_r8
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 4
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5523
+
+target_metric_map50_95: 0.076
+target_recall: 0.31
+
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+baseline_best_map50_95: 0.07076328992843628
+strategy_note: do not continue the regressed gpu1 r7 checkpoint; recover from gpu1 r1 real peak checkpoint, rebuild repeat4 prepared data cleanly, and keep LR below r1 to seek a controlled lift without reintroducing prepared-file failures

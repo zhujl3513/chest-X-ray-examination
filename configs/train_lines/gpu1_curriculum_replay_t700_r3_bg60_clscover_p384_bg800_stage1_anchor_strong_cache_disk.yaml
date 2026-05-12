@@ -9,7 +9,7 @@ pretrained_weights: E:\biyesheji\models\yolov11\yolo11l.pt
 data: E:\biyesheji\configs\data_splits\curriculum_replay_20260429\data_rebalanced_t700_r3_curriculum_01_stage1_anchor_strong.yaml
 
 device: "0"
-workers: 8
+workers: 10
 cache: disk
 prefetch_factor: 4
 pin_memory: true
@@ -17,7 +17,7 @@ persistent_workers: true
 ram_cache_max_workers: 1
 
 imgsz: 896
-batch: 6
+batch: 8
 epochs: 60
 patience: 20
 

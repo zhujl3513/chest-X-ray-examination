@@ -1,0 +1,83 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_weak6_priority_from_bestregular_res1088_b5w6_es4_20260502_r1\checkpoint_best_total.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_weak6_priority_from_bestregular_res1088_b5w6_es4_20260502_r1\checkpoint_best_total.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_weak6_priority_from_bestregular_res1088_b5w6_es4_20260502_r1\checkpoint_best_total.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_large_weak3_true_target_from_gpu0besttotal_res1088_b4w6_20260503_r1
+iteration_label: gpu0_rfdetr_large_weak3_true_target_from_gpu0besttotal_res1088_b4w6_20260503_r1
+
+device: cuda
+epochs: 26
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 7.0e-06
+lr: 7.0e-06
+lr_encoder: 7.0e-07
+weight_decay: 1.0e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 5
+early_stopping_min_delta: 0.00045
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_weak3_true_target_res1088_b4w8_20260503_r1
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 4
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 100
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5303
+
+target_metric_map50_95: 0.18
+target_recall: 0.55
+
+priority_classes:
+- Other lesion
+- Pleural thickening
+- Atelectasis
+baseline_best_map50_95: 0.1792789250612259
+strategy_note: gpu0 weak3 RF-DETR from gpu0 weak6 best_total; reuse real weak3 remapped prepared data; stop using YOLO11l weak3 because epoch1 collapsed near zero

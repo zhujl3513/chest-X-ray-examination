@@ -1,0 +1,63 @@
+# RF-DETR-Large r14:
+# 如果目标真的是冲 0.2，这条比 subset3500 续训更有头部空间。
+# 从 subset3500 的最好 checkpoint 切回更大的 recallclean_u7k 全量线，配严格早停。
+
+task: detect
+framework: rf-detr
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_recallclean_u7k.yaml
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large20260428_from_r12_r14
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_full14_recallclean_u7k_from_r12best_strict_20260428_r14
+iteration_label: rfdetr_large2026_full14_recallclean_u7k_from_r12best_strict_20260428_r14
+
+target_class_names: ""
+model_class: RFDETRLarge
+pretrain_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+# 运行 GPU1 时：请在命令前设置 `CUDA_VISIBLE_DEVICES='1'`，并保持 device=cuda。
+# Windows 下可见 GPU 会被重编号为 [0]，如果这里写 cuda:1 会触发 Lightning 报错 “machine only has: [0]”。
+device: cuda
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_all14_subset3500_from_r11bestregular_recallrevive_20260428_r12\checkpoint_best_total.pth
+
+epochs: 52
+batch: 6
+batch_size: 6
+grad_accum_steps: 3
+# RFDETRLarge 的预训练权重 `rf-detr-large-2026.pth` 默认分辨率是 704。
+# 这里如果用 768，会触发 position_embeddings 的形状不一致错误。
+imgsz: 704
+resolution: 704
+
+lr0: 0.0000028
+lr: 0.0000028
+lr_encoder: 0.00000028
+weight_decay: 0.00010
+
+workers: 2
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 1
+early_stopping: true
+early_stopping_patience: 7
+early_stopping_min_delta: 0.00018
+tensorboard: false
+wandb: false
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 2
+include_npy_images: false
+save_train_images: true
+train_image_save_mode: hardlink
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4285

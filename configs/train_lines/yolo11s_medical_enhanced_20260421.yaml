@@ -1,0 +1,110 @@
+# 论文《基于深度学习的医学影像目标检测算法研究与实现》配置文件
+# 改进YOLOv11医学影像检测算法
+
+# 基础配置
+task: detect
+mode: train
+batch: 16
+epochs: 120
+imgsz: 896
+device: 0  # GPU 0
+workers: 8
+amp: true
+cache: true
+
+# 模型配置
+model: yolov11s.pt
+name: yolo11s_medical_enhanced_20260421
+project: runs/detect
+
+# 数据配置
+data: E:/biyesheji/datasets/yolo_detection_dataset_v1/data.yaml
+
+# 训练配置
+optimizer: AdamW
+auto_augment: randaugment
+close_mosaic: 10
+
+# 学习率配置
+lr0: 0.001
+lrf: 0.1
+warmup_epochs: 3
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+# 损失函数配置 - 论文 3.5 节
+focal_gamma: 2.0  # Focal Loss 参数
+iou_type: ciou  # 使用 CIoU 损失
+
+# 医学专用配置
+# 环境变量设置
+BIYESHEJI_MEDICAL_ENHANCE: true
+BIYESHEJI_ROI_CROP: true
+BIYESHEJI_ROI_CROP_P: 0.8
+BIYESHEJI_ROI_CROP_MARGIN: 0.08
+BIYESHEJI_ROI_MIN_AREA_RATIO: 0.35
+BIYESHEJI_PATCH_CROP: true
+BIYESHEJI_PATCH_CROP_P: 0.6
+BIYESHEJI_PATCH_CROP_MIN_SCALE: 0.38
+BIYESHEJI_PATCH_CROP_MAX_SCALE: 0.68
+BIYESHEJI_PATCH_CROP_JITTER: 0.08
+BIYESHEJI_PATCH_CROP_FOCUS_SMALL: true
+
+# 医学专用数据增强 - 论文 3.5 节
+BIYESHEJI_CLAHE_P: 0.1
+BIYESHEJI_BRIGHTNESS_CONTRAST_P: 0.06
+BIYESHEJI_GAMMA_P: 0.05
+BIYESHEJI_GAUSS_NOISE_P: 0.04
+
+# 早停配置
+patience: 20
+save_period: 10
+
+# 冻结配置
+freeze: 2  # 冻结前2层
+
+# 渐进解冻配置
+progressive_unfreeze_epoch: 20
+progressive_unfreeze_freeze: 0
+
+# 智能早停配置
+smart_early_stop: true
+smart_early_stop_min_epochs: 30
+smart_early_stop_overfit_patience: 10
+smart_early_stop_metric_delta: 0.001
+smart_early_stop_val_delta: 0.01
+
+# 验证配置
+eval: true
+save_json: true
+save_txt: true
+save_conf: true
+
+# 多尺度训练
+multi_scale: 0.5
+
+# 工作进程配置
+persistent_workers: true
+prefetch_factor: 4
+pin_memory: true
+
+# 权重衰减
+weight_decay: 0.0005
+
+# 随机种子
+seed: 42
+
+# 评估配置
+eval_imgsz: 896
+eval_batch: 8
+eval_workers: 4
+
+# 缓存配置
+ram_cache_max_workers: 4
+
+# 显卡内存配置
+gpu_memory_fraction: 0.8
+
+# 输出配置
+save_frames: true
+plot_label_mode: "names"

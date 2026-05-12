@@ -1,0 +1,67 @@
+# RF-DETR-Large r13:
+# 当前 subset3500 线已经在 0.170~0.171 附近平台。
+# 这版不再继续“低温磨”，而是直接针对 mAP50-95 做高分辨率 + 小框强化推进。
+
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+pretrained_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+model_class: RFDETRLarge
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260428_all14_subset3500.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_all14_subset3500_from_r12best_hires832_map95push_20260428_r13
+iteration_label: rfdetr_large2026_all14_subset3500_from_r12best_hires832_map95push_20260428_r13
+
+device: cuda
+epochs: 56
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+imgsz: 832
+resolution: 832
+workers: 2
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+
+# 不再用 r12 的过冷状态，轻微回温；目标是让高分辨率带来的定位收益真正转成 AP75 / AP50-95
+lr0: 0.0000022
+lr: 0.0000022
+lr_encoder: 0.00000022
+weight_decay: 0.00010
+
+use_ema: true
+gradient_checkpointing: true
+early_stopping: true
+early_stopping_patience: 10
+early_stopping_min_delta: 0.00012
+
+save: true
+save_period: 1
+checkpoint_interval: 1
+plots: true
+tensorboard: false
+wandb: false
+
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_all14_subset3500_from_r11bestregular_recallrevive_20260428_r12\checkpoint_best_total.pth
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_all14_subset3500_20260428
+refresh_prepared_data: false
+image_link_mode: hardlink
+save_train_images: true
+train_image_save_mode: hardlink
+include_npy_images: false
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.018
+max_repeat_factor: 4
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4285
+

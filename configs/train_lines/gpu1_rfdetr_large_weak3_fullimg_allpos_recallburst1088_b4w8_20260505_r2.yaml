@@ -1,0 +1,101 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_true_target_res1088_b4w8_20260503_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_true_target_res1088_b4w8_20260503_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_large_weak3_true_target_res1088_b4w8_20260503_r1\checkpoint_best_regular.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260505_weak3_fullimg_allpos.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260505_weak3_fullimg_allpos.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_large_weak3_fullimg_allpos_recallburst1088_b4w8_20260505_r2
+iteration_label: gpu1_rfdetr_large_weak3_fullimg_allpos_recallburst1088_b4w8_20260505_r2
+
+device: cuda
+epochs: 22
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 8
+num_workers: 8
+persistent_workers: true
+prefetch_factor: 4
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 3.2e-06
+lr: 3.2e-06
+lr_encoder: 3.2e-07
+weight_decay: 6.5e-05
+warmup_epochs: 1.0
+lr_scheduler: cosine
+lr_min_factor: 0.10
+
+cls_loss_coef: 1.60
+bbox_loss_coef: 6.5
+giou_loss_coef: 2.8
+set_cost_class: 3.0
+set_cost_bbox: 6.0
+set_cost_giou: 2.6
+focal_alpha: 0.50
+use_varifocal_loss: false
+use_position_supervised_loss: false
+sum_group_losses: true
+class_pos_weights: [1.45, 3.80, 1.00]
+class_box_weights: [1.25, 2.80, 1.00]
+
+use_ema: true
+gradient_checkpointing: true
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+
+early_stopping: true
+early_stopping_patience: 6
+early_stopping_min_delta: 0.00010
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_weak3_fullimg_allpos_recallburst1088_20260505_r2
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 1
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 1
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 500
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 5506
+
+target_metric_map50_95: 0.50
+target_recall: 0.55
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+baseline_best_map50_95: 0.07333479076623917
+strategy_note: real full-image weak3 all-positive split with stronger class-positive weighting for Atelectasis and Other lesion; stable 1088 recall-burst line; no fake data, no ROI crop, no repeat explosion

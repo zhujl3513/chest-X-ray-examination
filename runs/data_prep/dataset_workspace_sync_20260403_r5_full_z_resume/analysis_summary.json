@@ -1,0 +1,311 @@
+{
+  "run_name": "dataset_workspace_sync_20260403_r5_full_z_resume",
+  "migration_results": [
+    {
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1",
+      "mode": "copy",
+      "source_file_count": 48255,
+      "source_size_bytes": 164907494084,
+      "target_file_count": 48255,
+      "target_size_bytes": 164907494084,
+      "deleted_source": false,
+      "skipped_copy": true
+    }
+  ],
+  "prepared_dataset_count": 11,
+  "prepared_datasets": [
+    {
+      "dataset_name": "archive_binary_normal_abnormal",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\archive_binary_normal_abnormal",
+      "sample_count": 212498,
+      "source_size_gb": 10.16,
+      "labels": [
+        "ABNORMAL",
+        "NORMAL"
+      ],
+      "split_counts": {
+        "train": {
+          "NORMAL": 22381,
+          "ABNORMAL": 189892
+        },
+        "val": {
+          "ABNORMAL": 186,
+          "NORMAL": 38
+        },
+        "test": {
+          "ABNORMAL": 1
+        }
+      }
+    },
+    {
+      "dataset_name": "bimcv_padchest_binary_normal_abnormal",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\bimcv_padchest_binary_normal_abnormal",
+      "sample_count": 155718,
+      "source_size_gb": 956.318,
+      "labels": [
+        "ABNORMAL",
+        "NORMAL"
+      ],
+      "split_counts": {
+        "train": {
+          "ABNORMAL": 74323,
+          "NORMAL": 34541
+        },
+        "val": {
+          "ABNORMAL": 16241,
+          "NORMAL": 7395
+        },
+        "test": {
+          "ABNORMAL": 15794,
+          "NORMAL": 7424
+        }
+      }
+    },
+    {
+      "dataset_name": "chest_xray",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\chest_xray",
+      "sample_count": 5856,
+      "source_size_gb": 1.152,
+      "labels": [
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "NORMAL": 1341,
+          "PNEUMONIA": 3875
+        },
+        "val": {
+          "NORMAL": 8,
+          "PNEUMONIA": 8
+        },
+        "test": {
+          "NORMAL": 234,
+          "PNEUMONIA": 390
+        }
+      }
+    },
+    {
+      "dataset_name": "xiongbu_image",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\xiongbu_image",
+      "sample_count": 6432,
+      "source_size_gb": 2.151,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "COVID19": 460,
+          "NORMAL": 1266,
+          "PNEUMONIA": 3417
+        },
+        "val": {
+          "PNEUMONIA": 1
+        },
+        "test": {
+          "COVID19": 116,
+          "NORMAL": 317,
+          "PNEUMONIA": 855
+        }
+      }
+    },
+    {
+      "dataset_name": "xiongbu_image_split",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\xiongbu_image_split",
+      "sample_count": 5144,
+      "source_size_gb": 1.634,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "COVID19": 322,
+          "NORMAL": 886,
+          "PNEUMONIA": 2392
+        },
+        "val": {
+          "COVID19": 69,
+          "NORMAL": 190,
+          "PNEUMONIA": 513
+        },
+        "test": {
+          "COVID19": 69,
+          "NORMAL": 190,
+          "PNEUMONIA": 513
+        }
+      }
+    },
+    {
+      "dataset_name": "chest_xray_covid_pneumonia_data",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\chest_xray_covid_pneumonia_data",
+      "sample_count": 6432,
+      "source_size_gb": 2.142,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "COVID19": 460,
+          "NORMAL": 1266,
+          "PNEUMONIA": 3417
+        },
+        "val": {
+          "PNEUMONIA": 1
+        },
+        "test": {
+          "COVID19": 116,
+          "NORMAL": 317,
+          "PNEUMONIA": 855
+        }
+      }
+    },
+    {
+      "dataset_name": "x_ray_images_chest_xray",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\x_ray_images_chest_xray",
+      "sample_count": 5856,
+      "source_size_gb": 1.152,
+      "labels": [
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "NORMAL": 1341,
+          "PNEUMONIA": 3875
+        },
+        "val": {
+          "NORMAL": 8,
+          "PNEUMONIA": 8
+        },
+        "test": {
+          "NORMAL": 234,
+          "PNEUMONIA": 390
+        }
+      }
+    },
+    {
+      "dataset_name": "covid_pneumonia_normal_xray",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\covid_pneumonia_normal_xray",
+      "sample_count": 5228,
+      "source_size_gb": 0.27,
+      "labels": [
+        "COVID",
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "COVID": 1158,
+          "NORMAL": 1281,
+          "PNEUMONIA": 1243
+        },
+        "val": {
+          "COVID": 223,
+          "NORMAL": 266,
+          "PNEUMONIA": 277
+        },
+        "test": {
+          "COVID": 245,
+          "NORMAL": 255,
+          "PNEUMONIA": 280
+        }
+      }
+    },
+    {
+      "dataset_name": "covid19_radiography_dataset",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\covid19_radiography_dataset",
+      "sample_count": 21165,
+      "source_size_gb": 0.722,
+      "labels": [
+        "COVID",
+        "LUNG_OPACITY",
+        "NORMAL",
+        "VIRAL_PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "COVID": 2600,
+          "LUNG_OPACITY": 4236,
+          "NORMAL": 7077,
+          "VIRAL_PNEUMONIA": 925
+        },
+        "val": {
+          "COVID": 540,
+          "LUNG_OPACITY": 906,
+          "NORMAL": 1583,
+          "VIRAL_PNEUMONIA": 229
+        },
+        "test": {
+          "COVID": 476,
+          "LUNG_OPACITY": 870,
+          "NORMAL": 1532,
+          "VIRAL_PNEUMONIA": 191
+        }
+      }
+    },
+    {
+      "dataset_name": "pneumonia_balanced_ct",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\pneumonia_balanced_ct",
+      "sample_count": 5236,
+      "source_size_gb": 0.559,
+      "labels": [
+        "NORMAL",
+        "PNEUMONIA"
+      ],
+      "split_counts": {
+        "train": {
+          "NORMAL": 1826,
+          "PNEUMONIA": 1823
+        },
+        "val": {
+          "NORMAL": 396,
+          "PNEUMONIA": 398
+        },
+        "test": {
+          "NORMAL": 396,
+          "PNEUMONIA": 397
+        }
+      }
+    },
+    {
+      "dataset_name": "covid19_image_data_collection",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\covid19_image_data_collection",
+      "sample_count": 764,
+      "source_size_gb": 0.372,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA",
+        "SARS"
+      ],
+      "split_counts": {
+        "train": {
+          "COVID19": 372,
+          "SARS": 12,
+          "PNEUMONIA": 153,
+          "NORMAL": 13
+        },
+        "val": {
+          "SARS": 1,
+          "COVID19": 68,
+          "PNEUMONIA": 41,
+          "NORMAL": 3
+        },
+        "test": {
+          "SARS": 3,
+          "COVID19": 64,
+          "PNEUMONIA": 32,
+          "NORMAL": 2
+        }
+      }
+    }
+  ],
+  "unsupported_count": 4
+}

@@ -1,0 +1,52 @@
+# RF-DETR-Large 2026 full 14-class detector.
+# Uses the existing data split unchanged; no new data sampling/split is introduced.
+# Target VRAM: about 16-18 GB on a 20 GB RTX 3080 by using a larger batch
+# at the checkpoint-compatible RF-DETR-Large 2026 resolution.
+# Launch with CUDA_VISIBLE_DEVICES=1; device=cuda maps to physical GPU1.
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_recallclean_u7k.yaml
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large2026_20260428
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_full14_detect_gpu1_vram16g_20260428_r1
+iteration_label: rfdetr_large2026_full14_detect_gpu1_vram16g_20260428_r1
+
+# Empty target_class_names means use all 14 classes from source_data_yaml.
+target_class_names: ""
+model_class: RFDETRLarge
+pretrain_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+device: cuda
+
+epochs: 80
+batch_size: 12
+grad_accum_steps: 2
+resolution: 704
+lr: 0.00005
+lr_encoder: 0.000005
+weight_decay: 0.0001
+
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 5
+early_stopping: true
+early_stopping_patience: 12
+early_stopping_min_delta: 0.0005
+tensorboard: false
+wandb: false
+resume: null
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+target_image_repeat_factor: 1
+small_box_repeat_factor: 2
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 2
+include_npy_images: false
+progress_interval: 1000
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4283

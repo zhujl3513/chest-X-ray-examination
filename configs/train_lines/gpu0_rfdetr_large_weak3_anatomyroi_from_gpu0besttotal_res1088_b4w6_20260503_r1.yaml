@@ -1,0 +1,83 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_weak6_priority_from_bestregular_res1088_b5w6_es4_20260502_r1\checkpoint_best_total.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_weak6_priority_from_bestregular_res1088_b5w6_es4_20260502_r1\checkpoint_best_total.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_weak6_priority_from_bestregular_res1088_b5w6_es4_20260502_r1\checkpoint_best_total.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_anatomy_roi_r2.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_anatomy_roi_r2.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_large_weak3_anatomyroi_from_gpu0besttotal_res1088_b4w6_20260503_r1
+iteration_label: gpu0_rfdetr_large_weak3_anatomyroi_from_gpu0besttotal_res1088_b4w6_20260503_r1
+
+device: cuda
+epochs: 18
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 5.5e-06
+lr: 5.5e-06
+lr_encoder: 5.5e-07
+weight_decay: 9.0e-05
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 4
+early_stopping_min_delta: 0.0003
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu0_weak3_anatomyroi_res1088_b4w6_20260503_r1
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 1
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 1
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 300
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.95
+subset_seed: 53032
+
+target_metric_map50_95: 0.10
+target_recall: 0.40
+
+priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+baseline_best_map50_95: 0.07352866232395172
+strategy_note: weak3-only real anatomy/lesion ROI data line inspired by 改进.txt; train adds real lesion-neighborhood crops while val/test remain full images; no fake copy-paste

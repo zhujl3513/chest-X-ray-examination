@@ -1,0 +1,79 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_fullu7k_stable_from_gpu1best_res1088_b5w6_es4_20260502_r1\checkpoint_best_regular.pth
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260429_pneupos_recallclean_u7k_weaksmall_light2.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260429_pneupos_recallclean_u7k_weaksmall_light2.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_fullu7k_shortburst_attack_from_gpu0bestregular_res1088_b5w8_es2_saveall_20260502_r3
+iteration_label: gpu1_rfdetr_fullu7k_shortburst_attack_from_gpu0bestregular_res1088_b5w8_es2_saveall_20260502_r3
+
+device: cuda
+epochs: 10
+batch: 5
+batch_size: 5
+grad_accum_steps: 4
+workers: 8
+num_workers: 8
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 6.0e-06
+lr: 6.0e-06
+lr_encoder: 6.0e-07
+weight_decay: 1.0e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 2
+early_stopping_min_delta: 0.0003
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_fullu7k_shortburst_attack_res1088_b5w8_20260502_r3
+
+target_class_names: ""
+target_image_repeat_factor: 1
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.010
+max_repeat_factor: 3
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 100
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 53
+
+target_metric_map50_95: 0.3
+target_recall: 0.7
+
+baseline_best_map50_95: 0.18180333077907562
+baseline_best_recall: 0.4169183075428009
+strategy_note: short burst attack from gpu0 epoch-4 best; slightly higher lr and stronger small-box repeat for quick breakthrough

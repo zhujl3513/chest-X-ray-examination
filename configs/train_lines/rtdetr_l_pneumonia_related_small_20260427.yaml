@@ -1,0 +1,66 @@
+# RT-DETR-L pneumonia-related small-lesion detector.
+# Run with Ultralytics RTDETR, not train_yolo_detection_v1.py.
+# Focus classes from the current 14-class data yaml:
+#   4  Consolidation
+#   6  Infiltration
+#   7  Lung Opacity
+#   10 Pleural effusion
+
+task: detect
+mode: train
+model: rtdetr-l.pt
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_hardpos_u82k.yaml
+project: E:\biyesheji\runs\detect_rtdetr
+name: rtdetr_l_pneumonia_related_small_20260427_r1
+
+classes: [4, 6, 7, 10]
+single_cls: false
+imgsz: 1280
+batch: 2
+nbs: 32
+epochs: 80
+patience: 18
+device: "0"
+workers: 4
+cache: disk
+amp: true
+deterministic: false
+seed: 6201
+
+optimizer: AdamW
+cos_lr: true
+lr0: 0.00008
+lrf: 0.05
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.85
+warmup_bias_lr: 0.0005
+
+close_mosaic: 8
+rect: false
+multi_scale: false
+pretrained: true
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.015
+degrees: 0.0
+translate: 0.015
+scale: 0.08
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0
+mosaic: 0.10
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null

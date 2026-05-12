@@ -1,0 +1,69 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1\checkpoint_best_regular.pth
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 1088
+model_init_patch_size: 16
+model_init_positional_encoding_size: 68
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: _smoke_gpu1_rfdetr_large_weak3_trainstart_res1088_b1w0_20260503
+iteration_label: _smoke_gpu1_rfdetr_large_weak3_trainstart_res1088_b1w0_20260503
+
+device: cuda
+epochs: 1
+batch: 1
+batch_size: 1
+grad_accum_steps: 1
+workers: 0
+num_workers: 0
+persistent_workers: false
+prefetch_factor: null
+
+resolution: 1088
+imgsz: 1088
+
+lr0: 8.0e-06
+lr: 8.0e-06
+lr_encoder: 8.0e-07
+weight_decay: 1.05e-04
+
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 1
+save_period: 1
+early_stopping: false
+early_stopping_patience: 1
+early_stopping_min_delta: 0.0005
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_weak3_true_target_res1088_b4w8_20260503_r1
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 4
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 4
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+tensorboard: false
+wandb: false
+progress_interval: 100
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5303

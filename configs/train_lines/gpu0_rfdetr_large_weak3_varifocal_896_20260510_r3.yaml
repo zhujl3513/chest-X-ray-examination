@@ -1,0 +1,130 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_large_weak3_varifocal_896_20260510_r2\checkpoint_best_regular.pth'
+model_class: RFDETRLarge
+num_classes: 3
+model_init_resolution: 896
+model_init_patch_size: 16
+model_init_positional_encoding_size: 56
+
+data: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+source_data_yaml: 'E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak3_remap.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_large_weak3_varifocal_896_20260510_r3
+iteration_label: gpu0_rfdetr_large_weak3_varifocal_896_20260510_r3
+
+device: cuda
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 20
+batch: 7
+batch_size: 7
+grad_accum_steps: 2
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 2
+pin_memory: true
+ram_cache_max_items: 0
+
+resolution: 896
+imgsz: 896
+
+lr0: 1.5e-05
+lr: 1.5e-05
+lr_encoder: 4.0e-06
+weight_decay: 8.0e-05
+warmup_epochs: 3.0
+lr_scheduler: cosine
+lr_min_factor: 0.06
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 1.20
+bbox_loss_coef: 5.00
+giou_loss_coef: 2.00
+set_cost_class: 2.00
+set_cost_bbox: 5.00
+set_cost_giou: 2.00
+focal_alpha: 0.25
+focal_gamma: 1.2
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+class_pos_weights: [1.45, 1.20, 1.30]
+class_box_weights: [1.50, 1.28, 1.32]
+
+use_ema: true
+ema_decay: 0.9995
+gradient_checkpointing: true
+drop_path: 0.0
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 8
+early_stopping_min_delta: 0.0002
+strict_guard_enabled: true
+strict_guard_baseline_map50_95: 0.072
+strict_guard_min_delta: 0.0002
+strict_guard_max_drift: 0.003
+strict_guard_min_map50_95: 0.060
+strict_guard_min_precision: 0.20
+strict_guard_min_recall: 0.27
+strict_guard_priority_classes:
+- Other lesion
+- Atelectasis
+- Pleural thickening
+strict_guard_min_class_ap: 0.030
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rfdetr_weak3_coco_disk_replayboost_20260506_r17'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.10
+max_training_hours: 5
+strategy_note: >
+  CORRECTION from r2. r1 (lr=4e-8) was flat at 0.077, r2 (lr=5e-5) peaked
+  at epoch 2 (0.0765 with Other lesion=0.072 vs r1's 0.042) then diverged.
+  r3 uses r2 best checkpoint (epoch 2), lr=1.5e-5 (between r1 and r2),
+  longer warmup (3 epochs), lower weight_decay, disabled offline_aug/roi_replay
+  to reduce noise during fine-tuning phase. Target: push mAP50-95 from 0.0765
+  into 0.08-0.09 range without divergence.

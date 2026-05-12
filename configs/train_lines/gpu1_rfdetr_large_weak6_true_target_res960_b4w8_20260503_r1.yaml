@@ -1,0 +1,85 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1\checkpoint_best_regular.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1\checkpoint_best_regular.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_fullu7k_weak6_priority_attack_from_bestregular_res1088_b5w8_es4_20260502_r1\checkpoint_best_regular.pth
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak6_remap.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260503_weak6_remap.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_large_weak6_true_target_res960_b4w8_20260503_r1
+iteration_label: gpu1_rfdetr_large_weak6_true_target_res960_b4w8_20260503_r1
+
+device: cuda
+epochs: 36
+batch: 4
+batch_size: 4
+grad_accum_steps: 4
+workers: 8
+num_workers: 8
+persistent_workers: true
+prefetch_factor: 3
+
+resolution: 960
+imgsz: 960
+
+lr0: 1.2e-05
+lr: 1.2e-05
+lr_encoder: 1.2e-06
+weight_decay: 1.0e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 1
+save_period: 1
+
+early_stopping: true
+early_stopping_patience: 6
+early_stopping_min_delta: 0.0005
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_gpu1_weak6_true_target_res960_b4w8_20260503_r1
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.016
+max_repeat_factor: 3
+
+include_npy_images: false
+save: true
+save_train_images: true
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 100
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 5303
+
+target_metric_map50_95: 0.5
+target_recall: 0.78
+
+priority_classes:
+- Atelectasis
+- Calcification
+- Consolidation
+- Other lesion
+- Pleural thickening
+- Pulmonary fibrosis
+baseline_best_map50_95: 0.0
+strategy_note: true remapped weak6 detector head; use this run to separate data ceiling from all14 head interference before rolling successful settings back to full14

@@ -1,0 +1,52 @@
+# RF-DETR-Base pneumonia-related small-lesion detector.
+# This yaml matches train_rf_detr_detection_v1.run_training_experiment keys.
+# The current dataset has no explicit "Pneumonia" class, so this focuses on
+# radiographic pneumonia-related findings:
+#   Consolidation, Infiltration, Lung Opacity, Pleural effusion
+
+source_data_yaml: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_hardpos_u82k.yaml
+prepared_dataset_dir: F:\medical_dataset_line_v1\detection\rf_detr_pneumonia_related_small_20260427
+project: E:\biyesheji\runs\detect_rf_detr
+name: rf_detr_base_pneumonia_related_small_20260427_r1
+iteration_label: rf_detr_base_pneumonia_related_small_r1
+
+target_class_names: Consolidation,Infiltration,Lung Opacity,Pleural effusion
+model_class: RFDETRBase
+pretrain_weights: E:\biyesheji\models\rf-detr
+device: auto
+
+epochs: 70
+batch_size: 1
+grad_accum_steps: 16
+num_workers: 0
+persistent_workers: false
+prefetch_factor: null
+lr: 0.00006
+lr_encoder: 0.000006
+weight_decay: 0.0001
+resolution: 1280
+
+use_ema: true
+gradient_checkpointing: true
+checkpoint_interval: 5
+early_stopping: true
+early_stopping_patience: 12
+early_stopping_min_delta: 0.0008
+tensorboard: false
+wandb: false
+resume: null
+
+refresh_prepared_data: false
+image_link_mode: hardlink
+target_image_repeat_factor: 4
+small_box_repeat_factor: 6
+small_box_area_ratio_threshold: 0.02
+max_repeat_factor: 6
+include_npy_images: false
+progress_interval: 1000
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 6202

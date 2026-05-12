@@ -1,0 +1,133 @@
+# GPU0 RF-DETR-large 14-class Mamba强化训练 r4
+# 架构: DinoV2-Large Backbone + SS2D Mamba注入 + GHM梯度均衡
+#       + DynamicWeight动态类权 + IoUAware回归 + HardExampleMining难例挖掘
+#       + StrictEarlyStoppingV5严格早停
+# 数据: 统一合并数据集 (27,543张, 14类)
+# 父模型: stage2 EMA best (0.1785)
+
+# --- 数据集 ---
+data: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
+refresh_prepared_data: true
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_combined_v1'
+
+# --- 续训保障 ---
+save_period: 1
+exist_ok: true
+resume: false
+resume_checkpoint: null
+
+# --- 早停 ---
+early_stopping: true
+early_stopping_patience: 14
+
+# --- 严格守护 ---
+strict_guard:
+  min_epochs: 10
+  overfit_patience: 5
+  degrade_patience: 4
+  plateau_window: 4
+  post_unfreeze_grace: 5
+  metric_drop_max: 0.008
+  plateau_spread_max: 0.0025
+
+# --- 模型配置 ---
+model: 'rfdetr_l'
+resolution: 960
+pretrained_checkpoint_path: 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_ultra_conservative_stable_960_20260512_r2\checkpoint_best_ema.pth'
+
+# --- 超参数 ---
+device: 'cuda:0'
+lr: 0.00005
+lr_encoder: 0.000008
+lr_backbone: 0.000008
+lr_linear_proj: 0.000025
+
+batch_size: 8
+epochs: 80
+grad_accum_steps: 8
+
+num_workers: 6
+prefetch_factor: 4
+persistent_workers: true
+gradient_checkpointing: true
+
+warmup_epochs: 3
+warmup_start_lr: 0.0000005
+
+weight_decay: 0.0005
+betas: [0.9, 0.999]
+eps: 0.00000001
+
+use_ema: true
+ema_decay: 0.9991
+ema_tau: 2000
+ema_update_interval: 10
+
+dropout: 0.06
+drop_path: 0.04
+attn_dropout: 0.05
+
+cls_loss_coef: 0.7
+bbox_loss_coef: 3.5
+giou_loss_coef: 1.5
+
+# --- 数据增强 ---
+random_horizontal_flip_prob: 0.5
+random_vertical_flip_prob: 0.05
+random_rotation_prob: 0.2
+random_rotation_max_angle: 25
+random_brightness_contrast_enabled: true
+random_brightness_contrast_prob: 0.25
+random_brightness_contrast_brightness_limit: 0.15
+random_brightness_contrast_contrast_limit: 0.12
+random_gamma_enabled: true
+random_gamma_prob: 0.12
+random_gauss_noise_enabled: true
+random_gauss_noise_prob: 0.08
+grayscale_prob: 0.0
+
+# --- ROI ---
+roi_crop_prob: 0.55
+roi_crop_margin: 0.15
+roi_min_area_ratio: 0.15
+roi_keep_aspect_ratio: true
+roi_include_no_boxes: true
+roi_no_boxes_ratio: 0.08
+
+# --- 优化模块 ---
+ghm_enabled: true
+ghm_bins: 12
+ghm_momentum: 0.75
+ghm_cls_weight: 1.2
+ghm_reg_weight: 0.3
+ghm_loss_weight: 0.45
+
+medical_feature_enabled: true
+mamba_d_state: 24
+mamba_d_inner: 96
+mamba_num_layers: 2
+medical_feature_dim: 256
+
+dynamic_weight_enabled: true
+dynamic_weight_alpha: 0.25
+dynamic_weight_gamma: 2.5
+dynamic_weight_momentum: 0.92
+dynamic_weight_update_step: 400
+
+hard_example_mining: true
+hard_example_topk_ratio: 0.22
+hard_example_focal_gamma: 0.0
+hard_example_weak3_multiplier: 2.2
+
+iou_aware_loss: true
+iou_loss_weight: 0.5
+
+weak3_aug_enabled: true
+weak3_focal_gamma: 1.6
+weak3_focal_alpha: 0.35
+weak3_class_boost: [0, 1, 3, 5, 8, 10, 11, 12]
+
+laplace_weight_enabled: true
+laplace_beta: 0.4
+laplace_min_weight: 0.05

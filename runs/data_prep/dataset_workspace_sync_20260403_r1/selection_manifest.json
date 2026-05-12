@@ -1,0 +1,210 @@
+{
+  "active_training_dataset": "yolo_detection_dataset_v1",
+  "migration_plan": [
+    {
+      "dataset_name": "yolo_detection_dataset",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset",
+      "mode": "move",
+      "version_token": "8f2e33d4e779",
+      "size_gb": 6.216,
+      "file_count": 8791
+    },
+    {
+      "dataset_name": "yolo_detection_dataset_v1",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1",
+      "mode": "copy",
+      "version_token": "4d6a89a2a716",
+      "size_gb": 153.582,
+      "file_count": 48255
+    },
+    {
+      "dataset_name": "yolo_detection_dataset_v1_medical_5cee9908b6",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_medical_5cee9908b6",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1_medical_5cee9908b6",
+      "mode": "move",
+      "version_token": "4198298e2b64",
+      "size_gb": 183.763,
+      "file_count": 46186
+    },
+    {
+      "dataset_name": "yolo_detection_dataset_v1_medical_92e7486780",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_medical_92e7486780",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1_medical_92e7486780",
+      "mode": "move",
+      "version_token": "b85f3e614632",
+      "size_gb": 181.1,
+      "file_count": 46430
+    },
+    {
+      "dataset_name": "yolo_detection_dataset_v1_parallel_smoke",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_parallel_smoke",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1_parallel_smoke",
+      "mode": "move",
+      "version_token": "0817d12916a5",
+      "size_gb": 0.003,
+      "file_count": 14
+    },
+    {
+      "dataset_name": "yolo_detection_dataset_v1_smoke",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_smoke",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1_smoke",
+      "mode": "move",
+      "version_token": "59aef2153cab",
+      "size_gb": 0.011,
+      "file_count": 38
+    },
+    {
+      "dataset_name": "yolo_detection_dataset_v1_smoke2",
+      "source_path": "E:\\biyesheji\\datasets\\yolo_detection_dataset_v1_smoke2",
+      "target_path": "F:\\biyesheji_datasets_backup\\yolo_detection_dataset_v1_smoke2",
+      "mode": "move",
+      "version_token": "72bd492ef197",
+      "size_gb": 0.003,
+      "file_count": 14
+    }
+  ],
+  "text_classification_selected_sources": [
+    {
+      "dataset_name": "archive_binary_normal_abnormal",
+      "source_root": "Z:\\datasets\\archive",
+      "kind": "archive_binary",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\archive_binary_normal_abnormal",
+      "sample_count": 212498,
+      "labels": [
+        "ABNORMAL",
+        "NORMAL"
+      ]
+    },
+    {
+      "dataset_name": "chest_xray",
+      "source_root": "Z:\\datasets\\chest_xray",
+      "kind": "split_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\chest_xray",
+      "sample_count": 5856,
+      "labels": [
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "xiongbu_image",
+      "source_root": "Z:\\datasets\\xiongbu_image",
+      "kind": "split_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\xiongbu_image",
+      "sample_count": 6432,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "xiongbu_image_split",
+      "source_root": "Z:\\datasets\\xiongbu_image_split",
+      "kind": "split_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\xiongbu_image_split",
+      "sample_count": 5144,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "chest_xray_covid_pneumonia_data",
+      "source_root": "Z:\\datasets\\Chest X-ray (Covid-19 & Pneumonia)\\Data",
+      "kind": "split_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\chest_xray_covid_pneumonia_data",
+      "sample_count": 6432,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "x_ray_images_chest_xray",
+      "source_root": "Z:\\datasets\\x-ray-images\\data\\chest_xray",
+      "kind": "split_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\x_ray_images_chest_xray",
+      "sample_count": 5856,
+      "labels": [
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "covid_pneumonia_normal_xray",
+      "source_root": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset",
+      "kind": "class_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\covid_pneumonia_normal_xray",
+      "sample_count": 5228,
+      "labels": [
+        "COVID",
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "covid19_radiography_dataset",
+      "source_root": "Z:\\datasets\\多种肺炎胸片数据集\\COVID-19_Radiography_Dataset",
+      "kind": "class_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\covid19_radiography_dataset",
+      "sample_count": 21165,
+      "labels": [
+        "COVID",
+        "LUNG_OPACITY",
+        "NORMAL",
+        "VIRAL_PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "pneumonia_balanced_ct",
+      "source_root": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT",
+      "kind": "class_dirs",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\pneumonia_balanced_ct",
+      "sample_count": 5236,
+      "labels": [
+        "NORMAL",
+        "PNEUMONIA"
+      ]
+    },
+    {
+      "dataset_name": "covid19_image_data_collection",
+      "source_root": "Z:\\datasets\\COVID-19_Image_Data_Collection\\data\\covid-chestxray-dataset-master",
+      "kind": "covid_metadata",
+      "destination_root": "E:\\biyesheji\\datasets\\text_classification_yolo\\covid19_image_data_collection",
+      "sample_count": 764,
+      "labels": [
+        "COVID19",
+        "NORMAL",
+        "PNEUMONIA",
+        "SARS"
+      ]
+    }
+  ],
+  "unsupported_sources": [
+    {
+      "dataset_name": "NLMCXR",
+      "source_root": "Z:\\datasets\\NLMCXR",
+      "reason": "当前未建立 XML 报告到图像标签的稳定映射规则"
+    },
+    {
+      "dataset_name": "chexpert",
+      "source_root": "Z:\\datasets\\chexpert",
+      "reason": "当前目录缺少可直接复用的成套图像分类布局，后续可单独解析 parquet/原始结构"
+    },
+    {
+      "dataset_name": "PneumoniaClassificationMultimodal",
+      "source_root": "Z:\\datasets\\PneumoniaClassificationMultimodal",
+      "reason": "当前目录以 parquet/arrow 多模态封装为主，需单独抽取图像字段"
+    },
+    {
+      "dataset_name": "public_dataset_v3",
+      "source_root": "Z:\\datasets\\public_dataset_v3",
+      "reason": "当前为音频为主，不纳入本轮胸部图像分类集"
+    }
+  ]
+}

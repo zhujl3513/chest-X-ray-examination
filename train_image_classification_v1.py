@@ -22,6 +22,7 @@ from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import DataLoader
 from torchvision import datasets, models, transforms
 
+from common.device_utils import resolve_device
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 MEMORY_PATH = PROJECT_ROOT / "记忆.md"
@@ -93,9 +94,7 @@ def _append_memory_entry(config: dict[str, Any], stage: str, summary: dict[str, 
 
 
 def _resolve_device(target: str) -> torch.device:
-    if target == "auto":
-        return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    return torch.device(target)
+    return resolve_device(target)
 
 
 def _build_transforms(imgsz: int) -> tuple[transforms.Compose, transforms.Compose]:

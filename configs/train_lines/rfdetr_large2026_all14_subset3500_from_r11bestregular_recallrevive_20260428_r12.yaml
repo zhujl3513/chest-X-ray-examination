@@ -1,0 +1,68 @@
+# RF-DETR-Large r12:
+# 从 r11 的 best_regular 继续，目标不是继续“低温打磨”，而是把已经抬起来的 recall/F1
+# 再往前推一档，并对低 AP / 小目标类别加强采样。
+
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+pretrained_weights: E:\biyesheji\models\rf-detr\rf-detr-large-2026.pth
+model_class: RFDETRLarge
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260428_all14_subset3500.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: rfdetr_large2026_all14_subset3500_from_r11bestregular_recallrevive_20260428_r12
+iteration_label: rfdetr_large2026_all14_subset3500_from_r11bestregular_recallrevive_20260428_r12
+
+device: cuda
+epochs: 48
+batch: 7
+batch_size: 7
+grad_accum_steps: 2
+imgsz: 704
+resolution: 704
+workers: 2
+num_workers: 2
+persistent_workers: false
+prefetch_factor: 1
+
+# r11 的 1.8e-6 偏冷，EMA 指标没能越过 r10；
+# r12 稍微把学习率拉回到中间档，同时保留稳定性。
+lr0: 0.0000024
+lr: 0.0000024
+lr_encoder: 0.00000024
+weight_decay: 0.00010
+
+use_ema: true
+gradient_checkpointing: true
+early_stopping: true
+early_stopping_patience: 8
+early_stopping_min_delta: 0.00012
+
+save: true
+save_period: 1
+checkpoint_interval: 1
+plots: true
+tensorboard: false
+wandb: false
+
+resume: E:\biyesheji\runs\detect_rf_detr\rfdetr_large2026_all14_subset3500_from_r10best_lrpolish_20260428_r11\checkpoint_best_regular.pth
+prepared_dataset_dir: E:\biyesheji\datasets\rf_detr_all14_subset3500_20260428
+refresh_prepared_data: false
+image_link_mode: hardlink
+save_train_images: true
+train_image_save_mode: hardlink
+include_npy_images: false
+
+target_class_names: ""
+target_image_repeat_factor: 2
+small_box_repeat_factor: 3
+small_box_area_ratio_threshold: 0.015
+max_repeat_factor: 3
+progress_interval: 200
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.75
+subset_seed: 4285
+

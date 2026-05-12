@@ -1,0 +1,70 @@
+# RT-DETR-L pneumonia-related detector with faster disk-cache dataloading.
+# Full 8200-image hard-positive train split, per-epoch checkpoints, and train-image records.
+
+task: detect
+mode: train
+model: rtdetr-l.pt
+data: E:\biyesheji\configs\data_splits\data_patientfix_20260427_pneupos_hardpos_u82k.yaml
+project: E:\biyesheji\runs\detect_rtdetr
+name: rtdetr_l_pneumonia_related_fulltrain_recordsave_workers8_20260428_r4
+
+classes: [4, 6, 7, 10]
+single_cls: false
+imgsz: 960
+batch: 11
+nbs: 32
+epochs: 40
+patience: 12
+device: "0"
+workers: 8
+cache: disk
+amp: true
+deterministic: false
+seed: 6202
+verbose: true
+
+optimizer: AdamW
+cos_lr: true
+lr0: 0.00006
+lrf: 0.05
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 2.0
+warmup_momentum: 0.85
+warmup_bias_lr: 0.0004
+
+close_mosaic: 4
+rect: false
+multi_scale: false
+pretrained: true
+val: true
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: true
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.012
+degrees: 0.0
+translate: 0.010
+scale: 0.05
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0
+mosaic: 0.05
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+
+final_eval: true
+final_eval_splits: [val, test]
+eval_imgsz: 960
+eval_batch: 6
+eval_workers: 8
+eval_conf: 0.001
+eval_iou: 0.6

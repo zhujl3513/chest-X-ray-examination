@@ -1,0 +1,75 @@
+task: detect
+framework: rf-detr
+
+model: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_curriculum_stage1_anchor_strong_res832_ep30_bs2_ckpt1\checkpoint_best_total.pth
+pretrained_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_curriculum_stage1_anchor_strong_res832_ep30_bs2_ckpt1\checkpoint_best_total.pth
+pretrain_weights: E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_curriculum_stage1_anchor_strong_res832_ep30_bs2_ckpt1\checkpoint_best_total.pth
+model_init_resolution: 832
+model_init_patch_size: 16
+model_init_positional_encoding_size: 52
+model_class: RFDETRLarge
+
+data: E:\biyesheji\configs\data_splits\curriculum_singleclass_20260430\data_rebalanced_t700_r3_singleclass_08_other_lesion.yaml
+source_data_yaml: E:\biyesheji\configs\data_splits\curriculum_singleclass_20260430\data_rebalanced_t700_r3_singleclass_08_other_lesion.yaml
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu1_rfdetr_singleclass_20260501_01_other_lesion_res960_b4w4_es5
+iteration_label: gpu1_rfdetr_singleclass_20260501_01_other_lesion_res960_b4w4_es5
+
+device: cuda
+epochs: 56
+batch: 6
+batch_size: 6
+grad_accum_steps: 4
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+
+resolution: 960
+imgsz: 960
+
+lr0: 4.0e-05
+lr: 4.0e-05
+lr_encoder: 4.0e-06
+weight_decay: 1.0e-04
+
+use_ema: true
+gradient_checkpointing: true
+
+checkpoint_interval: 2
+save_period: 2
+
+early_stopping: true
+early_stopping_patience: 5
+early_stopping_min_delta: 0.0015
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+
+prepared_dataset_dir: E:\biyesheji\runs\detect_rf_detr\prepared_singleclass_gpu1_20260501\01_other_lesion_res960_b4w4_es5
+
+target_class_names: Other lesion
+target_image_repeat_factor: 7
+small_box_repeat_factor: 9
+small_box_area_ratio_threshold: 0.02
+max_repeat_factor: 9
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+
+tensorboard: false
+wandb: false
+progress_interval: 200
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.82
+subset_seed: 42
+
+target_metric_map50_95: 0.3
+target_recall: 0.7
