@@ -2006,15 +2006,18 @@ def _apply_rfdetr_runtime_overrides(config: dict[str, Any]) -> None:
                 warmup_epochs=int(warmup),
                 base_class_weights=_RF_DETR_CLASS_POS_WEIGHTS,
             )
-            _write_log_line(
+            import sys
+            sys.stderr.write(
                 _RF_DETR_OPTIMIZATION_CONFIG.summary() + "\n"
             )
+            sys.stderr.flush()
         except Exception:
             _RF_DETR_OPTIMIZATION_MODULES = None
             _RF_DETR_OPTIMIZATION_CONFIG = None
-            _write_log_line(
+            sys.stderr.write(
                 "[WARN] Optimization module initialization failed, continuing without optimizations\n"
             )
+            sys.stderr.flush()
 
 
 def _normalize_dataloader_config(config: dict[str, Any]) -> None:
