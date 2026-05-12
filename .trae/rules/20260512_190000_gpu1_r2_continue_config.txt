@@ -1,0 +1,29 @@
+# 2026-05-12 19:00 | gpu1_r2_continue_config
+
+## Plan
+- 为GPU1创建续训配置，基于r1 best.pt + 新合并数据集
+- 严格早停机制 + 断点续训 + 每epoch保存
+- 提供完整的首次训练和中断续训命令
+
+## Execution
+- 检查现有GPU1 r1训练结果：mAP50-95=0.07633，test=0.07086，仅训23轮在7000张旧数据上
+- 创建r2配置：gpu1_yolo11l_medical_continue_896_20260512_r2.yaml
+- 关键设计：
+  - parent: r1 best.pt (已有医学特征提取能力)
+  - data: yolo_combined_dataset_v1 (27543张 vs 原来7000张)
+  - freeze=4 -> epoch 12解冻到freeze=2
+  - lr0=4e-5 (续训低学习率)
+  - save_period=1 + exist_ok=true (每轮保存+支持续训)
+  - smart_early_stop: min_epochs=10, overfit_patience=5, plateau_window=6, degrade_patience=4
+  - batch=8, imgsz=896
+
+## Result
+- 配置已通过YAML校验和依赖检查
+- 训练命令：
+  GPU1首次训练：
+  $env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+  $env:CUDA_VISIBLE_DEVICES='1'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo11l_medical_continue_896_20260512_r2.yaml"
+
+  中断后续训（修改YAML中resume:true后运行同样命令）
+- Git已备份并推送
