@@ -1,20 +1,40 @@
 {
   "mode": "detection_train",
-  "interrupted_at": "20260513_013037",
-  "config_hash": "769b38109f",
+  "interrupted_at": "20260513_022931",
+  "config_hash": "8a9e1cef3d",
   "run_name": "gpu1_yolo11l_medical_continue_896_20260512_r2",
   "save_dir": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_continue_896_20260512_r2",
   "iteration_label": "gpu1_yolo11l_medical_continue_896_20260512_r2",
   "parent_run_name": "gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1",
   "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1\\weights\\best.pt",
   "profile": "legacy_default",
-  "model_source": "resume_weights_with_custom_cfg",
-  "resolved_model": "E:\\biyesheji\\models\\yolov11\\yolo11l.pt",
+  "model_source": "resume_last_checkpoint",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_continue_896_20260512_r2\\weights\\last.pt",
   "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_combined_dataset_v1\\data.yaml",
-  "metric": null,
-  "best_epoch": null,
-  "best_results_row": null,
+  "metric": 0.0801,
+  "best_epoch": 15,
+  "best_results_row": {
+    "epoch": "15",
+    "time": "1919.46",
+    "train/box_loss": "1.49825",
+    "train/cls_loss": "9e-05",
+    "train/dfl_loss": "2.17363",
+    "train/raw_bce_cls_loss": "43.3529",
+    "metrics/precision(B)": "0.49644",
+    "metrics/recall(B)": "0.14638",
+    "metrics/mAP50(B)": "0.14026",
+    "metrics/mAP50-95(B)": "0.0801",
+    "val/box_loss": "1.67778",
+    "val/cls_loss": "0.0001",
+    "val/dfl_loss": "2.25904",
+    "lr/pg0": "3.73475e-05",
+    "lr/pg1": "3.73475e-05",
+    "lr/pg2": "3.73475e-05"
+  },
   "best_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_continue_896_20260512_r2\\weights\\best.pt",
   "last_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_continue_896_20260512_r2\\weights\\last.pt",
-  "result_plot_paths": []
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_continue_896_20260512_r2\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_continue_896_20260512_r2\\results_all_metrics.png"
+  ]
 }
