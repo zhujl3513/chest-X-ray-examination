@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260512_175907",
+  "config_hash": "1a4f8cb746",
+  "run_name": "gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1",
+  "iteration_label": "gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "resume_weights_with_custom_cfg",
+  "resolved_model": "E:\\biyesheji\\models\\yolov11\\yolo11l.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\data_patientfix_20260427_pneupos_recallclean_u7k.yaml",
+  "metric": 0.076225972779776,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.07231230836046372,
+      "results_dict": {
+        "metrics/precision(B)": 0.22361326934892325,
+        "metrics/recall(B)": 0.18106890639036227,
+        "metrics/mAP50(B)": 0.13488806771015174,
+        "metrics/mAP50-95(B)": 0.07231230836046372,
+        "fitness": 0.07231230836046372
+      }
+    },
+    "test": {
+      "metric": 0.07086440927175579,
+      "results_dict": {
+        "metrics/precision(B)": 0.2236281067463032,
+        "metrics/recall(B)": 0.17133162746635427,
+        "metrics/mAP50(B)": 0.13465718466518758,
+        "metrics/mAP50-95(B)": 0.07086440927175579,
+        "fitness": 0.07086440927175579
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu1_yolo11l_medical_strong_rebuild_896_20260512_r1\\results_all_metrics.png"
+  ]
+}
