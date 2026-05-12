@@ -410,6 +410,7 @@ def _normalize_yolo_style_config(config: dict[str, Any]) -> dict[str, Any]:
         "workers": "num_workers",
         "save_period": "checkpoint_interval",
         "pretrained_weights": "pretrain_weights",
+        "pretrained_checkpoint_path": "pretrain_weights",
     }
     for source_key, target_key in aliases.items():
         if source_key in normalized and target_key not in normalized:

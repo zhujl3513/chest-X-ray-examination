@@ -1,101 +1,86 @@
-# GPU0 RF-DETR-large 14-class Mamba强化训练 r4
-# 架构: DinoV2-Large Backbone + SS2D Mamba注入 + GHM梯度均衡
-#       + DynamicWeight动态类权 + IoUAware回归 + HardExampleMining难例挖掘
-#       + StrictEarlyStoppingV5严格早停
-# 数据: 统一合并数据集 (27,543张, 14类)
-# 父模型: stage2 EMA best (0.1785)
+task: detect
+framework: rf-detr
 
-# --- 数据集 ---
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_full14_stage2_refine_vf_960_20260510_r1\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
 data: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
 source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
-refresh_prepared_data: true
-prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_combined_v1'
 
-# --- 续训保障 ---
-save_period: 1
-exist_ok: true
-resume: false
-resume_checkpoint: null
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_full14_mamba_boost_960_20260513_r4
+iteration_label: gpu0_rfdetr_full14_mamba_boost_960_20260513_r4
 
-# --- 早停 ---
-early_stopping: true
-early_stopping_patience: 14
-
-# --- 严格守护 ---
-strict_guard:
-  min_epochs: 10
-  overfit_patience: 5
-  degrade_patience: 4
-  plateau_window: 4
-  post_unfreeze_grace: 5
-  metric_drop_max: 0.008
-  plateau_spread_max: 0.0025
-
-# --- 模型配置 ---
-model: 'rfdetr_l'
-resolution: 960
-pretrained_checkpoint_path: 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_ultra_conservative_stable_960_20260512_r2\checkpoint_best_ema.pth'
-
-# --- 超参数 ---
-device: 'cuda:0'
-lr: 0.00005
-lr_encoder: 0.000008
-lr_backbone: 0.000008
-lr_linear_proj: 0.000025
-
-batch_size: 8
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
 epochs: 80
+batch: 8
+batch_size: 8
 grad_accum_steps: 8
-
+workers: 6
 num_workers: 6
-prefetch_factor: 4
 persistent_workers: true
-gradient_checkpointing: true
+prefetch_factor: 4
+pin_memory: true
+ram_cache_max_items: 0
 
-warmup_epochs: 3
-warmup_start_lr: 0.0000005
+resolution: 960
+imgsz: 960
 
-weight_decay: 0.0005
-betas: [0.9, 0.999]
-eps: 0.00000001
+lr0: 5.0e-05
+lr: 5.0e-05
+lr_encoder: 8.0e-06
+weight_decay: 5.0e-04
+warmup_epochs: 3.0
+lr_scheduler: cosine
+lr_min_factor: 0.08
+lr_drop: 100
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
 
-use_ema: true
-ema_decay: 0.9991
-ema_tau: 2000
-ema_update_interval: 10
-
-dropout: 0.06
-drop_path: 0.04
-attn_dropout: 0.05
-
+ia_bce_loss: true
 cls_loss_coef: 0.7
 bbox_loss_coef: 3.5
 giou_loss_coef: 1.5
+set_cost_class: 2.0
+set_cost_bbox: 5.0
+set_cost_giou: 2.0
+focal_alpha: 0.35
+focal_gamma: 1.6
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
 
-# --- 数据增强 ---
-random_horizontal_flip_prob: 0.5
-random_vertical_flip_prob: 0.05
-random_rotation_prob: 0.2
-random_rotation_max_angle: 25
-random_brightness_contrast_enabled: true
-random_brightness_contrast_prob: 0.25
-random_brightness_contrast_brightness_limit: 0.15
-random_brightness_contrast_contrast_limit: 0.12
-random_gamma_enabled: true
-random_gamma_prob: 0.12
-random_gauss_noise_enabled: true
-random_gauss_noise_prob: 0.08
-grayscale_prob: 0.0
+class_pos_weights:
+- 1.0
+- 1.2
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.1
+- 1.0
+- 1.1
+- 1.0
+- 1.0
 
-# --- ROI ---
-roi_crop_prob: 0.55
-roi_crop_margin: 0.15
-roi_min_area_ratio: 0.15
-roi_keep_aspect_ratio: true
-roi_include_no_boxes: true
-roi_no_boxes_ratio: 0.08
+weak3_boost_classes:
+- 1
+- 9
+- 11
+weak3_boost_factor: 1.8
 
-# --- 优化模块 ---
 ghm_enabled: true
 ghm_bins: 12
 ghm_momentum: 0.75
@@ -103,17 +88,25 @@ ghm_cls_weight: 1.2
 ghm_reg_weight: 0.3
 ghm_loss_weight: 0.45
 
+dynamic_weight_enabled: true
+dynamic_weight_alpha: 0.25
+dynamic_weight_gamma: 2.5
+dynamic_weight_momentum: 0.92
+dynamic_weight_update_step: 400
+
+laplace_weight_enabled: true
+laplace_beta: 0.4
+laplace_min_weight: 0.05
+
 medical_feature_enabled: true
 mamba_d_state: 24
 mamba_d_inner: 96
 mamba_num_layers: 2
 medical_feature_dim: 256
 
-dynamic_weight_enabled: true
-dynamic_weight_alpha: 0.25
-dynamic_weight_gamma: 2.5
-dynamic_weight_momentum: 0.92
-dynamic_weight_update_step: 400
+weak3_aug_enabled: true
+weak3_focal_gamma: 1.6
+weak3_focal_alpha: 0.35
 
 hard_example_mining: true
 hard_example_topk_ratio: 0.22
@@ -123,11 +116,68 @@ hard_example_weak3_multiplier: 2.2
 iou_aware_loss: true
 iou_loss_weight: 0.5
 
-weak3_aug_enabled: true
-weak3_focal_gamma: 1.6
-weak3_focal_alpha: 0.35
-weak3_class_boost: [0, 1, 3, 5, 8, 10, 11, 12]
+use_ema: true
+ema_decay: 0.9992
+gradient_checkpointing: true
+drop_path: 0.04
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
 
-laplace_weight_enabled: true
-laplace_beta: 0.4
-laplace_min_weight: 0.05
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 14
+
+strict_guard_enabled: true
+strict_guard_min_delta: 0.0003
+strict_guard_max_drift: 0.003
+strict_guard_min_epochs: 10
+strict_guard_overfit_patience: 5
+strict_guard_degrade_patience: 4
+strict_guard_plateau_window: 4
+strict_guard_post_unfreeze_grace: 5
+
+resume: false
+refresh_prepared_data: true
+image_link_mode: hardlink
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_combined_v1'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+eql_enabled: false
+seesaw_enabled: false
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.18
+max_training_hours: 24
+strategy_note: >
+  GPU0 RF-DETR Mamba强化训练r4。从stage2 best EMA (0.1785)出发。
+  切换到合并数据集27,543张（r2用旧9,574张）。所有优化模块开启：
+  GHM梯度均衡+Mamba SS2D backbone注入+DynamicWeight+IoUAware+HardMining。
+  lr=5e-5适应新数据，batch=8+accum=8(有效64)。80 epoch+patience=14。
+  strict_guard：10轮最小+5轮过拟合容忍+4轮回撤容忍。
+  save_period=1每轮保存，中断后可直接resume=true续训。
