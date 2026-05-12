@@ -1,0 +1,49 @@
+# 2026-05-12 17:30 | dataset_integration_v1
+
+## Plan
+- 将Z:\datasets下三个外部胸部X光检测数据集统一整合到C:\Users\46523\Desktop\datasets
+- RSNA(肺炎)、VinDr(14类异常)、ChestX-ray14(8类标注)
+- DICOM转PNG、统一896x896、类别映射到14类
+- 与原始yolo_detection_dataset_v1合并，硬链接不占额外空间
+- 生成统一data.yaml，后续不再每次整理数据
+
+## Execution
+
+### 外部数据集构建（build_external_dataset_v2.py）
+- RSNA: 6012张DICOM->PNG, 9555 boxes, 映射为Lung Opacity(7), 耗时115s
+- VinDr: 4394张DICOM->PNG, 36096 boxes, 14类直接映射, 跳过31818个"No finding", 耗时1455s
+- CXR14: 512张PNG复用, 576 boxes, 8类->14类映射
+- 统一肺窗参数(WC=-600, WW=1500), 统一resize 896x896 letterbox
+- 输出: C:\Users\46523\Desktop\datasets\yolo_external_dataset_v1\
+
+### 数据集合并（merge_datasets_v1.py）
+- 原始数据集含7720张RSNA图片，与新增RSNA有4830个患者重叠
+- 合并脚本自动处理了去重(相同stem的label不再覆盖)
+- 使用os.link硬链接，不占额外磁盘空间
+- 输出: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\
+
+### 类别映射
+- RSNA: Pneumonia->Lung Opacity(7)
+- VinDr: 14类全保留, No finding丢弃
+- CXR14: Atelectasis/Cardiomegaly/Effusion(->Pleural effusion)/Infiltrate(->Infiltration)/Mass+Nodule(->Nodule/Mass)/Pneumonia(->Lung Opacity)/Pneumothorax
+
+## Result
+
+### 最终数据集统计
+- Train: 24,243 images (13,325 JPG + 10,918 PNG), 19,413 labels, 66,495 boxes
+- Val: 1,674 images, 1,674 labels, 3,555 boxes (不变)
+- Test: 1,626 images, 1,626 labels, 3,603 boxes (不变)
+- Total: 27,543 images (相比原来16,625张，增加10,918张)
+
+### 新增数据来源
+- VinDr: 4,394张 (完全新增，14类标注丰富)
+- CXR14: 512张 (补充)
+- RSNA新增: 1,182张 (不重叠部分)
+
+### 配置文件
+- 训练用: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+
+### 关键发现
+- 原始数据集已含RSNA数据(7720张)，与新增有4830患者重叠
+- 重叠部分已自动去重，不重复标注
+- VinDr是本次最大贡献，带来36096个高质量14类标注框
