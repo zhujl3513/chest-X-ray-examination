@@ -4094,21 +4094,37 @@ def _normalize_prepared_config(prepared: dict[str, Any]) -> dict[str, Any]:
     if normalized.get("resume") and not resume_checkpoint and model_value:
         model_path = Path(str(model_value))
         if model_path.name.lower() in {"best.pt", "last.pt"} and model_path != expected_last:
-            normalized["resume"] = False
-            print(
-                json.dumps(
-                    {
-                        "stage": "normalize_resume_mode",
-                        "reason": "external_weight_with_args_yaml",
-                        "name": normalized["name"],
-                        "yaml_model": str(model_path),
-                        "expected_resume_last": str(expected_last),
-                        "effective_resume": False,
-                    },
-                    ensure_ascii=False,
-                ),
-                flush=True,
-            )
+            if not expected_last.exists():
+                normalized["resume"] = False
+                print(
+                    json.dumps(
+                        {
+                            "stage": "normalize_resume_mode",
+                            "reason": "external_weight_without_current_last",
+                            "name": normalized["name"],
+                            "yaml_model": str(model_path),
+                            "expected_resume_last": str(expected_last),
+                            "effective_resume": False,
+                        },
+                        ensure_ascii=False,
+                    ),
+                    flush=True,
+                )
+            else:
+                print(
+                    json.dumps(
+                        {
+                            "stage": "normalize_resume_mode",
+                            "reason": "external_weight_but_current_last_exists",
+                            "name": normalized["name"],
+                            "yaml_model": str(model_path),
+                            "expected_resume_last": str(expected_last),
+                            "effective_resume": True,
+                        },
+                        ensure_ascii=False,
+                    ),
+                    flush=True,
+                )
     return normalized
 
 

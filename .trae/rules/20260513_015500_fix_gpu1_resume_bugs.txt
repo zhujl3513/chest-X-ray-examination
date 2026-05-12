@@ -1,0 +1,32 @@
+# 2026-05-13 01:55:00 | fix_gpu1_resume_bugs
+
+## Plan
+- 运行诊断脚本 diag_gpu1_resume_v2.py 追踪 GPU1 续训从 epoch 1 开始的完整流程，定位根因
+- 修复定位到的 BUG 并进行验证
+- 更新记忆.md 并生成 txt 总结
+
+## 诊断结果 - 发现两个 BUG
+
+### BUG1: _normalize_prepared_config 错误地将 resume 强制设为 false
+- 位置: train_yolo_detection_v1.py L4094-L4111
+- 原因: 检测到 YAML 的 model 指向 r1/weights/best.pt（外部权重），直接认为不能续训，设置 resume=false
+- 实际情况: 当前 r2 目录已有 last.pt（已训练13轮），应该支持续训
+- 修复: 改为检查当前 run 目录的 last.pt 是否存在，若存在则保留 resume=true
+- 诊断输出: "external_weight_but_current_last_exists" -> "effective_resume: true"
+
+### BUG2: _inspect_resume_checkpoint 加载 last.pt 时报 MedicalBboxLoss 无法反序列化
+- 原因: MedicalBboxLoss 在 _patch_ultralytics_detection_loss 中注册到 loss_module，但诊断脚本未调用该函数
+- 验证: 在实际 run_training_experiment 流程中，_patch_ultralytics_detection_loss 在 _configure_runtime_feature_flags 中调用（L3721），早于 checkpoint 检查（L4556），因此实际流程不受影响
+- 修复: 诊断脚本补上 _patch_ultralytics_detection_loss() 调用
+
+## 验证结果
+- 诊断脚本验证通过:
+  - resume (from YAML) = True ✓
+  - checkpoint_meta: resumable=true, epoch=12, has_optimizer=true ✓
+  - ultralytics_resume_mode = True ✓
+  - 日志输出: "Resuming training ... from epoch 14 to 80 total epochs" ✓
+
+## Result
+- GPU1 续训 BUG 已修复，可直接使用以下命令从 epoch 14 继续训练:
+  `$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo11l_medical_continue_896_20260512_r2.yaml"`
+- 当前 r2 最高 mAP50-95=0.07202(epoch13)，目标 0.10+
