@@ -1,0 +1,154 @@
+# GPU0 RF-DETR 改进训练 r3 - Mamba/Transformer架构增强 + 新合并数据集 + 全优化模块
+# 问题诊断：r2的0.14 mAP50-95是因为：(1)用旧数据9500张 (2)rf_detr_optimization.py缺失导致所有优化模块未加载 (3)lr0=5e-6过于保守
+# 改进：(1)切换到yolo_combined_dataset_v1=27,543张 (2)启用GHM+MedicalMamba+DynamicWeight+IoUAware+HardMining (3)lr0提升到3e-5
+
+profile: rf_detr_backward_free
+task: detection
+
+pretrained_checkpoint_path: E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_ultra_conservative_stable_960_20260512_r2\checkpoint_best_ema.pth
+resume_checkpoint: null
+
+parent_run_name: gpu0_rfdetr_full14_ultra_conservative_stable_960_20260512_r2
+parent_checkpoint_best: checkpoint_best_ema.pth
+parent_metric: 0.13870
+
+project: E:\biyesheji\runs\detect_rf_detr
+name: gpu0_rfdetr_full14_mamba_boost_960_20260512_r3
+iteration_label: gpu0_rfdetr_full14_mamba_boost_960_20260512_r3
+
+data_source_version: auto
+source_data_yaml: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+data_mode: standard
+prepared_dataset_dir: E:\biyesheji\datasets\prepared_rfdetr_combined_v1_960
+refresh_prepared_data: true
+
+train_workers: 2
+train_prefetch_factor: 2
+
+data_workers: 8
+val_workers: 6
+prefetch_factor: 2
+ram_cache_max_items: 0
+
+resolution: 960
+imgsz: 960
+
+lr0: 0.00003
+lr: 0.00003
+lr_encoder: 8.0e-06
+weight_decay: 0.00012
+warmup_epochs: 2.0
+lr_scheduler: cosine
+lr_min_factor: 0.06
+lr_drop: 100
+lr_component_decay: 0.997
+lr_vit_layer_decay: 0.997
+
+epochs: 60
+patience: 22
+save_period: 1
+exist_ok: true
+start_epoch: 0
+resume: false
+
+save_limit: -1
+save_only_best: false
+save_every_epoch: true
+save_final: true
+
+batch_size: 2
+eval_batch_size: 2
+gradient_accumulation: 3
+distributed: false
+
+amp: true
+seed: 5303
+deterministic: false
+metric_mode: max
+
+ia_bce_loss: true
+cls_loss_coef: 1.12
+bbox_loss_coef: 3.8
+giou_loss_coef: 1.5
+focal_alpha: 0.35
+focal_gamma: 1.8
+
+ghm_enabled: true
+ghm_bins: 16
+ghm_momentum: 0.75
+ghm_cls_weight: 1.15
+ghm_reg_weight: 0.35
+
+medical_feature_enabled: true
+mamba_d_state: 24
+mamba_d_inner: 96
+mamba_num_layers: 2
+medical_feature_dim: 256
+
+dynamic_weight_enabled: true
+dynamic_weight_alpha: 0.28
+dynamic_weight_gamma: 2.2
+dynamic_weight_momentum: 0.9
+
+hard_example_mining: true
+hem_topk_ratio: 0.28
+hem_focal_gamma: 2.0
+
+iou_aware_loss: true
+iou_loss_weight: 0.45
+
+weak3_aug_enabled: true
+weak3_focal_gamma: 1.8
+weak3_focal_alpha: 0.42
+weak3_class_boost: [0, 1, 3, 5, 8, 10, 11, 12]
+
+laplace_weight_enabled: true
+laplace_beta: 0.45
+laplace_min_weight: 0.04
+
+ema_momentum: 0.9996
+epoch_start_ema: 4
+
+mosaic: 0.13
+mixup: 0.0
+cutmix: 0.0
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.0
+scale: 0.02
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0
+
+strict_guard_enabled: true
+strict_guard_min_epochs: 8
+strict_guard_overfit_warmup: 5
+strict_guard_overfit_patience: 5
+strict_guard_degrade_patience: 4
+strict_guard_degrade_ratio: 0.006
+strict_guard_metric_delta: 0.0004
+strict_guard_plateau_window: 5
+strict_guard_plateau_spread: 0.0003
+strict_guard_val_loss_ratio: 1.10
+
+save_best_metrics: true
+save_ema_checkpoint: true
+save_regular_checkpoint: true
+
+val_check_interval: 1.0
+final_eval: true
+final_eval_tta: true
+
+notes: >
+  GPU0 RF-DETR 架构增强训练 r3。
+  核心改进：
+  1. 数据：从旧curriculum_stage2(~9500张)切换到yolo_combined_dataset_v1(27,543张)
+  2. 架构：创建rf_detr_optimization.py，集成MedicalMambaFeatureExtractor(SS2D四方向选择状态空间)、GHM梯度均衡、DynamicWeight动态损失权重、IoUAwareLoss、HardExampleMining
+  3. 算法：lr0=3e-5(不再过度保守)+focal_gamma=1.8+weak3增强+laplace平滑+strict guard三层早停
+  4. 起点：r2 best EMA(0.1387)，在新数据上允许重新学习
+  5. save_period=1每轮保存+exist_ok=true确保续训
+  目标：在更大数据集+全优化模块下突破0.1785(历史最佳stage2 EMA)，冲击0.18+
