@@ -1,0 +1,183 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu1_rfdetr_full14_stage2_refine_vf_960_20260510_r1\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_full14_mamba_aggressive_960_20260513_r1
+iteration_label: gpu1_rfdetr_full14_mamba_aggressive_960_20260513_r1
+
+device: cuda:1
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 80
+batch: 8
+batch_size: 8
+grad_accum_steps: 8
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+pin_memory: true
+ram_cache_max_items: 0
+
+resolution: 960
+imgsz: 960
+
+lr0: 7.5e-05
+lr: 7.5e-05
+lr_encoder: 1.2e-05
+weight_decay: 4.0e-04
+warmup_epochs: 5.0
+lr_scheduler: cosine
+lr_min_factor: 0.06
+lr_drop: 120
+lr_component_decay: 0.997
+lr_vit_layer_decay: 0.997
+
+ia_bce_loss: true
+cls_loss_coef: 0.75
+bbox_loss_coef: 3.8
+giou_loss_coef: 1.6
+set_cost_class: 2.2
+set_cost_bbox: 5.5
+set_cost_giou: 2.2
+focal_alpha: 0.32
+focal_gamma: 1.8
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+
+class_pos_weights:
+- 1.0
+- 1.3
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.2
+- 1.0
+- 1.2
+- 1.0
+- 1.0
+
+weak3_boost_classes:
+- 1
+- 9
+- 11
+weak3_boost_factor: 2.0
+
+ghm_enabled: true
+ghm_bins: 14
+ghm_momentum: 0.78
+ghm_cls_weight: 1.5
+ghm_reg_weight: 0.35
+ghm_loss_weight: 0.5
+
+dynamic_weight_enabled: true
+dynamic_weight_alpha: 0.22
+dynamic_weight_gamma: 2.8
+dynamic_weight_momentum: 0.93
+dynamic_weight_update_step: 350
+
+laplace_weight_enabled: true
+laplace_beta: 0.35
+laplace_min_weight: 0.04
+
+medical_feature_enabled: true
+mamba_d_state: 28
+mamba_d_inner: 112
+mamba_num_layers: 3
+medical_feature_dim: 256
+
+weak3_aug_enabled: true
+weak3_focal_gamma: 1.8
+weak3_focal_alpha: 0.32
+
+hard_example_mining: true
+hard_example_topk_ratio: 0.20
+hard_example_focal_gamma: 0.0
+hard_example_weak3_multiplier: 2.5
+
+iou_aware_loss: true
+iou_loss_weight: 0.55
+
+use_ema: true
+ema_decay: 0.9993
+gradient_checkpointing: true
+drop_path: 0.05
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 16
+
+strict_guard_enabled: true
+strict_guard_min_delta: 0.0005
+strict_guard_max_drift: 0.003
+strict_guard_min_epochs: 10
+strict_guard_overfit_patience: 6
+strict_guard_degrade_patience: 5
+strict_guard_plateau_window: 5
+strict_guard_post_unfreeze_grace: 6
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_combined_v1'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+eql_enabled: false
+seesaw_enabled: false
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.19
+max_training_hours: 28
+strategy_note: >
+  GPU1 RF-DETR激进训练r1。从stage2 best EMA (0.1785)出发，所有优化模块全开：
+  Mamba SS2D backbone注入(d_state=28,3层)+GHM梯度均衡(bins=14)+DynamicWeight
+  +IoUAware+HardMining。lr=7.5e-5适应合并数据集27,543张，warmup=5轮。
+  batch=8+accum=8(有效64)。80 epoch+patience=16。更高的focal_gamma=1.8
+  和weak3_boost_factor=2.0强化困难样本。目标超过父模型0.1785。
+  save_period=1每轮保存，中断后可直接resume=true续训。

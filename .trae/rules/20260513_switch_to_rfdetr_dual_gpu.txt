@@ -1,0 +1,31 @@
+# 2026-05-13 | switch_to_rfdetr_dual_gpu
+
+## GPU1 YOLO11l训练结果
+- test mAP50-95=0.07747 (极差)
+- 训练峰值 mAP50-95=0.09264 (epoch 29)
+- YOLO11l+医学模块架构确认为瓶颈
+
+## 分析
+- 对比RF-DETR stage2 EMA: test mAP50-95=0.1785 (YOLO的2.3倍)
+- GPU0 RF-DETR r4被中断前MAP持续提升: 0.065→0.122
+- 结论：全部切换到RF-DETR，放弃YOLO
+
+## 架构/算法深度优化方案
+GPU1: 从stage2 EMA best出发，激进策略
+  - Mamba SS2D backbone注入 d_state=28, 3层
+  - GHM梯度均衡 bins=14, cls_weight=1.5
+  - DynamicWeight alpha=0.22, gamma=2.8
+  - IoUAware loss weight=0.55
+  - HardExampleMining topk=0.20, weak3_multiplier=2.5
+  - focal_gamma=1.8, lr=7.5e-5, warmup=5
+  - 80 epoch, patience=16, batch=8+accum=8
+
+GPU0: 从r4 checkpoint_best_ema (MAP~0.122)续训
+  - 降lr到3.5e-5做稳定精修
+  - Mamba d_state=24(2层), ghm_bins=12
+  - 60 epoch, patience=12
+
+## 训练命令
+GPU0: $env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_full14_mamba_boost_960_20260513_r5.yaml"
+
+GPU1: $env:CUDA_VISIBLE_DEVICES='1'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_full14_mamba_aggressive_960_20260513_r1.yaml"
