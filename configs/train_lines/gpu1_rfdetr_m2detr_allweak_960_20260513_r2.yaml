@@ -16,7 +16,7 @@ project: 'E:\biyesheji\runs\detect_rf_detr'
 name: gpu1_rfdetr_m2detr_allweak_960_20260513_r2
 iteration_label: gpu1_rfdetr_m2detr_allweak_960_20260513_r2
 
-device: cuda:1
+device: cuda:0
 accelerator: gpu
 devices: 1
 strategy: auto
