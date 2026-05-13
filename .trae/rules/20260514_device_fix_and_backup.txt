@@ -1,0 +1,23 @@
+# 2026-05-14 | GPU1设备修复+GPU0备份+续训判断
+
+## GPU1 allweak r2 修复
+- 错误: MisconfigurationException: You requested gpu:[1] But your machine only has:[0]
+- 根因: YAML中device=cuda:1, 但CUDA_VISIBLE_DEVICES='1'将物理GPU1映射为逻辑cuda:0
+- 修复: device cuda:1→cuda:0
+- 续训判断: 无需续训(从未成功启动, 无checkpoint)
+
+## GPU0 M2-DETR r1 续训判断
+- checkpoint_0.ckpt+checkpoint_best_ema.pth已备份
+- 不建议续训: 源config(batch=7/grad_accum=10) vs 当前config(batch=6/grad_accum=11)
+- checkpoint中optimizer state与当前config不兼容
+- 仅损失1.8个epoch, 重新训练成本低且更安全
+
+## 关键规则(记入记忆.md)
+- 所有GPU1训练YAML的device必须写cuda:0
+- 因为CUDA_VISIBLE_DEVICES='1'已将物理GPU1映射为逻辑cuda:0
+- 写cuda:1会导致PyTorch Lightning找不到设备
+
+## GPU1空闲时推荐运行
+- GPU1全弱类强化版: gpu1_rfdetr_m2detr_allweak_960_20260513_r2 (device已修复)
+- 理由: GPU0 M2-DETR r1 epoch1已达0.135远超GPU1同期的0.062
+- GPU1需要启用RareClassBank+AllClassBalancer来追赶
