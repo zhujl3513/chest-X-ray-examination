@@ -1,0 +1,54 @@
+# 2026-05-13 | M2-DETR分析总结与论文级工作回顾
+
+## 一、GPU0/GPU1训练问题诊断与修复
+- GPU0 M2-DETR r1: epoch 1 83%处OOM(val/mAP50-95已达0.135), batch从7降为6, grad_accum从10升到11
+- GPU1 aggressive r1: 前5次因device冲突失败(脚本将cuda:0覆写为cuda:1,与CUDA_VISIBLE_DEVICES='1'冲突), 第6次成功但运行11小时后静默停止(epoch 4 43%), 疑似系统休眠/终端关闭
+- GPU1最终指标: epoch 3 val/mAP50-95=0.1201, mAP50=0.2421, F1=0.2612
+- GPU0 M2-DETR首轮表现(0.135)优于GPU1同期的0.062, 初步验证Mamba架构改造有效
+
+## 二、RF/DT/ML算法对医学胸片检测的适用性分析
+### 2.1 不推荐直接使用RF/DT替代深度检测的原因
+1. 输入维度灾难: 胸片960×960=921,600维原始像素, RF/DT无法有效处理
+2. 空间信息丢失: RF/DT无法建模病灶的空间位置和形态, 而这是14类病变区分的关键
+3. 多标签多实例: 一张胸片常含多个病变, 每个病变需输出box+类别, RF/DT无法端到端解决
+4. 特征工程瓶颈: 即使先提取CNN特征再给RF, 信息已被压缩, 不如端到端梯度优化
+
+### 2.2 推荐融合方案(不是替代而是增强)
+1. 级联门控: 推理阶段用二分类器(RF/DT/XGBoost)先筛"正常/异常", 减少检测器无效推理
+2. 后处理校准: 用XGBoost对检测器输出的类别logits做校准, 修正系统性偏差
+3. 元学习投票: 多个检测器输出+轻量ML模型做加权投票, 提升弱类召回
+
+## 三、架构深度优化改进总结(M2-DETR)
+### 3.1 六大创新模块
+1. MambaFeaturePyramidNetwork(MFPN): SS2D驱动的特征金字塔替代传统FPN, 四方向序列扫描捕获全局上下文
+2. ContentAwareMambaQueryGenerator: Mamba处理多尺度特征生成内容感知object queries
+3. MambaGuidedCrossAttention: Mamba预处理encoder特征后注入decoder交叉注意力, 链路级增强
+4. AdaptiveMambaRefinementHead: Mamba对decoder输出做全局精修(框回归+分类+不确定性估计)
+5. RareClassMambaFeatureBank: 弱类特征原型库, 跨类关系建模+注意力偏置生成
+6. AllClassAdaptiveBalancer: 频率反比+指标驱动双动态权重, 43倍权重范围(最弱8.26x)
+### 3.2 已测试验证
+- 6大模块的集成前向传播测试已完成
+- MFPN/ContentAwareQuery/RareClassBank中存在维度对齐bug已修复
+- AllClassAdaptiveBalancer弱类权重分配正确验证(气胸8.26x → 肺不透明度0.30x)
+
+## 四、论文级完整工作总结
+### 4.1 研究问题
+- 胸片14类病变检测中, 弱类(mAP50-95<0.05)与强类差异43倍, 传统统一训练策略难以兼顾
+- YOLO架构在多类别细粒度胸片检测上性能瓶颈(历史最优mAP50-95≈0.20 test)
+- DETR架构缺乏对医学图像特化设计(小目标/弱类/多尺度纹理)
+### 4.2 方法体系
+- 基础框架: RF-DETR Large(34.3M参数, ViT backbone)替代YOLO
+- 特征增强: Mamba SS2D注入backbone + GHM梯度均衡 + DynamicWeight动态加权
+- 损失优化: IoUAware Loss + Varifocal Loss + Hard Example Mining(topk=20%)
+- MambaTransformer融合: MFPN + MambaGuidedCrossAttn + AdaptiveRefinementHead
+- 弱类强化: RareClassFeatureBank + AllClassAdaptiveBalancer(全6弱类自动检测)
+- 训练策略: EMA(decay=0.9992), Multi-Scale, Strict Early Stopping
+### 4.3 当前效果
+- GPU1 aggressive: epoch 3 val/mAP50-95=0.1201, mAP50=0.2421, F1=0.2612
+- GPU0 M2-DETR: epoch 1 val/mAP50-95=0.135(首个epoch即超过GPU1同期)
+- 合并数据集27,543张(train 24,243+val 1,674+test 1,626)
+### 4.4 期望效果
+- 目标mAP50-95: 0.20+(test), 较历史YOLO最优0.20至少持平或超越
+- 弱类(mAP50-95): 从<0.05提升到0.10+, 缩小与强类差距
+- Mamba模块贡献: 预期MFPN/CrossAttn/Refinement各自贡献0.5-1.5%提升
+- 系统集成: 检测+LLM诊断+NLMCXR检索, 构建全流程医疗辅助系统

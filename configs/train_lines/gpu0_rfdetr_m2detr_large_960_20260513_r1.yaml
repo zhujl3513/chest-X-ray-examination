@@ -21,9 +21,9 @@ accelerator: gpu
 devices: 1
 strategy: auto
 epochs: 80
-batch: 7
-batch_size: 7
-grad_accum_steps: 10
+batch: 6
+batch_size: 6
+grad_accum_steps: 11
 workers: 6
 num_workers: 6
 persistent_workers: true
