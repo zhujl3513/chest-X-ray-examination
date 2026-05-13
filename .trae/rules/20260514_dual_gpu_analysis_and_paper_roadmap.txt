@@ -1,0 +1,37 @@
+# 2026-05-14 | 双卡训练中断续训分析 + 14/14分类别AP + 论文创新点梳理
+
+## 一、训练中断与续训
+- GPU0 allweak r2: 系统崩溃中断于epoch 4 step 5239, checkpoint_0~4.ckpt+best_ema.pth完好
+- GPU1 content_query r3: 系统崩溃中断于epoch 2 step 3143, checkpoint_0~2.ckpt+best_ema.pth完好
+- 双YAML resume已改为true
+
+## 二、训练趋势分析(GPU0, epoch0→4)
+- epoch0→1: mAP50-95 0.1319→0.1361 (+0.0042)
+- epoch1→2: 0.1361→0.1411 (+0.0050)
+- epoch2→3: 0.1411→0.1506 (+0.0095) ★最大增幅
+- epoch3→4: 0.1506→0.1576 (+0.0070)
+- 结论: 每epoch稳定上升, 远未到平台期, 继续训练价值极高
+
+## 三、14类AP分级(epoch4)
+- 强(>0.4): Cardiomegaly=0.614, Aortic enlargement=0.458
+- 中(0.1-0.2): ILD=0.202, Lung Opacity=0.172, Infiltration=0.160, Pulmonary fibrosis=0.108
+- 弱(0.05-0.1): Consolidation=0.099, Pleural effusion=0.098, Atelectasis=0.086, Nodule/Mass=0.073, Calcification=0.066, Pleural thickening=0.051
+- 极弱(<0.05): Other lesion=0.016, Pneumothorax=0.004
+- 气胸0.004原因: 样本极少(0.60%, 约10-15个val样本), RareClassBank刚启动4个epoch尚需积累
+
+## 四、论文创新点体系
+1. M²-DETR架构: Mamba+Transformer在医学目标检测中的深度融合(6大模块)
+2. Mamba特征金字塔(MFPN): SS2D四方向扫描替代传统FPN上采样
+3. Mamba引导交叉注意力(MGCA): Mamba预处理encoder特征后注入decoder cross-attention
+4. 自适应Mamba精修头(ARH): 4层Mamba LLM风格全局精修
+5. RareClassMambaFeatureBank: 弱类特征原型库+跨类Mamba关系建模
+6. AllClassAdaptiveBalancer: 频率反比+指标驱动双动态权重
+7. ContentAwareMambaQuery(消融验证中): Mamba动态生成content-aware queries
+
+## 五、发论文需补充实验
+1. 完成当前双线训练到收敛(~80epoch)
+2. ContentAwareQuery消融对比(GPU0无 vs GPU1有)
+3. 与其他SOTA方法对比(YOLOv11/Co-DETR/DINO等)
+4. 在公开数据集(ChestX-ray14/VinDr-CXR)上复现验证
+5. 可视化: 注意力热力图+弱类检测样例+混淆矩阵
+6. 临床专家评估(可选但加分)
