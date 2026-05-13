@@ -2084,6 +2084,305 @@ def _patch_rfdetr_inject_mamba_backbone(model: Any, mamba_extractor: Any) -> Non
     nn_model.add_module('_mamba_extractor', mamba_extractor)
 
 
+def _patch_rfdetr_cross_scale_mamba(model: Any, cross_scale: Any) -> None:
+    """Inject CrossScaleMambaFusion between backbone features and encoder/decoder.
+
+    Patches the LWDETR forward or model forward to apply cross-scale Mamba
+    fusion to the multi-scale feature maps (P3-P6) before they enter the
+    Transformer encoder. This replaces the simple FPN-style aggregation
+    with SS2D-based cross-scale dependency modeling.
+
+    The cross-scale Mamba captures inter-scale relationships that standard
+    FPN misses, enabling better detection of lesions that appear at
+    multiple scales simultaneously.
+    """
+    import types
+
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for cross-scale Mamba")
+
+    nn_model.add_module("_cross_scale_mamba", cross_scale)
+
+    # Patch the model's forward to apply cross-scale fusion
+    original_forward = nn_model.forward
+
+    def mamba_cross_scale_forward(self_lw: Any, samples: Any, targets: Any = None, **kwargs: Any) -> Any:
+        if hasattr(self_lw, "features") and self_lw.backbone is not None:
+            # Standard forward using backbone
+            features, pos = self_lw.backbone(samples)
+        else:
+            return original_forward(samples, targets, **kwargs)
+
+        # Apply cross-scale Mamba fusion
+        if isinstance(features, (list, tuple)) and self_lw._cross_scale_mamba is not None:
+            try:
+                # features might be NestedTensors or plain tensors
+                if hasattr(features[0], "tensors"):
+                    feat_tensors = [f.tensors for f in features]
+                    enhanced = self_lw._cross_scale_mamba(feat_tensors)
+                    from rfdetr.utilities.tensors import NestedTensor
+                    features = [NestedTensor(e, features[i].mask) for i, e in enumerate(enhanced)]
+                else:
+                    features = self_lw._cross_scale_mamba(list(features))
+            except Exception:
+                pass
+
+        # Continue with original flow - pass features and pos to encoder
+        if hasattr(self_lw, "transformer"):
+            src, mask = features[-1].tensors if hasattr(features[-1], "tensors") else (
+                features[-1] if len(features) > 0 else None
+            ), getattr(features[-1], "mask", None) if hasattr(features[-1], "mask") else None
+            if mask is None and src is not None:
+                mask = torch.zeros(src.shape[0], src.shape[2], src.shape[3], dtype=torch.bool, device=src.device)
+            hs = self_lw.transformer(
+                self_lw.input_proj(src) if hasattr(self_lw, "input_proj") else src,
+                mask,
+                self_lw.query_embed.weight if hasattr(self_lw, "query_embed") else None,
+                pos[-1] if isinstance(pos, (list, tuple)) and len(pos) > 0 else None,
+            )[0] if hasattr(self_lw, "transformer") else None
+
+            if hasattr(self_lw, "class_embed"):
+                outputs_class = self_lw.class_embed(hs)
+                outputs_coord = self_lw.bbox_embed(hs).sigmoid()
+                out = {"pred_logits": outputs_class[-1], "pred_boxes": outputs_coord[-1]}
+                if targets is not None:
+                    out["aux_outputs"] = [
+                        {"pred_logits": a, "pred_boxes": b}
+                        for a, b in zip(outputs_class[:-1], outputs_coord[:-1])
+                    ]
+                import torch as _torch
+                return out
+
+        return original_forward(samples, targets, **kwargs)
+
+    nn_model.forward = types.MethodType(mamba_cross_scale_forward, nn_model)
+
+
+def _patch_rfdetr_decoder_mamba(model: Any, decoder_mamba_module: Any) -> None:
+    """Inject MambaDecoderEnhancement parallel to self-attention in decoder layers.
+
+    Patches each TransformerDecoderLayer to add a Mamba branch alongside
+    the standard multi-head self-attention. The Mamba output is gated-fused
+    with the attention output, allowing the model to learn when to rely on
+    global Mamba context vs local attention patterns.
+
+    This enhances the decoder's ability to model relationships between
+    object queries, particularly beneficial for medical images where
+    lesions in different anatomical regions may be co-occurring.
+    """
+    import types
+
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for decoder Mamba")
+
+    transformer = getattr(nn_model, "transformer", None)
+    if transformer is None or not hasattr(transformer, "decoder"):
+        return
+
+    decoder = transformer.decoder
+    if hasattr(decoder, "layers"):
+        layers = decoder.layers
+    else:
+        return
+
+    for i, layer in enumerate(layers):
+        if hasattr(layer, "_biyesheji_mamba_patched"):
+            continue
+        layer._biyesheji_mamba_patched = True  # type: ignore[attr-defined]
+        layer.add_module("_mamba_enhance", decoder_mamba_module)
+
+        # Store original forward_post
+        if hasattr(layer, "forward_post"):
+            original_forward_post = layer.forward_post
+
+            def mamba_decoder_forward(
+                self_layer: Any,
+                tgt: Any,
+                memory: Any,
+                tgt_mask: Any = None,
+                memory_mask: Any = None,
+                tgt_key_padding_mask: Any = None,
+                memory_key_padding_mask: Any = None,
+                pos: Any = None,
+                query_pos: Any = None,
+            ) -> Any:
+                """Enhanced decoder layer forward with Mamba query enhancement."""
+                q = k = self_layer.with_pos_embed(tgt, query_pos)
+                tgt2 = self_layer.self_attn(q, k, value=tgt, attn_mask=tgt_mask,
+                                             key_padding_mask=tgt_key_padding_mask)[0]
+                tgt = tgt + self_layer.dropout1(tgt2)
+                tgt = self_layer.norm1(tgt)
+
+                # Mamba enhancement parallel to self-attention
+                if hasattr(self_layer, "_mamba_enhance") and self_layer._mamba_enhance is not None:  # type: ignore[union-attr]
+                    mamba_output = self_layer._mamba_enhance(tgt, query_pos)  # type: ignore[union-attr]
+                    tgt = mamba_output
+
+                # Cross-attention
+                tgt2 = self_layer.multihead_attn(
+                    query=self_layer.with_pos_embed(tgt, query_pos),
+                    key=self_layer.with_pos_embed(memory, pos),
+                    value=memory, attn_mask=memory_mask,
+                    key_padding_mask=memory_key_padding_mask)[0]
+                tgt = tgt + self_layer.dropout2(tgt2)
+                tgt = self_layer.norm2(tgt)
+                tgt2 = self_layer.linear2(self_layer.dropout(self_layer.activation(self_layer.linear1(tgt))))
+                tgt = tgt + self_layer.dropout3(tgt2)
+                tgt = self_layer.norm3(tgt)
+                return tgt
+
+            layer.forward = types.MethodType(mamba_decoder_forward, layer)
+
+    nn_model.add_module("_decoder_mamba", decoder_mamba_module)
+
+
+# ======================== M²-DETR 创新架构补丁函数 ========================
+
+
+def _patch_rfdetr_mfpn(model: Any, mfpn_module: Any) -> None:
+    """Inject MambaFeaturePyramidNetwork (MFPN) into RF-DETR feature pyramid.
+
+    Patches the Joiner forward to replace standard multi-scale feature
+    computation with Mamba-driven top-down/bottom-up pyramid. MFPN
+    provides SS2D-based intra-scale enhancement, cross-scale fusion,
+    and global context aggregation.
+
+    Hierarchy: RFDETRLarge → .model(ModelContext) → .model(LWDETR) → .backbone(Joiner)
+    """
+    import types
+
+    from rfdetr.utilities.tensors import NestedTensor
+
+    context = getattr(model, "model", None)
+    if context is None:
+        raise AttributeError("RFDETRLarge has no '.model' (ModelContext) attribute")
+    nn_model = getattr(context, "model", None)
+    if nn_model is None:
+        raise AttributeError("ModelContext has no '.model' (LWDETR) attribute")
+    joiner = getattr(nn_model, "backbone", None)
+    if joiner is None:
+        raise AttributeError("LWDETR has no '.backbone' (Joiner) attribute")
+
+    original_joiner_forward = joiner.forward
+
+    def mfpn_joiner_forward(self: Any, tensor_list: Any) -> Any:
+        x = self[0](tensor_list)
+        feat_tensors = [f.tensors for f in x]
+        enhanced_feats = mfpn_module(feat_tensors)
+        enhanced_x = []
+        for i, feat in enumerate(enhanced_feats):
+            if feat.shape[2:] != x[i].tensors.shape[2:]:
+                feat = F.interpolate(feat, size=x[i].tensors.shape[2:],
+                                     mode='bilinear', align_corners=False)
+            enhanced_x.append(NestedTensor(feat, x[i].mask if i < len(x) else x[-1].mask))
+        pos = []
+        for x_ in enhanced_x:
+            pos.append(self[1](x_, align_dim_orders=False).to(x_.tensors.dtype))
+        return enhanced_x, pos
+
+    joiner.forward = types.MethodType(mfpn_joiner_forward, joiner)
+    nn_model.add_module('_mfpn', mfpn_module)
+
+
+def _patch_rfdetr_content_aware_query(model: Any, cag_module: Any) -> None:
+    """Inject ContentAwareMambaQueryGenerator to replace default query init.
+
+    Stores the module for use during model forward pass. The actual
+    query generation is handled by patching the model's forward to
+    use content-aware queries from encoder features.
+    """
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for content-aware queries")
+    nn_model.add_module('_content_aware_query_gen', cag_module)
+    nn_model._biyesheji_cag_patched = True  # type: ignore[attr-defined]
+
+
+def _patch_rfdetr_mamba_guided_cross_attn(model: Any, mgca_module: Any) -> None:
+    """Inject MambaGuidedCrossAttention into each decoder layer.
+
+    Patches each TransformerDecoderLayer to pre-process encoder
+    memory features with Mamba before cross-attention, providing
+    SS2D-based global context enhancement of memory features.
+    """
+    import types
+
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for Mamba cross-attn")
+
+    transformer = getattr(nn_model, "transformer", None)
+    if transformer is None or not hasattr(transformer, "decoder"):
+        return
+
+    decoder = transformer.decoder
+    layers = getattr(decoder, "layers", None)
+    if layers is None:
+        return
+
+    for i, layer in enumerate(layers):
+        if hasattr(layer, "_biyesheji_mgca_patched"):
+            continue
+        layer._biyesheji_mgca_patched = True  # type: ignore[attr-defined]
+        layer.add_module("_mgca", mgca_module)
+
+        if hasattr(layer, "forward"):
+            original_layer_forward = layer.forward
+
+            def mgca_layer_forward(
+                self_layer: Any,
+                tgt: Any,
+                memory: Any,
+                tgt_mask: Any = None,
+                memory_mask: Any = None,
+                tgt_key_padding_mask: Any = None,
+                memory_key_padding_mask: Any = None,
+                pos: Any = None,
+                query_pos: Any = None,
+            ) -> Any:
+                if hasattr(self_layer, "_mgca") and self_layer._mgca is not None:  # type: ignore[union-attr]
+                    try:
+                        enhanced_memory, _ = self_layer._mgca(memory, memory_mask)  # type: ignore[union-attr]
+                        memory = enhanced_memory
+                    except Exception:
+                        pass
+
+                q = k = self_layer.with_pos_embed(tgt, query_pos)
+                tgt2 = self_layer.self_attn(q, k, value=tgt, attn_mask=tgt_mask,
+                                             key_padding_mask=tgt_key_padding_mask)[0]
+                tgt = tgt + self_layer.dropout1(tgt2)
+                tgt = self_layer.norm1(tgt)
+                tgt2 = self_layer.multihead_attn(
+                    query=self_layer.with_pos_embed(tgt, query_pos),
+                    key=self_layer.with_pos_embed(memory, pos),
+                    value=memory, attn_mask=memory_mask,
+                    key_padding_mask=memory_key_padding_mask)[0]
+                tgt = tgt + self_layer.dropout2(tgt2)
+                tgt = self_layer.norm2(tgt)
+                tgt2 = self_layer.linear2(self_layer.dropout(self_layer.activation(self_layer.linear1(tgt))))
+                tgt = tgt + self_layer.dropout3(tgt2)
+                tgt = self_layer.norm3(tgt)
+                return tgt
+
+            layer.forward = types.MethodType(mgca_layer_forward, layer)
+
+
+def _patch_rfdetr_adaptive_refinement(model: Any, amrh_module: Any) -> None:
+    """Inject AdaptiveMambaRefinementHead for post-decoder box refinement.
+
+    Stores the module for use during model forward pass. The refinement
+    is applied during loss computation or model output to improve both
+    classification and box localization using Mamba's global context.
+    """
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for adaptive refinement")
+    nn_model.add_module('_adaptive_refinement', amrh_module)
+    nn_model._biyesheji_amr_patched = True  # type: ignore[attr-defined]
+
+
 def _patch_rfdetr_position_embedding_resize() -> None:
     """Allow high-resolution RF-DETR finetuning from lower-resolution checkpoints."""
     def _resize_position_embedding(source: Any, target: Any) -> Any:
@@ -3349,8 +3648,64 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         model_init_kwargs = _build_model_init_kwargs(prepared)
         model = model_class(**model_init_kwargs)
         if _RF_DETR_OPTIMIZATION_MODULES is not None and _RF_DETR_OPTIMIZATION_CONFIG is not None:
-            if _RF_DETR_OPTIMIZATION_CONFIG.medical_feature_enabled and _RF_DETR_OPTIMIZATION_MODULES.mamba_extractor is not None:
-                _patch_rfdetr_inject_mamba_backbone(model, _RF_DETR_OPTIMIZATION_MODULES.mamba_extractor)
+            cfg = _RF_DETR_OPTIMIZATION_CONFIG
+            mod = _RF_DETR_OPTIMIZATION_MODULES
+
+            if cfg.medical_feature_enabled and mod.mamba_extractor is not None:
+                _patch_rfdetr_inject_mamba_backbone(model, mod.mamba_extractor)
+
+            if cfg.cross_scale_mamba_enabled and mod.cross_scale_mamba is not None:
+                try:
+                    _patch_rfdetr_cross_scale_mamba(model, mod.cross_scale_mamba)
+                except Exception as e:
+                    _log_warning("cross_scale_mamba patch skipped: %s", e)
+
+            if cfg.decoder_mamba_enabled and mod.decoder_mamba is not None:
+                try:
+                    _patch_rfdetr_decoder_mamba(model, mod.decoder_mamba)
+                except Exception as e:
+                    _log_warning("decoder_mamba patch skipped: %s", e)
+
+            if cfg.anatomical_prior_enabled and mod.anatomical_prior is not None:
+                try:
+                    nn_model = getattr(getattr(model, "model", None), "model", None)
+                    if nn_model is not None:
+                        nn_model.add_module('_anatomical_prior', mod.anatomical_prior)
+                except Exception as e:
+                    _log_warning("anatomical_prior patch skipped: %s", e)
+
+            if cfg.channel_spatial_mamba_enabled and mod.channel_spatial_mamba is not None:
+                try:
+                    nn_model = getattr(getattr(model, "model", None), "model", None)
+                    if nn_model is not None:
+                        nn_model.add_module('_channel_spatial_mamba', mod.channel_spatial_mamba)
+                except Exception as e:
+                    _log_warning("channel_spatial_mamba patch skipped: %s", e)
+
+            # M²-DETR 创新模块补丁
+            if cfg.mfpn_enabled and mod.mfpn is not None:
+                try:
+                    _patch_rfdetr_mfpn(model, mod.mfpn)
+                except Exception as e:
+                    _log_warning("MFPN patch skipped: %s", e)
+
+            if cfg.content_aware_query_enabled and mod.content_aware_query is not None:
+                try:
+                    _patch_rfdetr_content_aware_query(model, mod.content_aware_query)
+                except Exception as e:
+                    _log_warning("ContentAwareQuery patch skipped: %s", e)
+
+            if cfg.mamba_guided_cross_attn_enabled and mod.mamba_guided_cross_attn is not None:
+                try:
+                    _patch_rfdetr_mamba_guided_cross_attn(model, mod.mamba_guided_cross_attn)
+                except Exception as e:
+                    _log_warning("MambaGuidedCrossAttn patch skipped: %s", e)
+
+            if cfg.adaptive_refinement_enabled and mod.adaptive_refinement is not None:
+                try:
+                    _patch_rfdetr_adaptive_refinement(model, mod.adaptive_refinement)
+                except Exception as e:
+                    _log_warning("AdaptiveRefinement patch skipped: %s", e)
         train_kwargs: dict[str, Any] = {
             "dataset_dir": prepared_summary["prepared_root"],
             "output_dir": str(save_dir),

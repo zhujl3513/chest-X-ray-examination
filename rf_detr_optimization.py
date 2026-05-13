@@ -19,6 +19,17 @@ import torch.nn.functional as F
 from dataclasses import dataclass, field
 from typing import Any
 
+from medical_mamba_modules import (
+    CrossScaleMambaFusion,
+    AnatomicalPriorModule,
+    MambaDecoderEnhancement,
+    ChannelSpatialMambaBlock,
+    MambaFeaturePyramidNetwork,
+    ContentAwareMambaQueryGenerator,
+    MambaGuidedCrossAttention,
+    AdaptiveMambaRefinementHead,
+)
+
 
 # ============================================================================
 # 配置类
@@ -61,7 +72,111 @@ class RFDETROptimizationConfig:
     iou_aware_loss: bool = False
     iou_loss_weight: float = 0.4
 
+    # New architectural modules
+    cross_scale_mamba_enabled: bool = False
+    cross_scale_mamba_d_state: int = 16
+    cross_scale_mamba_channels: list[int] | None = None
+
+    anatomical_prior_enabled: bool = False
+    anatomical_prior_hidden_dim: int = 96
+
+    decoder_mamba_enabled: bool = False
+    decoder_mamba_d_state: int = 16
+    decoder_mamba_num_heads: int = 8
+
+    channel_spatial_mamba_enabled: bool = False
+    channel_spatial_mamba_d_state: int = 16
+
+    # M²-DETR 创新架构模块
+    mfpn_enabled: bool = False
+    mfpn_channels: list[int] = field(default_factory=lambda: [256, 512, 1024, 1024])
+    mfpn_d_state: int = 20
+    mfpn_d_conv: int = 3
+    mfpn_expand: int = 2
+
+    content_aware_query_enabled: bool = False
+    content_aware_query_d_state: int = 20
+    content_aware_query_n_queries: int = 300
+
+    mamba_guided_cross_attn_enabled: bool = False
+    mamba_guided_cross_attn_d_state: int = 20
+    mamba_guided_cross_attn_n_heads: int = 8
+    mamba_guided_cross_attn_n_levels: int = 4
+
+    adaptive_refinement_enabled: bool = False
+    adaptive_refinement_d_state: int = 20
+    adaptive_refinement_num_classes: int = 14
+
     def __init__(self, raw_config: dict[str, Any] | None = None):
+        # Ensure dataclass defaults are always set
+        self.ghm_enabled = False
+        self.ghm_bins = 16
+        self.ghm_momentum = 0.75
+        self.ghm_cls_weight = 1.0
+        self.ghm_reg_weight = 0.3
+        self.ghm_loss_weight = 0.5
+
+        self.dynamic_weight_enabled = False
+        self.dynamic_weight_alpha = 0.25
+        self.dynamic_weight_gamma = 2.0
+        self.dynamic_weight_momentum = 0.9
+
+        self.laplace_weight_enabled = False
+        self.laplace_beta = 0.5
+        self.laplace_min_weight = 0.05
+
+        self.medical_feature_enabled = False
+        self.mamba_d_state = 24
+        self.mamba_d_inner = 96
+        self.mamba_num_layers = 2
+        self.medical_feature_dim = 256
+
+        self.weak3_aug_enabled = False
+        self.weak3_focal_gamma = 1.8
+        self.weak3_focal_alpha = 0.40
+        self.weak3_class_boost = [0, 1, 3, 8, 12]
+
+        self.hard_example_mining = False
+        self.hem_topk_ratio = 0.30
+        self.hem_focal_gamma = 2.0
+        self.hard_example_weak3_multiplier = 2.0
+
+        self.iou_aware_loss = False
+        self.iou_loss_weight = 0.4
+
+        self.cross_scale_mamba_enabled = False
+        self.cross_scale_mamba_d_state = 16
+        self.cross_scale_mamba_channels = None
+
+        self.anatomical_prior_enabled = False
+        self.anatomical_prior_hidden_dim = 96
+
+        self.decoder_mamba_enabled = False
+        self.decoder_mamba_d_state = 16
+        self.decoder_mamba_num_heads = 8
+
+        self.channel_spatial_mamba_enabled = False
+        self.channel_spatial_mamba_d_state = 16
+
+        self.mfpn_enabled = False
+        self.mfpn_channels = [256, 512, 1024, 1024]
+        self.mfpn_d_state = 20
+        self.mfpn_d_conv = 3
+        self.mfpn_expand = 2
+
+        self.content_aware_query_enabled = False
+        self.content_aware_query_d_state = 20
+        self.content_aware_query_n_queries = 300
+
+        self.mamba_guided_cross_attn_enabled = False
+        self.mamba_guided_cross_attn_d_state = 20
+        self.mamba_guided_cross_attn_n_heads = 8
+        self.mamba_guided_cross_attn_n_levels = 4
+
+        self.adaptive_refinement_enabled = False
+        self.adaptive_refinement_d_state = 20
+        self.adaptive_refinement_num_classes = 14
+
         if raw_config is None:
             return
         self.ghm_enabled = _parse(raw_config, "ghm_enabled", False)
@@ -99,6 +214,39 @@ class RFDETROptimizationConfig:
         self.iou_aware_loss = _parse(raw_config, "iou_aware_loss", False)
         self.iou_loss_weight = float(raw_config.get("iou_loss_weight", 0.4) or 0.4)
 
+        self.cross_scale_mamba_enabled = _parse(raw_config, "cross_scale_mamba_enabled", False)
+        self.cross_scale_mamba_d_state = int(raw_config.get("cross_scale_mamba_d_state", 16) or 16)
+        self.cross_scale_mamba_channels = _parse_int_list(raw_config.get("cross_scale_mamba_channels", ""))
+
+        self.anatomical_prior_enabled = _parse(raw_config, "anatomical_prior_enabled", False)
+        self.anatomical_prior_hidden_dim = int(raw_config.get("anatomical_prior_hidden_dim", 96) or 96)
+
+        self.decoder_mamba_enabled = _parse(raw_config, "decoder_mamba_enabled", False)
+        self.decoder_mamba_d_state = int(raw_config.get("decoder_mamba_d_state", 16) or 16)
+        self.decoder_mamba_num_heads = int(raw_config.get("decoder_mamba_num_heads", 8) or 8)
+
+        self.channel_spatial_mamba_enabled = _parse(raw_config, "channel_spatial_mamba_enabled", False)
+        self.channel_spatial_mamba_d_state = int(raw_config.get("channel_spatial_mamba_d_state", 16) or 16)
+
+        self.mfpn_enabled = _parse(raw_config, "mfpn_enabled", False)
+        self.mfpn_channels = _parse_int_list(raw_config.get("mfpn_channels", "256,512,1024,1024")) or [256, 512, 1024, 1024]
+        self.mfpn_d_state = int(raw_config.get("mfpn_d_state", 20) or 20)
+        self.mfpn_d_conv = int(raw_config.get("mfpn_d_conv", 3) or 3)
+        self.mfpn_expand = int(raw_config.get("mfpn_expand", 2) or 2)
+
+        self.content_aware_query_enabled = _parse(raw_config, "content_aware_query_enabled", False)
+        self.content_aware_query_d_state = int(raw_config.get("content_aware_query_d_state", 20) or 20)
+        self.content_aware_query_n_queries = int(raw_config.get("content_aware_query_n_queries", 300) or 300)
+
+        self.mamba_guided_cross_attn_enabled = _parse(raw_config, "mamba_guided_cross_attn_enabled", False)
+        self.mamba_guided_cross_attn_d_state = int(raw_config.get("mamba_guided_cross_attn_d_state", 20) or 20)
+        self.mamba_guided_cross_attn_n_heads = int(raw_config.get("mamba_guided_cross_attn_n_heads", 8) or 8)
+        self.mamba_guided_cross_attn_n_levels = int(raw_config.get("mamba_guided_cross_attn_n_levels", 4) or 4)
+
+        self.adaptive_refinement_enabled = _parse(raw_config, "adaptive_refinement_enabled", False)
+        self.adaptive_refinement_d_state = int(raw_config.get("adaptive_refinement_d_state", 20) or 20)
+        self.adaptive_refinement_num_classes = int(raw_config.get("adaptive_refinement_num_classes", 14) or 14)
+
     def summary(self) -> str:
         lines = ["[RF-DETR Optimization Modules]"]
         lines.append(f"  GHM: {'ON' if self.ghm_enabled else 'OFF'} (bins={self.ghm_bins}, cls_w={self.ghm_cls_weight}, reg_w={self.ghm_reg_weight}, mix={self.ghm_loss_weight})")
@@ -106,8 +254,12 @@ class RFDETROptimizationConfig:
         lines.append(f"  DynamicWeight: {'ON' if self.dynamic_weight_enabled else 'OFF'} (alpha={self.dynamic_weight_alpha}, gamma={self.dynamic_weight_gamma})")
         lines.append(f"  HardExampleMining: {'ON' if self.hard_example_mining else 'OFF'} (topk={self.hem_topk_ratio}, focal={self.hem_focal_gamma})")
         lines.append(f"  IoUAwareLoss: {'ON' if self.iou_aware_loss else 'OFF'} (weight={self.iou_loss_weight})")
-        lines.append(f"  Weak3Aug: {'ON' if self.weak3_aug_enabled else 'OFF'} (gamma={self.weak3_focal_gamma}, classes={self.weak3_class_boost})")
+        lines.append(f"  Weak3Aug: {'ON' if self.weak3_aug_enabled else 'OFF'} (gamma={self.weak3_focal_gamma}, classes={getattr(self, 'weak3_class_boost', [])})")
         lines.append(f"  LaplaceWeight: {'ON' if self.laplace_weight_enabled else 'OFF'} (beta={self.laplace_beta})")
+        lines.append(f"  MFPN: {'ON' if self.mfpn_enabled else 'OFF'} (d_state={self.mfpn_d_state}, channels={self.mfpn_channels})")
+        lines.append(f"  ContentAwareQuery: {'ON' if self.content_aware_query_enabled else 'OFF'} (n_queries={self.content_aware_query_n_queries})")
+        lines.append(f"  MambaGuidedCrossAttn: {'ON' if self.mamba_guided_cross_attn_enabled else 'OFF'} (n_heads={self.mamba_guided_cross_attn_n_heads})")
+        lines.append(f"  AdaptiveRefinement: {'ON' if self.adaptive_refinement_enabled else 'OFF'} (num_classes={self.adaptive_refinement_num_classes})")
         return "\n".join(lines)
 
 
@@ -393,6 +545,17 @@ class OptimizationModules:
         self.weak3_alpha: float = 0.0
         self.weak3_targets: list[int] = []
 
+        self.cross_scale_mamba: CrossScaleMambaFusion | None = None
+        self.anatomical_prior: AnatomicalPriorModule | None = None
+        self.decoder_mamba: MambaDecoderEnhancement | None = None
+        self.channel_spatial_mamba: ChannelSpatialMambaBlock | None = None
+
+        # M²-DETR 创新模块
+        self.mfpn: MambaFeaturePyramidNetwork | None = None
+        self.content_aware_query: ContentAwareMambaQueryGenerator | None = None
+        self.mamba_guided_cross_attn: MambaGuidedCrossAttention | None = None
+        self.adaptive_refinement: AdaptiveMambaRefinementHead | None = None
+
         if config.ghm_enabled:
             self.ghm_loss = GHMLoss(
                 bins=config.ghm_bins, momentum=config.ghm_momentum,
@@ -425,6 +588,64 @@ class OptimizationModules:
             self.weak3_alpha = config.weak3_focal_alpha
             self.weak3_targets = config.weak3_class_boost
 
+        if config.cross_scale_mamba_enabled:
+            channels = config.cross_scale_mamba_channels
+            if not channels:
+                channels = [256, 512, 1024, 1024]
+            self.cross_scale_mamba = CrossScaleMambaFusion(
+                channels=channels,
+                d_state=config.cross_scale_mamba_d_state,
+            )
+
+        if config.anatomical_prior_enabled:
+            self.anatomical_prior = AnatomicalPriorModule(
+                in_channels=256,
+                hidden_dim=config.anatomical_prior_hidden_dim,
+            )
+
+        if config.decoder_mamba_enabled:
+            self.decoder_mamba = MambaDecoderEnhancement(
+                d_model=256,
+                num_heads=config.decoder_mamba_num_heads,
+                d_state=config.decoder_mamba_d_state,
+            )
+
+        if config.channel_spatial_mamba_enabled:
+            self.channel_spatial_mamba = ChannelSpatialMambaBlock(
+                dim=256,
+                d_state=config.channel_spatial_mamba_d_state,
+            )
+
+        if config.mfpn_enabled:
+            self.mfpn = MambaFeaturePyramidNetwork(
+                channels=list(config.mfpn_channels),
+                d_state=config.mfpn_d_state,
+                d_conv=config.mfpn_d_conv,
+                expand=config.mfpn_expand,
+            )
+
+        if config.content_aware_query_enabled:
+            self.content_aware_query = ContentAwareMambaQueryGenerator(
+                feature_dim=256,
+                num_queries=config.content_aware_query_n_queries,
+                d_state=config.content_aware_query_d_state,
+            )
+
+        if config.mamba_guided_cross_attn_enabled:
+            self.mamba_guided_cross_attn = MambaGuidedCrossAttention(
+                d_model=256,
+                n_levels=config.mamba_guided_cross_attn_n_levels,
+                n_heads=config.mamba_guided_cross_attn_n_heads,
+                d_state=config.mamba_guided_cross_attn_d_state,
+            )
+
+        if config.adaptive_refinement_enabled:
+            self.adaptive_refinement = AdaptiveMambaRefinementHead(
+                d_model=256,
+                num_classes=config.adaptive_refinement_num_classes,
+                d_state=config.adaptive_refinement_d_state,
+            )
+
     def to(self, device: torch.device):
         if self.ghm_loss is not None:
             self.ghm_loss = self.ghm_loss.to(device)
@@ -436,6 +657,22 @@ class OptimizationModules:
             self.hard_mining = self.hard_mining.to(device)
         if self.iou_loss is not None:
             self.iou_loss = self.iou_loss.to(device)
+        if self.cross_scale_mamba is not None:
+            self.cross_scale_mamba = self.cross_scale_mamba.to(device)
+        if self.anatomical_prior is not None:
+            self.anatomical_prior = self.anatomical_prior.to(device)
+        if self.decoder_mamba is not None:
+            self.decoder_mamba = self.decoder_mamba.to(device)
+        if self.channel_spatial_mamba is not None:
+            self.channel_spatial_mamba = self.channel_spatial_mamba.to(device)
+        if self.mfpn is not None:
+            self.mfpn = self.mfpn.to(device)
+        if self.content_aware_query is not None:
+            self.content_aware_query = self.content_aware_query.to(device)
+        if self.mamba_guided_cross_attn is not None:
+            self.mamba_guided_cross_attn = self.mamba_guided_cross_attn.to(device)
+        if self.adaptive_refinement is not None:
+            self.adaptive_refinement = self.adaptive_refinement.to(device)
         return self
 
     def __getitem__(self, key: str):
