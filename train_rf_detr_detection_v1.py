@@ -2383,6 +2383,46 @@ def _patch_rfdetr_adaptive_refinement(model: Any, amrh_module: Any) -> None:
     nn_model._biyesheji_amr_patched = True  # type: ignore[attr-defined]
 
 
+def _patch_rfdetr_all_class_balancer(model: Any, balancer_module: Any) -> None:
+    """Inject AllClassAdaptiveBalancer for dynamic per-class loss weighting.
+
+    Stores the balancer module for use during training. The balancer's
+    get_class_weights() method is called at each epoch start to compute
+    dynamic per-class loss weights based on:
+    - Class frequency (inverse sqrt weighting)
+    - Per-class validation recall (boost low-recall classes)
+    - Precision/recall ratio (penalize false-negative-heavy classes)
+
+    This replaces static class_pos_weights with adaptive, data-driven
+    weights that respond to actual model performance per class.
+    """
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for all-class balancer")
+    nn_model.add_module('_all_class_balancer', balancer_module)
+    nn_model._biyesheji_acb_patched = True  # type: ignore[attr-defined]
+
+
+def _patch_rfdetr_rare_class_bank(model: Any, bank_module: Any) -> None:
+    """Inject RareClassMambaFeatureBank for rare class prototype learning.
+
+    Stores the feature bank module for use during training. The bank:
+    1. Maintains per-class feature prototypes via EMA
+    2. Uses Mamba to model inter-class relationships
+    3. Generates attention biases that help decoder focus on rare classes
+
+    Features are updated from encoder outputs during training,
+    and attention biases are applied to decoder queries to enhance
+    the model's ability to detect severely under-represented classes
+    (Pneumothorax 0.60%, Atelectasis 0.89%, etc.).
+    """
+    nn_model = getattr(getattr(model, "model", None), "model", None)
+    if nn_model is None:
+        raise AttributeError("Cannot access LWDETR for rare class bank")
+    nn_model.add_module('_rare_class_bank', bank_module)
+    nn_model._biyesheji_rcb_patched = True  # type: ignore[attr-defined]
+
+
 def _patch_rfdetr_position_embedding_resize() -> None:
     """Allow high-resolution RF-DETR finetuning from lower-resolution checkpoints."""
     def _resize_position_embedding(source: Any, target: Any) -> Any:
@@ -3706,6 +3746,18 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                     _patch_rfdetr_adaptive_refinement(model, mod.adaptive_refinement)
                 except Exception as e:
                     _log_warning("AdaptiveRefinement patch skipped: %s", e)
+
+            if cfg.rare_class_mamba_bank_enabled and mod.rare_class_bank is not None:
+                try:
+                    _patch_rfdetr_rare_class_bank(model, mod.rare_class_bank)
+                except Exception as e:
+                    _log_warning("RareClassBank patch skipped: %s", e)
+
+            if cfg.all_class_balancer_enabled and mod.all_class_balancer is not None:
+                try:
+                    _patch_rfdetr_all_class_balancer(model, mod.all_class_balancer)
+                except Exception as e:
+                    _log_warning("AllClassBalancer patch skipped: %s", e)
         train_kwargs: dict[str, Any] = {
             "dataset_dir": prepared_summary["prepared_root"],
             "output_dir": str(save_dir),

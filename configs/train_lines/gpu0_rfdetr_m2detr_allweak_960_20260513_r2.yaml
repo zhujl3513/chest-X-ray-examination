@@ -1,0 +1,244 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_mamba_boost_960_20260513_r4\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_m2detr_allweak_960_20260513_r2
+iteration_label: gpu0_rfdetr_m2detr_allweak_960_20260513_r2
+
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 80
+batch: 6
+batch_size: 6
+grad_accum_steps: 11
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+pin_memory: true
+ram_cache_max_items: 0
+
+resolution: 960
+imgsz: 960
+
+lr0: 3.0e-05
+lr: 3.0e-05
+lr_encoder: 3.5e-06
+weight_decay: 5.5e-04
+warmup_epochs: 3.0
+lr_scheduler: cosine
+lr_min_factor: 0.06
+lr_drop: 80
+lr_component_decay: 0.998
+lr_vit_layer_decay: 0.998
+
+ia_bce_loss: true
+cls_loss_coef: 0.75
+bbox_loss_coef: 3.2
+giou_loss_coef: 1.4
+set_cost_class: 2.0
+set_cost_bbox: 5.0
+set_cost_giou: 2.0
+focal_alpha: 0.35
+focal_gamma: 1.5
+box_iou_loss_type: giou
+use_varifocal_loss: true
+use_position_supervised_loss: true
+sum_group_losses: true
+
+class_pos_weights:
+- 0.35
+- 2.3
+- 1.1
+- 0.4
+- 1.9
+- 1.3
+- 1.15
+- 0.3
+- 0.55
+- 0.65
+- 0.6
+- 0.4
+- 2.8
+- 0.4
+
+weak3_boost_classes:
+- 1
+- 3
+- 5
+- 6
+- 7
+- 13
+weak3_boost_factor: 2.2
+
+ghm_enabled: true
+ghm_bins: 12
+ghm_momentum: 0.75
+ghm_cls_weight: 1.2
+ghm_reg_weight: 0.3
+ghm_loss_weight: 0.45
+
+dynamic_weight_enabled: true
+dynamic_weight_alpha: 0.25
+dynamic_weight_gamma: 2.5
+dynamic_weight_momentum: 0.92
+dynamic_weight_update_step: 400
+
+laplace_weight_enabled: true
+laplace_beta: 0.4
+laplace_min_weight: 0.05
+
+medical_feature_enabled: true
+mamba_d_state: 24
+mamba_d_inner: 96
+mamba_num_layers: 2
+medical_feature_dim: 256
+
+weak3_aug_enabled: true
+weak3_focal_gamma: 1.8
+weak3_focal_alpha: 0.40
+
+hard_example_mining: true
+hard_example_topk_ratio: 0.25
+hard_example_focal_gamma: 0.5
+hard_example_weak3_multiplier: 2.8
+
+iou_aware_loss: true
+iou_loss_weight: 0.5
+
+mfpn_enabled: true
+mfpn_channels: [256, 512, 1024, 1024]
+mfpn_d_state: 20
+mfpn_d_conv: 3
+mfpn_expand: 2
+
+content_aware_query_enabled: false
+
+mamba_guided_cross_attn_enabled: true
+mamba_guided_cross_attn_d_state: 20
+mamba_guided_cross_attn_n_heads: 8
+mamba_guided_cross_attn_n_levels: 4
+
+adaptive_refinement_enabled: true
+adaptive_refinement_d_state: 20
+adaptive_refinement_num_classes: 14
+
+rare_class_mamba_bank_enabled: true
+rare_class_bank_d_state: 18
+rare_class_bank_max_queue: 320
+rare_class_bank_momentum: 0.92
+rare_class_bank_threshold_ratio: 0.40
+rare_class_bank_class_counts:
+- 35388
+- 2323
+- 5989
+- 26095
+- 3171
+- 5678
+- 7538
+- 67779
+- 16661
+- 13693
+- 15028
+- 30940
+- 1553
+- 27720
+
+all_class_balancer_enabled: true
+all_class_balancer_min_weight: 0.3
+all_class_balancer_max_weight: 4.0
+all_class_balancer_metric_momentum: 0.92
+all_class_balancer_class_counts:
+- 35388
+- 2323
+- 5989
+- 26095
+- 3171
+- 5678
+- 7538
+- 67779
+- 16661
+- 13693
+- 15028
+- 30940
+- 1553
+- 27720
+
+use_ema: true
+ema_decay: 0.9992
+gradient_checkpointing: true
+drop_path: 0.05
+multi_scale: true
+expanded_scales: true
+do_random_resize_via_padding: false
+
+checkpoint_interval: 1
+save_period: 1
+eval_interval: 1
+eval_max_dets: 300
+log_per_class_metrics: true
+compute_val_loss: true
+compute_test_loss: false
+progress_bar: tqdm
+train_log_on_step: true
+
+early_stopping: true
+early_stopping_patience: 16
+
+strict_guard_enabled: true
+strict_guard_min_delta: 0.0003
+strict_guard_max_drift: 0.003
+strict_guard_min_epochs: 12
+strict_guard_overfit_patience: 7
+strict_guard_degrade_patience: 4
+strict_guard_plateau_window: 5
+strict_guard_post_unfreeze_grace: 5
+
+resume: false
+refresh_prepared_data: false
+image_link_mode: hardlink
+prepared_dataset_dir: 'E:\biyesheji\runs\detect_rf_detr\prepared_combined_v1'
+
+target_class_names: ""
+repeat_splits: all
+class_repeat_splits: train
+
+eql_enabled: false
+seesaw_enabled: false
+offline_aug_enabled: false
+roi_replay_enabled: false
+
+include_npy_images: false
+save: true
+save_train_images: false
+train_image_save_mode: hardlink
+progress_interval: 120
+
+subset_train_images: 0
+subset_valid_images: 0
+subset_test_images: 0
+subset_positive_fraction: 0.85
+subset_seed: 81009
+
+target_metric_map50_95: 0.22
+max_training_hours: 48
+strategy_note: >
+  GPU0 M2-DETR r2 全弱类强化版. 保留MFPN+MGCA+AdaptiveRefinement.
+  新增RareClassMambaFeatureBank+AllClassAdaptiveBalancer解决6个真弱类:
+  Pneumothorax(0.60%)/Atelectasis(0.89%)/Consolidation(1.22%)/ILD(2.19%)/Calcification(2.31%)/Infiltration(2.90%).
+  class_pos_weights改为频率反比权重(弱类2.8x, 强类0.3x).
+  weak3_boost_classes修正为[1,3,5,6,7,13]真正弱6类.
+  batch=6+grad_accum=11确保新模块不超出显存.

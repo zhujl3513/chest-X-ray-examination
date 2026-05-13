@@ -28,6 +28,8 @@ from medical_mamba_modules import (
     ContentAwareMambaQueryGenerator,
     MambaGuidedCrossAttention,
     AdaptiveMambaRefinementHead,
+    RareClassMambaFeatureBank,
+    AllClassAdaptiveBalancer,
 )
 
 
@@ -107,6 +109,19 @@ class RFDETROptimizationConfig:
     adaptive_refinement_d_state: int = 20
     adaptive_refinement_num_classes: int = 14
 
+    rare_class_mamba_bank_enabled: bool = False
+    rare_class_bank_d_state: int = 16
+    rare_class_bank_max_queue: int = 256
+    rare_class_bank_momentum: float = 0.9
+    rare_class_bank_threshold_ratio: float = 0.4
+    rare_class_bank_class_counts: list[int] = field(default_factory=lambda: [])
+
+    all_class_balancer_enabled: bool = False
+    all_class_balancer_min_weight: float = 0.3
+    all_class_balancer_max_weight: float = 4.0
+    all_class_balancer_metric_momentum: float = 0.9
+    all_class_balancer_class_counts: list[int] = field(default_factory=lambda: [])
+
     def __init__(self, raw_config: dict[str, Any] | None = None):
         # Ensure dataclass defaults are always set
         self.ghm_enabled = False
@@ -176,6 +191,19 @@ class RFDETROptimizationConfig:
         self.adaptive_refinement_enabled = False
         self.adaptive_refinement_d_state = 20
         self.adaptive_refinement_num_classes = 14
+
+        self.rare_class_mamba_bank_enabled = False
+        self.rare_class_bank_d_state = 16
+        self.rare_class_bank_max_queue = 256
+        self.rare_class_bank_momentum = 0.9
+        self.rare_class_bank_threshold_ratio = 0.4
+        self.rare_class_bank_class_counts = []
+
+        self.all_class_balancer_enabled = False
+        self.all_class_balancer_min_weight = 0.3
+        self.all_class_balancer_max_weight = 4.0
+        self.all_class_balancer_metric_momentum = 0.9
+        self.all_class_balancer_class_counts = []
 
         if raw_config is None:
             return
@@ -247,6 +275,19 @@ class RFDETROptimizationConfig:
         self.adaptive_refinement_d_state = int(raw_config.get("adaptive_refinement_d_state", 20) or 20)
         self.adaptive_refinement_num_classes = int(raw_config.get("adaptive_refinement_num_classes", 14) or 14)
 
+        self.rare_class_mamba_bank_enabled = _parse(raw_config, "rare_class_mamba_bank_enabled", False)
+        self.rare_class_bank_d_state = int(raw_config.get("rare_class_bank_d_state", 16) or 16)
+        self.rare_class_bank_max_queue = int(raw_config.get("rare_class_bank_max_queue", 256) or 256)
+        self.rare_class_bank_momentum = float(raw_config.get("rare_class_bank_momentum", 0.9) or 0.9)
+        self.rare_class_bank_threshold_ratio = float(raw_config.get("rare_class_bank_threshold_ratio", 0.4) or 0.4)
+        self.rare_class_bank_class_counts = _parse_int_list(raw_config.get("rare_class_bank_class_counts", "35388,2323,5989,26095,3171,5678,7538,67779,16661,13693,15028,30940,1553,27720"))
+
+        self.all_class_balancer_enabled = _parse(raw_config, "all_class_balancer_enabled", False)
+        self.all_class_balancer_min_weight = float(raw_config.get("all_class_balancer_min_weight", 0.3) or 0.3)
+        self.all_class_balancer_max_weight = float(raw_config.get("all_class_balancer_max_weight", 4.0) or 4.0)
+        self.all_class_balancer_metric_momentum = float(raw_config.get("all_class_balancer_metric_momentum", 0.9) or 0.9)
+        self.all_class_balancer_class_counts = _parse_int_list(raw_config.get("all_class_balancer_class_counts", "35388,2323,5989,26095,3171,5678,7538,67779,16661,13693,15028,30940,1553,27720"))
+
     def summary(self) -> str:
         lines = ["[RF-DETR Optimization Modules]"]
         lines.append(f"  GHM: {'ON' if self.ghm_enabled else 'OFF'} (bins={self.ghm_bins}, cls_w={self.ghm_cls_weight}, reg_w={self.ghm_reg_weight}, mix={self.ghm_loss_weight})")
@@ -260,6 +301,8 @@ class RFDETROptimizationConfig:
         lines.append(f"  ContentAwareQuery: {'ON' if self.content_aware_query_enabled else 'OFF'} (n_queries={self.content_aware_query_n_queries})")
         lines.append(f"  MambaGuidedCrossAttn: {'ON' if self.mamba_guided_cross_attn_enabled else 'OFF'} (n_heads={self.mamba_guided_cross_attn_n_heads})")
         lines.append(f"  AdaptiveRefinement: {'ON' if self.adaptive_refinement_enabled else 'OFF'} (num_classes={self.adaptive_refinement_num_classes})")
+        lines.append(f"  RareClassBank: {'ON' if self.rare_class_mamba_bank_enabled else 'OFF'} (n_classes={len(self.rare_class_bank_class_counts) if self.rare_class_bank_class_counts else 14})")
+        lines.append(f"  AllClassBalancer: {'ON' if self.all_class_balancer_enabled else 'OFF'} (min/max={self.all_class_balancer_min_weight}/{self.all_class_balancer_max_weight})")
         return "\n".join(lines)
 
 
@@ -555,6 +598,8 @@ class OptimizationModules:
         self.content_aware_query: ContentAwareMambaQueryGenerator | None = None
         self.mamba_guided_cross_attn: MambaGuidedCrossAttention | None = None
         self.adaptive_refinement: AdaptiveMambaRefinementHead | None = None
+        self.rare_class_bank: RareClassMambaFeatureBank | None = None
+        self.all_class_balancer: AllClassAdaptiveBalancer | None = None
 
         if config.ghm_enabled:
             self.ghm_loss = GHMLoss(
@@ -646,6 +691,31 @@ class OptimizationModules:
                 d_state=config.adaptive_refinement_d_state,
             )
 
+        if config.rare_class_mamba_bank_enabled:
+            class_counts = config.rare_class_bank_class_counts if config.rare_class_bank_class_counts else [35388, 2323, 5989, 26095, 3171, 5678, 7538, 67779, 16661, 13693, 15028, 30940, 1553, 27720]
+            self.rare_class_bank = RareClassMambaFeatureBank(
+                feature_dim=256,
+                num_classes=num_classes,
+                max_queue_size=config.rare_class_bank_max_queue,
+                d_state=config.rare_class_bank_d_state,
+                momentum=config.rare_class_bank_momentum,
+                weak_class_threshold_ratio=config.rare_class_bank_threshold_ratio,
+            )
+            if class_counts:
+                self.rare_class_bank.set_class_frequencies(class_counts)
+
+        if config.all_class_balancer_enabled:
+            class_counts = config.all_class_balancer_class_counts if config.all_class_balancer_class_counts else [35388, 2323, 5989, 26095, 3171, 5678, 7538, 67779, 16661, 13693, 15028, 30940, 1553, 27720]
+            self.all_class_balancer = AllClassAdaptiveBalancer(
+                num_classes=num_classes,
+                feature_dim=256,
+                min_weight=config.all_class_balancer_min_weight,
+                max_weight=config.all_class_balancer_max_weight,
+                metric_momentum=config.all_class_balancer_metric_momentum,
+            )
+            if class_counts:
+                self.all_class_balancer.set_class_frequencies(class_counts)
+
     def to(self, device: torch.device):
         if self.ghm_loss is not None:
             self.ghm_loss = self.ghm_loss.to(device)
@@ -673,6 +743,10 @@ class OptimizationModules:
             self.mamba_guided_cross_attn = self.mamba_guided_cross_attn.to(device)
         if self.adaptive_refinement is not None:
             self.adaptive_refinement = self.adaptive_refinement.to(device)
+        if self.rare_class_bank is not None:
+            self.rare_class_bank = self.rare_class_bank.to(device)
+        if self.all_class_balancer is not None:
+            self.all_class_balancer = self.all_class_balancer.to(device)
         return self
 
     def __getitem__(self, key: str):
