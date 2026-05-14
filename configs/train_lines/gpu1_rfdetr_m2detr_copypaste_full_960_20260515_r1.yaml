@@ -1,0 +1,221 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_mamba_boost_960_20260513_r4\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_copy_paste_weak_aug_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_copy_paste_weak_aug_v1\data.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_m2detr_copypaste_full_960_20260515_r1
+iteration_label: gpu1_rfdetr_m2detr_copypaste_full_960_20260515_r1
+
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 80
+batch: 6
+batch_size: 6
+grad_accum_steps: 11
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+
+imgsz: 960
+single_cls: false
+amp: true
+verbose: true
+
+optimizer: AdamW
+lr0: 3e-5
+lrf: 0.08
+momentum: 0.937
+weight_decay: 7e-4
+warmup_epochs: 2
+warmup_momentum: 0.8
+warmup_bias_lr: 1e-6
+cos_lr: true
+close_mosaic: 0
+
+resume: true
+exist_ok: false
+
+save: true
+save_period: 1
+patience: 20
+
+# --- M²-DETR six Mamba modules (including ContentAwareQuery) ---
+enable_medical_mamba_feature_extractor: true
+mamba_feature_embed_dim_list:
+- 128
+- 256
+- 512
+mamba_feature_ssm_ratio: 2.0
+mamba_feature_d_state: 16
+mamba_feature_expand_ratio: 2.0
+
+enable_mamba_fpn: true
+mamba_fpn_d_state: 16
+mamba_fpn_expand_ratio: 2.0
+
+enable_mamba_guided_cross_attention: true
+mamba_guided_num_heads: 8
+mamba_guided_d_state: 16
+mamba_guided_expand_ratio: 2.0
+
+enable_adaptive_mamba_refinement_head: true
+mamba_refine_num_layers: 1
+
+enable_rare_class_mamba_feature_bank: true
+rare_class_bank_embed_dim: 256
+rare_class_bank_max_prototypes: 100
+rare_class_bank_momentum: 0.995
+rare_class_bank_class_ids:
+- 12
+- 1
+- 4
+- 5
+- 2
+- 6
+rare_class_bank_model_class_ids: '12,1,4,5,2,6'
+rare_class_bank_class_counts:
+- 1293
+- 1104
+- 1293
+- 2034
+- 1974
+- 2576
+
+enable_all_class_adaptive_balancer: true
+all_class_balancer_momentum: 0.999
+all_class_balancer_warmup_epochs: 4
+
+content_aware_query_enabled: true
+content_aware_query_num_queries: 300
+content_aware_query_d_state: 16
+content_aware_query_expand_ratio: 2.0
+
+# --- Copy-Paste-aware weak class boost (正确弱类ID: 12,1,4,5,2,6) ---
+class_repeat_factors_enabled: true
+class_repeat_restrict_validation: false
+class_repeat_factor_scores:
+- 3.0
+- 7.0
+- 5.0
+- 1.0
+- 7.0
+- 5.0
+- 4.0
+- 1.0
+- 1.0
+- 2.0
+- 1.0
+- 1.0
+- 10.0
+- 1.0
+class_repeat_factor_score_mode: 'pow2'
+class_repeat_offline_resample_enabled: true
+class_repeat_offline_resample_factor: 2.2
+class_repeat_offline_resample_epochs: 70
+
+weak_class_boost_enabled: true
+weak3_boost_classes:
+- 12
+- 1
+- 4
+- 5
+- 2
+- 6
+weak3_boost_mode: target_sample_count
+weak3_boost_target_counts:
+- 2600
+- 2600
+- 2600
+- 2600
+- 2600
+- 2600
+max_replicas_per_weak_img: 4
+weak3_boost_on_validation: false
+
+# --- EQL (Equalization Loss) ---
+eql_enabled: true
+eql_gamma: 0.85
+eql_lambda: 1.8
+eql_apply_to_cls_loss: true
+
+# --- Real Positive Replay ---
+real_positive_replay_enabled: true
+real_positive_replay_prob: 0.45
+real_positive_replay_max_keep: 1600
+real_positive_replay_max_replay_per_batch: 6
+real_positive_replay_continue_until_epoch: 65
+
+# --- Small Object Repeat Sampling ---
+small_object_repeat_enabled: true
+small_object_repeat_threshold: 0.012
+small_object_repeat_factor: 3.0
+small_object_repeat_prob: 0.45
+
+# --- Incremental Gate ---
+incremental_gate_enabled: true
+incremental_gate_start_epoch: 0
+incremental_gate_ramp_epochs: 25
+incremental_gate_stages:
+  stage_01_epoch: 0
+  stage_01_largest_class_n: 3
+  stage_02_epoch: 5
+  stage_02_largest_class_n: 5
+  stage_03_epoch: 10
+  stage_03_largest_class_n: 8
+  stage_04_epoch: 15
+  stage_04_largest_class_n: 11
+  stage_05_epoch: 20
+  stage_05_largest_class_n: 14
+
+# --- EMA ---
+ema_enabled: true
+ema_decay: 0.9998
+ema_use_best_for_final: true
+ema_early_stop_monitor: '__rfdetr_effective_map__'
+
+# --- Medical Augmentation ---
+clahe_prob: 0.15
+gamma_prob: 0.10
+brightness_contrast_prob: 0.08
+gauss_noise_prob: 0.06
+
+# --- Progressive Unfreeze ---
+freeze: 2
+progressive_unfreeze_epoch: 12
+progressive_unfreeze_freeze: 0
+
+# --- Smart Early Stop ---
+smart_early_stop: true
+smart_early_stop_min_epochs: 12
+strict_guard_patience: 20
+strict_guard_overfit_patience: 8
+strict_guard_plateau_window: 6
+strict_guard_plateau_spread: 0.002
+strict_guard_degrade_patience: 4
+strict_guard_metric_drop: 0.003
+strict_guard_val_delta: 0.015
+strict_guard_gap_ratio: 1.18
+strict_guard_post_unfreeze_grace: 5
+strict_guard_min_gain_after_unfreeze: 0.002
+
+# --- Strategy Note ---
+strategy_note: >
+  GPU1全量Copy-Paste + ContentAwareQuery + 正确弱类ID v1。
+  数据集: yolo_copy_paste_weak_aug_v1 (21563张训练图, 全量训练)。
+  弱类: Pneumothorax(12)+Atelectasis(1)+Consolidation(4)+ILD(5)+Calcification(2)+Infiltration(6)。
+  ContentAwareQuery(第6个Mamba模块) enabled, 与GPU0形成架构对比消融。
+  正确修复了weak3_boost_classes的bug。
+  预期效果: 全量数据+全部Mamba模块, 在弱类上获得更显著提升。
