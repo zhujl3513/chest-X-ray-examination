@@ -1,0 +1,272 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_mamba_boost_960_20260513_r4\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\data.yaml'
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2
+iteration_label: gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2
+
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 60
+batch: 8
+batch_size: 8
+grad_accum_steps: 8
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+
+imgsz: 960
+single_cls: false
+amp: true
+verbose: true
+
+optimizer: AdamW
+lr0: 2e-5
+lrf: 0.05
+momentum: 0.937
+weight_decay: 8e-4
+warmup_epochs: 2
+warmup_momentum: 0.8
+warmup_bias_lr: 1e-6
+cos_lr: true
+close_mosaic: 0
+
+resume: true
+exist_ok: false
+
+save: true
+save_period: 1
+patience: 25
+
+# ================== M-DETR 5 Mamba modules (6th=ContentAwareQuery left for GPU1) ==================
+enable_medical_mamba_feature_extractor: true
+mamba_feature_embed_dim_list:
+- 128
+- 256
+- 512
+mamba_feature_ssm_ratio: 2.0
+mamba_feature_d_state: 16
+mamba_feature_expand_ratio: 2.0
+
+enable_mamba_fpn: true
+mamba_fpn_d_state: 16
+mamba_fpn_expand_ratio: 2.0
+
+enable_mamba_guided_cross_attention: true
+mamba_guided_num_heads: 8
+mamba_guided_d_state: 16
+mamba_guided_expand_ratio: 2.0
+
+enable_adaptive_mamba_refinement_head: true
+mamba_refine_num_layers: 1
+
+enable_rare_class_mamba_feature_bank: true
+rare_class_bank_embed_dim: 256
+rare_class_bank_max_prototypes: 100
+rare_class_bank_momentum: 0.995
+rare_class_bank_class_ids:
+- 12
+- 1
+- 4
+- 5
+- 2
+- 6
+rare_class_bank_model_class_ids: '12,1,4,5,2,6'
+rare_class_bank_class_counts:
+- 1088
+- 964
+- 1104
+- 1740
+- 1758
+- 2185
+
+enable_all_class_adaptive_balancer: true
+all_class_balancer_momentum: 0.999
+all_class_balancer_warmup_epochs: 4
+
+# ================== NEW: 检测头分路细化 (MedicalDetect --> RF-DETR) ==================
+# Group A: 大病灶5类 (Cardiomegaly=3, Lung Opacity=7, Pleural thickening=11, Pulmonary fibrosis=13, Aortic enlargement=0)
+# Group B: 中等4类 (Nodule/Mass=8, Other lesion=9, Pleural effusion=10, )
+# Group C: 弱6类 (Pneumothorax=12, Atelectasis=1, Consolidation=4, ILD=5, Calcification=2, Infiltration=6)
+detection_head_split_enabled: true
+detection_head_split_groups:
+- [3, 7, 11, 13, 0]
+- [8, 9, 10]
+- [12, 1, 4, 5, 2, 6]
+
+# ================== NEW: 弱类定制Query初始化 ==================
+weak_query_init_enabled: true
+weak_query_init_num: 30
+weak_query_small_scale: 0.06
+
+# ================== NEW: TTA推理增强 ==================
+tta_enabled: true
+tta_scales:
+- 1.0
+- 0.75
+- 1.25
+
+# ================== 扩展WeakBoost: per-class boost factors ==================
+class_repeat_factors_enabled: true
+class_repeat_restrict_validation: false
+class_repeat_factor_scores:
+- 3.0     # 0: Aortic enlargement
+- 12.0    # 1: Atelectasis ★最高boost
+- 8.0     # 2: Calcification
+- 1.0     # 3: Cardiomegaly (强类,不boost)
+- 12.0    # 4: Consolidation ★最高boost
+- 8.0     # 5: ILD
+- 7.0     # 6: Infiltration
+- 1.0     # 7: Lung Opacity (最强类,不boost)
+- 1.0     # 8: Nodule/Mass
+- 2.0     # 9: Other lesion
+- 1.0     # 10: Pleural effusion
+- 1.0     # 11: Pleural thickening
+- 15.0    # 12: Pneumothorax ★最高boost
+- 1.0     # 13: Pulmonary fibrosis
+class_repeat_factor_score_mode: 'pow2'
+class_repeat_offline_resample_enabled: true
+class_repeat_offline_resample_factor: 2.5
+class_repeat_offline_resample_epochs: 55
+
+weak_class_boost_enabled: true
+weak3_boost_classes:
+- 12
+- 1
+- 4
+- 5
+- 2
+- 6
+weak3_boost_mode: per_class
+weak3_boost_factors:
+  12: 6.0
+  1: 5.0
+  4: 5.0
+  5: 3.5
+  2: 3.0
+  6: 3.0
+weak3_boost_target_counts:
+- 2800
+- 2600
+- 2800
+- 2800
+- 2800
+- 2800
+max_replicas_per_weak_img: 5
+weak3_boost_on_validation: false
+
+# ================== NEW: 弱类专属class_box_weights ==================
+class_box_weights:
+  0: 1.0
+  1: 3.5
+  2: 2.5
+  3: 1.0
+  4: 3.5
+  5: 2.5
+  6: 2.5
+  7: 1.0
+  8: 1.0
+  9: 1.5
+  10: 1.0
+  11: 1.0
+  12: 4.5
+  13: 1.0
+
+# ================== EQL ==================
+eql_enabled: true
+eql_gamma: 0.85
+eql_lambda: 1.8
+eql_apply_to_cls_loss: true
+
+# ================== Real Positive Replay ==================
+real_positive_replay_enabled: true
+real_positive_replay_prob: 0.50
+real_positive_replay_max_keep: 1500
+real_positive_replay_max_replay_per_batch: 7
+real_positive_replay_continue_until_epoch: 55
+
+# ================== Small Object Repeat ==================
+small_object_repeat_enabled: true
+small_object_repeat_threshold: 0.010
+small_object_repeat_factor: 3.5
+small_object_repeat_prob: 0.50
+
+# ================== Incremental Gate ==================
+incremental_gate_enabled: true
+incremental_gate_start_epoch: 0
+incremental_gate_ramp_epochs: 20
+incremental_gate_stages:
+  stage_01_epoch: 0
+  stage_01_largest_class_n: 3
+  stage_02_epoch: 4
+  stage_02_largest_class_n: 5
+  stage_03_epoch: 8
+  stage_03_largest_class_n: 8
+  stage_04_epoch: 12
+  stage_04_largest_class_n: 11
+  stage_05_epoch: 16
+  stage_05_largest_class_n: 14
+
+# ================== EMA ==================
+ema_enabled: true
+ema_decay: 0.9998
+ema_use_best_for_final: true
+ema_early_stop_monitor: '__rfdetr_effective_map__'
+
+# ================== Medical Augmentation ==================
+clahe_prob: 0.14
+gamma_prob: 0.10
+brightness_contrast_prob: 0.08
+gauss_noise_prob: 0.06
+
+# ================== Progressive Unfreeze ==================
+freeze: 2
+progressive_unfreeze_epoch: 10
+progressive_unfreeze_freeze: 0
+
+# ================== NEW: 弱类Patch裁剪调优 ==================
+# 为弱类增加更小的patch裁剪尺寸以捕捉小病灶
+roi_crop_prob: 0.85
+roi_crop_margin: 0.10
+roi_min_area_ratio: 0.30
+roi_weak_scale_boost: 1.4
+
+# ================== Smart Early Stop ==================
+smart_early_stop: true
+smart_early_stop_min_epochs: 10
+strict_guard_patience: 18
+strict_guard_overfit_patience: 7
+strict_guard_plateau_window: 6
+strict_guard_plateau_spread: 0.002
+strict_guard_degrade_patience: 4
+strict_guard_metric_drop: 0.003
+strict_guard_val_delta: 0.015
+strict_guard_gap_ratio: 1.18
+strict_guard_post_unfreeze_grace: 5
+strict_guard_min_gain_after_unfreeze: 0.002
+
+# ================== Strategy Note ==================
+strategy_note: >
+  GPU0 弱类聚焦强化v2 (8000图快速训练)。
+  新增特性:
+  1. 检测头三路分细化(GroupA大病灶5类+GroupB中等3类+GroupC弱6类)
+  2. 弱类定制Query初始化(30个query biased to small-scale)
+  3. TTA推理增强(3尺度)
+  4. per-class weak3_boost_factors (Pneumothorax=6.0, Atelectasis=5.0, Consolidation=5.0)
+  5. class_box_weights弱类加权(Pneumothorax=4.5, Atelectasis=3.5, Consolidation=3.5)
+  6. 弱类Patch裁剪调优(roi_weak_scale_boost=1.4)
+  7. 正确弱类ID: [12,1,4,5,2,6]

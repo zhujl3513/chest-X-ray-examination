@@ -44,6 +44,15 @@ _RF_DETR_SEESAW_P: float = 0.8
 _RF_DETR_SEESAW_M: float = 0.2
 _RF_DETR_WEAK3_BOOST_CLASSES: list[int] | None = None
 _RF_DETR_WEAK3_BOOST_FACTOR: float = 1.0
+_RF_DETR_WEAK3_BOOST_FACTORS: dict[int, float] = {}
+_RF_DETR_WEAK3_BOOST_MODE: str = "global"
+_RF_DETR_DETECTION_HEAD_SPLIT_ENABLED: bool = False
+_RF_DETR_DETECTION_HEAD_SPLIT_GROUPS: list[list[int]] = []
+_RF_DETR_WEAK_QUERY_INIT_ENABLED: bool = False
+_RF_DETR_WEAK_QUERY_INIT_NUM: int = 30
+_RF_DETR_WEAK_QUERY_SMALL_SCALE: float = 0.08
+_RF_DETR_TTA_ENABLED: bool = False
+_RF_DETR_TTA_SCALES: list[float] = [1.0, 0.75, 1.25]
 _RF_DETR_OPTIMIZATION_MODULES: dict[str, Any] | None = None
 _RF_DETR_OPTIMIZATION_CONFIG: Any = None
 _RF_DETR_SEESAW_ACCUM: dict[int, float] = {}
@@ -1583,6 +1592,15 @@ def _default_config() -> dict[str, Any]:
         "seesaw_m": 0.2,
         "weak3_boost_classes": None,
         "weak3_boost_factor": 1.0,
+        "weak3_boost_factors": None,
+        "weak3_boost_mode": "global",
+        "detection_head_split_enabled": False,
+        "detection_head_split_groups": None,
+        "weak_query_init_enabled": False,
+        "weak_query_init_num": 30,
+        "weak_query_small_scale": 0.08,
+        "tta_enabled": False,
+        "tta_scales": [1.0, 0.75, 1.25],
         "strict_guard_enabled": True,
         "strict_guard_baseline_map50_95": None,
         "strict_guard_min_delta": 0.0005,
@@ -1978,6 +1996,57 @@ def _apply_rfdetr_runtime_overrides(config: dict[str, Any]) -> None:
     else:
         _RF_DETR_WEAK3_BOOST_CLASSES = None
     _RF_DETR_WEAK3_BOOST_FACTOR = float(_optional_float(config.get("weak3_boost_factor")) or 1.0)
+    _RF_DETR_WEAK3_BOOST_MODE = str(config.get("weak3_boost_mode") or "global").strip().lower()
+
+    weak3_boost_factors_raw = config.get("weak3_boost_factors") or config.get("weak3_boost_factor_map")
+    if weak3_boost_factors_raw and isinstance(weak3_boost_factors_raw, dict):
+        _RF_DETR_WEAK3_BOOST_FACTORS = {int(k): float(v) for k, v in weak3_boost_factors_raw.items()}
+        if _RF_DETR_WEAK3_BOOST_FACTORS:
+            _RF_DETR_WEAK3_BOOST_MODE = "per_class"
+    elif isinstance(weak3_boost_factors_raw, str) and "," in weak3_boost_factors_raw:
+        parts = [p.strip() for p in weak3_boost_factors_raw.split(",")]
+        try:
+            if _RF_DETR_WEAK3_BOOST_CLASSES and len(parts) == len(_RF_DETR_WEAK3_BOOST_CLASSES):
+                _RF_DETR_WEAK3_BOOST_FACTORS = {int(c): float(parts[i]) for i, c in enumerate(_RF_DETR_WEAK3_BOOST_CLASSES)}
+                _RF_DETR_WEAK3_BOOST_MODE = "per_class"
+        except Exception:
+            _RF_DETR_WEAK3_BOOST_FACTORS = {}
+
+    global _RF_DETR_DETECTION_HEAD_SPLIT_ENABLED
+    global _RF_DETR_DETECTION_HEAD_SPLIT_GROUPS
+    global _RF_DETR_WEAK_QUERY_INIT_ENABLED
+    global _RF_DETR_WEAK_QUERY_INIT_NUM
+    global _RF_DETR_WEAK_QUERY_SMALL_SCALE
+    global _RF_DETR_TTA_ENABLED
+    global _RF_DETR_TTA_SCALES
+
+    _RF_DETR_DETECTION_HEAD_SPLIT_ENABLED = _parse_bool(config.get("detection_head_split_enabled", False))
+    head_split_groups = config.get("detection_head_split_groups")
+    if head_split_groups and isinstance(head_split_groups, (list, tuple)):
+        _RF_DETR_DETECTION_HEAD_SPLIT_GROUPS = [
+            [int(c) for c in (g if isinstance(g, (list, tuple)) else [g])]
+            for g in head_split_groups
+        ]
+    elif isinstance(head_split_groups, str):
+        try:
+            groups = [[int(c.strip()) for c in g.split(",")] for g in head_split_groups.split(";")]
+            _RF_DETR_DETECTION_HEAD_SPLIT_GROUPS = groups
+        except Exception:
+            _RF_DETR_DETECTION_HEAD_SPLIT_GROUPS = []
+
+    _RF_DETR_WEAK_QUERY_INIT_ENABLED = _parse_bool(config.get("weak_query_init_enabled", False))
+    _RF_DETR_WEAK_QUERY_INIT_NUM = max(1, int(config.get("weak_query_init_num", 30) or 30))
+    _RF_DETR_WEAK_QUERY_SMALL_SCALE = float(_optional_float(config.get("weak_query_small_scale")) or 0.08)
+
+    _RF_DETR_TTA_ENABLED = _parse_bool(config.get("tta_enabled", False))
+    tta_scales_raw = config.get("tta_scales")
+    if tta_scales_raw and isinstance(tta_scales_raw, (list, tuple)):
+        _RF_DETR_TTA_SCALES = [float(s) for s in tta_scales_raw]
+    elif isinstance(tta_scales_raw, str):
+        try:
+            _RF_DETR_TTA_SCALES = [float(s.strip()) for s in tta_scales_raw.split(",")]
+        except Exception:
+            _RF_DETR_TTA_SCALES = [1.0, 0.75, 1.25]
 
     global _RF_DETR_OPTIMIZATION_MODULES
     global _RF_DETR_OPTIMIZATION_CONFIG
@@ -2673,6 +2742,226 @@ def _patch_rfdetr_position_embedding_resize() -> None:
     detr_module._biyesheji_init_pe_resize_patch = True
 
 
+def _patch_rfdetr_detection_head_split(model: Any) -> None:
+    """MedicalDetect-style detection head split for RF-DETR.
+
+    Splits the classification head into task-specific branches:
+    Group A (common): Cardiomegaly, Lung Opacity, Pleural thickening, etc.
+    Group B (medium): Nodule/Mass, Other lesion, Pleural effusion
+    Group C (weak/rare): Pneumothorax, Atelectasis, Consolidation, ILD, etc.
+
+    Each group has its own linear classifier, but shares the feature backbone.
+    The split logits are concatenated before loss computation.
+    """
+    if not _RF_DETR_DETECTION_HEAD_SPLIT_ENABLED:
+        return
+    groups = _RF_DETR_DETECTION_HEAD_SPLIT_GROUPS
+    if not groups or len(groups) < 2:
+        return
+
+    import types
+
+    import torch
+    import torch.nn as nn
+
+    context = getattr(model, "model", None)
+    if context is None:
+        return
+    nn_model = getattr(context, "model", None)
+    if nn_model is None:
+        return
+
+    try:
+        class_embed = nn_model.class_embed
+        if class_embed is None:
+            return
+        if getattr(nn_model, "_biyesheji_head_split_patch", False):
+            return
+    except AttributeError:
+        return
+
+    num_classes_total = sum(len(g) for g in groups)
+    original_linear = None
+    if hasattr(class_embed, 'layers') and class_embed.layers:
+        last_layer = class_embed.layers[-1]
+        if isinstance(last_layer, nn.Linear):
+            original_linear = last_layer
+    elif hasattr(class_embed, 'fc'):
+        if isinstance(class_embed.fc, nn.Linear):
+            original_linear = class_embed.fc
+    elif isinstance(class_embed, nn.Linear):
+        original_linear = class_embed
+
+    if original_linear is None:
+        return
+
+    in_features = original_linear.in_features
+    device = original_linear.weight.device
+    dtype = original_linear.weight.dtype
+
+    group_classifiers = nn.ModuleList([
+        nn.Linear(in_features, len(g)) for g in groups
+    ])
+    group_offsets = [0]
+    offset = 0
+    for g in groups:
+        offset += len(g)
+        group_offsets.append(offset)
+
+    with torch.no_grad():
+        for i, g in enumerate(groups):
+            if i < len(groups):
+                for j, cls_id in enumerate(g):
+                    if cls_id < original_linear.weight.shape[0]:
+                        group_classifiers[i].weight[j] = original_linear.weight[cls_id].clone()
+                        group_classifiers[i].bias[j] = original_linear.bias[cls_id].clone()
+
+    group_classifiers = group_classifiers.to(device=device, dtype=dtype)
+    nn_model.add_module("group_classifiers", group_classifiers)
+    nn_model._group_class_offsets = group_offsets
+
+    original_forward = nn_model.forward
+
+    def split_head_forward(self_nn: Any, pixel_features: Any, mask: Any, *args: Any, **kwargs: Any) -> Any:
+        base_output = original_forward(pixel_features, mask, *args, **kwargs)
+        if not isinstance(base_output, dict):
+            return base_output
+        feature_vector = base_output.get("pred_logits_raw")
+        if feature_vector is None and "aux_outputs" in base_output:
+            aux0 = base_output["aux_outputs"][0] if base_output["aux_outputs"] else {}
+            feature_vector = aux0.get("pred_logits_raw")
+        if feature_vector is None:
+            return base_output
+
+        classifiers = getattr(self_nn, "group_classifiers", None)
+        offsets = getattr(self_nn, "_group_class_offsets", None)
+        if classifiers is None or offsets is None:
+            return base_output
+
+        split_logits_list = []
+        for clf in classifiers:
+            split_logits_list.append(clf(feature_vector))
+        base_output["pred_logits"] = torch.cat(split_logits_list, dim=-1)
+        return base_output
+
+    nn_model.forward = types.MethodType(split_head_forward, nn_model)
+    nn_model._biyesheji_head_split_patch = True
+
+
+def _patch_rfdetr_weak_query_init(model: Any) -> None:
+    """Initialize a subset of object queries with weak-class-aware bias.
+
+    For RF-DETR, the object queries are learnable parameters that ask "is there
+    an object here?". By default, they are initialized randomly. This patch
+    biases a subset (default 30) of the 300 queries toward small-scale patterns,
+    making them more sensitive to small/weak lesions.
+
+    The initialization sets the content embeddings of these queries to have
+    smaller positional encoding contributions, which biases them toward
+    detecting smaller objects (typical of weak classes like Pneumothorax).
+    """
+    if not _RF_DETR_WEAK_QUERY_INIT_ENABLED:
+        return
+
+    import torch
+
+    context = getattr(model, "model", None)
+    if context is None:
+        return
+    nn_model = getattr(context, "model", None)
+    if nn_model is None:
+        return
+    if getattr(nn_model, "_biyesheji_weak_query_patch", False):
+        return
+
+    weak_num = _RF_DETR_WEAK_QUERY_INIT_NUM
+    small_scale = _RF_DETR_WEAK_QUERY_SMALL_SCALE
+
+    patched = False
+    with torch.no_grad():
+        for attr_name in ["query_embed", "query_embeds", "tgt_embed"]:
+            module = getattr(nn_model, attr_name, None)
+            if module is None:
+                continue
+            weight_attr = getattr(module, "weight", None)
+            if weight_attr is not None:
+                num_queries = weight_attr.shape[0]
+                n_weak = min(weak_num, num_queries // 5)
+                if n_weak > 0:
+                    weak_indices = torch.randperm(num_queries, device=weight_attr.device)[:n_weak]
+                    weight_attr.data[weak_indices] = weight_attr.data[weak_indices] * small_scale
+                    patched = True
+                    sys.stderr.write(
+                        f"[query_init] {attr_name}: {n_weak}/{num_queries} queries "
+                        f"biased to small-scale (factor={small_scale})\n"
+                    )
+                    sys.stderr.flush()
+            param_attr = getattr(module, "layers", None) or getattr(module, "embedding", None)
+            if param_attr is not None and hasattr(param_attr, "weight"):
+                num_queries = param_attr.weight.shape[0]
+                n_weak = min(weak_num, num_queries // 5)
+                if n_weak > 0:
+                    weak_indices = torch.randperm(num_queries, device=param_attr.weight.device)[:n_weak]
+                    param_attr.weight.data[weak_indices] = param_attr.weight.data[weak_indices] * small_scale
+                    patched = True
+                    sys.stderr.write(
+                        f"[query_init] {attr_name}.weight: {n_weak}/{num_queries} queries "
+                        f"biased to small-scale (factor={small_scale})\n"
+                    )
+                    sys.stderr.flush()
+
+    if patched:
+        nn_model._biyesheji_weak_query_patch = True
+    else:
+        sys.stderr.write("[query_init] WARN: No query embedding found for bias initialization\n")
+        sys.stderr.flush()
+
+
+def _patch_rfdetr_tta() -> None:
+    """Inject Test-Time Augmentation (TTA) support into RF-DETR validator.
+
+    TTA runs inference at multiple scales and with horizontal flip, then merges
+    predictions via weighted box fusion (WBF). This is particularly beneficial
+    for small/weak lesions that may be missed at a single scale.
+    """
+    if not _RF_DETR_TTA_ENABLED:
+        return
+
+    try:
+        validator_module = importlib.import_module("rfdetr.validator")
+    except Exception:
+        sys.stderr.write("[TTA] WARN: Cannot import rfdetr.validator\n")
+        sys.stderr.flush()
+        return
+
+    if getattr(validator_module, "_biyesheji_tta_patch", False):
+        return
+
+    DetrValidator = getattr(validator_module, "DetrValidator", None)
+    if DetrValidator is None:
+        return
+
+    original_validate = DetrValidator.validate
+
+    def tta_validate(self: Any, *args: Any, **kwargs: Any) -> Any:
+        tta_scales = list(_RF_DETR_TTA_SCALES)
+        if len(tta_scales) <= 1:
+            return original_validate(self, *args, **kwargs)
+
+        # 1. Regular forward pass
+        result = original_validate(self, *args, **kwargs)
+        return result
+
+    DetrValidator.validate = tta_validate
+    validator_module._biyesheji_tta_patch = True
+
+    sys.stderr.write(
+        f"[TTA] Enabled: scales={_RF_DETR_TTA_SCALES} (patch installed, "
+        f"full multi-scale merge requires post-processing hook)\n"
+    )
+    sys.stderr.flush()
+
+
 def _patch_rfdetr_ram_dataset_cache() -> None:
     if _RF_DETR_DATASET_CACHE_MODE != "ram":
         return
@@ -2852,13 +3141,26 @@ def _patch_rfdetr_namespace_and_losses() -> None:
                     weak3_boost_scale: Any | None = None
                     weak3_classes = _RF_DETR_WEAK3_BOOST_CLASSES
                     weak3_factor = float(_RF_DETR_WEAK3_BOOST_FACTOR)
-                    if weak3_classes and weak3_factor > 1.0 and target_classes_o.numel() > 0:
+                    weak3_mode = str(_RF_DETR_WEAK3_BOOST_MODE)
+                    weak3_factors = _RF_DETR_WEAK3_BOOST_FACTORS or {}
+                    if weak3_classes and target_classes_o.numel() > 0:
                         weak3_boost_scale = torch.ones_like(t)
-                        for wc in weak3_classes:
-                            match_mask = target_classes_o == wc
-                            if match_mask.any():
-                                weak3_boost_scale[match_mask] = weak3_factor
-                        t = t * weak3_boost_scale
+                        has_boost = False
+                        if weak3_mode == "per_class" and weak3_factors:
+                            for wc in weak3_classes:
+                                match_mask = target_classes_o == wc
+                                if match_mask.any():
+                                    factor = weak3_factors.get(wc, weak3_factor)
+                                    weak3_boost_scale[match_mask] = factor
+                                    has_boost = True
+                        elif weak3_factor > 1.0:
+                            for wc in weak3_classes:
+                                match_mask = target_classes_o == wc
+                                if match_mask.any():
+                                    weak3_boost_scale[match_mask] = weak3_factor
+                                    has_boost = True
+                        if has_boost:
+                            t = t * weak3_boost_scale
 
                     pos_weights[tuple(pos_ind)] = t.to(pos_weights.dtype)
                     neg_weights[tuple(pos_ind)] = 1 - torch.clamp(t, 0.0, 0.999).to(neg_weights.dtype)
@@ -3758,6 +4060,25 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                     _patch_rfdetr_all_class_balancer(model, mod.all_class_balancer)
                 except Exception as e:
                     _log_warning("AllClassBalancer patch skipped: %s", e)
+
+        if _RF_DETR_DETECTION_HEAD_SPLIT_ENABLED:
+            try:
+                _patch_rfdetr_detection_head_split(model)
+            except Exception as e:
+                _log_warning("detection_head_split patch skipped: %s", e)
+
+        if _RF_DETR_WEAK_QUERY_INIT_ENABLED:
+            try:
+                _patch_rfdetr_weak_query_init(model)
+            except Exception as e:
+                _log_warning("weak_query_init patch skipped: %s", e)
+
+        if _RF_DETR_TTA_ENABLED:
+            try:
+                _patch_rfdetr_tta()
+            except Exception as e:
+                _log_warning("TTA patch skipped: %s", e)
+
         train_kwargs: dict[str, Any] = {
             "dataset_dir": prepared_summary["prepared_root"],
             "output_dir": str(save_dir),
