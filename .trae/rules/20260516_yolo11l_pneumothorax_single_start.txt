@@ -1,0 +1,40 @@
+2026-05-16 | YOLO11-L Pneumothorax单类训练方案
+
+1、为什么切换RF-DETR→YOLO11-L
+问题: RF-DETR不支持freeze, reinitialize_detection_head()完全随机初始化,
+       无法从1类扩展到多类保留权重, 14个单模型成本巨大。
+方案: 切换到YOLO11-L (train_yolo_detection_v1.py支持freeze+progressive_unfreeze)。
+
+2、增量学习路线
+当前: yolo11l.pt → Pneumothorax单类 (nc=1)
+下一步: 气胸best.pt → Pneumothorax+Atelectasis (nc=2), freeze backbone, 仅训head
+再下一步: 继续加其他类别, 每次只扩展head, backbone冻结
+最终: 一个模型覆盖全部14类, backbone仅微调
+成本: 1次全量训练+13次轻量head微调 << 14个独立RF-DETR模型
+
+3、YOLO11-L配置要点
+model: yolo11l.pt (83M参数, 比RF-DETR Large 34M大但YOLO更高效)
+imgsz: 960, batch: 10, epochs: 60, patience: 18
+freeze: 5, progressive_unfreeze_epoch: 8→freeze: 2
+lr0: 5e-5, focal_gamma: 0.8
+医学增强: to_gray/clahe/gamma/brightness_contrast/gauss_noise全开
+ROI crop 0.55 + patch crop 0.15 (小病灶关注)
+方向CIoU: top 1.06 (气胸多在肺上部)
+单类: single_cls=true, 数据: yolo_pneumothorax_single_class_v1
+无model_cfg, 标准YOLO11-L架构, 降低风险
+
+4、与RF-DETR方案对比
+RF-DETR: Mamba模块+EMA+rare_class_bank, 专为医学优化但不可扩展
+YOLO11-L: freeze渐进解冻+增量head扩展, 可成长可维护
+后续可加model_cfg启用MedicalDetect+SimAM进一步提升
+
+5、训练命令 (GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_pneumothorax_single_960_20260516_r1.yaml"
+
+YOLO训练不需要COCO转换, 直接读YOLO格式。
+预计每epoch约10-15分钟, 60 epoch约10-15小时。
+监控: mAP50应快速上升(pretrained backbone), 渐进解冻epoch8可能带来进一步提升。
