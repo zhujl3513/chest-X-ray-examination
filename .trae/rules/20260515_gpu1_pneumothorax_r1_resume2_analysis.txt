@@ -1,0 +1,32 @@
+2026-05-15 | GPU1气胸训练中断分析与续训方案
+
+1、训练时间分析
+结论：没有变慢，速度始终稳定在~2.3-2.4it/s。
+每个epoch 972步/2.4=约6.75分钟训练+1-2分钟验证=约8-9分钟/epoch。
+50个epoch约7小时。若感觉越来越长，可能是epoch6渐进解冻后全量参数训练，心理错觉。数据证明解冻前后速度不变。正常。
+
+2、训练效果评估（epoch 0→16）
+mAP50: 0.0165→0.4565（最高epoch9=0.5000，震荡中）
+mAP50-95: 0.0043→0.2083（持续上升趋势，epoch12略回撤）
+loss: 77.2→18.85（稳步下降）
+val precision: 0.009→0.429 | recall: 0.070→0.488
+判断：模型在持续学习，mAP50-95从几乎0提升到0.208，趋势健康。气胸是极困难类别（仅14个正验证样本），震荡正常。当前未到平台期，建议继续训练。
+
+3、停止状态
+训练在epoch17进行到98%(951/972步)时被你中断。没有checkpoint_17.ckpt。
+最后完整epoch=16，checkpoint_16.ckpt已保存。
+last.ckpt已更新为checkpoint_16.ckpt的副本，确保续训从epoch16恢复（epoch17会重新跑）。
+
+4、数据整理建议
+大部分数据集已在C:\Users\46523\Desktop\datasets，无需大迁移。
+E:\biyesheji\datasets\下残留旧数据（prepared_rfdetr_combined_v1_960等），可选择性迁移。
+configs\data_splits\已有56个YAML分划文件，组织良好。
+古旧配置引用不存在的E盘路径（如yolo_external_combined），运行时才需要修。
+
+5、续训命令（GPU1，从epoch16续训，不从头开始）
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1.yaml"
+
+确认：resume=true已设，last.ckpt已指向epoch16，续训不会从0开始。
