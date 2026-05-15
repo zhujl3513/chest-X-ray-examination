@@ -11,6 +11,10 @@ model_init_positional_encoding_size: 60
 
 data: 'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml'
 source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml'
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rf_detr_pneumothorax_single_v1'
+refresh_prepared_data: true
+target_class_names:
+- Pneumothorax
 
 project: 'E:\biyesheji\runs\detect_rf_detr'
 name: gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1

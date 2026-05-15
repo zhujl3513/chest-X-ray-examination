@@ -11,6 +11,23 @@ model_init_positional_encoding_size: 60
 
 data: 'C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\data.yaml'
 source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\data.yaml'
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rf_detr_weakfocus_boostv2'
+refresh_prepared_data: true
+target_class_names:
+- Aortic enlargement
+- Atelectasis
+- Calcification
+- Cardiomegaly
+- Consolidation
+- ILD
+- Infiltration
+- Lung Opacity
+- Nodule/Mass
+- Other lesion
+- Pleural effusion
+- Pleural thickening
+- Pneumothorax
+- Pulmonary fibrosis
 
 project: 'E:\biyesheji\runs\detect_rf_detr'
 name: gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2

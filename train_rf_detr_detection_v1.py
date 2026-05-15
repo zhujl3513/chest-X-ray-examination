@@ -1525,11 +1525,11 @@ def _default_config() -> dict[str, Any]:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     return {
         "source_data_yaml": r"E:\biyesheji\datasets\yolo_detection_dataset_v1\data.yaml",
-        "prepared_dataset_dir": r"F:\medical_dataset_line_v1\detection\rf_detr_detection_dataset_v1",
+        "prepared_dataset_dir": r"C:\Users\46523\Desktop\datasets\rf_detr_detection_dataset_v1",
         "project": str(RUNS_ROOT),
         "name": f"rf_detr_medical_recall_{timestamp}",
         "iteration_label": "rf_detr_medical_recall_v1",
-        "target_class_names": "Consolidation,Infiltration,Lung Opacity,Pleural effusion",
+        "target_class_names": [],
         "model_class": "RFDETRBase",
         "pretrain_weights": str(PROJECT_ROOT / "models" / "rf-detr"),
         "best_checkpoint_preference": "regular",
