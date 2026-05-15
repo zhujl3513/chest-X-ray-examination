@@ -1967,9 +1967,18 @@ def _apply_rfdetr_runtime_overrides(config: dict[str, Any]) -> None:
     if class_pos_weights:
         _RF_DETR_CLASS_POS_WEIGHTS = class_pos_weights
 
-    class_box_weights = _parse_float_list(config.get("class_box_weights"))
-    if class_box_weights:
-        _RF_DETR_CLASS_BOX_WEIGHTS = class_box_weights
+    class_box_weights_raw = config.get("class_box_weights")
+    if class_box_weights_raw is not None:
+        if isinstance(class_box_weights_raw, dict):
+            max_idx = max(int(k) for k in class_box_weights_raw.keys())
+            class_box_weights = [1.0] * (max_idx + 1)
+            for k, v in class_box_weights_raw.items():
+                class_box_weights[int(k)] = float(v)
+            _RF_DETR_CLASS_BOX_WEIGHTS = class_box_weights
+        elif isinstance(class_box_weights_raw, (list, tuple)):
+            _RF_DETR_CLASS_BOX_WEIGHTS = [float(x) for x in class_box_weights_raw]
+        elif isinstance(class_box_weights_raw, str):
+            _RF_DETR_CLASS_BOX_WEIGHTS = _parse_float_list(class_box_weights_raw)
 
     global _RF_DETR_EQL_ENABLED
     global _RF_DETR_EQL_GAMMA

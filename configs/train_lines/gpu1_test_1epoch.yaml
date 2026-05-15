@@ -1,0 +1,138 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_mamba_boost_960_20260513_r4\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 1
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml'
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rf_detr_test_pneumothorax_single_v1'
+refresh_prepared_data: true
+target_class_names:
+- Pneumothorax
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_test_pneumothorax_single_1epoch
+iteration_label: gpu1_test_pneumothorax_single_1epoch
+
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 1
+batch: 4
+batch_size: 4
+grad_accum_steps: 6
+workers: 4
+num_workers: 4
+persistent_workers: true
+prefetch_factor: 4
+
+imgsz: 960
+single_cls: true
+amp: true
+verbose: true
+
+optimizer: AdamW
+lr0: 5e-5
+lrf: 0.08
+momentum: 0.937
+weight_decay: 6e-4
+warmup_epochs: 0
+warmup_momentum: 0.8
+warmup_bias_lr: 2e-6
+cos_lr: true
+close_mosaic: 0
+
+resume: false
+exist_ok: true
+
+save: true
+save_period: 1
+patience: 5
+
+enable_medical_mamba_feature_extractor: true
+mamba_feature_embed_dim_list:
+- 128
+- 256
+- 512
+mamba_feature_ssm_ratio: 2.0
+mamba_feature_d_state: 16
+mamba_feature_expand_ratio: 2.0
+
+enable_mamba_fpn: true
+mamba_fpn_d_state: 16
+mamba_fpn_expand_ratio: 2.0
+
+enable_mamba_guided_cross_attention: true
+mamba_guided_num_heads: 8
+mamba_guided_d_state: 16
+mamba_guided_expand_ratio: 2.0
+
+enable_adaptive_mamba_refinement_head: true
+mamba_refine_num_layers: 1
+
+enable_rare_class_mamba_feature_bank: true
+rare_class_bank_embed_dim: 256
+rare_class_bank_max_prototypes: 100
+rare_class_bank_momentum: 0.995
+rare_class_bank_class_ids:
+- 0
+rare_class_bank_model_class_ids: '0'
+rare_class_bank_class_counts:
+- 800
+
+enable_all_class_adaptive_balancer: true
+all_class_balancer_momentum: 0.999
+all_class_balancer_warmup_epochs: 0
+
+weak_query_init_enabled: true
+weak_query_init_num: 20
+weak_query_small_scale: 0.04
+
+tta_enabled: false
+
+weak_class_boost_enabled: true
+weak3_boost_classes:
+- 0
+weak3_boost_mode: global
+weak3_boost_factor: 5.0
+max_replicas_per_weak_img: 3
+weak3_boost_on_validation: false
+
+class_box_weights:
+  0: 5.0
+
+eql_enabled: false
+
+real_positive_replay_enabled: true
+real_positive_replay_prob: 0.40
+real_positive_replay_max_keep: 800
+real_positive_replay_max_replay_per_batch: 4
+real_positive_replay_continue_until_epoch: 1
+
+small_object_repeat_enabled: true
+small_object_repeat_threshold: 0.008
+small_object_repeat_factor: 3.0
+small_object_repeat_prob: 0.40
+
+ema_enabled: true
+ema_decay: 0.9998
+ema_use_best_for_final: true
+ema_early_stop_monitor: '__rfdetr_effective_map__'
+
+clahe_prob: 0.10
+gamma_prob: 0.08
+brightness_contrast_prob: 0.06
+gauss_noise_prob: 0.04
+
+freeze: 2
+progressive_unfreeze_epoch: 1
+progressive_unfreeze_freeze: 0
+
+smart_early_stop: false
