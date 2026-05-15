@@ -1,0 +1,30 @@
+2026-05-16 | GPU0 weakfocus r2 crash分析 (cudaErrorIllegalAddress)
+
+1、崩溃状态
+epoch 14, 41% (1297/3152步) 时CUDA kernel崩溃。
+最后完整checkpoint: epoch 13 (checkpoint_13.ckpt)。
+metrics趋势: mAP50=0.276→0.340, mAP50-95=0.141→0.147, loss=12.01→11.53, 持续上升中。
+速度: epoch14降至1.02it/s (正常1.8-2.0)，显著异常。
+
+2、根因分析
+GPU0同时被两个训练占用导致显存冲突:
+- GPU0 weakfocus: RFDETRLarge, 34.3M参数, batch=8, Mamba 5模块
+- 检测到Atelectasis训练进程(PID16988+24712)可能也在GPU0上
+YAML中device: cuda:0，如果未设CUDA_VISIBLE_DEVICES='1'则抢占GPU0。
+cudaErrorIllegalAddress是显存越界/冲突的典型症状，非代码bug。
+
+3、解决方案
+A. 确保Atelectasis训练用GPU1: 必须加$env:CUDA_VISIBLE_DEVICES='1'
+B. 确认GPU0只有weakfocus一个训练
+C. 之前建议两个GPU并行训练时必须各自设对CUDA_VISIBLE_DEVICES
+
+4、已修复
+last.ckpt已从checkpoint_13.ckpt重建，续训从epoch13开始。
+
+5、GPU0续训命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2.yaml"
+
+续训后从epoch14开始，约29分钟/epoch，剩余46 epoch约22小时。
