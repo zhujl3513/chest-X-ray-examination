@@ -1,0 +1,44 @@
+2026-05-15 | GPU1气胸训练完成+Atelectasis单类训练准备
+
+1、GPU1 Pneumothorax(气胸) 训练结果
+完成时间: 20260515_232512，50 epoch完成。
+best_mAP50-95: 0.4450 (epoch 47)
+best_mAP50: 0.6766
+best_precision: 0.9091
+best_recall: 0.6977
+best_F1: 0.7895
+EMA best mAP50-95: 0.2442
+尾漂: epoch 47→49，mAP50-95从0.445降至0.421 (-0.024)
+结论: 单类气胸检测达到较好水平(0.445 mAP50-95)，模型已保存在gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1。
+
+2、Atelectasis(肺不张) 数据准备
+源数据: yolo_copy_paste_weak_aug_v1 (class_id=1)
+正样本: 961张图像, 1104标注框
+构建后: C:\Users\46523\Desktop\datasets\yolo_atelectasis_single_class_v1\
+train: 4000张 (961正+3844负→MAX4000裁剪=3039负)
+val: 1674张, 29 label | test: 1626张, 35 label
+总标注框: 990
+注: train正样本label从961→803(部分图像格式不存在被跳过)，正常。
+
+3、训练方案设计
+方案: 独立单类模型(与气胸完全分离)
+- Atelectasis单类模型: 从14类父模型出发，只训练肺不张检测
+- Pneumothorax模型: 完全保留不动，能力不会被遗忘
+- 后续可级联多个单类检测器: 先用二分类筛选，再用对应检测器
+RF-DETR脚本不支持detection head增量扩展(1→2类)，单类方案最稳妥。
+
+4、训练配置关键参数
+pretrain: gpu0_rfdetr_full14_mamba_boost_960_20260513_r4\checkpoint_best_ema.pth
+num_classes: 1 (single_cls: true)
+batch=6, grad_accum=6, epochs=50
+lr0=5e-5, freeze=2, progressive_unfreeze_epoch=6
+Mamba 5模块+EMA+rare_class_bank全开
+
+5、训练命令 (GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_m2detr_atelectasis_single_960_20260515_r1.yaml"
+
+首次运行refresh_prepared_data=true，自动将YOLO→COCO到rf_detr_atelectasis_single_v1/。
+气胸模型位于gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1/，不会被覆盖。

@@ -1,0 +1,175 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_full14_mamba_boost_960_20260513_r4\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 1
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_atelectasis_single_class_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_atelectasis_single_class_v1\data.yaml'
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rf_detr_atelectasis_single_v1'
+refresh_prepared_data: true
+target_class_names:
+- Atelectasis
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu1_rfdetr_m2detr_atelectasis_single_960_20260515_r1
+iteration_label: gpu1_rfdetr_m2detr_atelectasis_single_960_20260515_r1
+
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 50
+batch: 6
+batch_size: 6
+grad_accum_steps: 6
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+
+imgsz: 960
+single_cls: true
+amp: true
+verbose: true
+
+optimizer: AdamW
+lr0: 5e-5
+lrf: 0.08
+momentum: 0.937
+weight_decay: 6e-4
+warmup_epochs: 2
+warmup_momentum: 0.8
+warmup_bias_lr: 2e-6
+cos_lr: true
+close_mosaic: 0
+
+resume: true
+exist_ok: false
+
+save: true
+save_period: 1
+patience: 15
+
+# ================== M-DETR: 5 Mamba modules ==================
+enable_medical_mamba_feature_extractor: true
+mamba_feature_embed_dim_list:
+- 128
+- 256
+- 512
+mamba_feature_ssm_ratio: 2.0
+mamba_feature_d_state: 16
+mamba_feature_expand_ratio: 2.0
+
+enable_mamba_fpn: true
+mamba_fpn_d_state: 16
+mamba_fpn_expand_ratio: 2.0
+
+enable_mamba_guided_cross_attention: true
+mamba_guided_num_heads: 8
+mamba_guided_d_state: 16
+mamba_guided_expand_ratio: 2.0
+
+enable_adaptive_mamba_refinement_head: true
+mamba_refine_num_layers: 1
+
+enable_rare_class_mamba_feature_bank: true
+rare_class_bank_embed_dim: 256
+rare_class_bank_max_prototypes: 100
+rare_class_bank_momentum: 0.995
+rare_class_bank_class_ids:
+- 0
+rare_class_bank_model_class_ids: '0'
+rare_class_bank_class_counts:
+- 1104
+
+enable_all_class_adaptive_balancer: true
+all_class_balancer_momentum: 0.999
+all_class_balancer_warmup_epochs: 3
+
+# ================== 弱类定制Query初始化 ==================
+weak_query_init_enabled: true
+weak_query_init_num: 50
+weak_query_small_scale: 0.04
+
+# ================== TTA推理增强 ==================
+tta_enabled: true
+tta_scales:
+- 1.0
+- 0.75
+- 1.25
+
+# ================== Single-class boosting ==================
+weak_class_boost_enabled: true
+weak3_boost_classes:
+- 0
+weak3_boost_mode: global
+weak3_boost_factor: 8.0
+max_replicas_per_weak_img: 8
+weak3_boost_on_validation: false
+
+# ================== class_box_weights for single class ==================
+class_box_weights:
+  0: 5.0
+
+# ================== EQL (disabled for single class) ==================
+eql_enabled: false
+
+# ================== Real Positive Replay ==================
+real_positive_replay_enabled: true
+real_positive_replay_prob: 0.60
+real_positive_replay_max_keep: 2000
+real_positive_replay_max_replay_per_batch: 8
+real_positive_replay_continue_until_epoch: 50
+
+# ================== Small Object Repeat (Atelectasis can be small focal) ==================
+small_object_repeat_enabled: true
+small_object_repeat_threshold: 0.008
+small_object_repeat_factor: 5.0
+small_object_repeat_prob: 0.60
+
+# ================== EMA ==================
+ema_enabled: true
+ema_decay: 0.9998
+ema_use_best_for_final: true
+ema_early_stop_monitor: '__rfdetr_effective_map__'
+
+# ================== Medical Augmentation ==================
+clahe_prob: 0.15
+gamma_prob: 0.12
+brightness_contrast_prob: 0.08
+gauss_noise_prob: 0.06
+
+# ================== Progressive Unfreeze ==================
+freeze: 2
+progressive_unfreeze_epoch: 6
+progressive_unfreeze_freeze: 0
+
+# ================== Smart Early Stop ==================
+smart_early_stop: true
+smart_early_stop_min_epochs: 8
+strict_guard_patience: 15
+strict_guard_overfit_patience: 6
+strict_guard_plateau_window: 5
+strict_guard_plateau_spread: 0.002
+strict_guard_degrade_patience: 3
+strict_guard_metric_drop: 0.003
+strict_guard_val_delta: 0.015
+strict_guard_gap_ratio: 1.18
+strict_guard_post_unfreeze_grace: 4
+strict_guard_min_gain_after_unfreeze: 0.001
+
+# ================== Strategy Note ==================
+strategy_note: >
+  GPU1 单类Atelectasis(肺不张)专用检测器v1。
+  策略: 与Pneumothorax(气胸)相同, 先集中资源攻克单个弱类检测。
+  数据集: 仅保留Atelectasis(binary检测), 961正样本+负样本, 总计~4000训练图。
+  从14类父模型(gpu0_rfdetr_full14_mamba_boost_960_20260513_r4)出发。
+  气胸模型(gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1)独立保留, 能力不受影响。
+  后续可级联或合并多个单类检测器。
+  优势: batch=6, lr=5e-5, weak_query_init=50 queries, Mamba+EMA全开.
