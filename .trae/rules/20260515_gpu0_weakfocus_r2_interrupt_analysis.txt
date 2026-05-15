@@ -1,0 +1,27 @@
+2026-05-15 | GPU0弱类聚焦v2训练中断分析与续训方案
+
+1、训练时间分析
+速度：~1.8-2.0 it/s，每个epoch 3152步耗时约29分钟，60个epoch约29小时。
+没有变慢，但确实比GPU1慢（GPU1是972步/epoch，GPU0是3152步/epoch，数据量3.2倍）。
+batch_size=8，grad_accum=8，有效batch=64，全量参数训练34.3M，加上14类Multi-task、Mamba模块、弱类增强等计算量较大。正常。
+
+2、训练效果（epoch 0→6，14类检测）
+mAP50: 0.2492→0.2762（持续上升）
+mAP50-95: 0.1245→0.1410（持续上升）
+loss: 13.85→12.01（稳步下降）
+precision: 0.263→0.326 | recall: 0.288→0.304
+有效mAP: 0.126→0.141
+判断：6个epoch持续上升，指标均在改进。progressive_unfreeze在epoch10才触发（当前仍是freeze=2），后续解冻后还有提升空间。值得继续训练。
+
+3、停止状态
+epoch6完成（有validation），checkpoint_6.ckpt已保存。
+last.ckpt已从checkpoint_6.ckpt创建。
+refresh_prepared_data已改为false（续训不重备数据）。
+
+4、续训命令（GPU0，从epoch6续训，不从0开始）
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2.yaml"
+
+确认：resume=true、last.ckpt已指向epoch6、refresh_prepared_data=false，续训从epoch7开始。
