@@ -12,7 +12,7 @@ model_init_positional_encoding_size: 60
 data: 'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml'
 source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml'
 prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rf_detr_pneumothorax_single_v1'
-refresh_prepared_data: true
+refresh_prepared_data: false
 target_class_names:
 - Pneumothorax
 
@@ -25,8 +25,8 @@ accelerator: gpu
 devices: 1
 strategy: auto
 epochs: 50
-batch: 10
-batch_size: 10
+batch: 6
+batch_size: 6
 grad_accum_steps: 6
 workers: 6
 num_workers: 6
