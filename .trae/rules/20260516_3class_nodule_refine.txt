@@ -1,0 +1,22 @@
+# 2026-05-16 | 3-class Review & NoduleMass Refine
+
+## 3-Class r1 评估 (yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r12)
+训练20 epoch完成(综合早停, 未触发epoch22解冻)
+
+| 类别 | Val mAP50-95 | Test mAP50-95 | Val P | Val R |
+|------|-------------|---------------|-------|-------|
+| ALL | 0.318 | 0.231 | 0.566 | 0.425 |
+| Pneumothorax | 0.530 | 0.367 | 0.749 | 0.643 |
+| Atelectasis | 0.359 | 0.239 | 0.601 | 0.457 |
+| Nodule/Mass | 0.065 | 0.086 | 0.348 | 0.175 |
+
+防遗忘验证: Pneumo从0.275升到0.367(+33%), Atelec从0.140升到0.239(+71%)
+问题: Nodule/Mass头部严重欠拟合(0.086), 根因freeze=5太高+解冻未触发
+
+## Refine配置 (yolo11l_three_class_nodule_refine_896_20260516_r1)
+修复策略:
+- freeze从5降到3, epoch6解冻到freeze=1(提前触发)
+- lr0从3e-5升到5e-5, cls从2.0升到2.4
+- epochs=30, patience=10
+- 综合早停min=8, post_unfreeze_grace=6
+- 保留ARN-IoU+sqrt_norm_bce+thin_box
