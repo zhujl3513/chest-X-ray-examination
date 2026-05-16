@@ -1,0 +1,35 @@
+# 2026-05-16 | v5续训自动发现修复 + 续训确认成功
+
+## Plan
+- 找到v5实际训练目录(r12, 已完成40 epoch)
+- 修复Ultralytics自动递增目录名与config name不匹配导致续训失败
+- 测试续训确认从epoch 41继续
+
+## 问题根因
+- 配置name: yolo11l_pneumothorax_v5_896_20260516_r1
+- Ultralytics因exist_ok=false自动递增到r12
+- 脚本用config name构造save_dir=r1, 找不到r12的last.pt
+- 即使resume:true也无法续训
+
+## 修复方案
+新增_discover_actual_run_dir()函数:
+- 先检查config name对应目录是否有last.pt
+- 若没有, 扫描project目录下同前缀目录, 找最新的含last.pt的目录
+- run_training_experiment中resume时自动调用
+
+## v5训练状况(r12目录, 40 epoch已完成)
+- cls_loss: 1.98->0.33 (持续改善中)
+- box_loss: 0.86->0.34
+- raw_bce: 299->12.7
+- 最佳epoch 31: mAP50=0.264, mAP50-95=0.208
+- 模型仍在改善, 尚未进入平台期
+
+## 续训确认
+- auto_discovered_run_dir: r1->r12 自动发现成功
+- resume_epoch: 40, 从epoch 41开始
+- 训练正在GPU1运行: 7.18G显存, 5.2it/s
+
+## Result
+- 续训自动发现机制已实现并验证成功
+- v5从epoch 41继续训练中
+- Git已备份推送
