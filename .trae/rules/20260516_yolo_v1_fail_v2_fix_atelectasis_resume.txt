@@ -1,0 +1,38 @@
+2026-05-16 | YOLO11-L Pneumothorax v1失败分析+v2优化+RF-DETR续训
+
+1、YOLO v1失败根因
+GPU1同时跑了YOLO11-L Pneumothorax (83M+batch=10)和RF-DETR Atelectasis (34M+Mamba+batch=6)，显存冲突。
+症状: raw_bce_cls_loss=209(异常), cls_loss=0.00078(异常低), mAP50≈0。
+已kill所有GPU1进程，确保干净环境。
+
+2、YOLO v2优化配置
+name: yolo11l_pneumothorax_single_960_20260516_r2
+关键改动:
+- freeze: null (无冻结，让head和backbone同时学习)
+- lr0: 8e-5 (适中的微调学习率)
+- batch: 8 (安全显存)
+- mosaic: 0, ROI/Patch crop: false (避免对单类造成扰动)
+- focal_gamma: 0.5 (适度难例关注)
+- to_gray/clahe/gamma/noise 保留 (医学增强)
+- single_cls: true, nc: 1 (正确配置)
+预期: epoch1 mAP50>0.05 (不再接近0)
+
+3、RF-DETR Atelectasis状态
+完成至epoch22 (mAP50-95=0.246, mAP50=0.513)
+ep23进行中(步3849，无validation)
+last.ckpt已从checkpoint_22.ckpt创建，续训从epoch22开始
+
+4、YOLO v2训练命令 (GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_pneumothorax_single_960_20260516_r1.yaml"
+
+5、RF-DETR Atelectasis续训命令 (GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_m2detr_atelectasis_single_960_20260515_r1.yaml"
+
+注意: 两条命令不能同时跑! GPU1只能跑一个训练。

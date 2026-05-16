@@ -9,14 +9,14 @@ model_cfg: null
 
 data: C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml
 project: E:\biyesheji\runs\detect
-name: yolo11l_pneumothorax_single_960_20260516_r1
-iteration_label: yolo11l_pneumothorax_single_960_r1
+name: yolo11l_pneumothorax_single_960_20260516_r2
+iteration_label: yolo11l_pneumothorax_single_960_r2
 
 device: "0"
 workers: 8
 cache: disk
 imgsz: 960
-batch: 10
+batch: 8
 nbs: 48
 epochs: 60
 patience: 18
@@ -28,10 +28,10 @@ exist_ok: false
 
 optimizer: AdamW
 cos_lr: true
-lr0: 5e-5
+lr0: 8e-5
 lrf: 0.08
 momentum: 0.937
-weight_decay: 5e-4
+weight_decay: 3e-4
 warmup_epochs: 2.0
 warmup_momentum: 0.8
 warmup_bias_lr: 1e-6
@@ -51,19 +51,19 @@ perspective: 0.0
 flipud: 0.0
 fliplr: 0.12
 bgr: 0.0
-mosaic: 0.10
+mosaic: 0.0
 mixup: 0.0
 cutmix: 0.0
 copy_paste: 0.0
 erasing: 0.0
 auto_augment: null
-close_mosaic: 8
+close_mosaic: 0
 
 single_cls: true
 rect: false
 val: true
 save_crop: false
-resume: false
+resume: true
 resume_checkpoint: null
 
 amp: true
@@ -77,24 +77,24 @@ seed: 42
 
 # ================== Medical Augmentations ==================
 to_gray_prob: 1.0
-clahe_prob: 0.14
-brightness_contrast_prob: 0.08
-gamma_prob: 0.10
-gauss_noise_prob: 0.06
+clahe_prob: 0.10
+brightness_contrast_prob: 0.05
+gamma_prob: 0.08
+gauss_noise_prob: 0.04
 image_compression_prob: 0.0
 
 # ================== Focal Loss ==================
-focal_gamma: 0.8
+focal_gamma: 0.5
 focal_alpha: 0.25
 
 # ================== ROI / Patch Crop ==================
-roi_crop: true
-roi_crop_prob: 0.55
+roi_crop: false
+roi_crop_prob: 0.0
 roi_crop_margin: 0.08
 roi_min_area_ratio: 0.35
 
-patch_crop: true
-patch_crop_prob: 0.15
+patch_crop: false
+patch_crop_prob: 0.0
 patch_crop_min_scale: 0.40
 patch_crop_max_scale: 0.70
 patch_crop_jitter: 0.06
@@ -108,9 +108,9 @@ ciou_right_weight: 1.0
 dice_loss_gain: 0.0
 
 # ================== Progressive Unfreeze ==================
-freeze: 5
-progressive_unfreeze_epoch: 8
-progressive_unfreeze_freeze: 2
+freeze: null
+progressive_unfreeze_epoch: null
+progressive_unfreeze_freeze: 0
 
 # ================== Smart Early Stop ==================
 smart_early_stop: true
@@ -139,12 +139,12 @@ eval_tta: false
 
 # ================== Strategy Note ==================
 strategy_note: >
-  YOLO11-L Pneumothorax单类检测v1。
-  策略: 从yolo11l.pt预训练出发, 单类气胸binary检测。
-  与RF-DETR单类方案对比:
-  1. YOLO支持freeze/progressive_unfreeze, 后续可扩展为多类模型
-  2. 无需mamba等自定义模块, 降低风险
-  3. 医学增强(focal/ROI/patch/CLAHE/gamma)全开
-  4. 渐进解冻: freeze=5 → epoch8解冻到2
-  5. 后续增加类别时: 从气胸best.pt出发, nc逐增, 冻结backbone重训head
-  优势: 单模型可逐步扩展, 成本远低于14个独立RF-DETR模型
+  YOLO11-L Pneumothorax单类v2 (优化版)。
+  优化:
+  1. freeze=null (无冻结), lr0=8e-5 (适中), 让head和backbone同时学习
+  2. 去除ROI/Patch crop, 避免对单类数据造成额外扰动
+  3. 关闭mosaic (容易误删小物体PA框)
+  4. focal_gamma=0.5 (适度难例关注)
+  5. batch=8 (安全显存边界)
+  6. 医学增强保留(to_gray/clahe/gamma/noise)
+  根因: 之前YOLO和RF-DETR同时在GPU1导致显存冲突, 现已kill
