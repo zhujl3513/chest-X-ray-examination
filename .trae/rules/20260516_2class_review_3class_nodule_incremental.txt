@@ -1,0 +1,27 @@
+# 2026-05-16 | 2-class Review & 3-class (NoduleMass) Incremental
+
+## 2-Class 评估结果 (yolo11l_two_class_pneumo_atelec_896_20260516_r12)
+训练28 epoch完成, 最优epoch=22
+
+| 类别 | Val mAP50-95 | Test mAP50-95 | Val P | Val R |
+|------|-------------|---------------|-------|-------|
+| ALL | 0.306 | 0.208 | 0.652 | 0.402 |
+| Pneumothorax | 0.342 | 0.275 | 0.579 | 0.500 |
+| Atelectasis | 0.271 | 0.140 | 0.725 | 0.303 |
+
+防遗忘验证: Pneumothorax test 从v5单类的0.163提升到0.275, 不降反升!
+结论: 达标, freeze+渐进解冻策略有效.
+
+## 3-Class 数据集构建
+- 输出: yolo_three_class_pneumo_atelec_nodule_v1
+- train: 2319张 (Pneumo=451, Atelec=652, NoduleMass=4294)
+- val: 109张 (14+33+177)
+- test: 142张 (19+44+184)
+- nc=3: Pneumothorax=0, Atelectasis=1, Nodule/Mass=2
+
+## 3-Class 训练配置
+- config: yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r1.yaml
+- parent: 2-class best.pt (val mAP50-95=0.306)
+- freeze=5, epoch22解冻到freeze=3
+- lr0=3e-5, epochs=80, patience=22, imgsz=896, batch=8
+- 保留 ARN-IoU + sqrt_norm_bce
