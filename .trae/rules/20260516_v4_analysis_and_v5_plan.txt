@@ -1,0 +1,49 @@
+# 2026-05-16 | v4完整训练结果分析 + v5改进方案
+
+## v4完整结果分析 (yolo11l_pneumothorax_arn_iou_640_r14, 18 epochs)
+
+训练趋势(持续改善):
+- cls_loss: 2.21->0.58 (sqrt_norm_bce修复确认成功!)
+- box_loss: 0.93->0.48 (定位精度在提升)
+- raw_bce: 154->13.6 (正样本分类信号在改善)
+- 最佳epoch14: mAP50=0.256, mAP50-95=0.183
+
+最终评估:
+- val: mAP50=0.259, mAP50-95=0.184, precision=0.409, recall=0.357
+- test: mAP50=0.139, mAP50-95=0.085, precision=0.235, recall=0.368
+
+### v4核心问题诊断
+
+1. val集正样本严重不足: 1674张val中仅14张有气胸标签(0.8%)
+   -> mAP计算噪声极大, 单次误检/漏检可波动50%
+   -> epoch8 mAP50=0.127->epoch9=0.029(暴跌77%), 后又恢复
+   -> 1660张负样本中即使1%假阳性=16个FP, 超过14个TP
+
+2. 综合早停被波动触发, epoch18就停止了(100epochs计划)
+   -> 模型仍在持续改善(cls_loss/box_loss/raw_bce都在下降)
+
+3. 640分辨率对线状气胸可能不够
+   -> 10px宽气胸在640下仅5-7px, 在896下8-10px
+
+4. test mAP50-95=0.085 vs RF-DETR 0.445差距大
+   -> RF-DETR有Mamba长程上下文+transformer query+weak_class_boost
+   -> 但val集不同, 直接比较未必公平
+
+### v5改进方案
+
+创新点:
+1. 分辨率896(640的1.96倍像素) -> 薄气胸线条更清晰
+2. freeze=3冻结backbone 20epoch -> head先稳定适应, 再全解冻
+3. lr0=8e-5(从5e-5) -> 更快COCO->医学域迁移
+4. 综合早停大幅放宽 -> min_epochs=30, plateau_window=12
+5. epochs=100, patience=30 -> 充分训练空间
+6. CLAHE=0.20, gamma=0.12 -> 更强边缘增强
+7. 保留: sqrt_norm_bce, cls_pos_weight=18, thin_box ARN-IoU
+8. save_period=2 -> 更多中间检查点
+
+预期: 40-60 epoch达到可用水平, val mAP50-95期望>0.25, test期望>0.15
+
+## Result
+- v5配置已创建: yolo11l_pneumothorax_v5_896_20260516_r1.yaml
+- 不做val集重划分(改动数据风险大), 依靠lenient早停和更长训练
+- Git已备份推送
