@@ -1,0 +1,39 @@
+# 2026-05-16 | YOLO气胸v4: ARN-IoU创新 + sqrt_norm_bce修复
+
+## Plan
+- 分析v3训练mAP50-95=0.00245的根本原因
+- 实现ARN-IoU创新解决线状病灶检测难题
+- 用sqrt_norm_bce修复loss归一化爆炸
+- 创建v4配置并给出训练命令
+
+## v3根因分析
+v3配置: cn_pos_norm_bce + cls_pos_weight=200 + cls=3.0
+- target_scores_sum仅1-5(早期正anchor极少), 分母极小
+- cls_loss = (raw_bce*200).sum()/target_scores_sum * 3.0 = 800-1400
+- cls_loss是box_loss(0.87)的1000倍, 模型无法学习定位
+- mAP50-95最高仅0.00879, 训练失败
+
+## 创新1: ARN-IoU (Aspect-Ratio-Normalized IoU)
+- 针对气胸线状病灶(宽高比>4:1)增加box loss权重
+- 在MedicalBboxLoss.forward()中检测细长GT框并乘boost因子
+- 让模型更关注薄目标边界精确定位, 解决标准CIoU对线状目标过严
+- 新增配置: thin_box_enabled/threshold/boost
+
+## 创新2: sqrt_norm_bce损失归一化
+- norm=sqrt(weight_sum*target_norm), 比pos_norm_bce稳约10倍
+- cls_pos_weight=18(温和), cls=2.5(适中)
+- 预期cls_loss稳定在0.5-1.5区间, 与box_loss平衡
+- 数学: ~800K anchors, pos×18+neg×1, 分母sqrt(800K*30)=4900
+
+## v4配置
+- imgsz: 640, batch: 14, epochs: 100
+- lr0: 5e-5, warmup_epochs: 3, 温和启动
+- to_gray=1.0, CLAHE/gamma/noise增强
+- thin_box_threshold: 4.0, thin_box_boost: 2.5
+- 综合早停: min_epochs=15, plateau_window=8
+
+## Result
+- ARN-IoU实现完成, 四层参数透传(YAML/env/defaults/manifest)
+- sqrt_norm_bce配置完成
+- py_compile校验通过
+- Git备份已创建, 远端已推送

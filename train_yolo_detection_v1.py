@@ -1028,6 +1028,9 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "ciou_left_weight",
         "ciou_right_weight",
         "dice_loss_gain",
+        "thin_box_enabled",
+        "thin_box_threshold",
+        "thin_box_boost",
         "enable_dcnv2",
         "model_cfg",
         "pretrained_weights",
@@ -1541,6 +1544,9 @@ def _patch_ultralytics_detection_loss() -> None:
             self.left_weight = _env_float("BIYESHEJI_CIOU_LEFT_WEIGHT", 1.0)
             self.right_weight = _env_float("BIYESHEJI_CIOU_RIGHT_WEIGHT", 1.0)
             self.dice_gain = _env_float("BIYESHEJI_DICE_LOSS_GAIN", 0.0)
+            self.thin_box_enabled = _env_bool("BIYESHEJI_THIN_BOX_ENABLED", False)
+            self.thin_box_threshold = _env_float("BIYESHEJI_THIN_BOX_THRESHOLD", 5.0)
+            self.thin_box_boost = _env_float("BIYESHEJI_THIN_BOX_BOOST", 2.0)
 
         def forward(
             self,
@@ -1559,6 +1565,12 @@ def _patch_ultralytics_detection_loss() -> None:
                 zero = pred_dist.sum() * 0.0
                 return zero, zero
             fg_target_bboxes = target_bboxes[fg_mask]
+            if self.thin_box_enabled:
+                gt_w = fg_target_bboxes[:, 2] - fg_target_bboxes[:, 0]
+                gt_h = fg_target_bboxes[:, 3] - fg_target_bboxes[:, 1]
+                gt_ar = torch.maximum(gt_w / gt_h.clamp_min(1e-6), gt_h / gt_w.clamp_min(1e-6))
+                thin_boost = torch.where(gt_ar > self.thin_box_threshold, self.thin_box_boost, 1.0)
+                weight = weight * thin_boost.unsqueeze(-1)
             if imgsz is not None:
                 scale = torch.as_tensor(imgsz, device=target_bboxes.device, dtype=target_bboxes.dtype).flatten()
                 image_h = float(scale[0].item()) if scale.numel() > 0 else 1.0
@@ -3642,6 +3654,9 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_CIOU_LEFT_WEIGHT", prepared.get("ciou_left_weight"))
     _set_runtime_env_var("BIYESHEJI_CIOU_RIGHT_WEIGHT", prepared.get("ciou_right_weight"))
     _set_runtime_env_var("BIYESHEJI_DICE_LOSS_GAIN", prepared.get("dice_loss_gain"))
+    _set_runtime_env_var("BIYESHEJI_THIN_BOX_ENABLED", prepared.get("thin_box_enabled"))
+    _set_runtime_env_var("BIYESHEJI_THIN_BOX_THRESHOLD", prepared.get("thin_box_threshold"))
+    _set_runtime_env_var("BIYESHEJI_THIN_BOX_BOOST", prepared.get("thin_box_boost"))
     _set_runtime_env_var("BIYESHEJI_ENABLE_DCNV2", prepared.get("enable_dcnv2"))
     _set_runtime_env_var("BIYESHEJI_INIT_FROM_SCRATCH", prepared.get("init_from_scratch"))
     _set_runtime_env_var("BIYESHEJI_MULTITASK_CLS", prepared.get("multitask_cls"))
@@ -4472,6 +4487,9 @@ def _default_train_config() -> dict[str, Any]:
         "ciou_left_weight": 1.0,
         "ciou_right_weight": 1.0,
         "dice_loss_gain": 0.0,
+        "thin_box_enabled": False,
+        "thin_box_threshold": 5.0,
+        "thin_box_boost": 2.0,
         "enable_dcnv2": False,
         "model_cfg": None,
         "pretrained_weights": None,
@@ -4736,6 +4754,9 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "ciou_left_weight",
                 "ciou_right_weight",
                 "dice_loss_gain",
+                "thin_box_enabled",
+                "thin_box_threshold",
+                "thin_box_boost",
                 "enable_dcnv2",
                 "model_cfg",
                 "pretrained_weights",
