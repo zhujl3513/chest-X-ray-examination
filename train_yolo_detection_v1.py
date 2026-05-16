@@ -3966,6 +3966,30 @@ def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
     )
 
 
+def _discover_actual_run_dir(project: str, config_name: str) -> Path | None:
+    """Find the actual run directory, handling Ultralytics auto-increment (r1->r12 etc)."""
+    expected = Path(project) / config_name
+    if expected.exists() and (expected / "weights" / "last.pt").exists():
+        return expected
+    base = config_name.rstrip("0123456789")
+    if not base:
+        base = config_name
+    parent = Path(project)
+    if not parent.exists():
+        return None
+    candidates = []
+    for d in parent.iterdir():
+        if not d.is_dir():
+            continue
+        last_pt = d / "weights" / "last.pt"
+        if last_pt.exists() and d.name.startswith(base):
+            candidates.append((d, last_pt.stat().st_mtime))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: x[1], reverse=True)
+    return candidates[0][0]
+
+
 def _resolve_resume_checkpoint(prepared: dict[str, Any]) -> Path:
     explicit_path = prepared.get("resume_checkpoint")
     if explicit_path:
@@ -4593,6 +4617,12 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     resume_epoch_offset = 0
     effective_epochs = int(prepared["epochs"])
     if resume_mode:
+        discovered = _discover_actual_run_dir(str(prepared["project"]), str(prepared["name"]))
+        if discovered is not None and discovered != save_dir:
+            print(json.dumps({"stage": "auto_discovered_run_dir", "config_name": prepared["name"], "actual_dir": discovered.name}))
+            prepared["name"] = discovered.name
+            save_dir = discovered
+            _apply_resume_args_yaml_override(prepared, save_dir)
         resume_checkpoint = _resolve_resume_checkpoint(prepared)
         model_path = str(resume_checkpoint)
         checkpoint_is_current_last = (
