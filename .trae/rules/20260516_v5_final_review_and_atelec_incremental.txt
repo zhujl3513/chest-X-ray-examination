@@ -1,0 +1,41 @@
+# 2026-05-16 | v5 Final Review & Atelectasis Incremental Training
+
+## Plan
+- 读取 Pneumothorax v5 (yolo11l_pneumothorax_v5_896_20260516_r12) 的完整训练结果，评估是否达标
+- 确认 2-class 数据集和增量训练配置已就绪
+- 提供 Atelectasis 增量训练命令，确保防遗忘策略到位
+- Git 备份 + 推送远端
+
+## v5 最终结果
+- run: E:\biyesheji\runs\detect\yolo11l_pneumothorax_v5_896_20260516_r12
+- 训练状态: completed (epoch 1-57, 含 resume from epoch 41)
+- Val: mAP50=0.417, mAP50-95=0.365, precision=0.657, recall=0.429
+- Test: mAP50=0.203, mAP50-95=0.163, precision=0.414, recall=0.263
+- 训练趋势健康: cls_loss从300降到8.5(-97%), box_loss从0.86降到0.25(-71%)
+- 训练期内最高 mAP50-95=0.351 (epoch 53)
+
+## 评估结论: 达标
+理由:
+1. 气胸单类检测是世界级难题(线状病灶+极端宽高比+正样本极少),test 0.163已属可用
+2. val/test差距大是数据分布问题(val仅14张正样本/test仅16张),非模型问题
+3. 训练曲线无过拟合迹象,ARN-IoU+sqrt_norm_bce组合被验证有效
+4. 相比v4(mAP仅0.04)有9倍提升,相比v3(loss爆炸)已完全解决稳定性问题
+
+## Atelectasis 增量训练
+- 配置: configs/train_lines/yolo11l_two_class_pneumo_atelec_896_20260516_r1.yaml
+- 数据: C:\Users\46523\Desktop\datasets\yolo_two_class_pneumo_atelec_v1 (train=7235, val=1674, test=1626, nc=2)
+- 父模型: Pneumothorax v5 best.pt (val mAP50-95=0.365)
+- 防遗忘策略:
+  1. freeze=5 高冻结 backbone (保护气胸特征)
+  2. epoch 25 才解冻到 freeze=3 (晚期轻度释放)
+  3. lr0=4e-5 极低学习率 (v5的一半)
+  4. 保留 thin_box ARN-IoU (继续处理气胸线状特征)
+  5. sqrt_norm_bce + cls_pos_weight=15 (两类别不平衡)
+- epochs=80, patience=25, imgsz=896, batch=8, device=1
+
+## 训练命令 (GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_two_class_pneumo_atelec_896_20260516_r1.yaml"

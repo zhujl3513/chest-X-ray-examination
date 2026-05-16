@@ -1,0 +1,153 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\yolo11l_pneumothorax_v5_896_20260516_r12\weights\best.pt
+pretrained_weights: E:\biyesheji\runs\detect\yolo11l_pneumothorax_v5_896_20260516_r12\weights\best.pt
+fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
+model_cfg: null
+
+data: C:\Users\46523\Desktop\datasets\yolo_two_class_pneumo_atelec_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_two_class_pneumo_atelec_896_20260516_r1
+iteration_label: yolo11l_pneumo_atelec_inc_r1
+parent_run_name: yolo11l_pneumothorax_v5_896_20260516_r12
+parent_checkpoint: E:\biyesheji\runs\detect\yolo11l_pneumothorax_v5_896_20260516_r12\weights\best.pt
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 8
+nbs: 48
+epochs: 80
+patience: 25
+save: true
+save_period: 2
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 4e-5
+lrf: 0.05
+momentum: 0.937
+weight_decay: 6e-4
+warmup_epochs: 2.0
+warmup_momentum: 0.8
+warmup_bias_lr: 5e-7
+
+box: 7.4
+cls: 2.0
+dfl: 1.52
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.02
+scale: 0.12
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.10
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+resume_checkpoint: null
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+# ================== Medical Augmentations ==================
+to_gray_prob: 1.0
+clahe_prob: 0.18
+brightness_contrast_prob: 0.06
+gamma_prob: 0.10
+gauss_noise_prob: 0.04
+image_compression_prob: 0.0
+
+# ================== Class Imbalance ==================
+cls_loss_mode: "sqrt_norm_bce"
+cls_pos_weight: 15.0
+
+# ================== Thin-Box ARN-IoU ==================
+thin_box_enabled: true
+thin_box_threshold: 4.0
+thin_box_boost: 2.5
+
+# ================== ROI / Patch Crop ==================
+roi_crop: false
+roi_crop_prob: 0.0
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.35
+patch_crop: false
+
+# ================== CIoU Directional Weights ==================
+ciou_top_weight: 1.04
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.0
+
+# ================== Progressive Unfreeze (保护气胸能力) ==================
+freeze: 5
+progressive_unfreeze_epoch: 25
+progressive_unfreeze_freeze: 3
+
+# ================== Smart Early Stop ==================
+smart_early_stop: true
+smart_early_stop_min_epochs: 20
+smart_early_stop_overfit_patience: 10
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.025
+smart_early_stop_gap_ratio: 1.50
+smart_early_stop_plateau_window: 10
+smart_early_stop_plateau_spread: 0.0010
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_degrade_patience: 8
+smart_early_stop_metric_drop: 0.003
+smart_early_stop_min_gain_after_unfreeze: 0.0005
+smart_early_stop_precision_delta: 0.010
+smart_early_stop_recall_delta: 0.010
+
+# ================== Final Eval ==================
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+# ================== Strategy Note ==================
+strategy_note: >
+  YOLO11-L Pneumothorax+Atelectasis 增量2类训练。
+  parent: Pneumothorax v5 best.pt (val mAP50-95=0.365)
+  增量策略:
+  1. freeze=5冻结backbone前5层, 保护气胸特征
+  2. epoch25解冻到freeze=3, 轻度释放backbone微调
+  3. lr0=4e-5低学习率, 避免破坏已有知识
+  4. cls_loss_mode=sqrt_norm_bce+pos_weight=15处理类不平衡
+  5. thin_box_enabled保留ARN-IoU处理气胸线状特征
+  6. scale/fliplr略收紧, 减少对已学气胸分布的扰动
+  数据: Pneumothorax(827train)+Atelectasis(803train)
+  val: 14气胸+29肺不张, 比单类val更丰富
