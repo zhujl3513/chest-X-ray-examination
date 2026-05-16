@@ -1,0 +1,53 @@
+# 2026-05-16 | v4 ARN-IoU测试结果 + 数据集清理分析
+
+## Plan
+- 修复_env_bool未定义导致MedicalBboxLoss初始化失败
+- GPU1测试运行v4配置验证sqrt_norm_bce+ARN-IoU效果
+- 分析C:\Users\46523\Desktop\datasets空间占用, 推荐清理方案
+- Git备份
+
+## v4 epoch1-4测试结果 (yolo11l_pneumothorax_arn_iou_640_20260516_r13)
+
+| epoch | cls_loss | box_loss | raw_bce | mAP50 | mAP50-95 |
+|-------|----------|----------|---------|-------|----------|
+| 1 | 2.21 | 0.93 | 155.36 | 0.00020 | 0.00008 |
+| 2 | 1.22 | 0.69 | 58.79 | 0.00148 | 0.00061 |
+| 3 | 1.12 | 0.77 | 46.28 | 0.00416 | 0.00159 |
+| 4 | 1.04 | 0.77 | 36.83 | 0.01145 | 0.00425 |
+
+关键结论:
+1. cls_loss从v3的800-1400降到2.2-1.0, sqrt_norm_bce修复成功!
+2. cls_loss持续下降(2.21->1.04), box_loss也在下降(0.93->0.77), 模型在正常学习
+3. raw_bce从155降到36, 正样本分类信号在改善
+4. mAP50从0.0002到0.01145, 4个epoch内提升57倍, 趋势正确
+5. mAP50-95从8e-5到0.00425, 53倍提升
+6. val只有14张正样本(1674张中), mAP计算噪声较大
+7. 需要更多epoch才能收敛到可用水平(预计40-60 epoch)
+
+## 数据集清理分析
+
+总计约1490GB, TOP2占用:
+
+1. text_classification_yolo (508GB)
+   - bimcv_padchest分类数据497GB, 仅用于分类训练
+   - 当前检测训练完全不需要, 建议删除
+
+2. yolo_detection_dataset_v1 (479GB)
+   - npy缓存目录325GB, 可安全删除(下次训练自动重建)
+   - images目录336GB, 是实际图片数据(需保留)
+
+推荐清理(保守方案):
+- 删除 text_classification_yolo: 508GB
+- 删除 yolo_detection_dataset_v1\npy: 325GB
+- 删除 yolo_weak6_detection_20260503(69GB)和yolo_weak3_detection_20260503(64GB)
+- 可释放约966GB
+
+当前必须保留:
+- yolo_pneumothorax_single_class_v1(52GB): 正在训练
+- yolo_atelectasis_single_class_v1(7GB): 下一个弱类
+
+## Result
+- _env_bool缺失已修复(在_patch_ultralytics_detection_loss中添加)
+- v4训练验证通过, cls_loss正常, 模型在持续学习
+- 预计40-60 epoch可达可用mAP水平
+- Git已备份推送
