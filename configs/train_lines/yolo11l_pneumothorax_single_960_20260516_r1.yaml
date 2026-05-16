@@ -9,8 +9,8 @@ model_cfg: null
 
 data: C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml
 project: E:\biyesheji\runs\detect
-name: yolo11l_pneumothorax_single_960_20260516_r2
-iteration_label: yolo11l_pneumothorax_single_960_r2
+name: yolo11l_pneumothorax_single_960_20260516_r3
+iteration_label: yolo11l_pneumothorax_single_960_r3_v3
 
 device: "0"
 workers: 8
@@ -37,7 +37,7 @@ warmup_momentum: 0.8
 warmup_bias_lr: 1e-6
 
 box: 7.4
-cls: 0.66
+cls: 3.0
 dfl: 1.52
 
 hsv_h: 0.0
@@ -86,6 +86,10 @@ image_compression_prob: 0.0
 # ================== Focal Loss ==================
 focal_gamma: 0.5
 focal_alpha: 0.25
+
+# ================== Class Imbalance Fix (pos_norm_bce) ==================
+cls_loss_mode: "pos_norm_bce"
+cls_pos_weight: 200.0
 
 # ================== ROI / Patch Crop ==================
 roi_crop: false
@@ -139,12 +143,12 @@ eval_tta: false
 
 # ================== Strategy Note ==================
 strategy_note: >
-  YOLO11-L Pneumothorax单类v2 (优化版)。
-  优化:
-  1. freeze=null (无冻结), lr0=8e-5 (适中), 让head和backbone同时学习
-  2. 去除ROI/Patch crop, 避免对单类数据造成额外扰动
-  3. 关闭mosaic (容易误删小物体PA框)
-  4. focal_gamma=0.5 (适度难例关注)
-  5. batch=8 (安全显存边界)
-  6. 医学增强保留(to_gray/clahe/gamma/noise)
-  根因: 之前YOLO和RF-DETR同时在GPU1导致显存冲突, 现已kill
+  YOLO11-L Pneumothorax单类v3 (正负样本均衡修复版)。
+  v2根因: anchor级正负比~1:10000, cls=0.66+默认BCE导致模型退化到全预测0。
+  v3核心修复:
+  1. cls_loss_mode=pos_norm_bce: 按正样本数归一化, 不再被海量负样本淹没
+  2. cls_pos_weight=200.0: 每个正anchor贡献200x于负anchor
+  3. cls=3.0 (从0.66提升4.5x): 大幅提高分类损失权重
+  4. freeze=null, lr0=8e-5, 让head和backbone同时学习
+  5. 关闭mosaic/ROI/Patch crop, 避免对单类数据造成额外扰动
+  6. batch=8 (安全显存边界), to_gray=1.0强制灰度化

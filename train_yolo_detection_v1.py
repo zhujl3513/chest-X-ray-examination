@@ -4860,6 +4860,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
 
     try:
         results = model.train(**train_kwargs)
+        save_dir = Path(results.save_dir)
         metric = _extract_metric(results)
         best_path = save_dir / "weights" / "best.pt"
         evaluation_summary = _run_post_training_evaluations(best_path, prepared)

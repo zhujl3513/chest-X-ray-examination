@@ -1,0 +1,35 @@
+# 2026-05-16 | YOLO v2失败根因分析 + v3修复
+
+## Plan
+- 分析v2训练失败的根因(FileNotFoundError + mAP=0)
+- 修复train_yolo_detection_v1.py中save_dir自动递增路径问题
+- 创建v3配置用cls_pos_weight+pos_norm_bce解决anchor级正负失衡
+- 检查RF-DETR Atelectasis续训状态
+- Git备份+提供训练命令
+
+## Execution
+
+### 问题1: FileNotFoundError best.pt
+- 根因: train_yolo_detection_v1.py第4547行手动构造save_dir=project/name, Ultralytics因exist_ok=false自动递增目录(r2->r22), 但脚本仍用旧save_dir查找best.pt
+- 修复: 第4862行model.train()后, 新增save_dir=Path(results.save_dir)从Ultralytics获取实际目录
+
+### 问题2: mAP持续≈0 (raw_bce_cls_loss=202-221)
+- 根因: anchor级正负比~1:10000(约0.01%正样本), cls=0.66+默认BCE归一化把所有anchor等权求和, 海量负样本淹没了极少数正样本的信号
+- 模型退化到全预测0而非学习识别气胸
+
+### v3配置修复 (configs/train_lines/yolo11l_pneumothorax_single_960_20260516_r1.yaml):
+1. cls_loss_mode: "pos_norm_bce" - 按正样本数归一化, 不再被负样本淹没
+2. cls_pos_weight: 200.0 - 每个正anchor贡献200倍于负anchor
+3. cls: 3.0 (从0.66提升4.5倍) - 大幅提高分类损失权重
+4. 保持freeze=null, lr0=8e-5, batch=8, to_gray=1.0等设定
+
+### RF-DETR Atelectasis状态:
+- runs/detect_rf_detr目录下无任何atelectasis checkpoint文件
+- 配置gpu1_rfdetr_m2detr_atelectasis_single_960_20260515_r1.yaml存在且完整
+- 需要从零开始训练
+
+## Result
+- v3核心修复: pos_norm_bce按正样本数归一化 + cls_pos_weight=200 + cls=3.0
+- save_dir路径问题已修复, 后续训练不会因目录自动递增而找不到best.pt
+- 脚本py_compile校验通过
+- 已创建本地git备份
