@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260516_214052",
+  "config_hash": "dd20517e48",
+  "run_name": "yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r12",
+  "iteration_label": "yolo11l_pneumo_atelec_nodule_inc_r1",
+  "parent_run_name": "yolo11l_two_class_pneumo_atelec_896_20260516_r12",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11l_two_class_pneumo_atelec_896_20260516_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11l_two_class_pneumo_atelec_896_20260516_r12\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_three_class_pneumo_atelec_nodule_v1\\data.yaml",
+  "metric": 0.3225520904289729,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.3113609970802862,
+      "results_dict": {
+        "metrics/precision(B)": 0.627123949169676,
+        "metrics/recall(B)": 0.42639969560778784,
+        "metrics/mAP50(B)": 0.44577899097698087,
+        "metrics/mAP50-95(B)": 0.3113609970802862,
+        "fitness": 0.3113609970802862
+      }
+    },
+    "test": {
+      "metric": 0.22697993730360969,
+      "results_dict": {
+        "metrics/precision(B)": 0.46750389452721813,
+        "metrics/recall(B)": 0.3458826207024705,
+        "metrics/mAP50(B)": 0.33838756412685317,
+        "metrics/mAP50-95(B)": 0.22697993730360969,
+        "fitness": 0.22697993730360969
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r12\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r12\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r12\\results.png",
+    "E:\\biyesheji\\runs\\detect\\yolo11l_three_class_pneumo_atelec_nodule_896_20260516_r12\\results_all_metrics.png"
+  ]
+}
