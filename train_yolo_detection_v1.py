@@ -1531,6 +1531,13 @@ def _patch_ultralytics_detection_loss() -> None:
             return default
         return float(raw)
 
+    def _env_bool(name: str, default: bool = False) -> bool:
+        raw = os.environ.get(name)
+        if raw is None or str(raw).strip() == "":
+            return default
+        text = str(raw).strip().lower()
+        return text in {"1", "true", "on", "yes"}
+
     def _hyp_float(hyp: Any, key: str, default: float) -> float:
         if isinstance(hyp, dict):
             return float(hyp.get(key, default))
