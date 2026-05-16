@@ -3973,7 +3973,13 @@ def _resolve_resume_checkpoint(prepared: dict[str, Any]) -> Path:
     else:
         checkpoint_path = Path(str(prepared["project"])) / str(prepared["name"]) / "weights" / "last.pt"
     if not checkpoint_path.exists():
-        raise FileNotFoundError(f"未找到可续训的 last.pt: {checkpoint_path}")
+        save_dir = checkpoint_path.parent.parent
+        args_yaml = save_dir / "args.yaml"
+        if args_yaml.exists():
+            hint = "之前的训练目录存在但未生成 last.pt（可能训练未完成或只有一个 epoch）"
+        else:
+            hint = "该目录为空目录，没有历史训练记录。请确认 resume: true 是否为误设置，全新训练请设 resume: false"
+        raise FileNotFoundError(f"{hint}。未找到可续训的 last.pt: {checkpoint_path}")
     return checkpoint_path
 
 

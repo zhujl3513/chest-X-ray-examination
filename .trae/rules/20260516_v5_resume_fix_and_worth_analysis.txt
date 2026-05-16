@@ -1,0 +1,36 @@
+# 2026-05-16 | v5 resume:true误设置修复 + 是否值得训练分析
+
+## Plan
+- 修复v5配置resume:true->false导致的全新训练被误判为续训
+- 改进_resolve_resume_checkpoint增加空目录提示
+- 分析v5是否值得训练
+
+## 问题1修复
+- 配置中将resume:true改为resume:false(v5是全新训练)
+- _resolve_resume_checkpoint增强: 区分"空目录"(误设resume)和"有目录无checkpoint"(训练中断)
+
+## 问题2分析: v5值得训练吗?
+
+v4结果: test mAP50-95=0.085, val mAP50-95=0.184
+RF-DETR: test mAP50-95=0.445(GAP=5.2x)
+
+v5预期: 896+freeze+更长训练, 预计test mAP50-95可能达到0.12-0.18(1.4-2.1x提升)
+但基本不可能达到RF-DETR的0.445, 架构差距太大:
+- YOLO: anchor-free grid, 无长程上下文, 为"boxy"目标优化
+- RF-DETR: transformer queries + Mamba, 能专门化到线状气胸
+
+### 关键判断
+
+如果目标是单一气胸最高性能: 继续RF-DETR(已0.445), 放弃YOLO
+如果目标是增量多类训练(逐个加弱类): YOLO是唯一路径!
+- 只有YOLO支持freeze/progressive_unfreeze, 加新类不遗忘旧类
+- RF-DETR改类数会全随机化检测头, 无法增量
+v5即使只到test mAP50-95=0.15, 也是可用起点, 后续finetune可继续提升
+
+建议: 训练v5, 接受YOLO单类性能低于RF-DETR的现实,
+在增量多类路线上长期迭代
+
+## Result
+- resume配置修复+代码增强完成
+- py_compile通过
+- Git备份已推送
