@@ -1,18 +1,15 @@
 profile: legacy_default
 task: detect
 mode: train
-
 model: E:\biyesheji\models\yolov11\yolo11l.pt
 pretrained_weights: E:\biyesheji\models\yolov11\yolo11l.pt
 fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
 model_cfg: null
-
 data: C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1\data.yaml
 project: E:\biyesheji\runs\detect
 name: yolo11l_pneumothorax_v5_896_20260516_r1
 iteration_label: yolo11l_pneumothorax_v5_896_r1
-
-device: "1"
+device: '1'
 workers: 6
 cache: disk
 imgsz: 896
@@ -25,7 +22,6 @@ save_period: 2
 plots: true
 save_json: true
 exist_ok: false
-
 optimizer: AdamW
 cos_lr: true
 lr0: 8e-5
@@ -35,11 +31,9 @@ weight_decay: 5e-4
 warmup_epochs: 3.0
 warmup_momentum: 0.8
 warmup_bias_lr: 1e-6
-
 box: 7.4
 cls: 2.5
 dfl: 1.52
-
 hsv_h: 0.0
 hsv_s: 0.0
 hsv_v: 0.0
@@ -58,14 +52,12 @@ copy_paste: 0.0
 erasing: 0.0
 auto_augment: null
 close_mosaic: 0
-
 single_cls: true
 rect: false
 val: true
 save_crop: false
-resume: false
+resume: true
 resume_checkpoint: null
-
 amp: true
 multi_scale: 0.0
 prefetch_factor: 4
@@ -74,92 +66,62 @@ persistent_workers: true
 ram_cache_max_workers: 1
 deterministic: false
 seed: 42
-
-# ================== Medical Augmentations ==================
 to_gray_prob: 1.0
-clahe_prob: 0.20
+clahe_prob: 0.2
 brightness_contrast_prob: 0.08
 gamma_prob: 0.12
 gauss_noise_prob: 0.05
 image_compression_prob: 0.0
-
-# ================== Focal Loss ==================
 focal_gamma: 0.0
 focal_alpha: 0.25
-
-# ================== Class Imbalance Fix (sqrt_norm_bce) ==================
-cls_loss_mode: "sqrt_norm_bce"
+cls_loss_mode: sqrt_norm_bce
 cls_pos_weight: 18.0
-
-# ================== Thin-Box ARN-IoU ==================
 thin_box_enabled: true
 thin_box_threshold: 4.0
 thin_box_boost: 2.5
-
-# ================== ROI / Patch Crop ==================
 roi_crop: false
 roi_crop_prob: 0.0
 roi_crop_margin: 0.08
 roi_min_area_ratio: 0.35
-
 patch_crop: false
 patch_crop_prob: 0.0
-patch_crop_min_scale: 0.40
-patch_crop_max_scale: 0.70
+patch_crop_min_scale: 0.4
+patch_crop_max_scale: 0.7
 patch_crop_jitter: 0.06
 patch_crop_focus_small: true
-
-# ================== CIoU Directional Weights ==================
 ciou_top_weight: 1.06
 ciou_bottom_weight: 1.0
 ciou_left_weight: 1.0
 ciou_right_weight: 1.0
 dice_loss_gain: 0.0
-
-# ================== Progressive Unfreeze ==================
 freeze: 3
 progressive_unfreeze_epoch: 20
 progressive_unfreeze_freeze: 0
-
-# ================== Smart Early Stop (lenient for noisy val) ==================
 smart_early_stop: true
 smart_early_stop_min_epochs: 30
 smart_early_stop_overfit_patience: 12
 smart_early_stop_metric_delta: 0.0005
 smart_early_stop_val_delta: 0.025
-smart_early_stop_gap_ratio: 1.50
+smart_early_stop_gap_ratio: 1.5
 smart_early_stop_plateau_window: 12
-smart_early_stop_plateau_spread: 0.0010
+smart_early_stop_plateau_spread: 0.001
 smart_early_stop_post_unfreeze_grace: 10
 smart_early_stop_degrade_patience: 10
 smart_early_stop_metric_drop: 0.003
 smart_early_stop_min_gain_after_unfreeze: 0.0005
-smart_early_stop_precision_delta: 0.010
-smart_early_stop_recall_delta: 0.010
-
-# ================== Final Eval ==================
+smart_early_stop_precision_delta: 0.01
+smart_early_stop_recall_delta: 0.01
 final_eval: true
 final_eval_splits:
-  - val
-  - test
+- val
+- test
 eval_conf: 0.001
 eval_iou: 0.6
 eval_tta: false
-
-# ================== Strategy Note ==================
-strategy_note: >
-  YOLO11-L Pneumothorax单类v5 (896+Freeze+长周期)。
-  v4诊断:
-  - sqrt_norm_bce成功, cls_loss从800降到0.6, 模型正常学习
-  - 但val仅14张正样本(1674张中0.8%), mAP极度波动(0.029-0.256)
-  - 综合早停在epoch18过早停止
-  - test mAP50-95=0.085, 低于RF-DETR的0.445
-  v5改进:
-  1. imgsz=896(640的1.96倍像素), 薄气胸线条更清晰
-  2. freeze=3前20epoch冻backbone, head先适应, 再全解冻
-  3. lr0=8e-5(从5e-5), 更快COCO->医学迁移
-  4. smart_early_stop放宽: min_epochs=30, plateau_window=12
-  5. epochs=100, patience=30, 充分训练
-  6. CLAHE=0.20, gamma=0.12, brightness_contrast=0.08 更强医学增强
-  7. save_period=2, 保留更多中间检查点
-  注意: val只有14正样本, mAP曲线仍会波动, 以cls_loss/box_loss趋势为主
+strategy_note: 'YOLO11-L Pneumothorax单类v5 (896+Freeze+长周期)。 v4诊断: - sqrt_norm_bce成功,
+  cls_loss从800降到0.6, 模型正常学习 - 但val仅14张正样本(1674张中0.8%), mAP极度波动(0.029-0.256) - 综合早停在epoch18过早停止
+  - test mAP50-95=0.085, 低于RF-DETR的0.445 v5改进: 1. imgsz=896(640的1.96倍像素), 薄气胸线条更清晰
+  2. freeze=3前20epoch冻backbone, head先适应, 再全解冻 3. lr0=8e-5(从5e-5), 更快COCO->医学迁移 4.
+  smart_early_stop放宽: min_epochs=30, plateau_window=12 5. epochs=100, patience=30,
+  充分训练 6. CLAHE=0.20, gamma=0.12, brightness_contrast=0.08 更强医学增强 7. save_period=2,
+  保留更多中间检查点 注意: val只有14正样本, mAP曲线仍会波动, 以cls_loss/box_loss趋势为主'
