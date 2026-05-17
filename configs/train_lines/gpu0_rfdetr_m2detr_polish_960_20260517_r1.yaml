@@ -1,0 +1,274 @@
+task: detect
+framework: rf-detr
+
+pretrain_weights:
+- 'E:\biyesheji\runs\detect_rf_detr\gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2\checkpoint_best_ema.pth'
+model_class: RFDETRLarge
+num_classes: 14
+model_init_resolution: 960
+model_init_patch_size: 16
+model_init_positional_encoding_size: 60
+
+data: 'C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\data.yaml'
+source_data_yaml: 'C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\data.yaml'
+prepared_dataset_dir: 'C:\Users\46523\Desktop\datasets\rf_detr_weakfocus_boostv2'
+refresh_prepared_data: false
+target_class_names:
+- Aortic enlargement
+- Atelectasis
+- Calcification
+- Cardiomegaly
+- Consolidation
+- ILD
+- Infiltration
+- Lung Opacity
+- Nodule/Mass
+- Other lesion
+- Pleural effusion
+- Pleural thickening
+- Pneumothorax
+- Pulmonary fibrosis
+
+project: 'E:\biyesheji\runs\detect_rf_detr'
+name: gpu0_rfdetr_m2detr_polish_960_20260517_r1
+iteration_label: gpu0_rfdetr_m2detr_polish_960_20260517_r1
+
+device: cuda:0
+accelerator: gpu
+devices: 1
+strategy: auto
+epochs: 40
+batch: 6
+batch_size: 6
+grad_accum_steps: 10
+workers: 6
+num_workers: 6
+persistent_workers: true
+prefetch_factor: 4
+
+imgsz: 960
+single_cls: false
+amp: true
+verbose: true
+
+optimizer: AdamW
+lr0: 1e-5
+lrf: 0.02
+momentum: 0.937
+weight_decay: 1e-3
+warmup_epochs: 1
+warmup_momentum: 0.8
+warmup_bias_lr: 5e-7
+cos_lr: true
+close_mosaic: 0
+
+resume: false
+exist_ok: false
+
+save: true
+save_period: 1
+patience: 20
+
+# M-DETR modules (keep all from parent)
+enable_medical_mamba_feature_extractor: true
+mamba_feature_embed_dim_list:
+- 128
+- 256
+- 512
+mamba_feature_ssm_ratio: 2.0
+mamba_feature_d_state: 16
+mamba_feature_expand_ratio: 2.0
+
+enable_mamba_fpn: true
+mamba_fpn_d_state: 16
+mamba_fpn_expand_ratio: 2.0
+
+enable_mamba_guided_cross_attention: true
+mamba_guided_num_heads: 8
+mamba_guided_d_state: 16
+mamba_guided_expand_ratio: 2.0
+
+enable_adaptive_mamba_refinement_head: true
+mamba_refine_num_layers: 1
+
+enable_rare_class_mamba_feature_bank: true
+rare_class_bank_embed_dim: 256
+rare_class_bank_max_prototypes: 100
+rare_class_bank_momentum: 0.995
+rare_class_bank_class_ids:
+- 12
+- 1
+- 4
+- 5
+- 2
+- 6
+rare_class_bank_model_class_ids: '12,1,4,5,2,6'
+rare_class_bank_class_counts:
+- 1088
+- 964
+- 1104
+- 1740
+- 1758
+- 2185
+
+enable_all_class_adaptive_balancer: true
+all_class_balancer_momentum: 0.999
+all_class_balancer_warmup_epochs: 2
+
+# Detection head split (keep)
+detection_head_split_enabled: true
+detection_head_split_groups:
+- [3, 7, 11, 13, 0]
+- [8, 9, 10]
+- [12, 1, 4, 5, 2, 6]
+
+# Weak query init (keep)
+weak_query_init_enabled: true
+weak_query_init_num: 30
+weak_query_small_scale: 0.06
+
+# TTA (keep)
+tta_enabled: true
+tta_scales:
+- 1.0
+- 0.75
+- 1.25
+
+# Class repeat (REDUCED for polish - don't over-boost)
+class_repeat_factors_enabled: true
+class_repeat_restrict_validation: false
+class_repeat_factor_scores:
+- 2.0
+- 8.0
+- 5.0
+- 1.0
+- 8.0
+- 5.0
+- 4.0
+- 1.0
+- 1.0
+- 1.5
+- 1.0
+- 1.0
+- 10.0
+- 1.0
+class_repeat_factor_score_mode: 'pow2'
+class_repeat_offline_resample_enabled: true
+class_repeat_offline_resample_factor: 1.8
+class_repeat_offline_resample_epochs: 35
+
+weak_class_boost_enabled: true
+weak3_boost_classes:
+- 12
+- 1
+- 4
+- 5
+- 2
+- 6
+weak3_boost_mode: per_class
+weak3_boost_factors:
+  12: 4.0
+  1: 3.0
+  4: 3.0
+  5: 2.0
+  2: 2.0
+  6: 2.0
+weak3_boost_target_counts:
+- 2000
+- 1800
+- 2000
+- 2000
+- 2000
+- 2000
+max_replicas_per_weak_img: 3
+weak3_boost_on_validation: false
+
+# Class box weights (REDUCED for polish)
+class_box_weights:
+  0: 1.0
+  1: 2.5
+  2: 2.0
+  3: 1.0
+  4: 2.5
+  5: 2.0
+  6: 2.0
+  7: 1.0
+  8: 1.0
+  9: 1.3
+  10: 1.0
+  11: 1.0
+  12: 3.0
+  13: 1.0
+
+eql_enabled: true
+eql_gamma: 0.90
+eql_lambda: 1.5
+eql_apply_to_cls_loss: true
+
+real_positive_replay_enabled: true
+real_positive_replay_prob: 0.40
+real_positive_replay_max_keep: 1200
+real_positive_replay_max_replay_per_batch: 5
+real_positive_replay_continue_until_epoch: 35
+
+small_object_repeat_enabled: true
+small_object_repeat_threshold: 0.010
+small_object_repeat_factor: 2.5
+small_object_repeat_prob: 0.40
+
+incremental_gate_enabled: true
+incremental_gate_start_epoch: 0
+incremental_gate_ramp_epochs: 8
+incremental_gate_stages:
+  stage_01_epoch: 0
+  stage_01_largest_class_n: 5
+  stage_02_epoch: 2
+  stage_02_largest_class_n: 8
+  stage_03_epoch: 4
+  stage_03_largest_class_n: 11
+  stage_04_epoch: 6
+  stage_04_largest_class_n: 14
+
+ema_enabled: true
+ema_decay: 0.9999
+ema_use_best_for_final: true
+ema_early_stop_monitor: '__rfdetr_effective_map__'
+
+clahe_prob: 0.12
+gamma_prob: 0.08
+brightness_contrast_prob: 0.06
+gauss_noise_prob: 0.04
+
+# Freeze: NO unfreeze for polish - keep backbone stable
+freeze: 2
+progressive_unfreeze_epoch: null
+progressive_unfreeze_freeze: 2
+
+roi_crop_prob: 0.80
+roi_crop_margin: 0.10
+roi_min_area_ratio: 0.30
+roi_weak_scale_boost: 1.2
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 12
+strict_guard_patience: 20
+strict_guard_overfit_patience: 8
+strict_guard_plateau_window: 8
+strict_guard_plateau_spread: 0.0025
+strict_guard_degrade_patience: 5
+strict_guard_metric_drop: 0.004
+strict_guard_val_delta: 0.020
+strict_guard_gap_ratio: 1.25
+strict_guard_post_unfreeze_grace: 0
+strict_guard_min_gain_after_unfreeze: 0.0
+
+strategy_note: >
+  GPU0 RF-DETR Mamba Polish 精修轮 (从weakfocus_boostv2 best_ema出发, val mAP50-95=0.190).
+  核心策略:
+  1. 极低lr=1e-5+cosschedule+更高weight_decay=1e-3, 纯精修不漂移
+  2. freeze=2 BUT NO UNFREEZE (progressive_unfreeze_epoch=null), 保护backbone
+  3. 降低所有boost强度(weak3/repeat/box_weights/eql), 避免过boost导致精修漂移
+  4. batch=6+grad_accum=10, 等效batch=60, 提升梯度稳定性
+  5. epochs=40+patience=20, 放宽窗口观察慢速精修效果
+  6. EMAdecay=0.9999, 更保守的权重平均
+  7. 保留所有M-DETR模块(RareFeatureBank/Balancer/DetectionHeadSplit/WeakQuery/TTA)
