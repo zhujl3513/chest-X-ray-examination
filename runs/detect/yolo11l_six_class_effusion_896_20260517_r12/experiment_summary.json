@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260517_190157",
+  "config_hash": "5ab9646cf5",
+  "run_name": "yolo11l_six_class_effusion_896_20260517_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11l_six_class_effusion_896_20260517_r12",
+  "iteration_label": "yolo11l_six_class_effusion_r1",
+  "parent_run_name": "yolo11l_five_class_consol_896_20260517_r12",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11l_five_class_consol_896_20260517_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "resume_weights",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11l_five_class_consol_896_20260517_r12\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_six_class_pneumo_atelec_nodule_cardio_consol_effusion_v1\\data.yaml",
+  "metric": 0.29640941405870247,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.2966094507050504,
+      "results_dict": {
+        "metrics/precision(B)": 0.6093969537076239,
+        "metrics/recall(B)": 0.3988901118831459,
+        "metrics/mAP50(B)": 0.4108160208079535,
+        "metrics/mAP50-95(B)": 0.2966094507050504,
+        "fitness": 0.2966094507050504
+      }
+    },
+    "test": {
+      "metric": 0.2628193367463873,
+      "results_dict": {
+        "metrics/precision(B)": 0.4891140239890739,
+        "metrics/recall(B)": 0.36254691779655807,
+        "metrics/mAP50(B)": 0.3941960365584767,
+        "metrics/mAP50-95(B)": 0.2628193367463873,
+        "fitness": 0.2628193367463873
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11l_six_class_effusion_896_20260517_r12\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11l_six_class_effusion_896_20260517_r12\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\yolo11l_six_class_effusion_896_20260517_r12\\results.png",
+    "E:\\biyesheji\\runs\\detect\\yolo11l_six_class_effusion_896_20260517_r12\\results_all_metrics.png"
+  ]
+}
