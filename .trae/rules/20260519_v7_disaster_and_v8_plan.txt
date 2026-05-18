@@ -1,0 +1,24 @@
+# 20260519_v7_disaster_and_v8_plan
+
+## v7(从COCO直接@1024) — 完全失败
+- 18 epochs, test mAP50-95=0.139
+- Per-class: Pneumothorax 0.003(崩溃!), Atelectasis 0.037, Nodule/Mass 0.167, 
+  Cardiomegaly 0.550, Consolidation 0.077, Pleural effusion 0.074, Pleural thickening 0.062
+- 仅Cardiomegaly≥0.3(1/7). 核心原因: COCO泛化特征无法迁移到胸片, 必须医学预训练
+
+## 数据瓶颈确认
+14类combined数据集的7类框数与现有7类数据集完全一致:
+- Pneumothorax: 284图/451框 (满额)
+- Consolidation: 628图/901框 (硬限制)
+- 无法从现有数据源获取更多真实数据. 需要新外部数据(CheXpert等)或合成数据
+
+## v8方案(Round1增强版)
+从7-class base(0.241)重新refine, Round1成功配方+per_class_weights+focal.
+llr0=4e-5, epochs=100, patience=22, imgsz=896
+
+## v8训练命令(GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_pw_focal_v8_896_20260519_r1.yaml"
