@@ -1,0 +1,47 @@
+# 20260518_weak_class_r3_result_and_r4_plan
+
+## Round3 (v3_r12) 训练结果分析
+- 训练完成: 36/36 epochs, 8757s (2.4h)
+- 模型来源: **base yolo11l.pt** (BUG! parent_checkpoint未被_model_resolve_path使用)
+- 训练metric: 0.1907
+- val mAP50-95: 0.1910, test mAP50-95: 0.2016
+- 结论: 从base模型从头训练, 无法延续Round1成果, Round3无效
+
+## 三轮per-class评估对比 (test mAP50-95)
+| 类别 | Round1(v1) | Round2(v2) | Round3(v3) | 目标0.3 |
+|------|-----------|-----------|-----------|----------|
+| Pneumothorax | 0.3699 ✓ | 0.1503 ✗ | 0.1943 ✗ | 达标 |
+| Atelectasis | 0.3755 ✓ | 0.1620 ✗ | 0.1642 ✗ | 达标 |
+| Nodule/Mass | 0.2236 ✗ | 0.1511 ✗ | 0.2116 ✗ | 差0.076 |
+| Cardiomegaly | 0.5828 ✓ | 0.4756 ✓ | 0.5511 ✓ | 达标 |
+| Consolidation | 0.0947 ✗ | 0.0646 ✗ | 0.0936 ✗ | 差0.205 |
+| Pleural effusion | 0.1864 ✗ | 0.1034 ✗ | 0.1241 ✗ | 差0.114 |
+| Pleural thickening | 0.0716 ✗ | 0.0472 ✗ | 0.0675 ✗ | 差0.228 |
+| 达标数 | 3/7 | 1/7 | 1/7 | 目标7/7 |
+
+## 代码修复
+- _resolve_model_path(): parent_checkpoint从第4位提前到第3位(在fallback_model之前)
+- 新增pretrained_weights候选位
+- 当model和pretrained_weights都为null时, 自动使用parent_checkpoint作为模型加载源
+- 确认编译通过 + GetDiagnostics无报错
+
+## Round4 配置 (yolo11l_weak_class_refine_v4_896_20260518_r1.yaml)
+- 父权重: Round1 best.pt (test=0.2727, 3/7达标)
+- freeze=2 -> epoch12解冻到1 (延后2epoch,更稳)
+- lr0=4e-5 (比R1更保守), cls=3.0, cls_pos_weight=11.0
+- ROI_crop=true(prob=0.55), 回补R1没用但R3证明有效的ROI
+- thin_box_boost=2.8, ciou_top_weight=1.06
+- epochs=48, patience=14
+- 增强: clahe=0.22, gamma=0.16
+
+## 训练命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weak_class_refine_v4_896_20260518_r1.yaml"
+
+## 预期与判断
+- 合理目标: Nodule/Mass(0.224→?0.3) 和 Pleural effusion(0.186→?0.3)尝试冲达标
+- 不乐观: Consolidation(0.095)和Pleural thickening(0.072)差距>0.2, 仅靠refine几乎不可能到0.3
+- 如果Round4完成后Nodule/Mass和Pleural effusion仍不达标, 建议归类为"数据受限"而非方法不足, 转向8-class或其它训练方向
