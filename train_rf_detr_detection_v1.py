@@ -2071,7 +2071,7 @@ def _apply_rfdetr_runtime_overrides(config: dict[str, Any]) -> None:
     )
     if has_opt:
         try:
-            from rf_detr_optimization import (
+            from scripts.utils.rf_detr_optimization import (
                 RFDETROptimizationConfig,
                 create_optimization_modules,
             )

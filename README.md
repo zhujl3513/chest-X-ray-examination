@@ -39,21 +39,25 @@
 
 ```
 biyesheji/
-├── train_yolo_detection_v1.py       # YOLO检测训练 (支持freeze/渐进解冻/综合早停/ARN-IoU)
-├── train_rf_detr_detection_v1.py    # RF-DETR检测训练 (Mamba+Transformer融合架构)
-├── train_rtdetr_detection_v1.py     # RT-DETR检测训练
-├── train_image_classification_v1.py # 图像分类训练
-├── train_hybrid_classification_v1.py# 混合分类训练
-├── train_qwen_lora.py               # LLM LoRA微调 (Qwen/NV-Reason-CXR-3B)
-├── rag_inference_qwen.py            # RAG推理脚本
-├── prepare_medical_dataset_line_v1.py# 数据集准备
-├── medical_mamba_modules.py         # Mamba+Transformer创新模块
-├── rf_detr_optimization.py          # RF-DETR优化模块
-├── medical_yolo_modules.py          # YOLO医学模块
-├── configs/train_lines/             # 训练配置文件 (200+份YAML)
-├── knowledge/                       # RAG知识库、文献库、LoRA数据
-├── runs/                            # 训练输出与实验记录
-└── 记忆.md                          # 训练历史与项目状态记录
+├── train_yolo_detection_v1.py        # YOLO检测训练 (freeze/渐进解冻/综合早停/ARN-IoU)
+├── train_rf_detr_detection_v1.py     # RF-DETR检测训练 (Mamba+Transformer融合架构)
+├── train_rtdetr_detection_v1.py      # RT-DETR检测训练
+├── train_image_classification_v1.py  # 图像分类训练
+├── train_hybrid_classification_v1.py # 混合分类训练
+├── train_qwen_lora.py                # LLM LoRA微调 (Qwen/NV-Reason-CXR-3B)
+├── rag_inference_qwen.py             # RAG推理脚本
+├── configs/train_lines/              # 训练配置文件 (200+份YAML)
+├── knowledge/                        # RAG知识库、文献库、LoRA数据
+├── runs/                             # 训练输出与实验记录
+├── 记忆.md                           # 训练历史与项目状态记录
+└── scripts/                          # 辅助脚本 (按功能分类)
+    ├── data_prep/                    #   数据集构建与预处理 (27个)
+    ├── eval/                         #   模型评估与分析 (16个)
+    ├── inference/                    #   推理与预测 (6个)
+    ├── report/                       #   医学报告生成 (9个)
+    ├── test/                         #   测试脚本 (11个)
+    ├── utils/                        #   公共模块与工具 (15个)
+    └── archive/                      #   临时/一次性脚本 (5个)
 ```
 
 ## 环境配置
