@@ -1,20 +1,17 @@
 profile: legacy_default
 task: detect
 mode: train
-
 model: null
 pretrained_weights: null
 fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
 model_cfg: null
-
 data: C:\Users\46523\Desktop\datasets\yolo_seven_class_v1\data.yaml
 project: E:\biyesheji\runs\detect
 name: yolo11l_weak_class_refine_v1_896_20260517_r1
 iteration_label: yolo11l_weak_class_refine_v1_r1
 parent_run_name: yolo11l_seven_class_thickening_896_20260517_r12
 parent_checkpoint: null
-
-device: "1"
+device: '1'
 workers: 6
 cache: disk
 imgsz: 896
@@ -27,7 +24,6 @@ save_period: 2
 plots: true
 save_json: true
 exist_ok: false
-
 optimizer: AdamW
 cos_lr: true
 lr0: 5e-5
@@ -37,11 +33,9 @@ weight_decay: 7e-4
 warmup_epochs: 2.0
 warmup_momentum: 0.8
 warmup_bias_lr: 4e-7
-
 box: 7.4
 cls: 2.8
 dfl: 1.52
-
 hsv_h: 0.0
 hsv_s: 0.0
 hsv_v: 0.0
@@ -60,14 +54,12 @@ copy_paste: 0.0
 erasing: 0.0
 auto_augment: null
 close_mosaic: 0
-
 single_cls: false
 rect: false
 val: true
 save_crop: false
-resume: false
+resume: true
 resume_checkpoint: null
-
 amp: true
 multi_scale: 0.0
 prefetch_factor: 4
@@ -76,74 +68,59 @@ persistent_workers: true
 ram_cache_max_workers: 1
 deterministic: false
 seed: 42
-
 to_gray_prob: 1.0
-clahe_prob: 0.20
+clahe_prob: 0.2
 brightness_contrast_prob: 0.08
 gamma_prob: 0.14
 gauss_noise_prob: 0.06
 image_compression_prob: 0.0
-
-cls_loss_mode: "sqrt_norm_bce"
+cls_loss_mode: sqrt_norm_bce
 cls_pos_weight: 10.0
-
 thin_box_enabled: true
 thin_box_threshold: 4.0
 thin_box_boost: 2.5
-
 roi_crop: false
 roi_crop_prob: 0.0
 roi_crop_margin: 0.08
 roi_min_area_ratio: 0.35
 patch_crop: false
-
 ciou_top_weight: 1.03
 ciou_bottom_weight: 1.0
 ciou_left_weight: 1.0
 ciou_right_weight: 1.0
 dice_loss_gain: 0.0
-
 freeze: 2
 progressive_unfreeze_epoch: 10
 progressive_unfreeze_freeze: 1
-
 smart_early_stop: true
 smart_early_stop_min_epochs: 16
 smart_early_stop_overfit_patience: 10
 smart_early_stop_metric_delta: 0.0005
-smart_early_stop_val_delta: 0.030
-smart_early_stop_gap_ratio: 1.60
+smart_early_stop_val_delta: 0.03
+smart_early_stop_gap_ratio: 1.6
 smart_early_stop_plateau_window: 12
-smart_early_stop_plateau_spread: 0.0020
+smart_early_stop_plateau_spread: 0.002
 smart_early_stop_post_unfreeze_grace: 10
 smart_early_stop_degrade_patience: 10
 smart_early_stop_metric_drop: 0.004
 smart_early_stop_min_gain_after_unfreeze: 0.002
 smart_early_stop_precision_delta: 0.012
 smart_early_stop_recall_delta: 0.012
-
 final_eval: true
 final_eval_splits:
-  - val
-  - test
+- val
+- test
 eval_conf: 0.001
 eval_iou: 0.6
 eval_tta: false
+strategy_note: 'YOLO11-L 7-class 弱类专项修复 Round1. 从7-class best.pt出发, 目标: NoduleMass(0.172)+Consolidation(0.041)+Pleural
+  effusion(0.063) 全部达到test mAP50-95 >= 0.3.
 
-strategy_note: >
-  YOLO11-L 7-class 弱类专项修复 Round1.
-  从7-class best.pt出发, 目标: NoduleMass(0.172)+Consolidation(0.041)+Pleural effusion(0.063) 全部达到test mAP50-95 >= 0.3.
-  
-  根因分析:
-  - Consolidation(901框): 弥漫性斑片状, 边界模糊, freeze=3过保护 + 小样本
-  - Pleural effusion(4132框): 高精度低召回(P=0.64,R=0.11), 模型极度保守, 可能存在类别混淆
-  - NoduleMass(4294框): 圆形病灶需不同backbone特征, freeze=3限制学习
-  
-  核心策略(diff vs之前失败case):
-  1. freeze=2(vs 3), 更多backbone塑性空间
-  2. 解冻延后到epoch10(vs 6-8), 让head充分稳定后再释放backbone
-  3. 解冻到freeze=1(vs 0), 保留1层冻结防灾难性遗忘
-  4. lr0=5e-5, cls=2.8, cls_pos_weight=10.0(强化分类信号)
-  5. epochs=60, patience=18, min_epochs=16(长窗口)
-  6. 增强增强: clahe=0.20, gamma=0.14, noise=0.06(适配弥漫病灶)
-  7. 综合早停放宽: 给解冻后充足观察时间
+  根因分析: - Consolidation(901框): 弥漫性斑片状, 边界模糊, freeze=3过保护 + 小样本 - Pleural effusion(4132框):
+  高精度低召回(P=0.64,R=0.11), 模型极度保守, 可能存在类别混淆 - NoduleMass(4294框): 圆形病灶需不同backbone特征,
+  freeze=3限制学习
+
+  核心策略(diff vs之前失败case): 1. freeze=2(vs 3), 更多backbone塑性空间 2. 解冻延后到epoch10(vs 6-8),
+  让head充分稳定后再释放backbone 3. 解冻到freeze=1(vs 0), 保留1层冻结防灾难性遗忘 4. lr0=5e-5, cls=2.8, cls_pos_weight=10.0(强化分类信号)
+  5. epochs=60, patience=18, min_epochs=16(长窗口) 6. 增强增强: clahe=0.20, gamma=0.14, noise=0.06(适配弥漫病灶)
+  7. 综合早停放宽: 给解冻后充足观察时间'
