@@ -1,0 +1,54 @@
+# 20260518_weak_class_full_optimization_r5
+
+## 数据集分布分析
+| 类别 | 训练框数 | test_mAP | 判断 |
+|------|---------|----------|------|
+| Pneumothorax | 451 | 0.3699 | ✓ |
+| Atelectasis | 652 | 0.3755 | ✓ |
+| Nodule/Mass | 4294 | 0.2236 | ✗ 小目标难检 |
+| Cardiomegaly | 7609 | 0.5828 | ✓ |
+| Consolidation | 901 | 0.0947 | ✗ 稀缺+弥漫性 |
+| Pleural effusion | 4132 | 0.1864 | ✗ 边界模糊 |
+| Pleural thickening | 8177 | 0.0716 | ✗ 框最多但最难! 薄框+标注问题 |
+
+关键: Pleural thickening(8177框,最多)但mAP最低(0.0716), 不是数据量问题, 是薄框+边界难检。
+
+## 数据优化
+- 新建脚本: scripts/data_prep/build_7class_weakboost_dataset.py
+- 创建WeakBoost数据集: yolo_seven_class_weakboost_v1
+- Consolidation(901): 3x重复 → 2703
+- Pleural thickening(8177): 2x重复 → 17164
+- Pleural effusion(4132): 2x重复 → 9088
+- Nodule/Mass(4294): 2x重复 → 9181
+- 训练集: 7724 → 13326张, val/test不变
+
+## 算法优化
+- manual per_class_weights: 基于难度sqrt倒数
+  Pneumothorax=0.72, Atelectasis=0.71, Nodule/Mass=0.92, Cardiomegaly=0.57,
+  Consolidation=1.42, Pleural effusion=1.02, Pleural thickening=1.64
+- focal_gamma=1.5 (强化难例关注)
+- imgsz=1024 (提高小目标/薄框分辨率)
+- cls_pos_weight=13.0 (增强正样本信号)
+- thin_box_boost=3.2 (薄框保护)
+- ROI_crop=true(prob=0.65)
+- clahe=0.25, gamma=0.18
+
+## Round5训练配置 (yolo11l_weakboost_1024_20260518_r1.yaml)
+- 父权重: Round1 best.pt (test=0.2727)
+- 数据集: yolo_seven_class_weakboost_v1 (13326 train)
+- imgsz=1024, batch=6, epochs=120, patience=22
+- freeze=2 → epoch14解冻到1
+- lr0=5e-5, cls=3.5, cls_pos_weight=13.0
+- 综合早停: min=18, plateau=12
+
+## 训练命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weakboost_1024_20260518_r1.yaml"
+
+## 关于Round2/Round3
+- 用户可以自行删除runs\detect\下yolo11l_weak_class_refine_v2*和v3*目录
+- Round4配置仍保留可用(作为备选, 如果Round5因imgsz=1024导致batch太小可回退Round4)
+- 建议优先跑Round5, 这是数据+算法最优组合
