@@ -1,0 +1,104 @@
+{
+  "v1(Round1_best)": {
+    "mAP50": 0.4476,
+    "mAP50-95": 0.2721,
+    "per_class": {
+      "Pneumothorax": {
+        "mAP50": 0.4356,
+        "mAP50-95": 0.3699
+      },
+      "Atelectasis": {
+        "mAP50": 0.4993,
+        "mAP50-95": 0.3755
+      },
+      "Nodule/Mass": {
+        "mAP50": 0.3916,
+        "mAP50-95": 0.2236
+      },
+      "Cardiomegaly": {
+        "mAP50": 0.8471,
+        "mAP50-95": 0.5828
+      },
+      "Consolidation": {
+        "mAP50": 0.2509,
+        "mAP50-95": 0.0947
+      },
+      "Pleural effusion": {
+        "mAP50": 0.4767,
+        "mAP50-95": 0.1864
+      },
+      "Pleural thickening": {
+        "mAP50": 0.2317,
+        "mAP50-95": 0.0716
+      }
+    }
+  },
+  "v2(Round2_disaster)": {
+    "mAP50": 0.3181,
+    "mAP50-95": 0.1649,
+    "per_class": {
+      "Pneumothorax": {
+        "mAP50": 0.3179,
+        "mAP50-95": 0.1503
+      },
+      "Atelectasis": {
+        "mAP50": 0.2764,
+        "mAP50-95": 0.162
+      },
+      "Nodule/Mass": {
+        "mAP50": 0.3002,
+        "mAP50-95": 0.1511
+      },
+      "Cardiomegaly": {
+        "mAP50": 0.7606,
+        "mAP50-95": 0.4756
+      },
+      "Consolidation": {
+        "mAP50": 0.1523,
+        "mAP50-95": 0.0646
+      },
+      "Pleural effusion": {
+        "mAP50": 0.2614,
+        "mAP50-95": 0.1034
+      },
+      "Pleural thickening": {
+        "mAP50": 0.1582,
+        "mAP50-95": 0.0472
+      }
+    }
+  },
+  "v3(Round3_wrongParent)": {
+    "mAP50": 0.3627,
+    "mAP50-95": 0.2009,
+    "per_class": {
+      "Pneumothorax": {
+        "mAP50": 0.2875,
+        "mAP50-95": 0.1943
+      },
+      "Atelectasis": {
+        "mAP50": 0.277,
+        "mAP50-95": 0.1642
+      },
+      "Nodule/Mass": {
+        "mAP50": 0.375,
+        "mAP50-95": 0.2116
+      },
+      "Cardiomegaly": {
+        "mAP50": 0.8404,
+        "mAP50-95": 0.5511
+      },
+      "Consolidation": {
+        "mAP50": 0.2337,
+        "mAP50-95": 0.0936
+      },
+      "Pleural effusion": {
+        "mAP50": 0.3254,
+        "mAP50-95": 0.1241
+      },
+      "Pleural thickening": {
+        "mAP50": 0.2001,
+        "mAP50-95": 0.0675
+      }
+    }
+  }
+}

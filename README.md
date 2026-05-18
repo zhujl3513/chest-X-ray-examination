@@ -46,10 +46,20 @@ biyesheji/
 ├── train_hybrid_classification_v1.py # 混合分类训练
 ├── train_qwen_lora.py                # LLM LoRA微调 (Qwen/NV-Reason-CXR-3B)
 ├── rag_inference_qwen.py             # RAG推理脚本
+├── requirements.txt                  # Python依赖
+├── 记忆.md                           # 训练历史与项目状态记录
 ├── configs/train_lines/              # 训练配置文件 (200+份YAML)
+├── models/                           # 预训练权重 (.pt/.pth)
 ├── knowledge/                        # RAG知识库、文献库、LoRA数据
 ├── runs/                             # 训练输出与实验记录
-├── 记忆.md                           # 训练历史与项目状态记录
+├── docs/                             # 文档资料
+│   ├── 论文/                         #   毕业论文各版本 (13个)
+│   ├── 开题/                         #   开题报告
+│   ├── ppt/                          #   答辩PPT (4个)
+│   ├── pdf/                          #   PDF文档
+│   ├── architecture/                 #   系统架构图 (9个)
+│   ├── prompts/                      #   诊断提示词 (6个)
+│   └── misc/                         #   其他文档
 └── scripts/                          # 辅助脚本 (按功能分类)
     ├── data_prep/                    #   数据集构建与预处理 (27个)
     ├── eval/                         #   模型评估与分析 (16个)

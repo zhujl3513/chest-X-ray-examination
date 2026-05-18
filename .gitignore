@@ -2,19 +2,50 @@
 !.gitignore
 !AGENTS.md
 !README.md
-!train_hybrid_classification_v1.py
-!train_image_classification_v1.py
+!requirements.txt
+!记忆.md
+
+# 核心训练/推理脚本
 !train_yolo_detection_v1.py
-!train_qwen_lora.py
-!rag_inference_qwen.py
-!prepare_medical_dataset_line_v1.py
 !train_rf_detr_detection_v1.py
 !train_rtdetr_detection_v1.py
-!requirements-detr.txt
-!记忆.md
+!train_image_classification_v1.py
+!train_hybrid_classification_v1.py
+!train_qwen_lora.py
+!rag_inference_qwen.py
+
+# 配置文件
 !configs/
 !configs/train_lines/
 !configs/train_lines/*.yaml
+
+# 辅助脚本
+!scripts/
+!scripts/**/
+!scripts/**/*.py
+!scripts/**/*.txt
+!scripts/**/*.json
+!scripts/**/*.bat
+!scripts/**/*.zip
+!scripts/**/*.bin
+
+# 文档
+!docs/
+!docs/**/
+!docs/**/*.md
+!docs/**/*.doc
+!docs/**/*.docx
+!docs/**/*.pdf
+!docs/**/*.pptx
+!docs/**/*.txt
+!docs/**/*.mmd
+!docs/**/*.tsx
+
+# 模型权重（仅目录结构，不传大文件）
+!models/
+!models/.gitkeep
+
+# runs目录（仅轻量元数据）
 !runs/
 !runs/data_prep/
 !runs/data_prep/**/

@@ -1,0 +1,17 @@
+flowchart TD
+  A[Input Chest X-ray] --> B[Detection Layer\nYOLO / RF-DETR / RT-DETR]
+  B --> C[Classification Layer\nBinary / Triage / Hybrid]
+  C --> D[VLM / LLM Reasoning Layer\nInterpretation / Report / QA]
+  D --> E[Final Output\nBoxes + Labels + Text]
+
+  F[Dataset Prep] --> B
+  G[Config Lines / Runs] --> B
+  H[RAG / Knowledge Base] --> D
+  I[Experiment Logs] --> G
+
+  subgraph Orchestration
+    F
+    G
+    H
+    I
+  end
