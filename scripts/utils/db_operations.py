@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 from datetime import datetime
 from typing import Optional, Any
-from database_init import hash_password, verify_password
+from scripts.utils.database_init import hash_password, verify_password
 
-
-DB_PATH = "E:/biyesheji/sqlite/pneumonia_db.sqlite"
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+DB_PATH = str(_PROJECT_ROOT / "sqlite" / "pneumonia_db.sqlite")
 
 
 def get_connection():

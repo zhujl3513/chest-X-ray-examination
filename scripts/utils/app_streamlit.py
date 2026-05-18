@@ -2,11 +2,19 @@
 from __future__ import annotations
 import io
 import os
+import sys
 import json
 import base64
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+_SCRIPTS_DIR = _PROJECT_ROOT / "scripts"
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 import cv2
 import numpy as np
@@ -14,8 +22,8 @@ import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
 import torch
 
-import database_init
-from db_operations import (
+from scripts.utils.database_init import init_database as _db_init
+from scripts.utils.db_operations import (
     register_user,
     login_user,
     save_analysis_record,
@@ -25,12 +33,10 @@ from db_operations import (
     get_chat_history
 )
 
-# 导入VLM推理模块
-# 通过环境变量 SKIP_VLM_LOAD 控制是否跳过VLM模型加载（训练期间使用）
 SKIP_VLM = os.environ.get("SKIP_VLM_LOAD", "0") == "1"
 VLM_AVAILABLE = False
 
-from medical_report_engine import (
+from scripts.report.medical_report_engine import (
     generate_full_report,
     build_structured_report,
     structured_to_markdown,
@@ -39,46 +45,41 @@ from medical_report_engine import (
     validate_report,
 )
 REPORT_ENGINE_AVAILABLE = True
-print("医学报告引擎已加载")
 
 if not SKIP_VLM:
     try:
-        from vlm_reasoning import (
+        from scripts.inference.vlm_reasoning import (
             vlm_enhanced_analysis, check_gpu_status, is_model_loaded, release_vlm_model,
             generate_medical_report_prompt
         )
         VLM_AVAILABLE = True
     except ImportError as e:
-        print(f"警告: VLM推理模块不可用: {e}")
-else:
-    print("跳过VLM模型加载（训练模式）")
+        pass
 
 # 加载肺炎诊断提示词
 def load_pneumonia_prompt():
-    """加载肺炎诊断提示词"""
     for prompt_name in ["肺炎诊断提示词1.md", "肺炎诊断提示词.md"]:
-        prompt_path = Path("e:/biyesheji") / prompt_name
+        prompt_path = _PROJECT_ROOT / "docs" / "prompts" / prompt_name
         try:
             if prompt_path.exists():
                 with open(prompt_path, 'r', encoding='utf-8') as f:
                     return f.read()
-        except Exception as e:
-            print(f"加载提示词 {prompt_name} 失败: {e}")
+        except Exception:
+            pass
     return ""
 
 PNEUMONIA_PROMPT = load_pneumonia_prompt()
 
 def load_reference_reports():
-    """加载优秀医疗报告范例"""
     refs = {}
     for ref_name in ["优秀医疗报告1.txt", "优秀医疗报告2.txt"]:
-        ref_path = Path("e:/biyesheji") / ref_name
+        ref_path = _PROJECT_ROOT / "docs" / "misc" / ref_name
         try:
             if ref_path.exists():
                 with open(ref_path, 'r', encoding='utf-8') as f:
                     refs[ref_name] = f.read()
-        except Exception as e:
-            print(f"加载参考报告 {ref_name} 失败: {e}")
+        except Exception:
+            pass
     return refs
 
 REFERENCE_REPORTS = load_reference_reports()
@@ -156,10 +157,9 @@ DISEASE_CN = {
 
 
 def init_app():
-    """初始化应用和数据库"""
-    # 初始化数据库
-    if not os.path.exists("E:/biyesheji/sqlite/pneumonia_db.sqlite"):
-        database_init.init_database()
+    db_path = _PROJECT_ROOT / "sqlite" / "pneumonia_db.sqlite"
+    if not db_path.exists():
+        _db_init(str(db_path))
     
     # 初始化 session state
     if "logged_in" not in st.session_state:
@@ -171,12 +171,9 @@ def init_app():
 
 
 def load_yolo_model():
-    """加载YOLO肺炎检测模型，只使用指定路径"""
     try:
         _patch_ultralytics_custom_modules(enable_custom_arch=False)
-        
-        # 只使用用户指定的精确路径
-        model_path = r"E:\biyesheji\runs\detect\train_v1_from_scratch_currentparams_20260419_230303\weights\epoch37.pt"
+        model_path = _PROJECT_ROOT / "runs" / "detect" / "train_v1_from_scratch_currentparams_20260419_230303" / "weights" / "epoch37.pt"
         
         if not os.path.exists(model_path):
             return None, f"模型文件不存在: {model_path}"
@@ -579,7 +576,7 @@ def convert_to_8bit_rgb(image: Image.Image) -> Image.Image:
 def enrich_detection_descriptions(detections: list, image_size: tuple[int, int]) -> list:
     """补充更细粒度的部位提示词，供 VLM 和页面展示复用。"""
     try:
-        from yolo_medgemma_zh_report_pipeline import enrich_detection_records
+        from scripts.report.yolo_medgemma_zh_report_pipeline import enrich_detection_records
 
         width, height = image_size
         return enrich_detection_records(detections, width, height)
@@ -812,7 +809,7 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
         # 🩺 鉴别诊断
         st.subheader("🩺 鉴别诊断分析")
         st.markdown("**A. 多模态证据交叉验证**")
-        from medical_report_engine import _build_textual_evidence, _build_imaging_evidence, _analyze_consistency
+        from scripts.report.medical_report_engine import _build_textual_evidence, _build_imaging_evidence, _analyze_consistency
         textual = _build_textual_evidence(structured["patient_info"])
         imaging = _build_imaging_evidence(findings)
         consistency = _analyze_consistency(findings, structured["patient_info"])
@@ -821,7 +818,7 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
         st.markdown(f"**一致性分析：** {consistency}")
 
         # 鉴别诊断列表
-        from medical_report_engine import _collect_differential_diagnoses
+        from scripts.report.medical_report_engine import _collect_differential_diagnoses
         all_ddx = _collect_differential_diagnoses(findings, structured["patient_info"])
         if all_ddx:
             st.markdown("**B. 鉴别诊断列表（按可能性排序）**")
@@ -848,7 +845,7 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
         # ✅ 临床路径
         st.subheader("✅ 临床路径建议")
 
-        from medical_report_engine import _collect_urgent_actions, _collect_unique_recommendations, _collect_treatment_pathways
+        from scripts.report.medical_report_engine import _collect_urgent_actions, _collect_unique_recommendations, _collect_treatment_pathways
         urgent = _collect_urgent_actions(findings)
         if urgent:
             st.markdown("**A. 紧急行动项**")
@@ -876,7 +873,7 @@ def display_medical_report(detections: list, patient_info: dict, image_shape: tu
         # 📌 总结
         st.subheader("📌 总结")
         st.markdown(overall.get("summary", ""))
-        from medical_report_engine import _build_core_problem, _build_management_principle
+        from scripts.report.medical_report_engine import _build_core_problem, _build_management_principle
         st.markdown(f"**核心问题：** {_build_core_problem(findings, overall)}")
         st.markdown(f"**处置原则：** {_build_management_principle(overall)}")
 
@@ -1076,7 +1073,18 @@ def marked_image_to_bytes(marked_image):
 
 
 init_app()
-model, model_status = load_yolo_model()
+
+@st.cache_resource
+def _cached_load_yolo_model():
+    return load_yolo_model()
+
+def _get_model():
+    if "yolo_model" not in st.session_state:
+        with st.spinner("正在加载检测模型..."):
+            m, s = _cached_load_yolo_model()
+            st.session_state.yolo_model = m
+            st.session_state.yolo_status = s
+    return st.session_state.yolo_model, st.session_state.yolo_status
 
 
 def login_page():
@@ -1171,7 +1179,7 @@ def main_app():
 
 
 def analysis_page():
-    """分析页面"""
+    model, model_status = _get_model()
     st.markdown(f'<h2 class="main-header">🩺 智能肺炎辅助诊断系统</h2>', unsafe_allow_html=True)
     st.markdown(f'<p class="sub-header">{model_status}</p>', unsafe_allow_html=True)
     

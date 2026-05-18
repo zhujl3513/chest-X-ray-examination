@@ -5,8 +5,11 @@ import hashlib
 from pathlib import Path
 from datetime import datetime
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
-def init_database(db_path: str = "E:/biyesheji/sqlite/pneumonia_db.sqlite"):
+def init_database(db_path: str = ""):
+    if not db_path:
+        db_path = str(_PROJECT_ROOT / "sqlite" / "pneumonia_db.sqlite")
     """初始化数据库"""
     Path(db_path).parent.mkdir(exist_ok=True, parents=True)
     
