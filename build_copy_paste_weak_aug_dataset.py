@@ -6,6 +6,8 @@ import shutil
 from pathlib import Path
 from tqdm import tqdm
 
+from common.yolo_label_utils import load_yolo_labels, save_yolo_labels
+
 # ============ 配置 ============
 SOURCE_DATASET = r"C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1"
 OUTPUT_DATASET = r"C:\Users\46523\Desktop\datasets\yolo_copy_paste_weak_aug_v1"
@@ -47,27 +49,6 @@ CLASS_NAMES = [
 
 random.seed(42)
 np.random.seed(42)
-
-
-def load_yolo_labels(label_path):
-    labels = []
-    if not os.path.exists(label_path):
-        return labels
-    with open(label_path, 'r') as f:
-        for line in f:
-            parts = line.strip().split()
-            if len(parts) >= 5:
-                cls_id = int(parts[0])
-                x, y, w, h = map(float, parts[1:5])
-                labels.append((cls_id, x, y, w, h))
-    return labels
-
-
-def save_yolo_labels(label_path, labels):
-    os.makedirs(os.path.dirname(label_path), exist_ok=True)
-    with open(label_path, 'w') as f:
-        for cls_id, x, y, w, h in labels:
-            f.write(f"{cls_id} {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n")
 
 
 def extract_roi(image, x, y, w, h, img_h, img_w):

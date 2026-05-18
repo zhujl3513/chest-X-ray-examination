@@ -11,6 +11,8 @@ import random
 import shutil
 from pathlib import Path
 
+from common.yolo_label_utils import filter_labels_by_class, has_class, load_yolo_labels, save_yolo_labels
+
 # ============ 配置 ============
 SOURCE_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_copy_paste_weak_aug_v1'
 OUTPUT_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1'
@@ -26,34 +28,8 @@ MAX_TRAIN_IMAGES = 4000           # 训练集上限
 random.seed(42)
 
 
-def load_yolo_labels(label_path):
-    labels = []
-    if not os.path.exists(label_path):
-        return labels
-    with open(label_path, 'r') as f:
-        for line in f:
-            parts = line.strip().split()
-            if len(parts) >= 5:
-                cls_id = int(parts[0])
-                x, y, w, h = map(float, parts[1:5])
-                labels.append((cls_id, x, y, w, h))
-    return labels
-
-
 def has_pneumothorax(labels):
-    return any(lbl[0] == PNEUMO_CLASS_ID for lbl in labels)
-
-
-def filter_pneumothorax_only(labels):
-    """保留仅Pneumothorax的标注"""
-    return [(PNEUMO_CLASS_ID, x, y, w, h) for cls_id, x, y, w, h in labels if cls_id == PNEUMO_CLASS_ID]
-
-
-def save_yolo_labels(label_path, labels):
-    os.makedirs(os.path.dirname(label_path), exist_ok=True)
-    with open(label_path, 'w') as f:
-        for cls_id, x, y, w, h in labels:
-            f.write(f"0 {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n")
+    return has_class(labels, PNEUMO_CLASS_ID)
 
 
 def build_single_class_dataset():
@@ -78,7 +54,7 @@ def build_single_class_dataset():
             for lbl_file in lbl_files:
                 lbl_path = os.path.join(src_lbl_dir, lbl_file)
                 labels = load_yolo_labels(lbl_path)
-                pneumo_labels = filter_pneumothorax_only(labels)
+                pneumo_labels = filter_labels_by_class(labels, PNEUMO_CLASS_ID, remap_to=0)
 
                 for ext in ['.png', '.jpg']:
                     img_name = lbl_file.replace('.txt', ext)
@@ -116,7 +92,7 @@ def build_single_class_dataset():
     selected = []
     # 1. 全部正样本
     for lbl_file, labels in positive_files:
-        pneumo_labels = filter_pneumothorax_only(labels)
+        pneumo_labels = filter_labels_by_class(labels, PNEUMO_CLASS_ID, remap_to=0)
         selected.append((lbl_file, pneumo_labels))
 
     # 2. 负样本采样

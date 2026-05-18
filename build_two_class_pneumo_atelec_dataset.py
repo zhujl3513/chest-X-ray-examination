@@ -3,6 +3,8 @@ import random
 import shutil
 from pathlib import Path
 
+from common.yolo_label_utils import load_yolo_labels, save_yolo_labels
+
 PNEUMOTHORAX_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1'
 ATELECTASIS_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_atelectasis_single_class_v1'
 OUTPUT_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_two_class_pneumo_atelec_v1'
@@ -13,27 +15,6 @@ ATELECTASIS_CLASS_ID = 1
 MAX_TRAIN_IMAGES = 5500
 
 random.seed(42)
-
-
-def load_yolo_labels(label_path):
-    labels = []
-    if not os.path.exists(label_path):
-        return labels
-    with open(label_path, 'r') as f:
-        for line in f:
-            parts = line.strip().split()
-            if len(parts) >= 5:
-                cls_id = int(parts[0])
-                x, y, w, h = map(float, parts[1:5])
-                labels.append((cls_id, x, y, w, h))
-    return labels
-
-
-def save_yolo_labels(label_path, labels):
-    os.makedirs(os.path.dirname(label_path), exist_ok=True)
-    with open(label_path, 'w') as f:
-        for cls_id, x, y, w, h in labels:
-            f.write(f"{cls_id} {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n")
 
 
 def process_split(pneumo_split, atelec_split, out_split):

@@ -4,6 +4,8 @@ import shutil
 from pathlib import Path
 from tqdm import tqdm
 
+from common.yolo_label_utils import load_yolo_labels
+
 # ============ 配置 ============
 SOURCE_DATASET = r"C:\Users\46523\Desktop\datasets\yolo_copy_paste_weak_aug_v1"
 OUTPUT_DATASET = r"C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1"
@@ -28,20 +30,6 @@ CLASS_NAMES = [
     "Nodule/Mass", "Other lesion", "Pleural effusion", "Pleural thickening",
     "Pneumothorax", "Pulmonary fibrosis"
 ]
-
-
-def load_yolo_labels(label_path):
-    labels = []
-    if not os.path.exists(label_path):
-        return labels
-    with open(label_path, 'r') as f:
-        for line in f:
-            parts = line.strip().split()
-            if len(parts) >= 5:
-                cls_id = int(parts[0])
-                x, y, w, h = map(float, parts[1:5])
-                labels.append((cls_id, x, y, w, h))
-    return labels
 
 
 def classify_image(labels):
