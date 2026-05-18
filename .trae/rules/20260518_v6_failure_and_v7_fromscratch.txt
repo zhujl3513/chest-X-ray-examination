@@ -1,0 +1,34 @@
+# 20260518_v6_failure_and_v7_fromscratch
+
+## v6(保守微调)结果
+- 12 epochs完成
+- epoch1=0.263 → epoch12=0.249 → 仍然退化
+- 最佳epoch7=0.254, 仍低于Round1(0.273)
+- 结论: 极限保守也无法突破Round1局部最优
+
+## 根本原因
+Round1 best.pt(test=0.273)是YOLO11-L@imgsz=896的局部最优天花板。
+v4(增强)→退化0.273→0.220, v5(三重改)→崩溃0.273→0.202, v6(保守)→退化0.273→0.249。
+无论激进还是保守, 从Round1出发的refine全部失败。
+
+## v7方案(全新出发)
+核心改变: 不从Round1 refine, 从base yolo11l.pt全新训练@imgsz=1024。
+
+关键参数:
+- model: E:\biyesheji\models\yolov11\yolo11l.pt (全新起点)
+- imgsz=1024 (比Round1的896高, 更好小目标/薄框)
+- cls=2.8/pos=10 (Round1证明有效)
+- focal=0.8 (适度难例关注)
+- per_class_weights: [0.80,0.80,1.05,0.65,1.40,1.10,1.55]
+- freeze=2→epoch16解冻, lr0=5e-5
+- epochs=100, patience=20, warmup=3
+
+## v7训练命令 (GPU1)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_fromscratch_1024_20260518_r1.yaml"
+
+## GitHub推送
+已成功添加github远程并推送master分支
