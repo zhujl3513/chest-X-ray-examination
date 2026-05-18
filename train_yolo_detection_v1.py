@@ -3943,26 +3943,28 @@ def _git_commit_training_record(
 
 def _resolve_model_path(prepared: dict[str, Any]) -> tuple[str, str]:
     candidates = [
-        str(prepared["model"]),
-        str(prepared["fallback_model"]),
+        ("model", str(prepared["model"])),
+        ("pretrained_weights", str(prepared.get("pretrained_weights", ""))),
+        ("parent_checkpoint", str(prepared.get("parent_checkpoint", ""))),
+        ("fallback_model", str(prepared["fallback_model"])),
     ]
-    for candidate in candidates:
-        candidate_text = str(candidate).strip()
-        if candidate_text and Path(candidate_text).exists():
-            source = "resume_weights" if candidate == str(prepared["model"]) else "base_pretrained"
-            return candidate_text, source
-        if candidate_text and "\\" not in candidate_text and "/" not in candidate_text and ":" not in candidate_text:
+    for source_tag, candidate_text in candidates:
+        candidate_text = candidate_text.strip()
+        if not candidate_text or candidate_text.lower() == "none":
+            continue
+        if Path(candidate_text).exists():
+            return candidate_text, source_tag
+        if "\\" not in candidate_text and "/" not in candidate_text and ":" not in candidate_text:
             for model_dir in LOCAL_MODEL_DIRS:
                 if not model_dir.exists():
                     continue
                 matches = sorted(model_dir.rglob(candidate_text))
                 if matches:
-                    source = "local_named_model" if candidate == str(prepared["model"]) else "local_named_fallback"
-                    return str(matches[0]), source
+                    return str(matches[0]), f"local_{source_tag}"
     raise FileNotFoundError(
         "未找到可用本地模型权重，且已禁止按模型名联网下载。"
         f" 请把 yaml 中的 model 改为本地 .pt 绝对路径，或把对应权重放到 {LOCAL_MODEL_DIRS[0]}。"
-        f" 当前候选: {candidates}"
+        f" 当前候选: model={prepared.get('model')}, pretrained_weights={prepared.get('pretrained_weights')}, fallback_model={prepared.get('fallback_model')}, parent_checkpoint={prepared.get('parent_checkpoint')}"
     )
 
 
