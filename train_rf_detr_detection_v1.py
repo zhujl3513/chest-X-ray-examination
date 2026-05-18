@@ -3339,11 +3339,12 @@ def _patch_rfdetr_crash_safe_checkpoint() -> None:
         def on_train_epoch_end(self, trainer: Any, pl_module: Any) -> None:
             if trainer.sanity_checking:
                 return
-            checkpoint_path = Path(trainer.default_root_dir) / f"crash_safe_epoch_{trainer.current_epoch}.pth"
+            checkpoint_path = os.path.join(str(trainer.default_root_dir), f"crash_safe_epoch_{trainer.current_epoch}.ckpt")
             try:
-                trainer.save_checkpoint(str(checkpoint_path))
-            except Exception:
-                pass
+                trainer.save_checkpoint(checkpoint_path)
+                print(f"[CrashSafe] saved epoch {trainer.current_epoch} → {checkpoint_path}", flush=True)
+            except Exception as e:
+                print(f"[CrashSafe] WARN epoch {trainer.current_epoch} failed: {e}", flush=True)
 
     original_build_trainer = trainer_module.build_trainer
 
@@ -3384,6 +3385,12 @@ def _find_resume_checkpoint(save_dir: Path, preference: Any = "regular") -> Path
         candidate = save_dir / filename
         if candidate.exists():
             return candidate
+    epoch_ckpts = sorted(
+        save_dir.glob("checkpoint_*.ckpt"),
+        key=lambda p: int(re.search(r"checkpoint_(\d+)\.ckpt", p.name).group(1)) if re.search(r"checkpoint_(\d+)\.ckpt", p.name) else -1,
+    )
+    if epoch_ckpts:
+        return epoch_ckpts[-1]
     return _find_best_checkpoint(save_dir, preference)
 
 
