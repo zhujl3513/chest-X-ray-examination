@@ -10,7 +10,9 @@ import gc
 from datetime import datetime
 from pathlib import Path
 
-from generate_chest_xray_zh_report import generate_report_result
+from scripts.report.generate_chest_xray_zh_report import generate_report_result
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # 设置控制台输出编码（解决Windows中文乱码问题）
 if sys.platform.startswith('win'):
@@ -21,16 +23,16 @@ if sys.platform.startswith('win'):
     except Exception as e:
         print(f"设置输出编码失败: {e}")
 
-MODEL_PATH = r"models\NV-Reason-CXR-3B"
-PROMPT_PATH = "肺炎诊断提示词.md"
-DEFAULT_MEDGEMMA_DIR = Path(r"E:\medgemma-1.5-4b-it")
-DEFAULT_STAGE2_MODEL_CANDIDATES = r"E:\Qwen3.5-4B;E:\Qwopus3.5-9B-v3.5;E:\Qwen3.5-2B"
+MODEL_PATH = _PROJECT_ROOT / "models" / "NV-Reason-CXR-3B"
+PROMPT_PATH = _PROJECT_ROOT / "docs" / "prompts" / "肺炎诊断提示词.md"
+DEFAULT_MEDGEMMA_DIR = Path(os.environ.get("BIYESHEJI_MEDGEMMA_DIR", r"E:\medgemma-1.5-4b-it"))
+DEFAULT_STAGE2_MODEL_CANDIDATES = os.environ.get("BIYESHEJI_STAGE2_MODEL_CANDIDATES", r"E:\Qwen3.5-4B;E:\Qwopus3.5-9B-v3.5;E:\Qwen3.5-2B")
 DEFAULT_REPORT_QWEN_DIR = next(
     (Path(item) for item in DEFAULT_STAGE2_MODEL_CANDIDATES.split(";") if Path(item).exists()),
-    Path(r"E:\Qwen2.5-0.5B-Instruct"),
+    Path(os.environ.get("BIYESHEJI_REPORT_QWEN_DIR", r"E:\Qwen2.5-0.5B-Instruct")),
 )
-DEFAULT_REPORT_QWEN_VL_DIR = Path(r"E:\千问3-VL-4B-Instruct")
-DEFAULT_REPORT_OUTPUT_ROOT = Path(r"E:\biyesheji\runs\vlm_reports")
+DEFAULT_REPORT_QWEN_VL_DIR = Path(os.environ.get("BIYESHEJI_REPORT_QWEN_VL_DIR", r"E:\千问3-VL-4B-Instruct"))
+DEFAULT_REPORT_OUTPUT_ROOT = Path(os.environ.get("BIYESHEJI_REPORT_OUTPUT_ROOT", str(_PROJECT_ROOT / "runs" / "vlm_reports")))
 
 _model = None
 _processor = None
@@ -108,7 +110,7 @@ def load_pneumonia_prompt():
     global _pneumonia_prompt
     if _pneumonia_prompt is None:
         try:
-            if os.path.exists(PROMPT_PATH):
+            if PROMPT_PATH.exists():
                 with open(PROMPT_PATH, 'r', encoding='utf-8') as f:
                     _pneumonia_prompt = f.read()
             else:
@@ -212,9 +214,8 @@ def load_pneumonia_prompt():
     
     if _pneumonia_prompt is None:
         try:
-            prompt_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), PROMPT_PATH)
-            if os.path.exists(prompt_file):
-                with open(prompt_file, 'r', encoding='utf-8') as f:
+            if PROMPT_PATH.exists():
+                with open(PROMPT_PATH, 'r', encoding='utf-8') as f:
                     _pneumonia_prompt = f.read()
                 print(f"成功加载提示词文件: {PROMPT_PATH}")
             else:

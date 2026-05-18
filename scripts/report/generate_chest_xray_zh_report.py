@@ -41,21 +41,25 @@ except Exception:  # pragma: no cover - optional runtime dependency
 
 
 DEFAULT_IMAGE_PATH = Path(r"C:\Users\46523\Desktop\6.png")
-DEFAULT_MEDGEMMA_DIR = Path(r"E:\medgemma-1.5-4b-it")
-DEFAULT_QWEN_CANDIDATES = (
-    Path(r"E:\Qwen2.5-0.5B-Instruct"),
-    Path(r"E:\Qwen3.5-4B"),
-    Path(r"E:\Qwen3.5-2B"),
-    Path(r"E:\Qwopus3.5-9B-v3.5"),
+DEFAULT_MEDGEMMA_DIR = Path(os.environ.get("BIYESHEJI_MEDGEMMA_DIR", r"E:\medgemma-1.5-4b-it"))
+DEFAULT_QWEN_CANDIDATES = tuple(
+    Path(p.strip())
+    for p in os.environ.get(
+        "BIYESHEJI_QWEN_CANDIDATES",
+        r"E:\Qwen2.5-0.5B-Instruct;E:\Qwen3.5-4B;E:\Qwen3.5-2B;E:\Qwopus3.5-9B-v3.5",
+    ).split(";")
+    if p.strip()
 )
 DEFAULT_QWEN_DIR = next((path for path in DEFAULT_QWEN_CANDIDATES if path.exists()), DEFAULT_QWEN_CANDIDATES[-1])
-DEFAULT_QWEN_VL_DIR = Path(r"E:\千问3-VL-4B-Instruct")
-DEFAULT_OUTPUT_ROOT = Path(r"E:\biyesheji\runs\vlm_reports")
-PROJECT_ROOT = Path(__file__).resolve().parent
-REPORT_STYLE_PROMPT_PATH = PROJECT_ROOT / "肺炎诊断提示词1.md"
-REPORT_STYLE_PROMPT_EN_PATH = PROJECT_ROOT / "pneumonia_diagnosis_prompt_en.md"
-DEFAULT_RAG_DB_PATH = PROJECT_ROOT / "knowledge" / "medical_rag_faiss_db_pneumonia_lit_zhscope_fast_20260502"
-DEFAULT_EMBEDDING_MODEL_DIR = Path(r"E:\bge-base-zh-v1.5")
+DEFAULT_QWEN_VL_DIR = Path(os.environ.get("BIYESHEJI_QWEN_VL_DIR", r"E:\千问3-VL-4B-Instruct"))
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_PROJECT_ROOT / "ultralytics") not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT / "ultralytics"))
+DEFAULT_OUTPUT_ROOT = Path(os.environ.get("BIYESHEJI_REPORT_OUTPUT_ROOT", str(_PROJECT_ROOT / "runs" / "vlm_reports")))
+REPORT_STYLE_PROMPT_PATH = _PROJECT_ROOT / "docs" / "prompts" / "肺炎诊断提示词1.md"
+REPORT_STYLE_PROMPT_EN_PATH = _PROJECT_ROOT / "docs" / "prompts" / "pneumonia_diagnosis_prompt_en.md"
+DEFAULT_RAG_DB_PATH = _PROJECT_ROOT / "scripts" / "report" / "knowledge" / "medical_rag_faiss_db_pneumonia_lit_zhscope_fast_20260502"
+DEFAULT_EMBEDDING_MODEL_DIR = Path(os.environ.get("BIYESHEJI_EMBEDDING_MODEL_DIR", r"E:\bge-base-zh-v1.5"))
 DEFAULT_YOLO_LOW_CONF_THRESHOLD = 0.35
 DEFAULT_VLM_SKIP_MIN_CONFIDENCE = 0.55
 DEFAULT_AUTO_MAX_NEW_TOKENS_CAP = 0
@@ -602,7 +606,7 @@ def build_safe_style_constraints(style_prompt: str, report_language: str = "zh")
     report_language = normalize_report_language(report_language)
     has_source = bool((style_prompt or "").strip())
     if report_language == "en":
-        source_note = "Loaded E:\\biyesheji\\pneumonia_diagnosis_prompt_en.md." if has_source else "No external prompt was loaded; using built-in safety constraints."
+        source_note = "Loaded prompt file." if has_source else "No external prompt was loaded; using built-in safety constraints."
         return (
             f"{source_note}\n"
             "- Output only a formal English medical report; do not output reasoning, prompt analysis, code blocks, JSON, or engineering logs.\n"
@@ -611,7 +615,7 @@ def build_safe_style_constraints(style_prompt: str, report_language: str = "zh")
             "- Keep the impression concise and conservative; use possible/suspicious/limited/needs original-image review when evidence is limited.\n"
             "- Clinical suggestions must stay limited to review, follow-up, observation, and additional evaluation; do not prescribe specific drugs, doses, ventilation, or admission orders.\n"
         )
-    source_note = "已读取 E:\\biyesheji\\肺炎诊断提示词1.md。" if has_source else "未读取到外部提示词，使用内置质量约束。"
+    source_note = "已读取提示词文件。" if has_source else "未读取到外部提示词，使用内置质量约束。"
     return (
         f"{source_note}\n"
         "- 只能输出中文正式医学报告，禁止输出思考过程、英文解释、代码块、JSON或工程日志。\n"
@@ -624,8 +628,8 @@ def build_safe_style_constraints(style_prompt: str, report_language: str = "zh")
 
 def load_excellent_report_examples() -> str:
     example_paths = [
-        PROJECT_ROOT / "优秀医疗报告1.txt",
-        PROJECT_ROOT / "优秀医疗报告2.txt",
+        _PROJECT_ROOT / "docs" / "misc" / "优秀医疗报告1.txt",
+        _PROJECT_ROOT / "docs" / "misc" / "优秀医疗报告2.txt",
     ]
     examples: list[str] = []
     for idx, path in enumerate(example_paths, start=1):
@@ -2988,7 +2992,7 @@ def detect_unsupported_generation_markers(text: str) -> list[str]:
             "unknown",
             "n/a",
         ),
-        "文件路径或来源信息": ("检查信息来源", "E:\\", "C:\\", "/home/", "文件路径", "目录", "file path", "source path"),
+        "文件路径或来源信息": ("检查信息来源", "文件路径", "目录", "file path", "source path"),
         "编造检查日期": ("检查日期", "诊断日期", "2023年", "2024年", "2025年", "exam date", "report date", "diagnosis date"),
         "编造检查人员": ("检查人员", "报告医师", "审核医师", "radiologist", "reviewing physician", "staff"),
         "编造检查设备/环境": ("检查环境", "检查设备", "专用X光机", "便携式CT", "device", "equipment", "portable CT"),

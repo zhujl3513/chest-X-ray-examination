@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 import re
 import sys
 import time
@@ -21,25 +22,27 @@ from PIL import Image
 from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer, BitsAndBytesConfig
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-if str(PROJECT_ROOT / "ultralytics") not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT / "ultralytics"))
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_PROJECT_ROOT / "ultralytics") not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT / "ultralytics"))
 
 from ultralytics import YOLO  # noqa: E402
 
 
 DEFAULT_IMAGE_PATH = Path(r"C:\Users\46523\Desktop\6.png")
-DEFAULT_YOLO_WEIGHTS = PROJECT_ROOT / "runs" / "detect" / "train_v1_from_scratch_currentparams_20260422_030522" / "weights" / "best.pt"
-DEFAULT_MEDGEMMA_DIR = Path(r"E:\medgemma-1.5-4b-it")
+DEFAULT_YOLO_WEIGHTS = Path(os.environ.get("BIYESHEJI_YOLO_WEIGHTS", str(_PROJECT_ROOT / "runs" / "detect" / "train_v1_from_scratch_currentparams_20260422_030522" / "weights" / "best.pt")))
+DEFAULT_MEDGEMMA_DIR = Path(os.environ.get("BIYESHEJI_MEDGEMMA_DIR", r"E:\medgemma-1.5-4b-it"))
 DEFAULT_TEXT_MODEL_CANDIDATES = [
-    Path(r"E:\Qwen2.5-0.5B-Instruct"),
-    Path(r"E:\Qwen3.5-4B"),
-    Path(r"E:\Qwopus3.5-9B-v3.5"),
-    Path(r"E:\Qwen3.5-2B"),
+    Path(p.strip())
+    for p in os.environ.get(
+        "BIYESHEJI_TEXT_MODEL_CANDIDATES",
+        r"E:\Qwen2.5-0.5B-Instruct;E:\Qwen3.5-4B;E:\Qwopus3.5-9B-v3.5;E:\Qwen3.5-2B",
+    ).split(";")
+    if p.strip()
 ]
-DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "runs" / "vlm_reports"
-REPORT_STYLE_PROMPT_PATH = PROJECT_ROOT / "肺炎诊断提示词1.md"
-FALLBACK_REPORT_STYLE_PROMPT_PATH = PROJECT_ROOT / "肺炎诊断提示词.md"
+DEFAULT_OUTPUT_ROOT = Path(os.environ.get("BIYESHEJI_REPORT_OUTPUT_ROOT", str(_PROJECT_ROOT / "runs" / "vlm_reports")))
+REPORT_STYLE_PROMPT_PATH = _PROJECT_ROOT / "docs" / "prompts" / "肺炎诊断提示词1.md"
+FALLBACK_REPORT_STYLE_PROMPT_PATH = _PROJECT_ROOT / "docs" / "prompts" / "肺炎诊断提示词.md"
 
 STAGE2_ASSISTANT_PREFIX = (
     "# 胸部X线结构化报告\n"
