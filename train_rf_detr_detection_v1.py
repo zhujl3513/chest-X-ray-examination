@@ -3318,6 +3318,46 @@ def _patch_rfdetr_namespace_and_losses() -> None:
             criterion_module._biyesheji_weight_patch = True
 
 
+def _patch_rfdetr_crash_safe_checkpoint() -> None:
+    try:
+        trainer_module = importlib.import_module("rfdetr.training.trainer")
+    except Exception:
+        return
+    if getattr(trainer_module, "_biyesheji_crash_safe_patch", False):
+        return
+    try:
+        lightning = importlib.import_module("lightning.pytorch")
+    except Exception:
+        try:
+            lightning = importlib.import_module("pytorch_lightning")
+        except Exception:
+            return
+    Callback = lightning.Callback if hasattr(lightning, "Callback") else lightning.callbacks.Callback
+    Trainer = lightning.Trainer if hasattr(lightning, "Trainer") else lightning.trainer.Trainer
+
+    class CrashSafeCheckpoint(Callback):
+        def on_train_epoch_end(self, trainer: Any, pl_module: Any) -> None:
+            if trainer.sanity_checking:
+                return
+            checkpoint_path = Path(trainer.default_root_dir) / f"crash_safe_epoch_{trainer.current_epoch}.pth"
+            try:
+                trainer.save_checkpoint(str(checkpoint_path))
+            except Exception:
+                pass
+
+    original_build_trainer = trainer_module.build_trainer
+
+    def patched_build_trainer(*args: Any, **kwargs: Any) -> Any:
+        trainer = original_build_trainer(*args, **kwargs)
+        has_crash_cb = any(isinstance(cb, CrashSafeCheckpoint) for cb in trainer.callbacks)
+        if not has_crash_cb:
+            trainer.callbacks.append(CrashSafeCheckpoint())
+        return trainer
+
+    trainer_module.build_trainer = patched_build_trainer
+    trainer_module._biyesheji_crash_safe_patch = True
+
+
 def _load_rf_detr_model_class(model_class_name: str) -> type[Any]:
     try:
         module = importlib.import_module("rfdetr")
@@ -3995,6 +4035,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
         _patch_rfdetr_position_embedding_resize()
         _patch_rfdetr_ram_dataset_cache()
         _patch_rfdetr_namespace_and_losses()
+        _patch_rfdetr_crash_safe_checkpoint()
         model_class = _load_rf_detr_model_class(str(prepared["model_class"]))
         model_init_kwargs = _build_model_init_kwargs(prepared)
         model = model_class(**model_init_kwargs)
