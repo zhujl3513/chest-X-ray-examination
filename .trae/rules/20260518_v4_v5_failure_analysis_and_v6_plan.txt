@@ -1,0 +1,42 @@
+# 20260518_v4_v5_failure_analysis_and_v6_plan
+
+## v4(v4_r12)结果
+- 10 epochs完成, 用户已停止
+- epoch1最佳=0.260(低于Round1的0.273), epoch10跌到0.220
+- weights目录空(未保存checkpoint), 无evaluation
+- 判断: 确认差, 停止正确
+- 原因: cls=3.0/cls_pos=11 相比Round1(2.8/10)增加了损失扰动, 破坏已优点
+
+## v5(weakboost_r12)结果  
+- 2 epochs, epoch1=0.221 → epoch2=0.202
+- 必须立即停止! 2个epoch暴跌-0.07
+- 原因: 三重同时变更(新数据+1024分辨率+强loss)导致模型崩溃
+- 数据WeakBoost改变了分布 + imgsz从896换1024 + cls=3.5/pos=13/focal=1.5
+  = Round1已优点被彻底破坏
+
+## GPU0 RF-DETR polish_r1(10/40epochs)
+- best val mAP=0.1885(epoch3), EMA=0.1893(epoch6)
+- 项目14类历史最优=0.1896, 已非常接近
+- latest(epoch10)=0.1867, 基本高位横盘
+- 判断: 值得继续跑到40epoch, 可能会小幅提升
+
+## v6方案(极致保守微调)
+核心洞察: Round1 best.pt已达局部最优。v4/v5都试图"增强"→全部退化。
+v6反其道行之: 降低cls/pos/focal, 用per_class_weights重分配, 最小扰动。
+
+关键参数:
+- cls=2.2(低于R1=2.8), cls_pos=7(低于R1=10), focal=0.6
+- per_class_weights: PlyThick=1.50, Consolid=1.35, PleEff=1.15, Nodule=1.10
+- freeze=3, 解冻epoch=18
+- lr0=3e-5, weight_decay=1e-3
+- epochs=72, patience=16
+
+## v6训练命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weak_conservative_v6_896_20260518_r1.yaml"
+
+## GPU0续训命令(不需要, 还在跑):
+已自动继续, 10/40epoch完成, 等待跑完即可
