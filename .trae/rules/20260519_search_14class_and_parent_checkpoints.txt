@@ -1,0 +1,18 @@
+# 2026-05-19 | search_14class_and_parent_checkpoints
+
+## Plan
+- 搜索 runs\detect 下所有 experiment_summary.json，查找使用 yolo_detection_dataset_v1 或 yolo_combined_dataset_v1 (14类) 且 test mAP50-95 > 0.15 的实验。
+- 检查 yolo11l_four_class_consol_896_20260517_r12 和 yolo11l_five_class_consol_896_20260517_r12 是否有 parent_checkpoint。
+
+## Execution
+- 对 runs\detect 下 28 个 experiment_summary.json 逐一读取，所有现有实验均使用渐进式增量分类数据集 (1-7类)，无任何引用 yolo_detection_dataset_v1 或 yolo_combined_dataset_v1。
+- 对 32 个 args.yaml 做 grep 也未见14类数据集引用。
+- 全项目搜索仅在 runs\data_prep\ 和 configs\train_lines\ 找到这两个数据集名，对应训练运行目录已从磁盘删除。
+- 历史记录(来自.trae/rules)中曾存在三个14类高指标实验：yolo11s_xray_safe_subset (test≈0.199)、yolo26s_xray_safe_decoupled_simam (test≈0.165)、yolo11s_large_roi_safe_1280 (test≈0.154)，但目录已不在。
+- 两个目标实验均有 parent_checkpoint：four_class 父模型为 three_class_nodule_refine，five_class 父模型为 four_class_consol。
+
+## Result
+- 当前磁盘上不存在任何使用14类数据集的实验记录。
+- 最强历史14类结果是 yolo11s_xray_safe_subset 的 test mAP50-95≈0.19944，但权重文件可能已丢失。
+- four_class 和 five_class 的增量训练链完整可追溯，parent_checkpoint 均指向正确的前置实验。
+- 现有实验中 (非14类) 有13个 test mAP50-95 > 0.15，最高为 four_class_consol 的 0.4009。
