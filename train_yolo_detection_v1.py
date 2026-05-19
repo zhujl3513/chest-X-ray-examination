@@ -1083,6 +1083,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_map50_drop",
         "smart_early_stop_early_gap_window",
         "smart_early_stop_early_gap_drop",
+        "smart_early_stop_zero_metric_epochs",
     }
 
 
@@ -3191,6 +3192,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 _env_float("BIYESHEJI_SMART_EARLY_STOP_EARLY_GAP_DROP", max(self.metric_drop * 2.5, 0.008)),
                 0.0,
             )
+            self.zero_metric_epochs = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS", 2), 0)
             self.best_metric = float("-inf")
             self.best_map50 = float("-inf")
             self.best_val_loss = float("inf")
@@ -3252,6 +3254,9 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             raw_bce_cls_loss = float(self.context.get("train_raw_bce_cls_loss", float("inf")))
             precision = float(self.context.get("precision", float("-inf")))
             recall = float(self.context.get("recall", float("-inf")))
+            self._last_precision = precision
+            self._last_recall = recall
+            self._last_map50 = map50
             metric_is_finite = np.isfinite(metric)
             map50_is_finite = np.isfinite(map50)
             train_is_finite = np.isfinite(train_total)
@@ -3448,6 +3453,17 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 if metric_is_finite and np.isfinite(self.best_metric):
                     early_gap_signal = metric <= self.best_metric - self.early_gap_drop
             early_gap_stop = reached_min_epochs and early_gap_signal
+            zero_metric = False
+            if self.zero_metric_epochs > 0 and epoch >= self.zero_metric_epochs:
+                if not metric_is_finite or metric <= 0.0:
+                    zero_metric = True
+                if epoch >= self.zero_metric_epochs:
+                    p = getattr(self, "_last_precision", None)
+                    r = getattr(self, "_last_recall", None)
+                    m50 = getattr(self, "_last_map50", None)
+                    if (p is not None and p <= 0.0) or (r is not None and r <= 0.0) or (m50 is not None and m50 <= 0.0):
+                        zero_metric = True
+            zero_metric_stop = reached_min_epochs and zero_metric
             stop = (
                 plateau_stop
                 or overfit_stop
@@ -3459,9 +3475,12 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 or strict_plateau_stop
                 or post_unfreeze_plateau_stop
                 or early_gap_stop
+                or zero_metric_stop
             )
             if stop:
-                if early_gap_stop:
+                if zero_metric_stop:
+                    reason = "zero-metric: 指标为0"
+                elif early_gap_stop:
                     reason = "early peak-then-fall"
                 elif overfit_stop:
                     reason = "overfit trend"
@@ -3750,6 +3769,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_VAL_DELTA", prepared.get("smart_early_stop_val_delta"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_EARLY_GAP_WINDOW", prepared.get("smart_early_stop_early_gap_window"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_EARLY_GAP_DROP", prepared.get("smart_early_stop_early_gap_drop"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS", prepared.get("smart_early_stop_zero_metric_epochs"))
     # Register custom blocks before any YOLO/custom checkpoint construction touches parse_model().
     _patch_ultralytics_custom_modules(enable_custom_arch=bool(prepared.get("model_cfg")))
     _patch_ultralytics_amp_check()
@@ -4766,6 +4786,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "smart_early_stop_floor_patience",
                 "smart_early_stop_map50_delta",
                 "smart_early_stop_map50_drop",
+                "smart_early_stop_zero_metric_epochs",
                 "box",
                 "cls",
                 "dfl",

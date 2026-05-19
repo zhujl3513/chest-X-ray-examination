@@ -1,0 +1,53 @@
+# 20260519_171500_smart_earlystop_zero_metric_and_dual_gpu_new_round
+
+## Plan
+- 修复SmartEarlyStopping的zero_metric早停：补全_last_precision/_last_recall/_last_map50存储
+- 添加smart_early_stop_zero_metric_epochs到YAML白名单、环境变量映射、manifest记录
+- 创建GPU1 S1 v2配置(去掉model_cfg/MedicalDetect, 标准YOLO11-L head快速启动)
+- 创建GPU0 RF-DETR LongTrain新配置(从weakfocus_boostv2 regular起点, 70epoch长训练)
+- 给出双卡训练命令并做git备份推送
+
+## Execution
+### 1. SmartEarlyStopping zero_metric修复
+- 在SmartEarlyStopping.__call__()中(约L3255后)添加三行存储:
+  self._last_precision = precision
+  self._last_recall = recall
+  self._last_map50 = map50
+- 这样zero_metric检查(L3457-3461)中getattr能正确读取到当前epoch的指标值
+- 在YAML透传白名单添加smart_early_stop_zero_metric_epochs
+- 在环境变量映射添加BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS
+- 在manifest记录列表添加smart_early_stop_zero_metric_epochs
+- py_compile校验通过
+
+### 2. GPU1 YOLO11L S1 v2配置
+- 新建: configs/train_lines/yolo11l_incr_s1_pneumo_896_20260519_r2.yaml
+- 核心改进: 去掉model_cfg: yolo11l (不再使用MedicalDetect)
+  - r1的问题: MedicalDetect head随机初始化, epoch1-5的mAP全是0
+  - v2改为标准YOLO11-L Detect head, 从yolo11l.pt预训练起点, epoch1就有mAP
+- 新增smart_early_stop_zero_metric_epochs: 2 (2个epoch内任何指标为0立即停止)
+- batch=12(略高于r1的10), epochs=80, patience=18
+- freeze=4→epoch60解冻到2 (晚解冻, 先稳head)
+- early_gap_window=6, early_gap_drop=0.020 (更敏感的早期退化检测)
+
+### 3. GPU0 RF-DETR LongTrain配置
+- 新建: configs/train_lines/gpu0_rfdetr_m2detr_longtrain_960_20260519_r1.yaml
+- 起点: weakfocus_boostv2的checkpoint_best_regular.pth (非EMA)
+  - polish_r1用EMA起点达到0.19584, 本方案用regular起点+更长训练+更晚解冻
+- lr=1.2e-5(略高于polish_r1的1e-5), weight_decay=1.2e-3(更强正则)
+- epochs=70(vs polish_r1的40), patience=22, 更长窗口探索上限
+- freeze=2→epoch38→1 (超晚解冻, 给长周期最后阶段释放微调)
+- 降低boost 15%: class_repeat/weak3/replay系数均下调
+- 更宽松strict_guard: plateau_window=10, degrade=6, grace=8
+
+## Result
+### 双卡训练命令:
+GPU0 (RF-DETR LongTrain):
+$env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_longtrain_960_20260519_r1.yaml"
+
+GPU1 (YOLO11L S1 标准head):
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_incr_s1_pneumo_896_20260519_r2.yaml"
+
+### 改进总结:
+- GPU1: 去掉了导致epoch1全0的MedicalDetect, 换标准head快速启动
+- GPU1: 新zero_metric早停在epoch≥2时任何指标为0立即停止(不再浪费GPU时间)
+- GPU0: 不再从polish peak做精修(历史上10+次都退化), 改回weakfocus_boostv2 regular用更长训练重新探索
