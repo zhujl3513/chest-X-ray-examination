@@ -1,0 +1,37 @@
+2026-05-19 16:30:00 | gpu1_incremental_7stage_with_medicaldetect
+
+Plan:
+- 停止v10全类训练, 切换为增量训练(一个一个种类训)
+- 构建缺失数据集(1/4/5/6类)
+- 创建7阶段增量训练配置, 全部启用MedicalDetect(SimAM)+MedicalC3k2DCN
+
+Execution:
+CPU1 v10当前状态: epoch49 val mAP50-95=0.181, 从零全7类训练, 医学头收敛太慢
+GPU0 r2当前状态: epoch8 val mAP50-95=0.187, 从最优回落, 无突破
+建议: 直接Ctrl+C停掉v10和r2
+
+数据集构建:
+- 修复build_single_class_pneumothorax_dataset.py源路径→yolo_combined_dataset_v1
+- 1类(Pneumothorax): 284正+19129负, 输出yolo_pneumothorax_single_class_v1
+- 4类: 6063张/13006框, 输出yolo_four_class_pneumo_atelec_nodule_consol_v1
+- 5类: 6275张/13907框, 输出yolo_five_class_pneumo_atelec_nodule_cardio_consol_v1
+- 6类: 7064张/18039框, 输出yolo_six_class_pneumo_atelec_nodule_cardio_consol_effusion_v1
+
+7阶段配置(全部 yolo11l + MedicalDetect + DCN + thin_box):
+
+Stage1 Pneumothorax(1类): model=yolo11l.pt, batch=10, epochs=80, freeze=4→50
+Stage2 +Atelectasis: parent=s1 best, batch=9, epochs=90, lr=3e-5
+Stage3 +Nodule/Mass: parent=s2 best, batch=9, epochs=100, lr=3e-5, focal=0.15
+Stage4 +Consolidation(弱): parent=s3 best, batch=8, epochs=110, thin_box=2.8, focal=0.2
+Stage5 +Cardiomegaly: parent=s4 best, batch=8, epochs=100, lr=2.5e-5
+Stage6 +Pleural effusion: parent=s5 best, batch=8, epochs=110, focal=0.25
+Stage7 +Pleural thickening(弱): parent=s6 best, batch=8, epochs=120, thin_box=3.0最强, focal=0.3
+
+设计原则: 每阶段仅+1类, 梯度扰动小, 不会发生v2-v9式的退化
+架构统一: model_cfg=yolo11l触发MedicalDetect+DCN
+
+Result:
+始训练命令(一键复制):
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_incr_s1_pneumo_896_20260519_r1.yaml"
+
+完成后依次手动执行s2→s3→...→s7

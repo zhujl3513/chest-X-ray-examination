@@ -14,7 +14,7 @@ from pathlib import Path
 from common.yolo_label_utils import filter_labels_by_class, has_class, load_yolo_labels, save_yolo_labels
 
 # ============ 配置 ============
-SOURCE_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_copy_paste_weak_aug_v1'
+SOURCE_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1'
 OUTPUT_DATASET = r'C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v1'
 
 # Pneumothorax class ID = 12
