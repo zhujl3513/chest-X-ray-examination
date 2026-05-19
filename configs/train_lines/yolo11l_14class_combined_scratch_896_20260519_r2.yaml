@@ -1,0 +1,141 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\models\yolov11\yolo11l.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_14class_combined_scratch_896_20260519_r2
+iteration_label: gpu0_14class_scratch
+
+device: "0"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 14
+nbs: 48
+epochs: 200
+patience: 35
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 5e-5
+lrf: 0.08
+momentum: 0.937
+weight_decay: 7e-4
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.04
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.04
+scale: 0.12
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.05
+bgr: 0.0
+mosaic: 0.08
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 15
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 0.0
+clahe_prob: 0.10
+brightness_contrast_prob: 0.06
+gamma_prob: 0.05
+gauss_noise_prob: 0.02
+image_compression_prob: 0.0
+
+focal_gamma: 0.3
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 0.0
+
+thin_box_enabled: false
+
+roi_crop: true
+roi_crop_prob: 0.55
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.35
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 2
+progressive_unfreeze_epoch: 30
+progressive_unfreeze_freeze: 0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 25
+smart_early_stop_overfit_patience: 12
+smart_early_stop_metric_delta: 0.001
+smart_early_stop_val_delta: 0.025
+smart_early_stop_gap_ratio: 1.30
+smart_early_stop_plateau_window: 12
+smart_early_stop_plateau_spread: 0.002
+smart_early_stop_early_gap_window: 15
+smart_early_stop_early_gap_drop: 0.030
+smart_early_stop_zero_metric_epochs: 5
+smart_early_stop_cls_zero_patience: 3
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU0 YOLO11L 14类combined从零训练 (修正版r2)
+  
+  ★ r1的两个致命错误(已修正):
+  1. warmup_bias_lr: 5e-7 → 0.04 (r1的head永远无法热启动)
+  2. to_gray_prob: 1.0 → 0.0 (r1强制灰度化破坏COCO预训练特征)
+  
+  ★ r2核心策略:
+  - 最大数据量: 19,413训练图, 14类全量
+  - 轻度focal_gamma=0.3(极度不平衡需要)
+  - 轻度ROI crop=0.55(帮助小病灶)
+  - freeze=2→epoch30全解冻(先稳head,再释放backbone)
+  - 标准BCE loss, 无thin_box, 无CIOU权重
+  - epochs=200, patience=35(长周期观察)
+  
+  ★ 为什么14类从零训练:
+  历史最强14类结果=0.199(但权重已丢失)
+  14类数据量大(19413 vs 7724), 特征学习更丰富
+  训练完后可作为强backbone迁移到7类

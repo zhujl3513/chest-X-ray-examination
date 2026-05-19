@@ -1,0 +1,157 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\models\yolov11\yolo11l.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_weakboost_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_weakboost_scratch_896_20260519_r3
+iteration_label: gpu1_7class_weakboost
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 12
+nbs: 48
+epochs: 200
+patience: 35
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 5.5e-5
+lrf: 0.07
+momentum: 0.937
+weight_decay: 8e-4
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.04
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.04
+scale: 0.12
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.05
+bgr: 0.0
+mosaic: 0.08
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 15
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 0.0
+clahe_prob: 0.12
+brightness_contrast_prob: 0.06
+gamma_prob: 0.06
+gauss_noise_prob: 0.03
+image_compression_prob: 0.0
+
+focal_gamma: 0.5
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 0.0
+
+thin_box_enabled: false
+
+roi_crop: true
+roi_crop_prob: 0.60
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.35
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 3
+progressive_unfreeze_epoch: 50
+progressive_unfreeze_freeze: 1
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 30
+smart_early_stop_overfit_patience: 12
+smart_early_stop_metric_delta: 0.0008
+smart_early_stop_val_delta: 0.020
+smart_early_stop_gap_ratio: 1.28
+smart_early_stop_plateau_window: 12
+smart_early_stop_plateau_spread: 0.0025
+smart_early_stop_early_gap_window: 15
+smart_early_stop_early_gap_drop: 0.028
+smart_early_stop_zero_metric_epochs: 5
+smart_early_stop_cls_zero_patience: 3
+smart_early_stop_post_unfreeze_grace: 10
+smart_early_stop_degrade_patience: 8
+smart_early_stop_metric_drop: 0.0035
+smart_early_stop_min_gain_after_unfreeze: 0.0015
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU1 YOLO11L 7类weakboost从零训练 (修正版r3)
+  
+  ★ 之前所有失败的根因(已全部修正):
+  1. warmup_bias_lr=5e-7 → 现在=0.04 (head快速热启动)
+  2. to_gray_prob=1.0 → 现在=0.0 (保留COCO预训练色彩特征)
+  3. cls_loss_mode=sqrt_norm_bce → 现在=standard BCE
+  4. min_epochs=6 → 现在=30 (给head充分时间)
+  5. cls=2.5 → 现在=0.85 (不过度偏重分类)
+  6. thin_box_enabled=true → 现在=false
+  
+  ★ r3核心策略:
+  - 数据: weakboost 13326训练图(弱类已oversampled)
+  - 中度focal_gamma=0.5(弱类需要,但不过激)
+  - freeze=3→epoch50解冻到1(长冻结让head充分学习)
+  - ROI crop=0.60(适中小病灶增强)
+  - 轻度医学增强(clahe/gamma/noise)
+  - epochs=200, patience=35(充分训练周期)
+  - 综合早停增强: 解冻后10epoch宽限期+min_gain=0.0015
+  
+  ★ 为什么从零训练而不是refine:
+  refine-from-good已验证10+次全部退化
+  从零训练+weakboost才是正确的路径
+  weakboost已oversample弱类,不需要再加重per_class_weights
+  
+  ★ 诚实预期:
+  从零训练7类weakboost合理预期test mAP50-95=0.15~0.25
+  要达到ALL classes≥0.3可能需要:
+  - 更多外部数据(CheXpert/MIMIC-CXR)
+  - 两阶段策略(分类预筛+检测)
+  - YOLO11x更大模型
