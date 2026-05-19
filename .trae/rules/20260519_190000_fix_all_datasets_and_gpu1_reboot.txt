@@ -1,0 +1,50 @@
+# 20260519_190000_fix_all_datasets_and_gpu1_reboot
+
+## Plan
+- 检查14类所有数据集，修复所有问题
+- 诊断GPU1单类训练完全失败(r3 test=0.028)的根因
+- 修复SmartEarlyStopping(val_cls_loss=0检测)
+- 废弃单类训练，切到7类weakboost
+- 反复校验数据集，给出训练命令
+
+## Execution
+
+### 1. 全量数据集审计（audit_and_fix_all_datasets.py）
+检查了15个数据集:
+- 4个存在问题: pneumo_single_class_v1(82%孤儿图像), atelectasis_single(80%孤儿), pneumo_v2(75%空标签), two_class(97%空标签)
+- 11个正常: combined_v1, weak_focused_v1, detection_v1, copy_paste, external, 4/5/6/7-class, weakboost_v1
+
+### 2. 重建7个增量v2数据集
+从combined source直接构建 1→2→3→...→7类，所有split 1:2正负比，100%标签覆盖。
+final_validate_v2_datasets.py校验: ALL OK (0 orphans, valid class IDs, proper nc)
+
+### 3. GPU1 r3诊断
+- val_cls_loss=0全12个epoch → 分类头完全崩塌
+- test mAP50-95=0.028 → 模型完全无用
+- 根因: Pneumothorax单类仅284张正样本，val 75%空标签迫使模型学习"全预测背景"
+
+### 4. SmartEarlyStopping增强
+- 新增cls_zero_patience(默认2): val_cls_loss连续为0达N个epoch立即停止
+- 新增smart_early_stop_cls_zero_patience到YAML白名单+env var+manifest
+- py_compile通过
+
+### 5. GPU1新策略
+- 废弃单类训练 → 7类weakboost从yolo11l.pt起跑
+- 数据集: yolo_seven_class_weakboost_v1(13326train,weak类oversampled)
+- Pneumo:829 Atelec:1212 Nodule:9181 Cardio:11064 Consol:2703 Effusion:9088 Thickening:17164
+- freeze=4→epoch55解冻到2, lr0=4.5e-5, focal=0.8
+- 三重防护: cls_zero_patience=2, zero_metric_epochs=2, early_gap_window=5
+
+## Result
+
+### GPU1训练命令:
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_896_20260519_r1.yaml"
+
+### GPU0(不变):
+$env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_longtrain_960_20260519_r1.yaml"
+
+### 数据集状态:
+- yolo_1class_incremental_v2 ~ yolo_7class_incremental_v2: 全OK(0孤儿, 合理正负比)
+- yolo_seven_class_weakboost_v1: 全OK(weakboost平衡, train=13326)
+- yolo_combined_dataset_v1: 全OK(14类全量)
+- 旧单类/2类数据集: 废弃(孤儿图像/空标签过多)

@@ -1084,6 +1084,7 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_early_gap_window",
         "smart_early_stop_early_gap_drop",
         "smart_early_stop_zero_metric_epochs",
+        "smart_early_stop_cls_zero_patience",
     }
 
 
@@ -3193,6 +3194,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 0.0,
             )
             self.zero_metric_epochs = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS", 2), 0)
+            self.cls_zero_patience = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_CLS_ZERO_PATIENCE", 2), 1)
+            self.cls_zero_counter = 0
             self.best_metric = float("-inf")
             self.best_map50 = float("-inf")
             self.best_val_loss = float("inf")
@@ -3464,6 +3467,14 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     if (p is not None and p <= 0.0) or (r is not None and r <= 0.0) or (m50 is not None and m50 <= 0.0):
                         zero_metric = True
             zero_metric_stop = (epoch >= self.zero_metric_epochs and self.zero_metric_epochs > 0) and zero_metric
+            cls_loss_zero = False
+            if self.cls_zero_patience > 0:
+                if val_cls_is_finite and val_cls_loss == 0.0:
+                    self.cls_zero_counter += 1
+                else:
+                    self.cls_zero_counter = 0
+                cls_loss_zero = self.cls_zero_counter >= self.cls_zero_patience
+            cls_zero_stop = cls_loss_zero
             stop = (
                 plateau_stop
                 or overfit_stop
@@ -3476,10 +3487,13 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 or post_unfreeze_plateau_stop
                 or early_gap_stop
                 or zero_metric_stop
+                or cls_zero_stop
             )
             if stop:
                 if zero_metric_stop:
                     reason = "zero-metric: 指标为0"
+                elif cls_zero_stop:
+                    reason = f"val_cls_loss=0连续{self.cls_zero_counter}个epoch(分类头崩塌)"
                 elif early_gap_stop:
                     reason = "early peak-then-fall"
                 elif overfit_stop:
@@ -3770,6 +3784,7 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_EARLY_GAP_WINDOW", prepared.get("smart_early_stop_early_gap_window"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_EARLY_GAP_DROP", prepared.get("smart_early_stop_early_gap_drop"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS", prepared.get("smart_early_stop_zero_metric_epochs"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_CLS_ZERO_PATIENCE", prepared.get("smart_early_stop_cls_zero_patience"))
     # Register custom blocks before any YOLO/custom checkpoint construction touches parse_model().
     _patch_ultralytics_custom_modules(enable_custom_arch=bool(prepared.get("model_cfg")))
     _patch_ultralytics_amp_check()
@@ -4787,6 +4802,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "smart_early_stop_map50_delta",
                 "smart_early_stop_map50_drop",
                 "smart_early_stop_zero_metric_epochs",
+                "smart_early_stop_cls_zero_patience",
                 "box",
                 "cls",
                 "dfl",
