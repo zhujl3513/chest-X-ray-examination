@@ -1,0 +1,27 @@
+# 2026-05-19 | analyze_incremental_yolo_datasets
+
+## Plan
+- 扫描 C:\Users\46523\Desktop\datasets\ 下所有增量多分类 YOLO 数据集（2-class 到 7-class）
+- 对每个数据集读取 data.yaml，统计 images/labels 数量，检查 orphan/empty labels，按类别统计 bbox
+- 检查跨数据集图像重叠，验证增量构造的一致性
+
+## Execution
+- 编写并运行 analyze_incremental_yolo_datasets.py，分析 7 个增量 YOLO 数据集
+- 所有 7 个数据集都成功分析完成
+
+## Result
+
+### 发现 4 个严重问题：
+
+1. 【类别标签错位】4-class 的 class 3 Consolidation(7609 bbox) 在 5-class 中变成了 class 3 Cardiomegaly(7609 bbox)，数量完全一致，说明发生了标签重命名/错位。真正的 Consolidation 在 5-class 中只剩 901 bbox(class 4)
+
+2. 【2-class 与其他不兼容】2-class 有 8843 张背景图像(84%)，从 3-class 起完全没有背景图像，且重叠率仅 51.7%
+
+3. 【老类 bbox 从不增长】从 3-class 到 7-class，已有类 bbox 数完全不变（Pneumo 始终 451, Atelectasis 652, Nodule 4294），说明只给新类加标签不反哺老类
+
+4. 【val/test 固定不变】所有数据集 val/test 完全相同，是从原始标注中一次性分割出来的
+
+### 数据集成关系：
+- 3-class ⊂ 4-class ⊂ 5-class ⊂ 6-class ⊂ 7-class（严格嵌套）
+- 7-class_weakboost = 7-class 的 train 扩展版(+5692张)
+- 2-class 是独立数据集，不融入增量链路
