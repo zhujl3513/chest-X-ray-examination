@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260519_212659",
+  "config_hash": "a23fe3e306",
+  "run_name": "yolo11l_7class_weakboost_perclass_refine_896_20260519_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_perclass_refine_896_20260519_r12",
+  "iteration_label": "gpu1_7class_perclass_refine",
+  "parent_run_name": "yolo11l_weak_class_refine_v1_896_20260517_r12",
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11l_weak_class_refine_v1_896_20260517_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11l_weak_class_refine_v1_896_20260517_r12\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_seven_class_weakboost_v1\\data.yaml",
+  "metric": 0.26379630937022586,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.2639699226703647,
+      "results_dict": {
+        "metrics/precision(B)": 0.5046223981515142,
+        "metrics/recall(B)": 0.4550879891396333,
+        "metrics/mAP50(B)": 0.4305631884365647,
+        "metrics/mAP50-95(B)": 0.2639699226703647,
+        "fitness": 0.2639699226703647
+      }
+    },
+    "test": {
+      "metric": 0.24565973923242893,
+      "results_dict": {
+        "metrics/precision(B)": 0.48076106871425595,
+        "metrics/recall(B)": 0.44338289538308034,
+        "metrics/mAP50(B)": 0.42288431603585824,
+        "metrics/mAP50-95(B)": 0.24565973923242893,
+        "fitness": 0.24565973923242893
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_perclass_refine_896_20260519_r12\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_perclass_refine_896_20260519_r12\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_perclass_refine_896_20260519_r12\\results.png",
+    "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_perclass_refine_896_20260519_r12\\results_all_metrics.png"
+  ]
+}
