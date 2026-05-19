@@ -1,0 +1,27 @@
+# 20260519_203000_gpu1_7class_perclass_target_refine
+
+## Plan
+- 评估7类refine父模型per-class mAP50-95
+- 识别不达标类别并设计针对性优化
+- 创建新配置、记录、推送
+
+## Execution
+### 1. Per-class评估(父模型)
+Pneumothorax(0.371✓) Atelectasis(0.379✓) Nodule(0.224✗)
+Cardiomegaly(0.582✓) Consolidation(0.094✗)
+Pleural effusion(0.183✗) Pleural thickening(0.069✗)
+最大差距: Pleural thickening差0.231, Consolidation差0.206
+
+### 2. 针对性策略(5重打击)
+1. cls_per_class_weights: Pneumo=1,Atelec=1,Nodule=5,Consol=12,Effusion=7,Thickening=18,Cardio=1
+2. cls_pos_weight=15.0 + focal_gamma=2.5(强力聚焦弱类难例)
+3. box=8.5, cls=4.2(全面提升损失权重)
+4. ROI crop=0.60 + clahe=0.20 + gamma=0.15(医学增强)
+5. thin_box=5.5/boost=3.0(强框回归)
+
+## Result
+### GPU1命令:
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_perclass_refine_896_20260519_r1.yaml"
+
+### GPU0(不变):
+$env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_longtrain_960_20260519_r1.yaml"
