@@ -428,8 +428,8 @@ def _normalize_yolo_style_config(config: dict[str, Any]) -> dict[str, Any]:
         normalized["pretrain_weights"] = normalized["model"]
     if "lr0" in normalized and "lr" not in normalized:
         normalized["lr"] = normalized["lr0"]
-    if "save_train_images" not in normalized and bool(normalized.get("save", True)):
-        normalized["save_train_images"] = True
+    if "save_train_images" not in normalized:
+        normalized["save_train_images"] = False
     if "train_image_save_mode" not in normalized and "image_link_mode" in normalized:
         normalized["train_image_save_mode"] = normalized["image_link_mode"]
     return normalized
@@ -1674,7 +1674,7 @@ def _default_config() -> dict[str, Any]:
         "roi_replay_small_box_only": True,
         "aug_seed": 42,
         "include_npy_images": False,
-        "save_train_images": True,
+        "save_train_images": False,
         "train_image_save_mode": "hardlink",
         "progress_interval": 1000,
         "subset_train_images": 0,
