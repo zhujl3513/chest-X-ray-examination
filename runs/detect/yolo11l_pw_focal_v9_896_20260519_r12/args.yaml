@@ -1,0 +1,160 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: null
+pretrained_weights: null
+fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
+model_cfg: null
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_pw_focal_v9_896_20260519_r1
+iteration_label: yolo11l_pw_focal_v9_r1
+parent_run_name: yolo11l_seven_class_thickening_896_20260517_r12
+parent_checkpoint: E:\biyesheji\runs\detect\yolo11l_seven_class_thickening_896_20260517_r12\weights\best.pt
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 8
+nbs: 48
+epochs: 80
+patience: 16
+save: true
+save_period: 2
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 3.5e-5
+lrf: 0.04
+momentum: 0.937
+weight_decay: 1.1e-3
+warmup_epochs: 2.0
+warmup_momentum: 0.8
+warmup_bias_lr: 3e-7
+
+box: 7.5
+cls: 2.6
+dfl: 1.52
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.03
+scale: 0.10
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.06
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+resume_checkpoint: null
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 1.0
+clahe_prob: 0.18
+brightness_contrast_prob: 0.06
+gamma_prob: 0.12
+gauss_noise_prob: 0.06
+image_compression_prob: 0.0
+
+focal_gamma: 0.55
+focal_alpha: 0.25
+cls_loss_mode: "sqrt_norm_bce"
+cls_pos_weight: 10.0
+
+cls_per_class_weights: "0.85,0.85,1.10,0.70,1.40,1.20,1.55"
+cls_per_class_weights_mode: ""
+
+thin_box_enabled: true
+thin_box_threshold: 4.5
+thin_box_boost: 2.8
+
+roi_crop: true
+roi_crop_prob: 0.55
+roi_crop_margin: 0.10
+roi_min_area_ratio: 0.30
+patch_crop: false
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.0
+
+freeze: 2
+progressive_unfreeze_epoch: 12
+progressive_unfreeze_freeze: 1
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 8
+smart_early_stop_overfit_patience: 7
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.022
+smart_early_stop_gap_ratio: 1.35
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0018
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_degrade_patience: 4
+smart_early_stop_metric_drop: 0.003
+smart_early_stop_min_gain_after_unfreeze: 0.002
+smart_early_stop_precision_delta: 0.012
+smart_early_stop_recall_delta: 0.012
+smart_early_stop_early_gap_window: 6
+smart_early_stop_early_gap_drop: 0.012
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  YOLO11-L 7-class v9: v8强化版 — 更严格早停+更合理微调.
+  
+  ★ v8失败复盘(r12, 仅2epoch):
+  - epoch1: mAP50-95=0.216, epoch2: 0.196 → 跌0.020!
+  - 典型"开局OK随即退化"模式, 旧早停在epoch16前无权停
+  - 根因: 7-class base(0.241)接近局部最优, 过强扰动导致退化
+  
+  ★ v9改进(在v8基础上收紧):
+  1. min_epochs: 16→8(降低干预门槛)
+  2. patience: 22→16(更早放弃)
+  3. early_gap_window: 6, early_gap_drop: 0.012(6轮内掉>0.012即停!)
+  4. degrade_patience: 8→4(连续退化更快停)
+  5. lr0: 4e-5→3.5e-5(更小步精修)
+  6. weight_decay: 9e-4→1.1e-3(更强正则防漂移)
+  7. cls: 2.8→2.6(稍降分类权重)
+  8. focal_gamma: 0.6→0.55(稍降难例关注)
+  9. epochs: 100→80(紧缩窗口)
+  10. per_class_weights微调: Consol 1.35→1.40, PlyEff 1.15→1.20, PlyThick 1.50→1.55
+  
+  期望: 若模型稳定则80epoch内收敛; 若再退化则最迟epoch12停止.
