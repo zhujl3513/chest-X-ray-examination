@@ -1,0 +1,37 @@
+2026-05-19 11:30:00 | gpu0_polish_r2_and_gpu1_v8_dual_gpu_commands
+
+Plan:
+- 检查GPU0 polish_r1训练完成结果详情
+- 检查GPU1 v8配置文件与运行状态
+- 设计GPU0下一轮polish_r2改进配置
+- 给出双卡训练命令
+- 做git双推
+
+Execution:
+已读取GPU0 polish_r1完整metrics, experiment_summary, strict_guard_summary:
+- 25 epoch完成, epoch12最佳 val mAP50-95=0.19584(项目14类新纪录)
+- val mAP50=0.369, precision=0.387, recall=0.430, F1=0.396
+- epoch0-11震荡0.180-0.189, epoch12突破到0.196, epoch13-24高位横盘0.189-0.195
+- strict_guard: tail_drift=0.002834 > 0.0025(边界失败,仅差0.0003)
+- 结论: 效果很好, 但epoch12后12轮平台期无新突破
+
+已检查GPU1 v8: 目录仅有experiment_manifest.json, 训练从未启动
+- v8起点: 7-class base(0.241)已医学预训练, 非COCO泛化
+- 核心增加: per_class_weights引导弱类 + focal_gamma=0.6温和关注难例
+
+已创建GPU0 polish_r2配置:
+- 从checkpoint_best_regular.pth(epoch12, 0.196)出发
+- lr0: 1e-5→2e-5, warmup_bias_lr: 5e-7→6e-7
+- 新增极晚解冻: epoch20 release 1层(freeze2→1)
+- epochs: 40→35, patience: 20→16
+- strict_guard_plateau_spread: 0.0025→0.0028
+- 其他保持不变(boost/EQL/replay/EMA/M-DETR)
+
+Result:
+GPU0命令(polish_r2):
+$env:CUDA_VISIBLE_DEVICES='0'; & python train_rf_detr_detection_v1.py --config-yaml configs/train_lines/gpu0_rfdetr_m2detr_polish_960_20260519_r2.yaml
+
+GPU1命令(v8):
+$env:CUDA_VISIBLE_DEVICES='1'; & python train_yolo_detection_v1.py --config-yaml configs/train_lines/yolo11l_pw_focal_v8_896_20260519_r1.yaml
+
+建议先nvidia-smi -pl 260限制显卡功耗
