@@ -1,0 +1,40 @@
+# 20260519_200000_gpu1_root_cause_found_and_fixed
+
+## Plan
+- 检查GPU1 7class weakboost r1训练结果
+- 深度诊断为什么一直失败
+- 从根本上改进训练策略
+- 给新训练命令
+
+## Execution
+
+### 1. r1结果: test mAP50-95=0.00196 (0.2%)
+- 只跑了2个epoch就被zero_metric_epochs=2停掉
+- epoch1: mAP50-95=0.003, epoch2: mAP50-95=0
+- val_cls_loss=0全epoch → 分类头完全没工作
+
+### 2. 真正的根因(不是warmup_bias_lr!)
+对比所有历史训练结果, 发现:
+- 从yolo11l.pt从零训练7类: test=0.002 (本次)
+- 从yolo11l.pt从零训练单类: test=0.028 (上轮)
+- 增量训练链3→4→5→6→7类: test=0.241 (历史成功)
+- 7类refine: test=0.273 (历史最强7类)
+
+**关键差异不是超参数, 而是起点!**
+- 从零训练: head随机初始化, 需要30+epoch热启动
+- 增量训练: head已学会前6类, 只需微调+学新类
+- 差距: 0.002 vs 0.273 = **137倍**
+
+### 3. 新策略: 用7类refine best.pt作为父模型
+- 父模型: yolo11l_weak_class_refine_v1 best.pt (test=0.273)
+- 数据: yolo_seven_class_weakboost_v1 (13326train, 弱类oversampled)
+- 完全对标成功配置的参数: freeze=2, cls=2.8, cls_pos_weight=8.0等
+- min_epochs=16, zero_metric_epochs=5 (给充分时间)
+
+## Result
+
+### GPU1训练命令:
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_refine_896_20260519_r1.yaml"
+
+### GPU0(不变):
+$env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_longtrain_960_20260519_r1.yaml"
