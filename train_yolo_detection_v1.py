@@ -3452,7 +3452,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             if self.early_gap_window > 0 and epoch <= self.early_gap_window and self.best_epoch > 0:
                 if metric_is_finite and np.isfinite(self.best_metric):
                     early_gap_signal = metric <= self.best_metric - self.early_gap_drop
-            early_gap_stop = reached_min_epochs and early_gap_signal
+            early_gap_stop = early_gap_signal
             zero_metric = False
             if self.zero_metric_epochs > 0 and epoch >= self.zero_metric_epochs:
                 if not metric_is_finite or metric <= 0.0:
@@ -3463,7 +3463,7 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     m50 = getattr(self, "_last_map50", None)
                     if (p is not None and p <= 0.0) or (r is not None and r <= 0.0) or (m50 is not None and m50 <= 0.0):
                         zero_metric = True
-            zero_metric_stop = reached_min_epochs and zero_metric
+            zero_metric_stop = (epoch >= self.zero_metric_epochs and self.zero_metric_epochs > 0) and zero_metric
             stop = (
                 plateau_stop
                 or overfit_stop

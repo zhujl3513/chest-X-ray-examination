@@ -1,0 +1,44 @@
+# 20260519_175000_fix_zero_metric_earlystop_and_rebuild_dataset
+
+## Plan
+- 检查GPU1 r12/r13/r22全0指标未停止的原因
+- 修复zero_metric早停被min_epochs锁住的bug
+- 修复数据集构建脚本（负样本缺标签文件导致模型崩塌）
+- 重建数据集v2（正负1:3、所有图都有标签）
+- 创建新训练配置（强pos_weight+focal防崩塌）
+- git推送
+
+## Execution
+### 1. 根因分析
+- r12(MedicalDetect): epoch1-5全0, 跑了5epoch没停
+- r13(标准head): epoch3-5全0, 跑了5epoch没停
+- r22(标准head): epoch6-7全0, 跑了7epoch没停
+- 原因1(代码bug): zero_metric_stop = reached_min_epochs and zero_metric
+  → reached_min_epochs = epoch >= min_epochs = 16 → epoch2全0也被锁住
+- 原因2(数据集): yolo_pneumothorax_single_class_v1
+  → train: 82%图像无标签文件, val: 99%无标签文件
+  → YOLO把无标签图像当背景 → 模型学会"全预测背景" → mAP崩塌为0
+
+### 2. 代码修复(train_yolo_detection_v1.py)
+- L3466: zero_metric_stop改用独立阈值(epoch>=zero_metric_epochs),不依赖min_epochs
+- L3455: early_gap_stop同样移除min_epochs依赖(已有early_gap_window自身保护)
+
+### 3. 数据集重建
+- 新建rebuild_single_class_pneumothorax_v2.py
+- 从combined dataset提取284张气胸+采样负样本
+- 所有split均1:3正负比, 每张图都有标签(负样本写空txt)
+- 输出: yolo_pneumothorax_single_class_v2 → train=760, val=188, test=188
+
+### 4. 新训练配置
+- yolo11l_incr_s1_pneumo_896_20260519_r3.yaml
+- 标准YOLO11L head(无model_cfg), 数据集v2
+- cls_pos_weight=10.0(防崩塌) + focal_gamma=1.5(聚焦难例)
+- freeze=6→epoch45→3, lr0=4e-5, warmup=3epoch
+- zero_metric_epochs=2(代码修复后真正生效)
+
+## Result
+### GPU1 训练命令:
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_incr_s1_pneumo_896_20260519_r3.yaml"
+
+### GPU0 (不变):
+$env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_longtrain_960_20260519_r1.yaml"
