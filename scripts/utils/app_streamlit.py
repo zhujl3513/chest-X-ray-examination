@@ -844,13 +844,31 @@ def _show_detection_summary_table(detections):
 def _show_legacy_display(detections, patient_info, image_shape):
     st.header("医学影像AI辅助分析报告")
     st.caption(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    st.write("### 患者基本信息")
-    st.table({"项目":["姓名","年龄","性别","主要症状"],"内容":[patient_info.get('name','未填写'),f"{patient_info.get('age','未填写')} 岁",patient_info.get('gender','未填写'),patient_info.get('symptoms','未填写')]})
-    if detections:
-        _show_detection_summary_table(detections)
+    with st.expander("患者基本信息", expanded=True):
+        st.table({"项目":["姓名","年龄","性别","主要症状","既往病史"],"内容":[patient_info.get('name','未填写'),f"{patient_info.get('age','未填写')} 岁",patient_info.get('gender','未填写'),patient_info.get('symptoms','未填写'),patient_info.get('medical_history','未填写')]})
+    st.divider()
+    if not detections:
+        st.info("✅ AI模型未检测到明显的病理性改变，建议结合临床症状综合判断。")
     else:
-        st.info("未检测到明显异常。")
-    st.warning("**免责声明**：本报告由AI系统生成，仅供临床参考。")
+        st.subheader("影像学发现")
+        st.markdown(f"共检测到 **{len(detections)}** 处异常区域：")
+        _show_detection_summary_table(detections)
+        st.divider()
+        st.subheader("各病变详情")
+        for i, d in enumerate(detections):
+            cls_name = d.get('class_cn', d.get('class', 'Unknown'))
+            conf = d.get('confidence', 0.0)
+            with st.expander(f"病变 {i+1}：{cls_name}（置信度 {conf*100:.1f}%）", expanded=(i == 0)):
+                st.markdown(f"- **类别：** {cls_name}")
+                st.markdown(f"- **置信度：** {conf*100:.1f}%")
+                if 'bbox' in d:
+                    x1, y1, x2, y2 = d['bbox']
+                    st.markdown(f"- **位置：** ({x1:.0f}, {y1:.0f}) → ({x2:.0f}, {y2:.0f})")
+                    st.markdown(f"- **大小：** {x2-x1:.0f} × {y2-y1:.0f} px")
+    st.divider()
+    st.subheader("综合建议")
+    st.markdown("建议结合临床症状和其他检查结果进行综合判断，必要时进行CT进一步检查。")
+    st.caption("⚠️ 本报告由AI辅助系统生成，仅供临床参考，不能替代专业医生的诊断。")
 
 
 def generate_report_filename(patient_info):
@@ -937,12 +955,12 @@ def login_page():
     st.markdown("<h2 class='main-header'>🔐 用户登录</h2>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        username = st.text_input("用户名", placeholder="请输入用户名")
-        password = st.text_input("密码", placeholder="请输入密码", type="password")
-        login_btn = st.button("登录", use_container_width=True)
+        username = st.text_input("用户名", placeholder="请输入用户名", key="login_username")
+        password = st.text_input("密码", placeholder="请输入密码", type="password", key="login_password")
+        login_btn = st.button("登录", use_container_width=True, key="login_btn")
         st.divider()
         st.write("还没有账号？")
-        register_btn = st.button("去注册", use_container_width=True)
+        register_btn = st.button("去注册", use_container_width=True, key="goto_register")
         if login_btn:
             if username and password:
                 db = _get_db_ops()
@@ -965,14 +983,14 @@ def register_page():
     st.markdown("<h2 class='main-header'>📝 用户注册</h2>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        username = st.text_input("用户名", placeholder="请输入用户名")
-        email = st.text_input("邮箱", placeholder="请输入邮箱")
-        password = st.text_input("密码", placeholder="请输入密码", type="password")
-        confirm = st.text_input("确认密码", placeholder="请再次输入密码", type="password")
-        register_btn = st.button("注册", use_container_width=True)
+        username = st.text_input("用户名", placeholder="请输入用户名", key="reg_username")
+        email = st.text_input("邮箱", placeholder="请输入邮箱", key="reg_email")
+        password = st.text_input("密码", placeholder="请输入密码", type="password", key="reg_password")
+        confirm = st.text_input("确认密码", placeholder="请再次输入密码", type="password", key="reg_confirm")
+        register_btn = st.button("注册", use_container_width=True, key="register_btn")
         st.divider()
         st.write("已有账号？")
-        login_btn = st.button("去登录", use_container_width=True)
+        login_btn = st.button("去登录", use_container_width=True, key="goto_login")
         if register_btn:
             if not (username and email and password and confirm):
                 st.error("请填写所有字段")
@@ -1002,13 +1020,15 @@ def main_app():
         st.session_state.username = None
         st.rerun()
     st.sidebar.divider()
-    page = st.sidebar.radio("功能导航", ["📤 影像分析", "📋 历史记录", "💬 AI咨询"])
+    page = st.sidebar.radio("功能导航", ["📤 影像分析", "📋 历史记录", "💬 AI咨询", "ℹ️ 关于系统"])
     if page == "📤 影像分析":
         analysis_page()
     elif page == "📋 历史记录":
         history_page()
-    else:
+    elif page == "💬 AI咨询":
         chat_page()
+    else:
+        about_page()
 
 
 def analysis_page():
@@ -1024,6 +1044,10 @@ def analysis_page():
     if "yolo_model" not in st.session_state:
         st.session_state.yolo_model = None
         st.session_state.yolo_status = "模型未加载"
+    if "conf_threshold" not in st.session_state:
+        st.session_state.conf_threshold = 0.25
+    if "iou_threshold" not in st.session_state:
+        st.session_state.iou_threshold = 0.45
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -1040,6 +1064,13 @@ def analysis_page():
                     st.rerun()
         else:
             st.markdown(f'<p class="sub-header">{st.session_state.yolo_status}</p>', unsafe_allow_html=True)
+            with st.expander("⚙️ 检测参数", expanded=False):
+                conf = st.slider("置信度阈值", min_value=0.05, max_value=0.95, value=st.session_state.conf_threshold, step=0.05,
+                    help="值越高，只保留高置信度检测；值越低，检测更敏感但可能有误检")
+                iou = st.slider("NMS IoU阈值", min_value=0.1, max_value=0.9, value=st.session_state.iou_threshold, step=0.05,
+                    help="非极大值抑制阈值，值越低重叠框越少")
+                st.session_state.conf_threshold = conf
+                st.session_state.iou_threshold = iou
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
                                          accept_multiple_files=True,
                                          help="请上传清晰的胸部X线正位片，支持Ctrl或Shift多选")
@@ -1117,7 +1148,7 @@ def analysis_page():
                                     img_rgb = convert_to_8bit_rgb(image)
                                     img_rgb_np = np.array(img_rgb)
                                     img = cv2.cvtColor(img_rgb_np, cv2.COLOR_RGB2BGR)
-                                    results = model(img, conf=0.25, iou=0.45, imgsz=896)
+                                    results = model(img, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
                                     marked_img, dets = draw_detections_on_image(img_rgb, results)
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
@@ -1162,7 +1193,22 @@ def analysis_page():
                         if dets:
                             st.metric("最高置信度", f"{max(d['confidence'] for d in dets)*100:.1f}%")
                 if current_result['marked_image']:
-                    st.image(current_result['marked_image'], caption="标记后的影像", use_container_width=True)
+                    img_mode = st.radio("影像显示", ["标注图", "原图", "对比"], horizontal=True, key="img_mode")
+                    if img_mode == "标注图":
+                        st.image(current_result['marked_image'], caption="AI标注后的影像", use_container_width=True)
+                    elif img_mode == "原图" and current_result.get('original_image') is not None:
+                        import cv2
+                        orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
+                        st.image(orig_rgb, caption="原始影像", use_container_width=True)
+                    else:
+                        img_col1, img_col2 = st.columns(2)
+                        with img_col1:
+                            if current_result.get('original_image') is not None:
+                                import cv2
+                                orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
+                                st.image(orig_rgb, caption="原始影像", use_container_width=True)
+                        with img_col2:
+                            st.image(current_result['marked_image'], caption="AI标注影像", use_container_width=True)
                 img_shape = (512, 512, 3)
                 if current_result['original_image'] is not None and hasattr(current_result['original_image'], 'shape'):
                     img_shape = current_result['original_image'].shape
@@ -1200,13 +1246,16 @@ def analysis_page():
 def history_page():
     st.markdown("<h2 class='main-header'>📋 历史记录</h2>", unsafe_allow_html=True)
     db = _get_db_ops()
+    if "delete_confirm_id" not in st.session_state:
+        st.session_state.delete_confirm_id = None
     records = db["get_user_records"](st.session_state.user_id, limit=100)
     if not records:
         st.info("暂无历史记录")
     else:
+        st.caption(f"共 {len(records)} 条记录")
         for rec in records:
             with st.container(border=True):
-                c1, c2, c3 = st.columns([2,2,1])
+                c1, c2, c3, c4 = st.columns([2,2,1,1])
                 with c1:
                     st.write(f"**患者：** {rec['patient_name']}")
                     st.write(f"**症状：** {rec['symptoms']}")
@@ -1214,10 +1263,29 @@ def history_page():
                     st.write(f"**年龄：** {rec['patient_age']}")
                     st.write(f"**日期：** {rec['created_at']}")
                 with c3:
-                    view = st.button(f"查看记录 {rec['id']}", key=f"view_{rec['id']}", use_container_width=True)
+                    view = st.button("查看", key=f"view_{rec['id']}", use_container_width=True)
                     if view:
                         st.session_state.view_record_id = rec['id']
                         st.rerun()
+                with c4:
+                    if st.session_state.delete_confirm_id == rec['id']:
+                        if st.button("确认删除", key=f"confirm_del_{rec['id']}", type="primary", use_container_width=True):
+                            try:
+                                conn = db["_get_connection"]()
+                                conn.execute("DELETE FROM analysis_records WHERE id = ? AND user_id = ?", (rec['id'], st.session_state.user_id))
+                                conn.commit()
+                                st.success(f"已删除记录 {rec['id']}")
+                            except Exception:
+                                st.error("删除失败")
+                            st.session_state.delete_confirm_id = None
+                            st.rerun()
+                        if st.button("取消", key=f"cancel_del_{rec['id']}", use_container_width=True):
+                            st.session_state.delete_confirm_id = None
+                            st.rerun()
+                    else:
+                        if st.button("🗑️", key=f"del_{rec['id']}", help="删除此记录", use_container_width=True):
+                            st.session_state.delete_confirm_id = rec['id']
+                            st.rerun()
         if "view_record_id" in st.session_state:
             detail = db["get_record_detail"](st.session_state.view_record_id, st.session_state.user_id)
             if detail:
@@ -1242,25 +1310,104 @@ def history_page():
                 st.rerun()
 
 
+_MEDICAL_KNOWLEDGE = {
+    "气胸": {"desc": "气胸是指气体进入胸膜腔造成积气状态", "症状": "突发胸痛、呼吸困难、干咳", "治疗": "少量可保守观察，大量需胸腔闭式引流", "严重程度": "急症，需及时处理"},
+    "肺不张": {"desc": "肺不张是肺叶或肺段含气量减少导致的萎陷", "症状": "胸闷、气短、咳嗽", "治疗": "抗感染、支气管镜吸痰、物理治疗", "严重程度": "中等，需查明病因"},
+    "胸腔积液": {"desc": "胸腔积液是胸膜腔内液体积聚过多", "症状": "呼吸困难、胸痛、咳嗽", "治疗": "病因治疗，必要时胸腔穿刺抽液", "严重程度": "中等至严重"},
+    "肺炎": {"desc": "肺炎是肺实质的急性感染性炎症", "症状": "发热、咳嗽、咳痰、胸痛", "治疗": "抗感染治疗，对症支持", "严重程度": "中等，老年人和免疫力低下者较重"},
+    "肺结核": {"desc": "肺结核是由结核分枝杆菌引起的慢性感染", "症状": "午后低热、盗汗、消瘦、咳嗽", "治疗": "规范抗结核治疗6-9个月", "严重程度": "慢性，需长期治疗"},
+    "结节": {"desc": "肺结节是直径≤3cm的局灶性圆形致密影", "症状": "通常无症状，体检发现", "治疗": "根据大小和特征随访或手术", "严重程度": "取决于结节性质"},
+    "肿块": {"desc": "肺肿块是直径>3cm的圆形或类圆形致密影", "症状": "咳嗽、咯血、胸痛", "治疗": "需排除恶性，多学科会诊", "严重程度": "较重，需尽快明确诊断"},
+    "纤维化": {"desc": "肺纤维化是肺组织被纤维结缔组织替代", "症状": "进行性呼吸困难、干咳", "治疗": "抗纤维化药物、氧疗", "严重程度": "慢性进展性"},
+    "钙化": {"desc": "肺钙化是肺组织内钙盐沉积", "症状": "通常无症状", "治疗": "多为陈旧性病变，一般无需治疗", "严重程度": "轻微，多为良性"},
+    "胸膜增厚": {"desc": "胸膜增厚是胸膜纤维组织增生变厚", "症状": "可无症状，重者胸闷", "治疗": "轻度无需治疗，重度考虑手术", "严重程度": "轻度至中度"},
+    "纵隔增宽": {"desc": "纵隔增宽是纵隔影横径超过正常范围", "症状": "可无症状，或压迫症状", "治疗": "需明确病因后针对性治疗", "严重程度": "取决于病因"},
+    "心影增大": {"desc": "心影增大提示心脏扩大或心包积液", "症状": "心悸、气短、水肿", "治疗": "针对心脏病因治疗", "严重程度": "中等至严重"},
+    "肋骨骨折": {"desc": "肋骨骨折是外力导致肋骨连续性中断", "症状": "胸痛、压痛、深呼吸加重", "治疗": "止痛、固定，多根需手术", "严重程度": "取决于骨折数量和移位"},
+    "皮下气肿": {"desc": "皮下气肿是气体进入皮下组织", "症状": "皮肤肿胀、触诊握雪感", "治疗": "多可自行吸收，严重需切开引流", "严重程度": "轻度至中度"},
+}
+
+
+def _generate_medical_chat_response(user_input: str, chat_history: list) -> str:
+    import re
+    input_lower = user_input.lower()
+    keywords_cn = ["气胸", "肺不张", "胸腔积液", "肺炎", "肺结核", "结节", "肿块", "纤维化", "钙化", "胸膜增厚", "纵隔增宽", "心影增大", "肋骨骨折", "皮下气肿"]
+    matched = []
+    for kw in keywords_cn:
+        if kw in user_input:
+            matched.append(kw)
+    if not matched:
+        for kw in ["胸", "肺", "呼吸", "咳嗽", "发热", "痰", "气", "痛"]:
+            if kw in user_input:
+                matched.append(kw)
+                break
+    recent_detections = []
+    if st.session_state.get("batch_results"):
+        for r in st.session_state.batch_results:
+            for d in r.get("detection_results", []):
+                cn = d.get("class_cn", d.get("class", ""))
+                if cn and cn not in recent_detections:
+                    recent_detections.append(cn)
+    parts = []
+    if matched:
+        for m in matched:
+            if m in _MEDICAL_KNOWLEDGE:
+                info = _MEDICAL_KNOWLEDGE[m]
+                parts.append(f"**{m}**\n- 说明：{info['desc']}\n- 常见症状：{info['症状']}\n- 治疗原则：{info['治疗']}\n- 严重程度：{info['严重程度']}")
+            else:
+                parts.append(f"关于「{m}」的问题，建议您咨询专业医生获取详细诊断。")
+    if recent_detections:
+        det_str = "、".join(recent_detections)
+        parts.append(f"根据您最近的影像分析结果，检测到以下异常：{det_str}。建议结合临床进一步评估。")
+        for det in recent_detections:
+            if det in _MEDICAL_KNOWLEDGE:
+                info = _MEDICAL_KNOWLEDGE[det]
+                parts.append(f"关于检测到的**{det}**：{info['desc']}，常见症状为{info['症状']}，治疗原则为{info['治疗']}。")
+    if not parts:
+        general_topics = {
+            "症状": "胸部X线检查是呼吸系统疾病最常用的影像学检查方法之一，可以发现肺炎、气胸、胸腔积液等多种病变。",
+            "检查": "建议定期进行胸部X线或CT检查，尤其是有长期吸烟史或职业暴露史的人群。",
+            "预防": "预防呼吸系统疾病建议：戒烟、避免粉尘和有害气体、适当锻炼、增强免疫力、定期体检。",
+            "饮食": "呼吸系统疾病患者建议清淡饮食，多摄入富含维生素和蛋白质的食物，避免辛辣刺激。",
+        }
+        for topic, resp in general_topics.items():
+            if topic in input_lower:
+                parts.append(resp)
+                break
+    if not parts:
+        parts.append("感谢您的咨询！我可以回答关于胸部X线影像、呼吸系统疾病、检查注意事项等方面的问题。请具体描述您想了解的内容，例如：气胸是什么？肺炎怎么治疗？")
+    parts.append("\n---\n⚠️ **免责声明**：以上信息仅供健康参考，不能替代专业医生的诊断和治疗建议。如有不适，请及时就医。")
+    return "\n\n".join(parts)
+
+
 def chat_page():
     st.markdown("<h2 class='main-header'>💬 AI健康咨询</h2>", unsafe_allow_html=True)
+    if st.session_state.get("batch_results"):
+        recent_dets = []
+        for r in st.session_state.batch_results:
+            for d in r.get("detection_results", []):
+                cn = d.get("class_cn", d.get("class", ""))
+                if cn and cn not in recent_dets:
+                    recent_dets.append(cn)
+        if recent_dets:
+            st.info(f"📋 您最近的检测结果：{'、'.join(recent_dets)}，可直接咨询相关疾病信息")
     st.markdown("### 会话历史")
-    if "chat_history" in st.session_state and st.session_state.chat_history:
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+    if st.session_state.chat_history:
         for msg in st.session_state.chat_history:
             if msg['role'] == 'user':
                 st.markdown(f"<div class='chat-message user-message'><strong>👤 你：</strong><br>{msg['content']}</div>", unsafe_allow_html=True)
             else:
                 st.markdown(f"<div class='chat-message assistant-message'><strong>🤖 AI助手：</strong><br>{msg['content']}</div>", unsafe_allow_html=True)
     st.divider()
-    user_input = st.text_area("输入你的问题", placeholder="请描述你的症状或问题...")
+    user_input = st.text_area("输入你的问题", placeholder="如：气胸是什么？肺炎怎么治疗？胸腔积液严重吗？", height=80)
     c1, c2 = st.columns([1,1])
     with c1:
         if st.button("发送问题", use_container_width=True):
             if user_input.strip():
-                if "chat_history" not in st.session_state:
-                    st.session_state.chat_history = []
                 st.session_state.chat_history.append({'role':'user','content':user_input,'timestamp':datetime.now().isoformat()})
-                resp = "感谢你的咨询！作为AI助手，我可以回答关于健康、医学、护理方面的问题，但我的建议仅供参考，不能替代医生的专业诊断。"
+                resp = _generate_medical_chat_response(user_input, st.session_state.chat_history)
                 st.session_state.chat_history.append({'role':'assistant','content':resp,'timestamp':datetime.now().isoformat()})
                 if st.session_state.get('logged_in', False):
                     db = _get_db_ops()
@@ -1270,9 +1417,78 @@ def chat_page():
                 st.rerun()
     with c2:
         if st.button("清空对话", use_container_width=True):
-            if "chat_history" in st.session_state:
-                st.session_state.chat_history = []
+            st.session_state.chat_history = []
             st.rerun()
+
+
+def about_page():
+    st.markdown("<h2 class='main-header'>ℹ️ 关于系统</h2>", unsafe_allow_html=True)
+    st.markdown("## 🏥 基于深度学习的胸部X光智能检测与诊断系统")
+    st.markdown("---")
+    st.markdown("### 📌 系统简介")
+    st.markdown(
+        "本系统基于深度学习技术，实现对胸部X线影像的智能检测与辅助诊断。"
+        "系统采用YOLO11目标检测模型进行14类胸部病变的自动识别，"
+        "并结合VLM（视觉语言模型）生成结构化医学诊断报告，"
+        "为临床医生提供高效、准确的辅助诊断参考。"
+    )
+    st.markdown("---")
+    st.markdown("### 🏗️ 系统架构")
+    arch_col1, arch_col2 = st.columns(2)
+    with arch_col1:
+        st.markdown("**前端层**")
+        st.markdown("- Streamlit Web交互界面\n- 用户注册/登录\n- 影像上传与批量分析\n- 报告展示与下载\n- AI健康咨询")
+        st.markdown("**推理层**")
+        st.markdown("- YOLO11-L 目标检测（GPU0）\n- MedGemma + Qwen VLM推理（GPU1）\n- 医学报告引擎\n- 级联分类门控")
+    with arch_col2:
+        st.markdown("**数据层**")
+        st.markdown("- SQLite用户与记录管理\n- 14类胸部病变标注数据\n- 医学知识库")
+        st.markdown("**训练层**")
+        st.markdown("- Ultralytics YOLO训练框架\n- 自定义MedicalSimAM/CBAM/Mamba模块\n- 渐进解冻+综合早停策略\n- RF-DETR/M²-DETR架构")
+    st.markdown("---")
+    st.markdown("### 🔬 核心技术")
+    tech_data = [
+        ["技术", "说明"],
+        ["YOLO11-L检测模型", "14类胸部X线病变检测，支持896/1280分辨率"],
+        ["MedicalSimAM", "自注意力机制增强模块，提升小病灶检测"],
+        ["MedicalCBAM", "通道+空间注意力模块，增强特征表达"],
+        ["MedicalMambaBlock", "Mamba状态空间模型，长距离依赖建模"],
+        ["ARN-IoU", "宽高比归一化IoU，优化细长病灶定位"],
+        ["sqrt_norm_bce", "正负样本极度不平衡下的损失归一化"],
+        ["渐进解冻", "先冻结backbone精修head，再逐步释放backbone"],
+        ["综合早停", "mAP+训练损失+验证损失+过拟合趋势综合判断"],
+        ["VLM推理", "MedGemma看片+Qwen中文整理，生成结构化报告"],
+        ["级联门控", "先分类再检测，减少无效推理"],
+    ]
+    st.table(tech_data)
+    st.markdown("---")
+    st.markdown("### 🎯 支持的14类病变检测")
+    class_data = [
+        ["编号", "病变名称", "编号", "病变名称"],
+        ["1", "气胸 Pneumothorax", "8", "结节 Nodule"],
+        ["2", "肺不张 Atelectasis", "9", "肿块 Mass"],
+        ["3", "胸腔积液 Pleural Effusion", "10", "纤维化 Fibrosis"],
+        ["4", "肺炎 Pneumonia", "11", "钙化 Calcification"],
+        ["5", "肺结核 Tuberculosis", "12", "胸膜增厚 Pleural Thickening"],
+        ["6", "纵隔增宽 Mediastinal Widening", "13", "心影增大 Cardiomegaly"],
+        ["7", "肋骨骨折 Rib Fracture", "14", "皮下气肿 Subcutaneous Emphysema"],
+    ]
+    st.table(class_data)
+    st.markdown("---")
+    st.markdown("### 💻 运行环境")
+    env_col1, env_col2 = st.columns(2)
+    with env_col1:
+        st.markdown("**硬件**")
+        st.markdown("- GPU0: YOLO检测 (≤6GB显存)\n- GPU1: VLM推理 (≤8GB显存)\n- CUDA加速推理")
+        st.markdown("**开发框架**")
+        st.markdown("- Python 3.10+\n- PyTorch + CUDA\n- Ultralytics YOLO\n- Streamlit\n- Transformers (HuggingFace)")
+    with env_col2:
+        st.markdown("**软件**")
+        st.markdown("- Windows 10/11\n- CUDA 12.x\n- SQLite数据库")
+        st.markdown("**AI模型**")
+        st.markdown("- YOLO11-L (检测)\n- MedGemma 1.5 4B (视觉语言)\n- Qwen 3.5 (文本生成)")
+    st.markdown("---")
+    st.caption("📌 本系统为毕业设计项目，仅供学术研究与演示，不能替代专业医疗诊断。")
 
 
 def main():
