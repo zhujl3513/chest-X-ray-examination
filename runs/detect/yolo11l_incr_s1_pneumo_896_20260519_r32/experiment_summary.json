@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260519_171408",
+  "config_hash": "f3f19081e0",
+  "run_name": "yolo11l_incr_s1_pneumo_896_20260519_r3",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11l_incr_s1_pneumo_896_20260519_r32",
+  "iteration_label": "incr_s1_pneumo",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\models\\yolov11\\yolo11l.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_pneumothorax_single_class_v2\\data.yaml",
+  "metric": 0.07978673720182179,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.07950254026914658,
+      "results_dict": {
+        "metrics/precision(B)": 0.29453048610868954,
+        "metrics/recall(B)": 0.18421052631578946,
+        "metrics/mAP50(B)": 0.1388251703666589,
+        "metrics/mAP50-95(B)": 0.07950254026914658,
+        "fitness": 0.07950254026914658
+      }
+    },
+    "test": {
+      "metric": 0.028158479335266447,
+      "results_dict": {
+        "metrics/precision(B)": 0.2660296120769774,
+        "metrics/recall(B)": 0.10344827586206896,
+        "metrics/mAP50(B)": 0.06541886304014095,
+        "metrics/mAP50-95(B)": 0.028158479335266447,
+        "fitness": 0.028158479335266447
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11l_incr_s1_pneumo_896_20260519_r32\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11l_incr_s1_pneumo_896_20260519_r32\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\yolo11l_incr_s1_pneumo_896_20260519_r32\\results.png",
+    "E:\\biyesheji\\runs\\detect\\yolo11l_incr_s1_pneumo_896_20260519_r32\\results_all_metrics.png"
+  ]
+}

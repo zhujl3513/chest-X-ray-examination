@@ -1,0 +1,145 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\models\yolov11\yolo11l.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_pneumothorax_single_class_v2\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_incr_s1_pneumo_896_20260519_r3
+iteration_label: incr_s1_pneumo
+
+device: "1"
+workers: 4
+cache: disk
+imgsz: 896
+batch: 8
+nbs: 48
+epochs: 80
+patience: 16
+save: true
+save_period: 2
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 4e-5
+lrf: 0.06
+momentum: 0.937
+weight_decay: 9e-4
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 8e-7
+
+box: 8.0
+cls: 3.0
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.04
+scale: 0.15
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.08
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 1.0
+clahe_prob: 0.10
+brightness_contrast_prob: 0.06
+gamma_prob: 0.06
+gauss_noise_prob: 0.03
+image_compression_prob: 0.0
+
+focal_gamma: 1.5
+focal_alpha: 0.25
+cls_loss_mode: "sqrt_norm_bce"
+cls_pos_weight: 10.0
+
+thin_box_enabled: true
+thin_box_threshold: 4.5
+thin_box_boost: 2.5
+
+roi_crop: true
+roi_crop_prob: 0.40
+roi_crop_margin: 0.12
+roi_min_area_ratio: 0.30
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 6
+progressive_unfreeze_epoch: 45
+progressive_unfreeze_freeze: 3
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 6
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.0008
+smart_early_stop_val_delta: 0.030
+smart_early_stop_gap_ratio: 1.30
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0020
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_degrade_patience: 6
+smart_early_stop_metric_drop: 0.0030
+smart_early_stop_min_gain_after_unfreeze: 0.0020
+smart_early_stop_early_gap_window: 6
+smart_early_stop_early_gap_drop: 0.025
+smart_early_stop_zero_metric_epochs: 2
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU1增量训练阶段1 v3: Pneumothorax单类(数据集v2重建, 标准head)
+  
+  ★ v1/v2失败根因:
+  1. 数据集v1: 训练集82%无标签, val/test 99%无标签 → 模型学会"全预测背景" → mAP=0崩塌
+  2. zero_metric早停bug: 被min_epochs锁住(16), epoch2全0也不停
+  
+  ★ v3修复(三重保障):
+  1. 数据集v2重建: 所有split正负比1:3, 每张图都有标签文件(负样本写空文件)
+  2. cls_pos_weight=10.0: 强力防止"全预测背景"崩塌
+  3. focal_gamma=1.5: 聚焦难例
+  4. zero_metric_epochs=2 (代码已修复为独立阈值): epoch≥2任何指标=0立即停
+  
+  ★ 其他优化:
+  - batch=8(小数据集760张), workers=4, warmup=3epoch
+  - freeze=6→epoch45解冻到3 (深层冻结, 先训练head自适应)
+  - box=8.0/cls=3.0: 适度提升损失权重(小数据集需更强信号)
+  - 保守lr0=4e-5+wd=9e-4: 防止小数据集过拟合
