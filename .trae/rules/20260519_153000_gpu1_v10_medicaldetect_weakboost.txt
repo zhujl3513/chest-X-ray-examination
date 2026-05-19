@@ -1,0 +1,30 @@
+2026-05-19 15:30:00 | gpu1_v10_medicaldetect_weakboost_breakthrough
+
+Plan:
+- 检查GPU1 v9训练结果,分析8次失败根因,设计突破方案
+- 创建v10: MedicalDetect+WeakBoost 从头训练
+
+Execution:
+已读取v9(r12)结果:
+- 8 epoch完成, val mAP50-95=0.228, test=0.205
+- 训练曲线振荡: 0.223→0.181→0.226→0.197→0.203→0.209→0.198
+- test=0.205 < 7-class base(0.241) < Round1(0.273) → 再次退化
+
+核心诊断(GPU1 8次失败根因):
+1. 从优良模型refine=必然退化(v2-v6从Round1,v8-v9从7-class base)
+2. COCO@1024对医学无效(v7)
+3. 致命遗漏: 所有GPU1实验从未启用MedicalDetect(SimAM注意力)!! 始终用标准Detect head
+4. cls_pos_weight=10 + per_class_weights = 梯度噪声过大(v8-v9)
+
+v10三大突破(颠覆v2-v9路线):
+1. 架构升级: model_cfg→MedicalDetect(SimAM)+MedicalC3k2DCN(可变形卷积)
+2. 数据中心: WeakBoost(13326张/1.72倍, Consolidation3x+其他2x)
+3. 温和优化: cls_pos=3, focal=0.3, 无per_class_weights
+
+期望: 从yolo11l.pt COCO特征出发,MedicalDetect/DCN提供医学特征增强,WeakBoost补充弱类,超越Round1 0.273
+
+Result:
+训练命令(一键复制):
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_medicaldetect_weakboost_v10_896_20260519_r1.yaml"
+
+Git: 已提交并推送到Gitee, GitHub待网络恢复后手动推
