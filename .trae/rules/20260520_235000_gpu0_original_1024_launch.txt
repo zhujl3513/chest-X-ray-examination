@@ -1,0 +1,30 @@
+# 20260520_235000 | gpu0_7class_original_1024_and_status
+
+## Plan
+- 创建gpu0_7class_original_1024_refine配置
+- 回答7种类是否达标+yolo11x问题
+- 启动GPU0训练
+
+## 七个种类达标状态
+合格(>=0.3): Cardiomegaly(0.632), Atelectasis(0.439), Pneumothorax(0.422)
+不合格: Nodule/Mass(0.250), Pleural effusion(0.197), Consolidation(0.084), Pleural thickening(0.076)
+结论: 3/7达标, Nodule/Mass距0.3仅差0.05, 是最有希望突破的
+
+## yolo11x.pt分析
+- yolo11x.pt已存在于 E:\biyesheji\models\yolov11\yolo11x.pt
+- 不推荐现在切: from-scratch已验证5次失败, yolo11l权重无法迁移到yolo11x架构
+- 如果一定要用: 需要300-500 epoch + 合适warmup
+
+## Execution
+- 创建配置: gpu0_7class_original_1024_refine_20260520.yaml
+- 父模型: refine3 best.pt (test=0.300)
+- 数据: yolo_seven_class_v1 (原始, 非weakboost)
+- imgsz: 1024, freeze: 4, lr: 3e-6
+- 保守策略延续 + 更高分辨率针对小病灶
+
+## Result
+GPU0训练已启动:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'; $env:CUDA_VISIBLE_DEVICES='0';
+py train_yolo_detection_v1.py --config-yaml gpu0_7class_original_1024_refine_20260520.yaml
+
+正在运行中, 等待epoch1验证
