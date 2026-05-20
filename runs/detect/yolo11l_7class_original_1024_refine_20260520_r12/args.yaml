@@ -1,0 +1,141 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_refine3_896_20260520_r12\weights\best.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_original_1024_refine_20260520_r1
+iteration_label: gpu0_7class_original_1024
+
+device: "0"
+workers: 6
+cache: disk
+imgsz: 1024
+batch: 8
+nbs: 48
+epochs: 100
+patience: 22
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 3e-6
+lrf: 0.05
+momentum: 0.937
+weight_decay: 1.5e-3
+warmup_epochs: 2.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.001
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.01
+scale: 0.05
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.02
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 0.0
+clahe_prob: 0.04
+brightness_contrast_prob: 0.02
+gamma_prob: 0.02
+gauss_noise_prob: 0.0
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 0.0
+
+thin_box_enabled: false
+
+roi_crop: false
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 4
+progressive_unfreeze_epoch: null
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 18
+smart_early_stop_overfit_patience: 10
+smart_early_stop_metric_delta: 0.001
+smart_early_stop_val_delta: 0.015
+smart_early_stop_gap_ratio: 1.20
+smart_early_stop_plateau_window: 12
+smart_early_stop_plateau_spread: 0.0015
+smart_early_stop_degrade_patience: 8
+smart_early_stop_metric_drop: 0.002
+smart_early_stop_early_gap_window: 14
+smart_early_stop_early_gap_drop: 0.018
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 3
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU0: 从refine3 best.pt(test=0.300)在原始7类数据上做1024保守refine
+  
+  ★ 为什么切换到原始数据(非weakboost):
+  weakboost对弱类3x oversample造成train/test分布偏移
+  原始数据(train/test比例更一致) = 更好的泛化
+  
+  ★ 为什么1024而不是896:
+  896已验证: Nodule/Mass=0.250, Pleural thickening=0.076
+  1024对小病灶(Nodule/Mass结节, Pleural thickening胸膜增厚)检测有天然优势
+  更高分辨率 → 更多纹理细节 → 可能推高这两个弱类
+  
+  ★ 配置思想(延续保守公式):
+  freeze=4, lr=3e-6(极低), 无focal, 无dice_loss, 无progressive_unfreeze
+  ROI crop=false, 无CIOU权重, mosaic=0
+  零per_class_weights
+  
+  ★ 诚实预期:
+  整体test: 0.300→0.31~0.33 (1024分辨率加成)
+  Nodule/Mass: 0.250→0.27~0.30 (关键目标!)
+  Pleural thickening: 0.076→0.10~0.13 (1024对小目标有利)
