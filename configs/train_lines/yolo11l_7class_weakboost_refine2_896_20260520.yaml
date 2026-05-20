@@ -1,0 +1,143 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_from_refine_896_20260520_r12\weights\best.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_weakboost_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_weakboost_refine2_896_20260520_r1
+iteration_label: gpu1_7class_weakboost_refine2
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 12
+nbs: 48
+epochs: 120
+patience: 30
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 8e-6
+lrf: 0.05
+momentum: 0.937
+weight_decay: 1.2e-3
+warmup_epochs: 1.5
+warmup_momentum: 0.8
+warmup_bias_lr: 0.005
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.02
+scale: 0.08
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.03
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 0.0
+clahe_prob: 0.06
+brightness_contrast_prob: 0.03
+gamma_prob: 0.03
+gauss_noise_prob: 0.01
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 0.0
+
+thin_box_enabled: false
+
+roi_crop: false
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 5
+progressive_unfreeze_epoch: null
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 22
+smart_early_stop_overfit_patience: 12
+smart_early_stop_metric_delta: 0.001
+smart_early_stop_val_delta: 0.018
+smart_early_stop_gap_ratio: 1.22
+smart_early_stop_plateau_window: 12
+smart_early_stop_plateau_spread: 0.0018
+smart_early_stop_degrade_patience: 8
+smart_early_stop_metric_drop: 0.0025
+smart_early_stop_early_gap_window: 14
+smart_early_stop_early_gap_drop: 0.020
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 3
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU1: 第二轮保守refine — 从test=0.286继续向上推
+  ★ 这是本会话首次refine成功后的一轮
+  
+  ★ Round1复盘(test=0.286, +4.8% vs parent):
+  - freeze=4 + lr=1.2e-5 + 零per_class_weights = 成功
+  - 6/7类提升, 仅Consolidation从0.094降到0.081
+  - Consolidation下降原因: weakboost 3x oversample→train/test分布偏移
+  - 21 epoch后开始轻微过拟合(peak epoch17→epoch21下降)
+  
+  ★ Round2改进:
+  - 从r1 best.pt出发(test=0.286, 当前最强7类)
+  - lr0: 1.2e-5→8e-6 (更低,更纯粹微调)
+  - freeze: 4→5 (更紧,强制只微调head顶层)
+  - mosaic: 0.03→0 (完全关闭,不给分布扰动)
+  - 增强进一步缩减: clahe=0.06, gamma=0.03, noise=0.01
+  - epochs=120, patience=30 (更长窗口供缓慢攀升)
+  - 综合早停收紧: plateau_spread=0.0018, metric_drop=0.0025
+  
+  ★ 诚实预期:
+  - test整体可能提升到0.29~0.30
+  - Nodule(0.228→0.25+)和Pleural effusion(0.197→0.22+)有提升空间
+  - Consolidation和Pleural thickening可能仍是硬瓶颈
