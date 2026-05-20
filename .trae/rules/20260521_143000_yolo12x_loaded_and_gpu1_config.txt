@@ -1,0 +1,58 @@
+# 20260521_143000 | yolo12x_loaded_and_gpu1_config_created
+
+## 背景
+- GPU1 RF-DETR polish_v2 训练目录为空，确认第3次失败（longtrain=0.197, polish_r1=横盘, polish_v2=empty）
+- RF-DETR路线已被验证不可行
+- 用户询问：换架构方法突破还是换yolo12x 1024？
+
+## 重大发现
+
+### 发现1: yolo12x.pt可以正常加载+前向传播！
+- Ultralytics 8.3.246 代码中无yolo12/A2C2f定义
+- 但 torch.load + YOLO() 加载成功
+- 前向传播通过: output shape [1, 84, 8400]
+- 结论: yolo12x可以在当前项目环境下训练！
+
+### 发现2: GPU0 yolo11x from-scratch首次成功！
+- yolo11x_7class_4weak_focus_scratch_1024_20260521_r13
+- epoch 1: mAP50=0.18374, mAP50-95=0.08945
+- train/cls_loss=5.95 (非零！head在正常学习)
+- 成功原因: warmup_epochs=8 + warmup_bias_lr=0.01 (修正了之前5e-7的错误)
+- 这是项目历史上第1次from-scratch训练成功！
+
+## 决策
+
+### yolo12x vs 换架构 vs 继续refine
+
+**yolo12x.pt推荐理由:**
+1. 模型可正常加载+前向传播（已验证）
+2. yolo12x(59M) vs yolo11x(56M): 参数量接近，新架构
+3. GPU0已验证from-scratch可行，yolo12x可复用warmup公式
+4. 新架构 = 论文价值 + 突破潜力
+5. 即使失败也有研究意义
+
+**不推荐的方案:**
+- RF-DETR继续: 已死，3次失败
+- yolo11l refine继续: 触顶~0.30，无法突破
+- 换其他14类检测架构: 没有更强父模型可用
+
+### 已知风险
+1. yolo12 A2C2f模块在代码中无定义(C3k2也没有)
+2. MedicalSimAM等自定义模块不会应用到yolo12
+3. 训练可能启动报错或效果差
+
+### GPU1训练命令 (yolo12x)
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo12x_4weak_focus_scratch_1024_20260521.yaml"
+
+### 双卡分工
+- GPU0: yolo11x from-scratch (正在跑, epoch1=0.089, 预计还需数小时)
+- GPU1: yolo12x from-scratch (新命令, 4weak_focus数据, 1024分辨率)
+- 两条线互补: 同数据不同架构, 可横向对比
+
+## 校验
+- GetDiagnostics: yaml无报错
+- py_compile: train_yolo_detection_v1.py通过

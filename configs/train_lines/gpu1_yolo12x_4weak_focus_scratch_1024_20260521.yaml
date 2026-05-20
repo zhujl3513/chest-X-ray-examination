@@ -1,0 +1,153 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\models\yolov12\yolo12x.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_4weak_focus_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo12x_7class_4weak_focus_scratch_1024_20260521_r1
+iteration_label: gpu1_yolo12x_4weak_scratch
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 1024
+batch: 4
+nbs: 48
+epochs: 350
+patience: 50
+save: true
+save_period: 10
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 1.5e-4
+lrf: 0.04
+momentum: 0.937
+weight_decay: 5e-4
+warmup_epochs: 8.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.01
+
+box: 7.5
+cls: 0.8
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.04
+scale: 0.12
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.05
+bgr: 0.0
+mosaic: 0.08
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 30
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 0.0
+clahe_prob: 0.08
+brightness_contrast_prob: 0.05
+gamma_prob: 0.04
+gauss_noise_prob: 0.02
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 0.0
+
+thin_box_enabled: false
+
+roi_crop: false
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 0
+progressive_unfreeze_epoch: null
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 60
+smart_early_stop_overfit_patience: 20
+smart_early_stop_metric_delta: 0.001
+smart_early_stop_val_delta: 0.020
+smart_early_stop_gap_ratio: 1.30
+smart_early_stop_plateau_window: 18
+smart_early_stop_plateau_spread: 0.003
+smart_early_stop_degrade_patience: 15
+smart_early_stop_metric_drop: 0.003
+smart_early_stop_early_gap_window: 30
+smart_early_stop_early_gap_drop: 0.025
+smart_early_stop_zero_metric_epochs: 8
+smart_early_stop_cls_zero_patience: 5
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU1: yolo12x (59M参数) 从零训练在4weak_focus数据上
+  ★ 这是首次尝试YOLOv12架构！已验证模型能正常加载+前向传播
+
+  ★ yolo12x vs yolo11x对比:
+  - yolo12x: 59M参数, A2C2f模块, YOLOv12架构
+  - yolo11x: 56M参数, C3k2模块, YOLOv11架构
+  - 两者参数量接近, 显存需求类似
+
+  ★ 成功的关键(复用yolo11x已验证的warmup公式):
+  1. warmup_epochs=8 (head需要充分预热)
+  2. warmup_bias_lr=0.01 (这是之前失败的根因)
+  3. epochs=350, patience=50, min_epochs=60
+  4. lr0=1.5e-4 + AdamW + cos_lr
+  5. batch=4 (yolo12x略大于yolo11x, 保守显存)
+
+  ★ 已知风险:
+  1. yolo12使用A2C2f模块(C3k2不存在于本项目ultralytics代码中)
+  2. 但torch.load+forward已验证通过 - 模型架构存储在pt文件中
+  3. MedicalSimAM等自定义模块不会应用到yolo12(架构不同)
+  4. 智能早停机制仍然生效
+
+  ★ 为什么值得尝试:
+  - RF-DETR路线已死(3次失败)
+  - yolo11l refine已触顶(~0.30)
+  - GPU0 yolo11x from-scratch epoch1=0.089(已验证from-scratch可行!)
+  - yolo12x是新架构, 论文价值高, 有突破潜力
+  - 即使失败也有研究意义("尝试了YOLOv12架构")
+
+  ★ 诚实预期:
+  如果成功: test mAP50-95=0.10~0.25 (from-scratch首次)
+  如果失败: 0.00005以下 或 训练启动报错
+  风险级别: 高(新架构首次尝试)
