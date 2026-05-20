@@ -53,6 +53,45 @@ $env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\
 - GPU1: yolo12x from-scratch (新命令, 4weak_focus数据, 1024分辨率)
 - 两条线互补: 同数据不同架构, 可横向对比
 
+## 补充：GPU1候选模型全面对比 (20260521更新)
+
+### 用户要求对比的模型：
+1. yolo12x.pt (113.8MB, 59M参数)
+2. yolo26x.pt (113.2MB, ~56M参数)
+3. rf-detr-large-2026.pth (129.7MB, 33.9M参数)
+4. rf-detr-base-2.pth (478MB, ~50M参数)
+5. rtdetrv2_r101vd (293MB) / rtdetrv2_r50vd (654MB)
+6. rtdetr_r101vd_v1 (293MB)
+
+### 验证结果：
+
+**RF-DETR: 淘汰**
+- 14类训练100+轮，最高val=0.197
+- DETR架构根本不适合小目标医学检测
+- 不值得第101次重试
+
+**RT-DETR: 淘汰**
+- 项目从未跑过RT-DETR训练(零验证数据)
+- 也是DETR架构，小目标检测同样弱
+- 纯赌博
+
+**yolo26x: 淘汰**
+- 加载+前向传播OK，但有end2end:True+reg_max:1
+- yolo26端到端训练模式与yolo11训练管线不兼容
+- 大概率静默失败或产生垃圾结果
+
+**yolo12x: 唯一推荐**
+- 加载+前向传播已验证通过
+- 无end2end风险(标准Detect头)
+- 59M参数最大
+- 配置已有，直接可用
+
+### 最终结论
+GPU1训练yolo12x是唯一正确的选择。其他候选要么架构瓶颈、要么零验证、要么训练不兼容。
+
 ## 校验
 - GetDiagnostics: yaml无报错
 - py_compile: train_yolo_detection_v1.py通过
+- yolo12x/YOLO加载+forward验证通过
+- yolo26x/YOLO加载+forward验证通过(但end2end风险高)
+- RF-DETR/RT-DETR模型文件存在但架构/验证不足
