@@ -1,0 +1,66 @@
+# 20260521_001000 | 4weak_focus_dataset + yolo11x_config + all_answers
+
+## 回答四个问题
+
+### Q1: yolo11x训练命令(已创建配置)
+- 配置: gpu1_yolo11x_4weak_focus_scratch_1024_20260521.yaml
+- 从零训练, warmup=8 epoch, warmup_bias_lr=0.01, epochs=350
+- 4weak_focus数据(每张图至少1个弱类, 4974张train)
+- 命令见Result部分
+
+### Q2: yolo12l.pt建议用吗?
+不建议。原因:
+1. yolo12是2026新架构, Ultralytics 8.3.246可能不完全支持
+2. yolo12l参数量与yolo11l相当(~25M), 没有容量优势
+3. from-scratch问题与yolo11l完全相同(head收敛失败)
+4. 如果一定要试更大模型, yolo11x(56M) > yolo12l(~25M)
+5. yolo12x.pt也不建议, 因为项目代码可能不兼容yolo12架构
+
+但如果只是从大模型角度考虑: yolo12x(59M) > yolo11x(56M) > yolo12l(25M)
+但是没有已验证的yolo12训练通道, 风险太高
+
+### Q3: 针对性训练弱类(已完成)
+已构建 yolo_seven_class_4weak_focus_v1 数据集:
+- 从yolo_seven_class_v1过滤train图片
+- 每张图至少包含1个弱类(2:Nodule/Mass,4:Consolidation,5:Pleural effusion,6:Pleural thickening)
+- train=4974张(原始7724), val=292(不变), test=304(不变)
+- 保持全部7类标注(不移除强类, class_index不变)
+- 验证全部通过: 零孤图、零孤标签、每张train图都有>=1弱类
+- 已创建对应配置: gpu0_yolo11l_4weak_focus_1024_refine_20260521.yaml
+
+### Q4: 什么时候switch模型 vs continue refine?
+
+决策矩阵:
+- 如果GPU0 1024 original refine 完成后 test>0.31, Nodule≥0.27:
+  → continue refine on 4weak_focus (针对性推弱类)
+- 如果GPU0 1024 original refine 完成后 test≈0.30-0.31(横盘):
+  → switch to 4weak_focus refine (换数据焦点)
+- 如果GPU0 1024 original refine 完成后 test<0.30(退化):
+  → 回退到refine3 best.pt, 直接跑4weak_focus
+
+总体原则:
+- yolo11l在7类上的上限≈0.31(已接近)
+- 要突破必须: 换数据(4weak_focus) 或 换模型(yolo11x)
+- 当前GPU0跑完后, 最合理下一步是gpu0_yolo11l_4weak_focus_1024_refine
+- GPU1 RF-DETR结束后, 跑gpu1_yolo11x_4weak_focus_scratch_1024
+
+## Result
+
+### GPU1 yolo11x (等当前RF-DETR结束后):
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo11x_4weak_focus_scratch_1024_20260521.yaml"
+
+### GPU0 yolo11l 4weak_focus (等当前1024 original结束后):
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_yolo11l_4weak_focus_1024_refine_20260521.yaml"
+
+### 数据集已构建:
+C:\Users\46523\Desktop\datasets\yolo_seven_class_4weak_focus_v1\
+train=4974, val=292, test=304
+已验证: 零错误
