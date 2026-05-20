@@ -1,0 +1,31 @@
+# 20260521_150000 | gpu0_results_final
+
+## GPU0 yolo11x from-scratch 训练结果
+- 运行目录: yolo11x_7class_4weak_focus_scratch_1024_20260521_r13
+- 仅9个epoch, epoch8峰值为mAP50-95=0.15666, epoch9骤降至0.13140
+- val mAP50-95=0.16038, test mAP50-95=0.14014
+- yolo11l best(896 refine r2): test=0.11793 → yolo11x提升+18.8%
+
+## 决策
+- GPU0: yolo11x保守refine (freeze=5/lr=2e-6) 从best.pt出发, 目标0.15-0.17
+- GPU1: RT-DETR-X(67.5M) from-scratch, DETR架构首次探索
+
+## 问题1答: PaddlePaddle .pth无法训练. rtdetr-x.pt(COCO预训练) > 无权重DETR > PP .pth
+
+## 问题2: git禁止超15MB文件. 已清理rtdetr-x.pt/l.pt并添加规则.
+
+## GPU0命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_yolo11x_4weak_focus_1024_refine_20260521.yaml"
+
+## GPU1命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rtdetr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rtdetr_x_4weak_focus_scratch_1024_20260521.yaml"
+
+注意: GPU1用train_rtdetr_detection_v1.py(非yolo脚本!)
