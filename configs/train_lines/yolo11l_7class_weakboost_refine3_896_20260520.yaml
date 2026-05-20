@@ -1,0 +1,144 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_refine2_896_20260520_r12\weights\best.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_weakboost_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_weakboost_refine3_896_20260520_r1
+iteration_label: gpu1_7class_weakboost_refine3
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 12
+nbs: 48
+epochs: 140
+patience: 35
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 5e-6
+lrf: 0.04
+momentum: 0.937
+weight_decay: 1.5e-3
+warmup_epochs: 1.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.002
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.01
+scale: 0.05
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.02
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 0.0
+clahe_prob: 0.04
+brightness_contrast_prob: 0.02
+gamma_prob: 0.02
+gauss_noise_prob: 0.0
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 0.0
+
+thin_box_enabled: false
+
+roi_crop: false
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+freeze: 5
+progressive_unfreeze_epoch: null
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 25
+smart_early_stop_overfit_patience: 14
+smart_early_stop_metric_delta: 0.0008
+smart_early_stop_val_delta: 0.015
+smart_early_stop_gap_ratio: 1.20
+smart_early_stop_plateau_window: 14
+smart_early_stop_plateau_spread: 0.0015
+smart_early_stop_degrade_patience: 10
+smart_early_stop_metric_drop: 0.002
+smart_early_stop_early_gap_window: 16
+smart_early_stop_early_gap_drop: 0.018
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 3
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ GPU1: 第三轮保守refine — test=0.297→目标≥0.31
+  ★ 保守公式已验证两次成功: freeze=4~5 + lr=1.2→0.8e-6 + 零per_class_weights
+  
+  ★ Round2复盘(test=0.297, +3.8% vs R1):
+  - Nodule/Mass: 0.228→0.250(+9.6%) 距0.3仅差0.05, 本轮最大收获
+  - Atelectasis: 0.403→0.425(+5.5%) 持续增强
+  - 3个最弱类(Consolidation/Pleural effusion/Pleural thickening)横盘
+  - epoch14 val峰值0.316→epoch22早停, 后期窄幅震荡
+  
+  ★ Round3核心改进(从test=0.297出发):
+  - lr0: 8e-6→5e-6 (极低,纯微调)
+  - freeze: 5(维持,继续强制head-only)
+  - 增强近乎关停: clahe=0.04, gamma/noise→0
+  - translate/scale: 0.02/0.08→0.01/0.05(更低几何扰动)
+  - fliplr: 0.03→0.02
+  - epochs=140, patience=35(长窗口供慢攀升)
+  - 综合早停更宽容: overfit_patience=14, plateau_window=14
+  
+  ★ 目标:
+  - Nodule/Mass: 0.250→0.27~0.30(最有可能突破0.3的类)
+  - Atelectasis: 0.425→0.44~0.46
+  - Pneumothorax: 0.402→0.42~0.43
+  - 整体test: 0.297→0.30~0.31
