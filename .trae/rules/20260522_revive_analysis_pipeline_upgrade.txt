@@ -1,0 +1,30 @@
+# 2026-05-22 | revive_analysis_and_pipeline_upgrade
+
+## Plan
+- 分析gpu0 revive训练结果，判断为何退步
+- 设计冲高新方案（head-only refine on GPU1）
+- 优化pipeline提示词，去除隐性强制输出
+
+## Execution
+### revive训练分析
+- 父模型: refine2 test mAP50-95=0.29708 (7class yolo11l历史最强)
+- revive: test mAP50-95=0.25320，退化14.8%
+- 原因: freeze=2->0@ep8破坏已收敛backbone，超低lr无法挽救
+- 训练曲线从epoch1就平，5e-6的lr只是微抖
+
+### 新增GPU1训练配置
+- 文件: gpu1_yolo11l_7class_weakboost_headonly_refine_896_20260522.yaml
+- 核心: freeze=5不解冻 + lr=3e-6 + focal_gamma=0.7 + roi_crop_prob=0.20 + TTA开启
+- epochs=20, patience=6, 短周期防止无效训练
+- 从refine2最优权重出发，仅做头部极致微调
+
+### 提示词优化
+- 去除所有隐性强制输出: 表格格式、编号列表、"必须包含"等 → 全部删除
+- 改为框架参考模式: "可涵盖""推荐""可以参考""自由组织"
+- system prompt: "自由组织报告内容和结构，充分发挥专业判断力"
+- 绝对红线保留: 禁止编造患者信息、临床表现、实验室结果等
+
+## Result
+- GPU1训练命令已就绪
+- 提示词从"隐性强制"升级为"自由发挥"
+- 记忆.md已更新
