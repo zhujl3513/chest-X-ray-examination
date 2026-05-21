@@ -1,0 +1,29 @@
+# 2026-05-22 | 7阶段纯yolo11l训练管线 (GPU1, ~15h)
+
+## Plan
+- 用户要求基于当前GPU1训练的yolo11l模型，设计5-7个环环相扣的训练阶段，约15小时，实现7类→14类渐进扩展
+- 目标：肺炎种类识别98% + mAP50-95冲刺50%（历史新高）
+- 所有阶段严格综合早停，失败自动跳过后续依赖
+
+## Execution
+- 设计7阶段纯yolo11l管线：S1-S2做7class精修冲刺 → S3做14class backbone迁移 → S4-S7逐阶段释放/精修
+- S1：7class head-only refine (freeze=5, lr=3e-6, focal=0.7, roi=0.20, TTA) ~1.5h
+- S2：7class aggressive push v2 (freeze=2, lr=8e-6, focal=0.9, roi=0.25, TTA) ~2h
+- S3：14class backbone transfer (freeze=6, lr=5e-4, mosaic=0.6, cls=0.60) ~2.5h
+- S4：14class partial unfreeze (freeze=3, lr=8e-5, focal=0.4, mosaic=0.4) ~2.5h
+- S5：14class full training (freeze=0, lr=1.2e-3, 全增强+mosaic+erasing) ~2.5h
+- S6：14class refine (freeze=3, lr=2.5e-5, focal=0.6, roi=0.18, TTA) ~2h
+- S7：14class head-only final polish (freeze=5, lr=2e-6, focal=0.8, roi=0.22, ciou=1.10, TTA) ~1.5h
+- 父检查点：S1从refine2 best.pt出发(test mAP50-95=0.29708)，S3从S2 best做7→14类迁移
+- 数据集：7class weakboost(S1-S2) + 14class combined 24k张(S3-S7)，14类含肺炎全谱
+- PowerShell脚本实现：依赖链自动跳过、日志全记录、最终checkpoint验证、评估指标展示
+- 修复PS脚本bug：依赖失败return $null而非$false，确保skip而非fail计数
+- 已验证：7个YAML存在且语法正确，数据集data.yaml均就绪
+- 关键设计：S1-S2避免revive的错误（不再freeze=2→0@ep8），改用头部优先+保守策略
+
+## Result
+- 完整7阶段纯yolo11l训练管线就绪
+- 运行命令：powershell -ExecutionPolicy Bypass -File scripts\run_pipeline_7stage_gpu1.ps1
+- 配置文件：configs/train_lines/pipeline_s[1-7]_*.yaml
+- 预计总时长~14.5小时，每阶段独立早停确保不浪费GPU时间
+- 14类backbone迁移利用Ultralytics自动nc不匹配处理（复用backbone+新建检测头）
