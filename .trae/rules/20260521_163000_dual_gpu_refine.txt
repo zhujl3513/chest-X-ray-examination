@@ -1,0 +1,44 @@
+# 20260521_163000 | dual_gpu_refine_round
+
+## 训练结果总结
+
+### GPU0: yolo11x refine R1 (freeze=5, lr=2e-6)
+- 运行目录: yolo11x_7class_4weak_focus_1024_refine_20260521_r12
+- 22个epoch, 最佳epoch~13
+- val mAP50-95=0.18228, test mAP50-95=0.17207
+- 父模型from-scratch: test=0.14014 → refine: test=0.17207 (+22.8%)
+
+### GPU1: yolo12x from-scratch (1024, 4weak_focus)
+- 运行目录: yolo12x_7class_4weak_focus_scratch_1024_20260521_r13
+- 19个epoch, 最佳epoch~18
+- val mAP50-95=0.17671, test mAP50-95=0.14508
+- yolo12x(0.145) > yolo11x from-scratch(0.140)
+
+### 全链路对比
+yolo11l best(896):         test=0.11793
+yolo11x from-scratch(1024): test=0.14014 (+18.8%)
+yolo12x from-scratch(1024): test=0.14508 (+3.5% over yolo11x)
+yolo11x refine R1(1024):    test=0.17207 ★BEST★ (+22.8%)
+
+### 改进方案
+GPU0: yolo11x第二轮refine (freeze=4, lr=1e-6) 目标 test 0.172→0.185+
+GPU1: yolo12x第一轮refine (freeze=5, lr=2e-6) 目标 test 0.145→0.17+
+
+注意: GPU1 RT-DETR-X未运行，用户实际跑的是yolo12x from-scratch
+
+## GPU0训练命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_yolo11x_4weak_focus_1024_refine2_20260521.yaml"
+
+## GPU1训练命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo12x_4weak_focus_1024_refine_20260521.yaml"
+
+## 校验
+- GetDiagnostics: 两个yaml均无报错
