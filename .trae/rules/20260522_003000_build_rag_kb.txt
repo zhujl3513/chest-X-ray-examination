@@ -1,0 +1,37 @@
+# 2026-05-22 00:30 | build_unified_pneumonia_rag_kb
+
+## Plan
+- 检查现有RAG知识库可用性
+- 从论文pdf/筛选肺炎/X光检测相关论文
+- 使用本地BGE模型构建统一FAISS知识库
+- 验证检索效果
+
+## Execution
+### 现有RAG状态
+- 17个FAISS向量库, 部分有索引无文本,部分有文本无索引
+- LangChain格式(FAISS+InMemoryDocstore)可加载但不直接兼容新系统
+- 两个literature KB有完整rag_corpus.jsonl(2526条去重记录)
+
+### 本地环境
+- BGE模型: E:\bge-base-zh-v1.5(pytorch_model.bin 409MB,dim=768)
+- sentence-transformers OK, faiss-cpu OK, PyMuPDF不可用
+- arxiv API 429限流严重,批查询50条/批,500条仅匹配10条
+
+### 构建过程
+1. 合并pneumonia_literature_kb_1200(1341条) + multisource_expanded(2526条) → 2526条去重
+2. 批量查询arxiv API过滤论文pdf→仅匹配10条(限流严重)
+3. BGE-base-zh-v1.5编码2517条文本→768维归一化向量
+4. FAISS IndexFlatIP建索引→7.4MB
+5. 输出: index.faiss(7.4MB) + index.pkl(7.0MB) + rag_corpus.jsonl(7.2MB)
+
+### 检索测试(7个查询全部通过)
+- 肺炎检测的深度学习方法 → 0.7196 Survey on deep learning for pulmonary medical imaging ✅
+- 胸部X光片中肺结节的自动识别 → 0.6411 Automatic Pneumonia Detection Through Chest X-Ray ✅
+- YOLO模型在医学影像中的应用 → 0.5660 YOLO-Based Framework for Pneumonia Detection ✅
+- covid-19 chest radiograph deep learning → 0.7742 最高分 ✅
+
+## Result
+- 知识库路径: knowledge/unified_pneumonia_rag_v2_20260522_0026
+- 2517篇文献,21.5MB,可直接用于大模型RAG外挂检索
+- 使用方式: SentenceTransformer加载BGE→FAISS检索→返回文献标题+摘要
+- 下一步: 等arxiv API恢复后可批量过滤更多论文PDF扩充KB
