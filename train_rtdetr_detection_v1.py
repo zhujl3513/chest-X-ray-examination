@@ -250,6 +250,13 @@ def run_training_experiment(config: dict[str, Any]) -> Any:
     train_kwargs = dict(prepared)
     train_kwargs.pop("save_train_images", None)
     train_kwargs.pop("train_image_save_mode", None)
+    train_kwargs.pop("strategy_note", None)
+    train_kwargs.pop("profile", None)
+    train_kwargs.pop("persistent_workers", None)
+    train_kwargs.pop("clean_console", None)
+    train_kwargs.pop("ascii_console", None)
+    train_kwargs.pop("pin_memory", None)
+    train_kwargs.pop("save_period", None)
     print(
         json.dumps(
             {

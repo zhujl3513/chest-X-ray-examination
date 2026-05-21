@@ -22,14 +22,14 @@ save: true
 save_period: 10
 plots: true
 save_json: true
-exist_ok: false
+exist_ok: true
 
 optimizer: AdamW
 cos_lr: true
-lr0: 1e-4
+lr0: 0.0001
 lrf: 0.04
 momentum: 0.9
-weight_decay: 1e-4
+weight_decay: 0.0001
 warmup_epochs: 8.0
 warmup_momentum: 0.8
 warmup_bias_lr: 0.01
