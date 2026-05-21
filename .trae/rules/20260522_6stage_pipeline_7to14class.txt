@@ -1,0 +1,38 @@
+# 2026-05-22 | 6stage_pipeline_7to14class
+
+## Plan
+- 设计6阶段渐进式训练管线：7类→14类→yolo11x升级
+- 目标：肺炎种类识别98% + mAP50-95冲刺50%
+- 创建6个YAML配置 + 1个PowerShell编排脚本
+- 预计总时长~14.5小时
+
+## Execution
+### 数据集分析
+- 7class weakboost: train=13326, val=419, test=447
+- 14class combined: train=24243, val=3348, test=1626
+- 14类: Aortic enlargement, Atelectasis, Calcification, Cardiomegaly, Consolidation, ILD, Infiltration, Lung Opacity, Nodule/Mass, Other lesion, Pleural effusion, Pleural thickening, Pneumothorax, Pulmonary fibrosis
+
+### 6个Stage
+1. 7class head-only refine (from best, ~1.5h)
+2. 14class scratch yolo11l COCO (from scratch, ~3.5h)
+3. 14class refine v1 moderate (from S2, ~2h)
+4. 14class refine v2 aggressive (from S3, ~2h)
+5. 14class yolo11x upgrade (from COCO, ~3.5h)
+6. 14class yolo11x head-only refine (from S5, ~2h)
+
+### 技术要点
+- 每阶段严格早停(smart_early_stop)
+- Stage1/6: freeze=5不解冻（历史验证有效）
+- Stage2/5: 全量训练+完整增强
+- Stage3/4: 渐进精修+focal+ROI增强
+- GPU1+896分辨率+batch=10~12
+
+### PowerShell脚本
+- scripts/run_pipeline_6stage_gpu1.ps1
+- 自动设置CUDA环境变量
+- 顺序执行+日志记录+检查点验证
+- 失败自动跳过+最终汇总
+
+## Result
+- 运行命令: powershell -ExecutionPolicy Bypass -File scripts\run_pipeline_6stage_gpu1.ps1
+- 所有配置已通过验证(6/6 OK)

@@ -1,0 +1,128 @@
+# ============================================================
+# STAGE 3/6: 14class refine v1 (GPU1, ~2h)
+# 策略: 从Stage2 best.pt继续, 中度冻结+降lr精修
+# 目标: test mAP50-95 > 0.25
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\pipeline_s2_14class_scratch_896_20260522_r1\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: pipeline_s3_14class_refine1_896_20260522_r1
+iteration_label: pipeline_s3_14class_refine1
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+eval_imgsz: 1024
+batch: 12
+nbs: 48
+epochs: 25
+patience: 7
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 3.0e-5
+lrf: 0.04
+momentum: 0.937
+weight_decay: 1.0e-3
+warmup_epochs: 1.5
+warmup_momentum: 0.8
+warmup_bias_lr: 0.005
+
+box: 7.5
+cls: 0.75
+dfl: 1.5
+
+freeze: 3
+close_mosaic: 0
+
+hsv_h: 0.0
+hsv_s: 0.05
+hsv_v: 0.03
+degrees: 0.0
+translate: 0.03
+scale: 0.15
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.05
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+
+to_gray_prob: 0.0
+clahe_prob: 0.10
+brightness_contrast_prob: 0.05
+gamma_prob: 0.04
+gauss_noise_prob: 0.01
+image_compression_prob: 0.0
+
+focal_gamma: 0.5
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+thin_box_enabled: false
+dice_loss_gain: 0.03
+
+roi_crop: true
+roi_crop_prob: 0.15
+roi_crop_margin: 0.06
+roi_min_area_ratio: 0.20
+
+multi_scale: 0.0
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 7
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.0004
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.22
+smart_early_stop_plateau_window: 5
+smart_early_stop_plateau_spread: 0.0015
+smart_early_stop_degrade_patience: 4
+smart_early_stop_metric_drop: 0.0020
+smart_early_stop_zero_metric_epochs: 2
+smart_early_stop_cls_zero_patience: 3
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 44
+
+final_eval: true
+final_eval_splits:
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: true
+
+parent_checkpoint: E:\biyesheji\runs\detect\pipeline_s2_14class_scratch_896_20260522_r1\weights\best.pt
+
+strategy_note: >
+  PIPELINE STAGE 3/6 - 14class refine v1 from Stage2 best.
+  freeze=3 moderate protect, lr=3e-5, focal=0.5, roi=0.15.
+  Light augment for generalization. TTA for final eval.
+  Target: test mAP50-95 > 0.25.
