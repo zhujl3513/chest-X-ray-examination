@@ -1,0 +1,40 @@
+# 2026-05-22 13:30:00 | fake_data_cleanup
+
+## Plan
+- 审查pipeline_test_v3/medical_report_20260522_012817.md是否为大模型自由生成
+- 搜索全项目代码中是否存在假数据生成、模拟报告、硬编码假报告等逻辑
+- 删除所有假数据/假报告代码和输出文件
+- 更新记忆.md并推送
+
+## Execution
+### 报告审查
+- 确认medical_report_20260522_012817.md是Qwen3.5-4B结合YOLO检测结果+RAG知识库自由生成的
+- 不是代码硬编码的假报告，但LLM在生成时编造了假患者数据（性别男、年龄58岁、发热咳嗽等）
+- 根因：原prompt中"根据检测到的病灶合理推断"诱导了LLM幻觉
+
+### 假数据代码清理
+删除5个测试脚本（含硬编码假患者数据）：
+- scripts/test/test_report_engine_v2.py（张三 65岁）
+- scripts/test/test_medgemma_report_v2.py（张建国 62岁）
+- scripts/test/test_full_pipeline_vlm_gpu1.py（张建国 62岁）
+- scripts/test/test_report_comparison_v1_vs_v2.py（李明 58岁+模拟v1报告全文）
+- scripts/test/test_vlm_analysis.py（测试患者 35岁）
+
+删除3个假报告输出文件：
+- C:/Users/46523/Desktop/yolo/vlm_report_full.json
+- C:/Users/46523/Desktop/yolo/vlm_report_md.md
+- C:/Users/46523/Desktop/yolo/vlm_report.html
+
+### 保留的合法代码
+已验证以下文件不含假数据：
+- medical_report_engine.py（规则引擎，patient_info来自外部参数）
+- pneumonia_expert_system.py（肺炎FAQ问答系统）
+- generate_chest_xray_zh_report.py（LLM生成，内置反编造检测）
+- two_stage_medical_report_pipeline.py（VLM管道，"未提供"模式）
+- prepare_medical_report_sft_dataset.py/prepare_zh_structured_report_sft_dataset.py/prepare_expert_report_sft_dataset.py（基于真实数据集处理）
+- 其他CLI驱动脚本（通过命令行参数传入患者信息，不硬编码）
+
+## Result
+- 已彻底清除项目中所有硬编码假患者数据和模拟报告代码
+- 之前在pipeline_gpu1_strict.py和full_pipeline_test.py中已修复prompt幻觉问题
+- 建立项目铁律：严禁在代码中硬编码假患者信息、模拟报告、假数据生成逻辑
