@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260521_190405",
+  "config_hash": "3363b15189",
+  "run_name": "yolo11x_7class_4weak_focus_1024_coco_pretrain_20260521_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\yolo11x_7class_4weak_focus_1024_coco_pretrain_20260521_r13",
+  "iteration_label": "gpu1_yolo11x_coco",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "local_model",
+  "resolved_model": "E:\\biyesheji\\models\\yolov11\\yolo11x.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_seven_class_4weak_focus_v1\\data.yaml",
+  "metric": 0.19096586841016852,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.18803157367112452,
+      "results_dict": {
+        "metrics/precision(B)": 0.4229492023334272,
+        "metrics/recall(B)": 0.3971849101945018,
+        "metrics/mAP50(B)": 0.35272958901772505,
+        "metrics/mAP50-95(B)": 0.18803157367112452,
+        "fitness": 0.18803157367112452
+      }
+    },
+    "test": {
+      "metric": 0.16889592386493849,
+      "results_dict": {
+        "metrics/precision(B)": 0.438355586770249,
+        "metrics/recall(B)": 0.3562108939279965,
+        "metrics/mAP50(B)": 0.33770593854494324,
+        "metrics/mAP50-95(B)": 0.16889592386493849,
+        "fitness": 0.16889592386493849
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\yolo11x_7class_4weak_focus_1024_coco_pretrain_20260521_r13\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\yolo11x_7class_4weak_focus_1024_coco_pretrain_20260521_r13\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\yolo11x_7class_4weak_focus_1024_coco_pretrain_20260521_r13\\results.png",
+    "E:\\biyesheji\\runs\\detect\\yolo11x_7class_4weak_focus_1024_coco_pretrain_20260521_r13\\results_all_metrics.png"
+  ]
+}
