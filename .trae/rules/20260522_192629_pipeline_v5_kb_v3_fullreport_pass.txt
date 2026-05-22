@@ -1,0 +1,34 @@
+# 2026-05-22 19:26:29 | pipeline_v5_kb_v3_fullreport_pass
+
+## Plan
+- 根据用户6项要求改进管道脚本：max_new_tokens=262144、默认无限输出、全部参数最大化、多GPU支持、运行测试反复改进直到生成优秀报告、知识库优化
+- 关键发现：Qwen3.5-4B原生max_position_embeddings=262144(256K)，不需要YaRN！之前代码hardcode 32768是错误的
+- Qwen3.5-4B是混合注意力架构：8个full-attention层+24个linear-attention层，KV缓存仅~31KB/token(不是72KB)
+- 移除4096 cap改为min=4096 max=16384；续写从150chars→3000chars上下文减少幻觉
+
+## Execution
+- test_full_pipeline_gpu0.py v5改进：
+  1. UNLIMITED_TOTAL_BUDGET: 99999999→262144(256K单次最大输出)
+  2. _calc_vram_safe_per_pass: 移除4096 cap，改为min 4096 max 16384，KV=31KB/token(混合注意力)
+  3. 续写机制：last 150 chars→last 3000 chars，新的continuation prompt格式自然续写
+  4. 幻觉检测：从2次即停→3次容忍+强制strip
+  5. 模型加载：正确读取text_config.max_position_embeddings，≤262K不用YaRN
+  6. 系统prompt：强化"必须完成全部9章节"，每章500-800字均衡
+  7. 单GPU VRAM分析：256K需~19GB→自动fallback到131K(20GB安全边界)
+- KB重建v3成功：
+  14,052文档(段落级500-900字符分块)，111篇arxiv论文+2475条记录
+  排除毕业论文PDF(0篇命中)，使用本地BGE模型避免网络问题
+  FAISS索引41.2MB，嵌入维度768
+
+## Result
+- 全流程测试PASS，生成7,348字符优秀医疗报告：
+  - YOLO11l检测：心脏增大95.6%
+  - RAG检索：17篇文献(v3 KB, 14,052段落级chunks)
+  - 思考：6,370t/402s(16 tok/s)
+  - 报告：9,347t/567s(16.5 tok/s)，3 passes完成
+  - 全部9章节完整：检查信息/AI检测/影像所见/诊断印象/鉴别诊断/证据验证/检查局限/临床建议/参考文献
+  - 13个文内引用、8项鉴别诊断(表格)、分级临床建议(P0/P1)
+  - 报告格式规范、推理严密、循证医学、有局限性和自身认知
+  - 所有15项质量检查PASS
+- 仍存在的改进点：续写后有少许对话碎片(已strip)，可后续优化
+- 如果GPU1空闲时推进256K全native上下文，报告会更深
