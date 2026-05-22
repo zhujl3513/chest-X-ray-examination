@@ -1,0 +1,33 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260522_083431",
+  "config_hash": "428e303436",
+  "run_name": "pipeline_s1_7class_headonly_896_20260522_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pipeline_s1_7class_headonly_896_20260522_r13",
+  "iteration_label": "pipeline_s1_7class_refine",
+  "parent_run_name": null,
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_refine2_896_20260520_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\yolo11l_7class_weakboost_refine2_896_20260520_r12\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_seven_class_weakboost_v1\\data.yaml",
+  "metric": 0.31432623774382157,
+  "evaluation_summary": {
+    "test": {
+      "metric": 0.2559590857260086,
+      "results_dict": {
+        "metrics/precision(B)": 0.5759734491301843,
+        "metrics/recall(B)": 0.41130746523244505,
+        "metrics/mAP50(B)": 0.4429868324558659,
+        "metrics/mAP50-95(B)": 0.2559590857260086,
+        "fitness": 0.2559590857260086
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pipeline_s1_7class_headonly_896_20260522_r13\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pipeline_s1_7class_headonly_896_20260522_r13\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pipeline_s1_7class_headonly_896_20260522_r13\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pipeline_s1_7class_headonly_896_20260522_r13\\results_all_metrics.png"
+  ]
+}
