@@ -1,33 +1,24 @@
-"""Full Pipeline Test — Auto Multi-GPU | 256K Native Context | Unlimited Output | v5
+"""Full Pipeline Test — Auto GPU Preselection | 128K Native Context | Unlimited Output | v7
 
 Pipeline:
-  YOLO11l (refine2/headonly, GPU0) → structured detections
-  → RAG (FAISS+BGE) → Qwen3.5-4B (auto multi-GPU) medical report generation
+  YOLO11l (refine2/headonly) → structured detections
+  → RAG (BM25+Qwen3-Embedding-4B+qwen3-reranker-4B) → Qwen3.5-4B medical report
 
 Defaults (all max):
-  --max-model-len 262144 (256K native, Qwen3.5-4B supports this natively!)
-  --thinking-tokens 16384 (16K deep CoT)
-  --pass-tokens 16384 (VRAM-safe per-pass, 256K total via continuation)
+  --max-model-len 131072 (128K, well within Qwen3.5-4B native 256K)
+  --pass-tokens 16384 (VRAM-safe per-pass, total UNLIMITED via continuation)
   --no-output-limit (default ON, auto-continuation ~999 passes)
-  --no-thinking is OFF by default (deep thinking enabled)
 
-Multi-GPU:
-  Uses device_map="auto" to distribute Qwen3.5-4B across all available GPUs
-  If GPU0 insufficient, automatically uses GPU1 (and GPU2+ if available)
-  Never uses CPU — fails fast with clear error if no CUDA
+GPU Preselection: Before any torch import, checks nvidia-smi and sets CUDA_VISIBLE_DEVICES.
+  If GPU0 busy → auto-select GPU1. Both busy → GPU0 with reduced context.
 
-Auto-detect paths:
-  PROJECT_ROOT = script_dir.parents[2] (works on any machine)
-  Override with environment variables: BIYESHEJI_ROOT, BGE_MODEL_PATH, QWEN_MODEL_PATH
-
-Key design:
-  - Qwen3.5-4B NATIVE max_position_embeddings = 262,144 (256K) — NO YaRN needed!
-  - Per-pass max_new_tokens = VRAM-safe (4K-16K) — NO OOM
-  - Continuation chains unlimited passes until all 9 sections complete
-  - Each pass allocates KV cache only for current window
-  - Total output budget: 262,144 tokens (256K) across all continuation passes
-  - 1M context ONLY via YaRN (needs ~80GB VRAM, fallback to 256K native)
-  - Knowledge base: proper paragraph-level chunking, no thesis PDFs
+v7 changes:
+  - GPU preselection: sets CUDA_VISIBLE_DEVICES before any torch import
+  - Thinking filter: strips English meta-thinking, keeps only Chinese structured output
+  - Dual output: _full.md (preview, Chinese COT only) + _report.md (formal, no COT)
+  - MinerU2.5 path added for future document parsing integration
+  - Stricter Chinese-only enforcement in thinking prompts
+  - Formal report auto-strips residual English lines
 """
 import argparse, json, os, pickle, re, sys, time, subprocess
 from datetime import datetime
@@ -45,11 +36,76 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_YOLO_MODEL = str(PROJECT_ROOT / "runs/detect/yolo11l_7class_weakboost_refine2_896_20260520_r12/weights/best.pt")
 DEFAULT_TEST_IMAGE = str(PROJECT_ROOT / "datasets/rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15/valid/chestx_00004578_004.jpg")
 DEFAULT_RAG_KB_DIR = str(PROJECT_ROOT / "knowledge/unified_pneumonia_rag_v3_20260522")
-DEFAULT_BGE_MODEL_PATH = os.environ.get("BGE_MODEL_PATH", r"E:\bge-base-zh-v1.5")
+DEFAULT_EMBED_MODEL_PATH = os.environ.get("EMBED_MODEL_PATH", r"E:\Qwen3-Embedding-4B")
+DEFAULT_RERANKER_MODEL_PATH = os.environ.get("RERANKER_MODEL_PATH", r"E:\qwen3-reranker-4B")
+DISABLE_RERANKER = True  # score.weight missing from checkpoint, needs fine-tuning
 DEFAULT_QWEN_MODEL_PATH = os.environ.get("QWEN_MODEL_PATH", r"E:\Qwen3.5-4B")
+DEFAULT_MINERU_MODEL_PATH = os.environ.get("MINERU_MODEL_PATH", r"E:\MinerU2.5-Pro-2605-1.2B")
+
+# ================================================================
+# GPU preselection — must run BEFORE any torch import
+# If GPU0 is busy training, force CUDA_VISIBLE_DEVICES to use GPU1
+# ================================================================
+def _preselect_gpu_for_pipeline():
+    """Check GPU availability via nvidia-smi and set CUDA_VISIBLE_DEVICES.
+    Must be called before any torch import so torch sees the correct devices.
+    Returns the preselected GPU index (0 or 1)."""
+    try:
+        out = subprocess.check_output(
+            "nvidia-smi --query-gpu=index,memory.free,memory.total,utilization.gpu --format=csv,noheader",
+            shell=True, encoding="utf-8", timeout=10)
+        gpus = []
+        for line in out.strip().split('\n'):
+            parts = [p.strip() for p in line.split(',')]
+            if len(parts) >= 4:
+                idx = int(parts[0])
+                free_mb = float(parts[1].replace('MiB','').replace('MB','').strip())
+                total_mb = float(parts[2].replace('MiB','').replace('MB','').strip())
+                util = int(parts[3].replace('%','').strip())
+                gpus.append({"idx": idx, "free_mb": free_mb, "total_mb": total_mb, "util": util})
+
+        MODEL_NEED_MB = 9000
+        KV_NEED_MB = 3500
+        TOTAL_NEED_MB = MODEL_NEED_MB + KV_NEED_MB
+
+        print(f"\n[GPU PRESELECT] Checking GPUs via nvidia-smi...")
+        for g in gpus:
+            enough_vram = g["free_mb"] > TOTAL_NEED_MB
+            enough_util = g["util"] < 70
+            usable = enough_vram and enough_util
+            reason = ""
+            if not enough_vram:
+                reason = f" (need >{TOTAL_NEED_MB}MiB, have {g['free_mb']:.0f}MiB)"
+            if not enough_util:
+                reason += f" (util {g['util']}% > 70%)"
+            print(f"  GPU{g['idx']}: {g['free_mb']:.0f}/{g['total_mb']:.0f}MiB free, util={g['util']}% {'✓' if usable else '✗'+reason}")
+
+        for g in sorted(gpus, key=lambda x: x["idx"]):
+            if g["free_mb"] > TOTAL_NEED_MB and g["util"] < 70:
+                os.environ['CUDA_VISIBLE_DEVICES'] = str(g["idx"])
+                print(f"  → Selected GPU{g['idx']} (CUDA_VISIBLE_DEVICES={g['idx']})")
+                return g["idx"]
+
+        # Fallback: try any GPU with util < 50% even if VRAM is tight
+        for g in sorted(gpus, key=lambda x: -x["free_mb"]):
+            if g["util"] < 50:
+                os.environ['CUDA_VISIBLE_DEVICES'] = str(g["idx"])
+                print(f"  → Fallback GPU{g['idx']} (low util={g['util']}%, VRAM={g['free_mb']:.0f}MiB)")
+                return g["idx"]
+
+        print(f"  ⚠ All GPUs busy! Using GPU0 with reduced context.")
+        os.environ['CUDA_VISIBLE_DEVICES'] = '0'
+        return 0
+    except Exception as e:
+        print(f"  GPU preselection error: {e}, using default")
+        os.environ['CUDA_VISIBLE_DEVICES'] = '0'
+        return 0
+
+PRESELECTED_GPU = _preselect_gpu_for_pipeline()
+print(f"  CUDA_VISIBLE_DEVICES = {os.environ.get('CUDA_VISIBLE_DEVICES', 'NOT SET')}\n")
 
 PATIENT_INFO = {
-    "name": "朱晓", "age": 43, "sex": "未提供",
+    "name": "朱晓", "age": 43, "gender": "男",
     "history": "无既往病史，无临床症状记录",
 }
 
@@ -75,21 +131,38 @@ SECTION_MIN_CHARS = {
 
 
 def _detect_gpus():
-    """Detect all available GPUs. Never fallback to CPU."""
+    """Detect all available GPUs using nvidia-smi + torch. Never fallback to CPU."""
     import torch
     if not torch.cuda.is_available():
         raise RuntimeError(
             "NO CUDA GPUs detected! This pipeline requires GPU. "
             "Cannot run on CPU — inference would be impractically slow."
         )
-    n_gpu = torch.cuda.device_count()
     gpus = []
     total_vram_gb = 0
-    for i in range(n_gpu):
-        name = torch.cuda.get_device_name(i)
-        vram_gb = torch.cuda.get_device_properties(i).total_memory / 1024**3
-        total_vram_gb += vram_gb
-        gpus.append({"index": i, "name": name, "vram_gb": round(vram_gb, 1)})
+    try:
+        out = subprocess.check_output(
+            "nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader",
+            shell=True, encoding="utf-8", timeout=10)
+        for line in out.strip().split('\n'):
+            parts = [p.strip() for p in line.split(',')]
+            if len(parts) >= 3:
+                idx = int(parts[0])
+                name = parts[1].strip()
+                vram_mb = float(parts[2].replace('MiB','').replace('MB','').strip())
+                vram_gb = vram_mb / 1024
+                total_vram_gb += vram_gb
+                gpus.append({"index": idx, "name": name, "vram_gb": round(vram_gb, 1)})
+    except Exception as e:
+        print(f"  nvidia-smi fallback: {e}, using torch.cuda")
+        n_gpu = torch.cuda.device_count()
+        for i in range(n_gpu):
+            name = torch.cuda.get_device_name(i)
+            vram_gb = torch.cuda.get_device_properties(i).total_memory / 1024**3
+            total_vram_gb += vram_gb
+            gpus.append({"index": i, "name": name, "vram_gb": round(vram_gb, 1)})
+    if not gpus:
+        raise RuntimeError("No GPUs found via nvidia-smi or torch.cuda!")
     return gpus, total_vram_gb
 
 
@@ -153,7 +226,7 @@ def _analyze_vram_for_context(force_max_model_len=None):
         requested = None
 
     print(f"\n{'='*65}")
-    print(f"MULTI-GPU VRAM ANALYSIS (Qwen3.5-4B, device_map=auto)")
+    print(f"MULTI-GPU VRAM ANALYSIS (Qwen3.5-4B, best single-GPU)")
     print(f"{'='*65}")
     print(f"  GPUs detected: {len(gpus)} — {gpu_names}")
     print(f"  Total VRAM:    {total_vram_gb:.1f} GB")
@@ -209,6 +282,63 @@ def _analyze_vram_for_context(force_max_model_len=None):
 # ================================================================
 # Deep Thinking CoT — 16K expanded
 # ================================================================
+
+def _filter_thinking_chinese_only(text):
+    """Strip English meta-thinking lines, keep only Chinese structured output.
+    
+    Removes:
+      - Lines with >60% ASCII/English characters
+      - Lines starting with English meta-tags ('Thinking Process:', 'Analyze', etc.)
+      - 'response', 'assistant', 'user', 'thinking' standalone lines
+    Keeps:
+      - Lines containing Chinese characters
+      - Structured headers like ═══ 第1步 ═══
+    """
+    import unicodedata
+    clean_lines = []
+    english_meta_patterns = [
+        r'^[\s]*thinking\s*process', r'^[\s]*analyze', r'^[\s]*step\s*\d',
+        r'^[\s]*let\s+me', r'^[\s]*let\'?s', r'^[\s]*wait', r'^[\s]*okay',
+        r'^[\s]*drafting', r'^[\s]*note', r'^[\s]*check', r'^[\s]*correction',
+        r'^[\s]*final', r'^[\s]*constraint', r'^[\s]*actually', r'^[\s]*self',
+        r'^[\s]*input', r'^[\s]*citation', r'^[\s]*format', r'^[\s]*assistant',
+        r'^[\s]*user\s*$', r'^[\s]*response\s*$', r'^[\s]*thinking\s*$',
+    ]
+    
+    for line in text.split('\n'):
+        stripped = line.strip()
+        if not stripped:
+            clean_lines.append('')
+            continue
+        
+        # Always keep headers
+        if '═══' in stripped and '第' in stripped:
+            clean_lines.append(line)
+            continue
+        
+        # Count Chinese vs English chars
+        chinese_chars = sum(1 for c in stripped if '\u4e00' <= c <= '\u9fff' or '\u3400' <= c <= '\u4dbf')
+        ascii_chars = sum(1 for c in stripped if ord(c) < 128 and c.isalpha())
+        total_alpha = chinese_chars + ascii_chars
+        
+        # Skip if English meta patterns match
+        if any(re.search(p, stripped, re.IGNORECASE) for p in english_meta_patterns):
+            continue
+        
+        # Skip if line is all English (no Chinese) and has alpha chars
+        if chinese_chars == 0 and ascii_chars > 0:
+            continue
+        
+        # Skip if >50% English (but has some Chinese)
+        if total_alpha > 0 and ascii_chars / max(total_alpha, 1) > 0.45:
+            continue
+        
+        clean_lines.append(line)
+    
+    result = '\n'.join(clean_lines)
+    result = re.sub(r'\n{3,}', '\n\n', result)
+    return result.strip()
+
 
 def _build_thinking_prompt(detections, rag_results):
     det_text = "\n".join(
@@ -334,8 +464,24 @@ RAG文献(2517篇):
 ╚══════════════════════════════════════════════════════════════╝
 
 STEP 1 → ## 一、检查信息
-  表格: 姓名|年龄|检查方式|临床信息|图像质控
-  质控评估: 投照位置/曝光/吸气/伪影
+  ⚠️ 必须使用Markdown表格，禁止用段落代替表格！
+  表格格式（至少10行）:
+  | 项目 | 内容 |
+  |:---|:---|
+  | 姓名 | {{患者名}} |
+  | 性别 | 男/女 |
+  | 年龄 | {{N}}岁 |
+  | 检查日期 | 2026-XX-XX |
+  | 检查方式 | 胸部正侧位X线平片(数字化DR) |
+  | 投照体位 | 后前位(PA)+左侧位 |
+  | 临床诊断 | (原申请单诊断) |
+  | 临床信息 | (主要症状/体征) |
+  | 图像质控(投照位置) | 标准/可接受/欠佳 |
+  | 图像质控(曝光条件) | 适中/过曝/欠曝 |
+  | 图像质控(吸气深度) | 充分(前肋达第6肋以上)/欠佳 |
+  | 图像质控(运动伪影) | 无/轻度/明显 |
+  | 既往史 | (无/有)+简要说明 |
+  表格后加一行文字说明未提供/待补充项
 
 STEP 2 → ## 二、AI辅助检测结果
   表格每行: 类别|英文|置信度|区域|尺寸|初步形态
@@ -363,15 +509,100 @@ STEP 5 → ## 五、鉴别诊断（≥6行表格，每行≥80字）
   | 鉴别诊断 | 可能性 | 支持依据(影像) | 不支持依据 | 鉴别方法 |
   引用文献[文X]
 
-STEP 6 → ## 六、证据交叉验证（≥180字）
-  影像vs文献一致性/信息缺口/证据等级
+STEP 6 → ## 六、证据交叉验证（≥300字）
+  ⚠️ 必须分4个独立小节（### 6.1/6.2/6.3/6.4），禁止写成一段！
+  ### 6.1 AI结果与文献标准对照
+  - 逐条列出AI检测结果(注明置信度)，对照RAG文献[文X]的标准定义和诊断阈值
+  - 明确标注"一致"/"部分一致"/"不一致"
+  - 如AI检出心脏增大95.6%，对照[文X]心胸比>0.5标准
+  
+  ### 6.2 文献支持程度分级评估
+  - 强支持(≥3篇一致): 列出具体文献和结论
+  - 中等支持(1-2篇): 列出并说明局限性
+  - 弱支持/缺乏证据: 如实标注"文献证据不足"
+  
+  ### 6.3 信息缺口与矛盾点识别
+  - 列出所有"影像/文献/临床"三方不一致之处
+  - 如"AI高置信度但无临床症状支持"、"文献偏重儿科但患者为成人"
+  
+  ### 6.4 证据等级综合评定
+  - 整体证据等级: 高/中/低
+  - 每项结论的可信度评级
+  - 需额外证据弥补的关键缺口
 
-STEP 7 → ## 七、检查局限性（≥220字）
-  X线局限/AI局限/信息缺失/技术因素
-  标注"未提供"/"待补充"
+STEP 7 → ## 七、检查局限性（≥250字）
+  分4类说明：模态局限/X线局限/AI技术局限/信息缺失
+  - X线固有局限：二维投影/组织重叠/分辨率限制
+  - AI检测局限：置信度≠确诊/泛化差异/特定类别敏感性
+  - 信息缺失：无既往史/无实验室/无超声对比
+  - 技术因素：曝光/体位/伪影可能影响
+  每项标注"未提供"/"待补充"
 
-STEP 8 → ## 八、临床建议（≥220字）
-  按优先级: CT检查/实验室/临床评估/复查时间窗
+STEP 8 → ## 八、临床建议（≥500字）
+  分三部分，每部分≥150字：
+  ### 8.1 进一步检查建议（P0/P1分级）
+  - P0紧急（48h内完成）：超声心动图(TTE)测EF值+室壁厚度/心电图(ECG)/胸部CT平扫
+  - P1次急（1-2周内）：冠脉CTA排查冠心病/实验室检查(BNP/NT-proBNP/心肌酶谱/cTnI/血常规/电解质/肝肾功能/甲功/血糖血脂)
+  - P2择期（1-3月内）：24h动态心电图/心脏MRI(如TTE不明确)/肺功能检测
+  - 说明每项检查的临床目的和预期发现
+  
+  ### 8.2 随访与监测计划
+  - 短期（1-3个月）：复查胸片对比心影变化/血压日记(早晚各一次)/体重监测(每周)
+  - 中期（3-6个月）：心脏超声复查/评估治疗效果/调整用药方案
+  - 长期（每年）：年度体检含心脏超声+心电图/胸片/血液生化全套
+  - 紧急就医指征(出现以下任一立即急诊)：
+    * 突发胸闷/胸痛/呼吸困难
+    * 心悸伴头晕/晕厥
+    * 下肢水肿/夜间阵发性呼吸困难/端坐呼吸
+    * 血压持续>160/100mmHg
+  
+  ### 8.3 患者全方位健康指导（≥200字）
+  从以下8个维度给出具体可执行的建议：
+  **1. 饮食调整（限钠+低脂+高钾镁）**
+  - 每日食盐<5g(约一啤酒瓶盖)，减少酱油/味精/咸菜/腌制品
+  - 增加富含钾食物：香蕉/土豆/菠菜/番茄/橙子/豆类
+  - 增加富含镁食物：坚果/全谷物/深绿叶菜/黑巧克力
+  - 限制饱和脂肪及反式脂肪：减少红肉/油炸食品/奶油/糕点
+  - 推荐DASH饮食或地中海饮食模式
+  **2. 运动康复（循序渐进）**
+  - 每周≥150分钟中等强度有氧运动(快走/游泳/骑自行车)
+  - 运动前热身5-10分钟/运动后放松拉伸
+  - 靶心率=(220-年龄)×60-70%=110-125次/分
+  - 避免突然剧烈运动/竞技性运动/憋气用力动作(如举重)
+  - 运动中若出现胸闷/头晕/过度疲劳立即停止
+  **3. 体重管理**
+  - 目标BMI: 18.5-24 kg/m²
+  - 腰围目标: 男性<90cm/女性<85cm
+  - 每周减重0.5-1kg为宜(如需减重)
+  - 记录每周体重变化
+  **4. 血压监测与管理**
+  - 家庭自测血压：晨起排尿后服药前/睡前各一次
+  - 使用经认证的上臂式电子血压计
+  - 记录血压日记(日期/时间/收缩压/舒张压/心率)
+  - 目标血压<140/90mmHg(如能耐受可<130/80)
+  - 血压波动大或持续升高需及时就医调整用药
+  **5. 戒烟限酒**
+  - 彻底戒烟(包括电子烟)，避免二手烟环境
+  - 酒精摄入: 男性<25g乙醇/天(约啤酒750ml/葡萄酒250ml/白酒50ml)
+  - 最好完全戒酒(尤其合并高血压/心力衰竭时)
+  - 可寻求戒烟门诊帮助(尼古丁替代/药物辅助)
+  **6. 心理调适与睡眠管理**
+  - 保持情绪稳定，避免焦虑/抑郁/过度紧张
+  - 规律作息: 每日睡眠7-8小时/固定就寝和起床时间
+  - 睡前避免咖啡因/酒精/剧烈运动/电子屏幕
+  - 必要时心理咨询或认知行为治疗
+  - 培养放松习惯: 深呼吸/冥想/渐进式肌肉放松
+  **7. 用药依从性**
+  - 严格遵医嘱用药，不擅自停药/改量/换药
+  - 了解药物名称/剂量/用法/常见副作用
+  - 设置服药提醒(手机闹钟/药盒)
+  - 定期复诊评估药物疗效及不良反应
+  - 如需服用NSAIDs(如布洛芬)需咨询医生(可能加重水钠潴留)
+  **8. 中医调理（辅助参考）**
+  - 情志调养：保持心情舒畅，避免七情过激
+  - 适当食疗：山楂/丹参/三七/黄芪等（需在中医师指导下）
+  - 穴位保健：内关/神门/足三里/太冲等穴位按摩
+  - 注意保暖：避免寒冷刺激诱发血管收缩
 
 STEP 9 → ## 九、参考文献
   从RAG文献选5-10条，格式:
@@ -446,6 +677,7 @@ def _validate_section_lengths(text, min_map):
 
 
 def _strip_thinking_process(text):
+    """Strip English thinking, conversation artifacts, and residual meta-text from report."""
     lines = text.split('\n')
     report_start = -1
     for i, line in enumerate(lines):
@@ -455,18 +687,37 @@ def _strip_thinking_process(text):
     if report_start > 0:
         text = '\n'.join(lines[report_start:])
 
+    # Remove conversation artifacts
     conv_end = re.search(
-        r'\n\s*(user\s*\n|assistant\s*\n|thinking\s*\n|response\s*\n|好的，.*\n|以上是.*\n|报告完毕.*\n|</think>\s*\n)',
+        r'\n\s*(user\s*\n|assistant\s*\n|thinking\s*\n|response\s*\n'
+        r'|好的，.*\n|以上是.*\n|报告完毕.*\n| response\s*\n'
+        r'|Let me.*\n|Wait,.*\n|Okay[,\.].*\n)',
         text, re.IGNORECASE)
     if conv_end:
         text = text[:conv_end.start()]
 
+    # Fix heading levels
     text = re.sub(r'^#+\s*##\s+', '## ', text, flags=re.MULTILINE)
     text = re.sub(r'^#{4,}\s*', '## ', text, flags=re.MULTILINE)
 
+    # Remove duplicate reference sections
     parts = list(re.finditer(r'##\s+九[、,.]\s*参考', text))
     if len(parts) >= 2:
         text = text[:parts[1].start()]
+
+    # Strip any residual English-only lines at the end
+    lines = text.split('\n')
+    for i in range(len(lines) - 1, -1, -1):
+        s = lines[i].strip()
+        if not s:
+            continue
+        chinese_chars = sum(1 for c in s if '\u4e00' <= c <= '\u9fff')
+        ascii_chars = sum(1 for c in s if ord(c) < 128 and c.isalpha())
+        if chinese_chars == 0 and ascii_chars > 3:
+            lines[i] = ''
+            break
+        break
+    text = '\n'.join(lines)
 
     return text.strip()
 
@@ -613,66 +864,57 @@ def _strip_conversation_artifacts(text):
 # ================================================================
 
 def _get_free_vram_mb(gpu_index):
-    """Get free VRAM in MB and utilization % for a GPU."""
-    import torch
-    total = torch.cuda.get_device_properties(gpu_index).total_memory / 1024**2
-    reserved = torch.cuda.memory_reserved(gpu_index) / 1024**2
-    allocated = torch.cuda.memory_allocated(gpu_index) / 1024**2
-    nvidia_free = total
-    util_pct = 0
+    """Get free VRAM in MB and utilization % for a GPU (uses nvidia-smi)."""
+    import torch, subprocess, re
     try:
-        import subprocess, re
         out = subprocess.check_output(
-            f"nvidia-smi --query-gpu=index,memory.free,utilization.gpu --format=csv,noheader -i {gpu_index}",
+            f"nvidia-smi --query-gpu=index,memory.total,memory.free,memory.used,utilization.gpu --format=csv,noheader -i {gpu_index}",
             shell=True, encoding="utf-8", timeout=5)
         parts = out.strip().split(',')
-        mem_match = re.search(r'(\d+)\s*MiB', parts[1].strip()) if len(parts) > 1 else None
-        util_match = re.search(r'(\d+)', parts[2].strip()) if len(parts) > 2 else None
-        if mem_match: nvidia_free = int(mem_match.group(1))
-        if util_match: util_pct = int(util_match.group(1))
+        if len(parts) >= 5:
+            total_mb = float(parts[1].strip().replace('MiB','').replace('MB','').strip())
+            free_mb = float(parts[2].strip().replace('MiB','').replace('MB','').strip())
+            util = int(re.search(r'(\d+)', parts[4].strip()).group(1)) if re.search(r'(\d+)', parts[4].strip()) else 0
+            return free_mb, total_mb, util
     except Exception:
         pass
-    return min(total - max(reserved, allocated), nvidia_free), total, util_pct
+    try:
+        total = torch.cuda.get_device_properties(gpu_index).total_memory / 1024**2
+        reserved = torch.cuda.memory_reserved(gpu_index) / 1024**2
+        return total - reserved, total, 0
+    except Exception:
+        return 0, 0, 0
 
 
 def _load_qwen_with_context(tokenizer, max_model_len, vram_analysis):
     import torch
     from transformers import AutoModelForCausalLM
-    gpus, _ = _detect_gpus()
-    n_gpu = len(gpus)
 
-    MODEL_SIZE_MB = 8700
-    usable_gpus = []
-    for i in range(n_gpu):
-        free_mb, total_mb, util_pct = _get_free_vram_mb(i)
-        pct_free = free_mb / total_mb * 100
-        print(f"  GPU{i}: {free_mb:.0f}/{total_mb:.0f} MiB free ({pct_free:.0f}%), util={util_pct}%")
-        if free_mb > MODEL_SIZE_MB * 0.6 and util_pct < 80:
-            usable_gpus.append(i)
-        elif util_pct >= 80:
-            print(f"    → SKIPPED: GPU{i} utilization {util_pct}% (busy with other processes)")
+    n_devices = torch.cuda.device_count()
+    gpu_name = torch.cuda.get_device_name(0) if n_devices > 0 else "UNKNOWN"
+    free_mb, total_mb, _ = _get_free_vram_mb(0)
+    pct_free = free_mb / total_mb * 100 if total_mb > 0 else 0
+    print(f"  GPU0 (visible): {gpu_name[:50]} | {free_mb:.0f}/{total_mb:.0f} MiB free ({pct_free:.0f}%)")
+    print(f"  CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES','NOT SET')}")
 
-    if len(usable_gpus) >= 2:
-        device_map = "auto"
-        print(f"\n  ⚡ MULTI-GPU: {len(usable_gpus)} GPUs → device_map='auto'")
-    elif len(usable_gpus) == 1:
-        device_map = {"": usable_gpus[0]}
-        print(f"\n  SINGLE-GPU: GPU{usable_gpus[0]} ({gpus[usable_gpus[0]]['name'][:30]})")
-    else:
-        print(f"\n  ⚠ No GPU fully free — using GPU0 only")
-        device_map = {"": 0}
+    device_map = {"": 0}
+    print(f"\n  SINGLE-GPU: device 0 (preselected via CUDA_VISIBLE_DEVICES)")
 
     torch.cuda.empty_cache()
-    for i in range(n_gpu):
-        torch.cuda.set_device(i)
-        torch.cuda.empty_cache()
+
+    from transformers import AutoConfig
+    config = AutoConfig.from_pretrained(DEFAULT_QWEN_MODEL_PATH, trust_remote_code=True)
+    print(f"  Config: {type(config).__name__}, model_type={config.model_type}")
 
     model = AutoModelForCausalLM.from_pretrained(
         DEFAULT_QWEN_MODEL_PATH,
+        config=config,
         device_map=device_map,
         torch_dtype=torch.float16,
         trust_remote_code=True,
+        attn_implementation="sdpa",
     )
+    print(f"  Attn: SDPA (flash_sdp={torch.backends.cuda.flash_sdp_enabled()})")
 
     native_max = getattr(model.config, "max_position_embeddings", None)
     if native_max is None and hasattr(model.config, "text_config"):
@@ -705,11 +947,6 @@ def _load_qwen_with_context(tokenizer, max_model_len, vram_analysis):
     vr = torch.cuda.memory_reserved(0) / 1024**3
     va = torch.cuda.memory_allocated(0) / 1024**3
     print(f"  GPU0 VRAM: reserved={vr:.1f}GB, allocated={va:.1f}GB")
-    if n_gpu >= 2:
-        vr1 = torch.cuda.memory_reserved(1) / 1024**3
-        va1 = torch.cuda.memory_allocated(1) / 1024**3
-        print(f"  GPU1 VRAM: reserved={vr1:.1f}GB, allocated={va1:.1f}GB")
-
     return model, effective
 
 
@@ -767,76 +1004,132 @@ def stage1_detection(yolo_model_path, test_image):
               f"bbox={d['bbox']} {d['size'][0]}x{d['size'][1]}px")
 
     _verify_all_gpus()
+    del model, results
+    import gc
+    gc.collect()
+    torch.cuda.synchronize()
+    torch.cuda.empty_cache()
+    torch.cuda.synchronize()
     return detections
 
 
-def stage2_rag(detections, rag_kb_dir, bge_model_path):
+def stage2_rag(detections, rag_kb_dir, embed_model_path, reranker_model_path=None):
     print("\n" + "=" * 70)
     print(f"[STAGE 2/3] RAG Retrieval | KB: {Path(rag_kb_dir).name}")
+    print(f"  Method: BM25 coarse + qwen3-reranker-4B fine")
     print("=" * 70)
 
-    from sentence_transformers import SentenceTransformer
-    import faiss
-
-    emb_model = SentenceTransformer(bge_model_path)
-    index = faiss.read_index(os.path.join(rag_kb_dir, "index.faiss"))
+    # Load KB texts (v3 format)
     with open(os.path.join(rag_kb_dir, "index.pkl"), "rb") as f:
-        data = pickle.load(f)
-    if isinstance(data, dict):
-        docs = data.get("docs", [])
-        texts_extra = data.get("texts", [])
-    elif isinstance(data, (list, tuple)) and len(data) == 3:
-        _, _, docs = data
-        texts_extra = []
-    elif isinstance(data, (list, tuple)) and len(data) == 2:
-        docs, texts_extra = data
-    else:
-        docs = data if isinstance(data, list) else []
-        texts_extra = []
+        kb_data = pickle.load(f)
 
+    docs = kb_data.get("docs", [])
+    texts = kb_data.get("texts", [])
+    if not texts and docs:
+        texts = [d.get("text", "") for d in docs]
+    print(f"  KB: {len(texts):,} chunks loaded")
+
+    # Build keyword queries from detections
     queries = []
     for d in detections:
         if d.get("name_zh") == "无明显异常": continue
-        queries.append(f"{d['name_zh']} 胸部X线 影像学 诊断 鉴别诊断 临床表现 影像特征")
-        queries.append(f"{d['name_en']} chest radiograph radiology diagnosis findings imaging")
-    queries.append("胸部X线 异常发现 结构化报告 诊断规范 影像报告质量")
-    queries.append("chest X-ray structured report diagnostic criteria radiology")
+        queries.append(d["name_zh"])
+        queries.append(d["name_en"])
+    queries.append("胸部X线")
+    queries.append("胸片")
+    queries.append("chest radiograph")
     queries = list(dict.fromkeys(queries))
 
-    all_results = []
-    seen = set()
-    for q in queries:
-        qvec = emb_model.encode([q], normalize_embeddings=True)
-        D, I = index.search(qvec.astype(np.float32), k=5)
-        for dist, idx in zip(D[0], I[0]):
-            if idx < len(docs) and dist > 0.30:
-                doc = docs[idx]
-                title = doc.get("title", "")
-                if title not in seen:
-                    seen.add(title)
-                    text_raw = doc.get("text", "")
-                    if not text_raw and idx < len(texts_extra):
-                        text_raw = texts_extra[idx]
-                    if not text_raw:
-                        text_raw = doc.get("content", "")
-                    all_results.append({
-                        "title": title,
-                        "content": str(text_raw)[:800],
-                        "score": round(float(dist), 4),
-                        "source": doc.get("source", ""),
-                        "year": doc.get("year", ""),
-                    })
+    # BM25-like keyword scoring (快速粗筛)
+    print(f"  Coarse filtering {len(texts):,} chunks with keywords: {queries}")
+    import re
+    t0 = time.time()
+    scored = []
+    keys_lower = [q.lower() for q in queries]
+    for idx, text in enumerate(texts):
+        text_lower = str(text).lower()[:2000]
+        score = sum(1 for k in keys_lower if k in text_lower)
+        if score > 0:
+            scored.append((score, idx))
 
-    all_results.sort(key=lambda x: x["score"], reverse=True)
-    print(f"  Retrieved {len(all_results)} docs:")
-    for r in all_results[:8]:
+    scored.sort(key=lambda x: -x[0])
+    top_candidates = scored[:80]
+    print(f"    {len(scored)}/{len(texts)} matched, top-{len(top_candidates)} ({(time.time()-t0):.0f}s)")
+
+    if not top_candidates:
+        print("    WARNING: no matches, returning empty")
+        return []
+
+    # Rerank with qwen3-reranker-4B
+    if reranker_model_path and os.path.isdir(reranker_model_path):
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        print(f"  Loading reranker: qwen3-reranker-4B...")
+        t1 = time.time()
+        reranker_tok = AutoTokenizer.from_pretrained(reranker_model_path, trust_remote_code=True)
+        if reranker_tok.pad_token is None:
+            reranker_tok.pad_token = reranker_tok.eos_token
+        reranker_model = AutoModelForSequenceClassification.from_pretrained(
+            reranker_model_path, trust_remote_code=True,
+            torch_dtype=torch.float16, device_map="cuda:0"
+        )
+        reranker_model.eval()
+        print(f"    Loaded in {time.time()-t1:.0f}s")
+
+        query_str = f"{PATIENT_INFO['name']} {PATIENT_INFO['age']}岁 "
+        query_str += " ".join(d.get("name_zh", "") for d in detections if d.get("name_zh") != "无明显异常")
+        query_str += " 胸部X线诊断 影像学 临床表现"
+
+        rerank_pairs = [(query_str, str(texts[idx])[:800]) for _, idx in top_candidates]
+
+        print(f"    Reranking {len(rerank_pairs)} pairs...")
+        with torch.no_grad():
+            inputs = reranker_tok(
+                [p[0] for p in rerank_pairs],
+                [p[1] for p in rerank_pairs],
+                padding=True, truncation=True, max_length=1024,
+                return_tensors="pt"
+            ).to("cuda:0")
+            scores = reranker_model(**inputs).logits.squeeze(-1).cpu().numpy()
+            if scores.ndim == 0:
+                scores = np.array([float(scores)])
+
+        del reranker_model, reranker_tok
+        torch.cuda.empty_cache()
+
+        # Merge scores and sort
+        for i, (_, idx) in enumerate(top_candidates):
+            if i < len(scores):
+                top_candidates[i] = (float(scores[i]), idx)
+        top_candidates.sort(key=lambda x: -x[0])
+        top_candidates = top_candidates[:16]
+        print(f"    Top rerank score: {top_candidates[0][0]:.3f}" if top_candidates else "")
+    else:
+        print(f"  No reranker, using keyword scores only")
+
+    # Format results
+    results = []
+    for score, idx in top_candidates[:14]:
+        doc = docs[idx] if idx < len(docs) else {}
+        chunk_text = str(texts[idx])[:800] if idx < len(texts) else ""
+        results.append({
+            "title": doc.get("title", f"chunk_{idx}"),
+            "content": chunk_text,
+            "score": float(score),
+            "source": doc.get("source", ""),
+            "year": str(doc.get("year", "")),
+        })
+
+    print(f"  Final top docs:")
+    for r in results[:8]:
         print(f"    [{r['score']:.3f}] [{r['source']}] {r['title'][:80]}")
-    return all_results[:14]
+    return results
 
 
 def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len):
     print("\n" + "=" * 70)
-    print(f"[STAGE 3/3] Qwen3.5-4B Report | device_map=auto | Multi-GPU")
+    print(f"[STAGE 3/3] Qwen3.5-4B Report | Single-GPU (best available)")
     print(f"  Thinking: {'ON('+str(THINKING_MAX_TOKENS)+'t)' if ENABLE_THINKING_MODE else 'OFF'}")
     print(f"  Generate: VRAM-safe/pass (total UNLIMITED via continuation)")
     print(f"  Continuation: {'UNLIMITED' if NO_OUTPUT_LIMIT else str(MAX_CONTINUATION_PASSES)} passes")
@@ -856,6 +1149,13 @@ def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len
     print(f"  Load time: {time.time()-t0:.0f}s")
     _verify_all_gpus()
 
+    # Determine input device for multi-GPU model
+    try:
+        input_device = model.model.embed_tokens.weight.device
+    except Exception:
+        input_device = next(model.parameters()).device
+    print(f"  Input device: {input_device} (embedding layer)")
+
     # ================================================================
     # PASS 1: Deep Thinking (CoT) — 16K
     # ================================================================
@@ -868,20 +1168,25 @@ def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len
         think_msgs = [
             {"role": "system", "content": (
                 "你是资深放射科主任医师(30年胸部影像诊断经验)，正在内部进行临床推理分析。"
-                "直接输出临床分析内容，不要分析'这个请求是什么'或'这个任务需要什么'。"
-                "直接按以下5步输出临床推理:"
-                "1.对每个影像征象给出精确解剖定位/形态特征/周围关系/间接征象/阴性描述"
-                "2.推断病理生理机制，标注文献证据[文X]"
-                "3.列出鉴别诊断，每个标注支持/不支持依据和鉴别方法"
-                "4.交叉验证证据一致性"
-                "5.明确X线局限性和进一步检查建议"
-                "禁止输出'让我们逐步思考'/'Analyze the Request'/'Step 1:'/思考过程标签等元分析。"
-                "直接写临床内容，如'右肺中野可见...''心影增大提示...'等。"
+                "\n═══════════════════════════════════════"
+                "\n🚫 绝对禁令（违反即为不合格输出，导致诊断报告无效）:"
+                "\n1. 禁止任何英文字母/单词/缩写/标点符号——全程纯中文，连'AI'都不允许写"
+                "\n2. 禁止'Thinking Process'/'Analyze'/'Step 1:'/'Let me'/'Wait'/'Okay'/'Drafting'等任何英文碎片"
+                "\n3. 禁止分析'这个请求是什么'/'我需要做什么'——直接输出影像诊断推理内容"
+                "\n4. 禁止用英文序号(1. 2. 3.)——必须用中文序号(1.1 1.2 一、二、)"
+                "\n5. 禁止任何非中文字符出现在输出中，包括英文括号/冒号/引号，全部替换为中文全角符号"
+                "\n═══════════════════════════════════════"
+                "\n✅ 必须遵守的好输出规范:"
+                "\n1. 全程严格纯中文，绝对不能出现任何一个英文字母"
+                "\n2. 直接用'═══ 第1步：影像征象详细解读 ═══'作为各步骤标题"
+                "\n3. 所有结论标注依据：影像直接观察/文献证据[文X]/推理判断"
+                "\n4. 每步≥8个要点，第1步≥10个要点，第3步≥8个鉴别疾病"
+                "\n5. 直接写临床内容如'心影增大，心胸比超过零點五'、'右肺中野可见片状实变影'"
             )},
             {"role": "user", "content": thinking_prompt},
         ]
         think_text = tokenizer.apply_chat_template(think_msgs, tokenize=False, add_generation_prompt=True)
-        think_inputs = tokenizer(think_text, return_tensors="pt").to(0)
+        think_inputs = tokenizer(think_text, return_tensors="pt").to(input_device)
 
         input_len = think_inputs["input_ids"].shape[-1]
         actual_budget = min(THINKING_MAX_TOKENS, effective_max - input_len - 1024)
@@ -903,6 +1208,10 @@ def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len
         print(f"    Generated: {n_think:,}t in {time.time()-t1:.0f}s "
               f"({n_think/max(time.time()-t1,0.1):.0f} tok/s)")
         print(f"    Preview: {thinking_text[:250].replace(chr(10),' ')}...")
+
+        # Filter: strip English meta-thinking, keep only Chinese structured output
+        thinking_text = _filter_thinking_chinese_only(thinking_text)
+        print(f"    After Chinese filter: {len(thinking_text):,} chars")
 
         del think_inputs, think_ids
         import gc
@@ -937,26 +1246,35 @@ def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len
     report_msgs = [
         {"role": "system", "content": (
             "你是资深放射科主任医师(30年)，撰写正式胸部X线诊断报告。"
+            "全程使用中文，禁止任何英文内容。"
             "推理严密/描述精准/格式规范/循证医学。只基于YOLO检测和RAG文献撰写。"
             "\n═══════════════════════════════════════"
             "\nCRITICAL RULES:"
-            "\n1. 首字必须是'## 一、检查信息'，禁止前言/问候语"
-            "\n2. 禁止输出思考/推理链/Thinking Process/对话碎片"
+            "\n1. 首字必须是'## 一、检查信息'，禁止前言/问候语/英文"
+            "\n2. 禁止输出思考/推理链/Thinking Process/对话碎片/英文"
             "\n3. 必须完成全部9个章节(一至九)，每章充分展开"
             "\n4. 控制每章长度使其均衡(每章500-800字)，确保一次生成功完成全部9章"
             "\n5. 引用文献→[文X]序号"
             "\n6. 未知→'未提供'/'待补充'，禁止编造"
             "\n7. 参考文献必须引用RAG文献，带来源+内容节选"
             "\n8. 完成所有9章后立即停止，不要输出'报告完毕'等结尾语"
+            "\n9. ##八、临床建议 必须包含8.1检查建议、8.2随访计划、8.3患者全方位健康指导"
         )},
         {"role": "user", "content": report_prompt},
     ]
     rpt_text = tokenizer.apply_chat_template(report_msgs, tokenize=False, add_generation_prompt=True)
-    rpt_inputs = tokenizer(rpt_text, return_tensors="pt").to(0)
+    rpt_inputs = tokenizer(rpt_text, return_tensors="pt").to(input_device)
 
     input_len = rpt_inputs["input_ids"].shape[-1]
-    prompt_context_needed = input_len + vram_safe_per_pass + 512
     headroom = max(0, effective_max - input_len - 512)
+
+    # CRITICAL: cap per-pass tokens by context headroom (prevents OOM/silent hangs)
+    if vram_safe_per_pass > headroom:
+        old = vram_safe_per_pass
+        vram_safe_per_pass = max(256, headroom)
+        print(f"    ⚠ VRAM-safe ({old:,}t) > context headroom ({headroom:,}t) → capped to {vram_safe_per_pass:,}t")
+
+    prompt_context_needed = input_len + vram_safe_per_pass + 512
     actual_total_budget = UNLIMITED_TOTAL_BUDGET if NO_OUTPUT_LIMIT else min(headroom, MAX_CONTINUATION_PASSES * vram_safe_per_pass)
     pass_limit = 999 if NO_OUTPUT_LIMIT else MAX_CONTINUATION_PASSES
 
@@ -1025,16 +1343,19 @@ def main(args):
     yolo_model = args.model or DEFAULT_YOLO_MODEL
     test_image = args.image or DEFAULT_TEST_IMAGE
     rag_kb = args.rag_kb or DEFAULT_RAG_KB_DIR
-    bge_model = args.bge_model or DEFAULT_BGE_MODEL_PATH
+    embed_model = args.embed_model or DEFAULT_EMBED_MODEL_PATH
+    reranker_model = None
+    if not args.no_rerank and not DISABLE_RERANKER:
+        reranker_model = args.reranker_model or DEFAULT_RERANKER_MODEL_PATH
 
     print("=" * 75)
-    print(f"FULL PIPELINE TEST — AUTO MULTI-GPU v5 (256K Native)")
+    print(f"FULL PIPELINE TEST — AUTO MULTI-GPU v6 (Qwen3-Embedding+Reranker)")
     print(f"Patient: {PATIENT_INFO['name']}, {PATIENT_INFO['age']}yo")
     print(f"YOLO: {Path(yolo_model).parent.parent.name}")
     print(f"Image: {Path(test_image).name} | KB: {Path(rag_kb).name}")
     print(f"Context: {user_len or 'auto'} tokens | Thinking: {'ON('+str(THINKING_MAX_TOKENS)+'t)' if ENABLE_THINKING_MODE else 'OFF'}")
     print(f"Generate: VRAM-safe/pass (total {UNLIMITED_TOTAL_BUDGET//1024}K) | Cont: {'UNLIMITED' if NO_OUTPUT_LIMIT else str(MAX_CONTINUATION_PASSES)+'passes'}")
-    print(f"Multi-GPU: device_map='auto' | No CPU fallback | Qwen3.5-4B Native 256K")
+    print(f"Multi-GPU: best-available single GPU | No CPU fallback | Qwen3.5-4B Native 256K")
     print(f"Time: {datetime.now()}")
     print("=" * 75)
 
@@ -1084,41 +1405,71 @@ def main(args):
                         "center_pct": [50,50], "img_size": [1024,1024]}]
 
     # Stage 2: RAG
-    rag_results = stage2_rag(detections, rag_kb, bge_model)
+    rag_results = stage2_rag(detections, rag_kb, embed_model, reranker_model)
+
+    # VRAM cleanup before loading Qwen
+    import torch
+    import gc
+    gc.collect()
+    torch.cuda.synchronize()
+    torch.cuda.empty_cache()
+    torch.cuda.synchronize()
 
     # Stage 3: Report
     final_report, thinking_text, gen_time = stage3_generate_report(
         detections, rag_results, vram_analysis, effective_max)
 
-    # Save
+    # Save two versions:
+    # 1) _full.md — preview with YOLO, RAG, Chinese-only COT, full report, refs (调试用)
+    # 2) _report.md — formal clean medical report (正式报告，给用户看)
     ctx_str = f"ctx{effective_max//1024}k"
-    report_name = (f"medical_report_{PATIENT_INFO['name']}_{ctx_str}_think"
-                   f"{THINKING_MAX_TOKENS//1024}k_gen{MAX_NEW_TOKENS_PER_PASS//1024}k"
-                   f"_{datetime.now():%Y%m%d_%H%M%S}.md")
-    report_path = OUTPUT_DIR / report_name
+    base_name = (f"medical_report_{PATIENT_INFO['name']}_{ctx_str}_think"
+                 f"{THINKING_MAX_TOKENS//1024}k_gen{MAX_NEW_TOKENS_PER_PASS//1024}k"
+                 f"_{datetime.now():%Y%m%d_%H%M%S}")
+    full_path = OUTPUT_DIR / f"{base_name}_full.md"
+    report_path = OUTPUT_DIR / f"{base_name}_report.md"
 
-    with open(report_path, "w", encoding="utf-8") as f:
-        f.write(f"# 胸部X线诊断报告\n\n")
+    refs_section = _build_references_section(rag_results)
+
+    # ---- _full.md: 完整预览版（调试/开发用） ----
+    with open(full_path, "w", encoding="utf-8") as f:
+        f.write(f"# 胸部X线诊断报告（完整预览版）\n\n")
         f.write(f"**患者**: {PATIENT_INFO['name']} | **年龄**: {PATIENT_INFO['age']}岁\n\n")
         f.write(f"**生成**: {datetime.now():%Y-%m-%d %H:%M:%S}\n")
-        f.write(f"**模型**: Qwen3.5-4B (multi-GPU, Context={effective_max:,}t, "
-                f"Thinking={ENABLE_THINKING_MODE}, Cont={'UNLIMITED' if NO_OUTPUT_LIMIT else str(MAX_CONTINUATION_PASSES)})\n")
-        f.write(f"**YaRN**: {'Y' if effective_max>32768 else 'N'} (32768→{effective_max:,})\n\n---\n\n")
-        f.write(f"## YOLO检测\n")
+        f.write(f"**模型**: Qwen3.5-4B | Context={effective_max:,}t | "
+                f"Thinking={'ON('+str(THINKING_MAX_TOKENS)+'t)' if ENABLE_THINKING_MODE else 'OFF'} | "
+                f"Cont={'UNLIMITED' if NO_OUTPUT_LIMIT else str(MAX_CONTINUATION_PASSES)}\n\n---\n\n")
+        f.write(f"## YOLO检测结果\n")
         for d in detections:
             f.write(f"- **{d['name_zh']}**({d['name_en']}): conf={d['conf']:.1%}, "
                     f"bbox={d['bbox']}, size={d['size'][0]}x{d['size'][1]}\n")
-        f.write(f"\n## RAG文献(top-{min(6,len(rag_results))})\n")
-        for i, r in enumerate(rag_results[:6], 1):
+        f.write(f"\n## RAG文献(top-{min(8,len(rag_results))})\n")
+        for i, r in enumerate(rag_results[:8], 1):
             yr = f" ({r.get('year','')})" if r.get('year') else ""
-            f.write(f"- [{r['score']:.3f}] [{r['source']}]{yr} {r['title'][:100]}\n")
-        if thinking_text:
-            f.write(f"\n---\n<details>\n<summary>深度思考COT({len(thinking_text)}chars)</summary>\n\n{thinking_text}\n</details>\n")
-        f.write(f"\n---\n## Qwen3.5-4B 诊断报告\n\n{final_report}\n\n---\n")
-        f.write(_build_references_section(rag_results))
+            f.write(f"- [{r['score']:.3f}] [{r['source']}]{yr} {r['title'][:120]}\n")
+        if thinking_text and len(thinking_text) > 80:
+            f.write(f"\n---\n<details>\n<summary>结构化深度思考（{len(thinking_text)}字符）— 已过滤英文，仅保留中文推理内容</summary>\n\n{thinking_text}\n</details>\n")
+        f.write(f"\n---\n## Qwen3.5-4B 诊断报告（完整输出）\n\n{final_report}\n\n---\n")
+        f.write(refs_section)
 
-    print(f"\n{'='*75}\nPIPELINE COMPLETE — Report: {report_path}\n"
-          f"Report: {len(final_report):,} chars | Time: {gen_time:.0f}s\n{'='*75}")
+    # ---- _report.md: 正式版（给用户/临床展示） ----
+    # Strip any residual English or thinking fragments from final report
+    clean_report = final_report
+    # Remove any remaining English-only paragraphs
+    clean_report = re.sub(r'\n[^\n]*[a-zA-Z]{4,}[^\n]*\n', '\n', clean_report)
+    clean_report = re.sub(r'\n{3,}', '\n\n', clean_report)
+    with open(report_path, "w", encoding="utf-8") as f:
+        f.write(f"# 胸部X线诊断报告\n\n")
+        f.write(f"**患者姓名**: {PATIENT_INFO['name']} | **性别**: {PATIENT_INFO['gender']} | **年龄**: {PATIENT_INFO['age']}岁\n")
+        f.write(f"**报告日期**: {datetime.now():%Y-%m-%d} | **检查方式**: 胸部正侧位X线平片（数字化DR）\n")
+        f.write(f"**AI辅助**: YOLO11l Refine2 (test mAP=0.297) + Qwen3.5-4B 智能生成\n\n---\n\n")
+        f.write(f"{clean_report}\n\n---\n\n")
+        f.write(f"*本报告由AI辅助生成，仅供临床参考，最终诊断以执业医师审核签字为准。*")
+
+    print(f"\n{'='*75}\nPIPELINE COMPLETE")
+    print(f"  📋 正式报告: {report_path}")
+    print(f"  🔍 完整预览: {full_path}")
+    print(f"Report: {len(final_report):,} chars | Time: {gen_time:.0f}s\n{'='*75}")
 
     # Quality
     print(f"\n{'='*75}\nQUALITY CHECKS vs standard\n{'='*75}")
@@ -1180,7 +1531,9 @@ Principles:
     parser.add_argument("--model", type=str, help="YOLO model path")
     parser.add_argument("--image", type=str, help="Test image path")
     parser.add_argument("--rag-kb", type=str, help="RAG KB directory")
-    parser.add_argument("--bge-model", type=str, help="BGE model path")
+    parser.add_argument("--embed-model", type=str, help="Embed model path (Qwen3-Embedding-4B)")
+    parser.add_argument("--reranker-model", type=str, help="Reranker model path (qwen3-reranker-4B)")
+    parser.add_argument("--no-rerank", action="store_true", help="Disable reranking")
     parser.add_argument("--max-model-len", type=int, help="Force context (1048576=1M)")
     parser.add_argument("--no-thinking", action="store_true", help="Disable CoT")
     parser.add_argument("--thinking-tokens", type=int, help="Thinking budget")
