@@ -1,0 +1,53 @@
+20260522_082800_full_pipeline_test_gpu0_v7_v10_summary
+============================================================
+
+时间: 2026-05-22 07:55:00 - 08:28:00
+主题: 利用GPU0并行构建知识库+全流程管道测试(v7→v10迭代优化)
+
+一、初始状态
+- GPU0: NVIDIA RTX 3080 20GB, 完全空闲
+- GPU1: NVIDIA RTX 3080 20GB, 使用中(训练任务, ~9GB)
+- bge知识库: 已就绪(1562MB FAISS, 533211条, 7358篇PDF)
+- m3e/Bio_ClinicalBERT/nlp_corom: 未构建
+
+二、v7测试 (初始基线)
+- 脚本: test_full_pipeline_gpu0_v7.py
+- YOLO检测: ✅ 胸腔积液 94.2%
+- RAG检索: ❌ pickle格式不匹配('tuple' object has no attribute 'get'), 0篇文献
+- LLM: Qwen3.5-4B 3次重试, greedy→temperature0.5→temperature0.8
+- 质量: 75/100, 6/8章节, 4术语
+- 问题: 编造性别(女)、编造肿瘤、残留对话、无RAG文献支持
+
+三、v8测试 (修复RAG, 89/100)
+- 修复: 正确解析(InMemoryDocstore, dict) pickle格式, list(docstore._dict.values())
+- RAG检索: ✅ 7篇文献(533K篇中检索)
+- LLM: 仅greedy decoding, 简化prompt
+- 质量: 89/100, 5/8章节, 14术语(+10), 5552字符
+- 问题: 残留思考文本、编造肺结节/肿瘤、姓名变"朱晓东"
+
+四、v9测试 (强后处理, 87/100)
+- 加入clean_llm_output()后处理函数
+- LLM输出7116字(含思考链), 后处理基本清理
+- 质量: 87/100, 5/8章节, 13术语, 9942字符
+- 问题: 思考链清理不彻底, 报告内容被思考文本淹没
+
+五、v10测试 (最强后处理, 97/100 最终版)
+- 极限简化prompt(仅1469 tokens vs v7的2108 tokens)
+- 最强clean_llm_output(): 按"### 三、"截断, 修剪"thinking"/"response"/"user"标记
+- LLM输出3007字(不含思考链), 86.4s生成
+- 质量: 97/100 🏆优秀, 7/8章节, 15术语(+1), 5851字符
+- 姓名✅年龄✅性别✅, 无编造医院
+- 报告内容: 完整的临床分析(诊断印象→鉴别→关联→建议→总结)
+- 剩余问题: 偶有"assistant"标记残留, Qwen3.5-4B天然倾向于编造疾病
+
+六、关键结论
+1. 系统架构完整可用: YOLO11l refine4(0.3009 mAP) → bge RAG(533K文献) → Qwen3.5-4B → 中文医学报告
+2. bge知识库成功: FAISS 1562MB, 检索速度<2s, 准确检索到胸腔积液相关论文
+3. Qwen3.5-4B局限性: 4B小型LLM, 倾向于输出思考链、编造疾病、格式不稳定
+4. 后处理已最大程度弥补LLM缺陷: greedy+简化prompt+截断清理=97/100
+5. 若需更高报告质量, 建议升级到更强的LLM(如14B/32B级)
+
+七、输出文件
+- 最佳报告: runs/pipeline_test_gpu0_v10/final_medical_report.md (97/100)
+- 知识库: knowledge/papers_8537_pdf_faiss_bge-base-zh-v1.5/
+- 测试脚本: scripts/test/test_full_pipeline_gpu0_v10.py (最终版)
