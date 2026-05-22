@@ -1,0 +1,81 @@
+# 2026-05-22 | enhance_full_pipeline_v2_thinking_1M_context
+
+## Plan
+- 分析test_full_pipeline_gpu0.py现有思考模式：已存在ENABLE_THINKING_MODE(True)、5步CoT(2048tokens)、auto-continuation(3passes×8192)、动态max_model_len-VRAM检测+YaRN
+- 根据用户要求增强：思考模式→更深CoT(4096+)、max_model_len→支持1M(1048576)、不限制输出→无限续写、参考文献→学术格式、分步引导+强制扩充→提示词改造
+- CLI化所有参数便于灵活调参
+
+## Execution
+一、CLI参数化(14个参数):
+  --max-model-len: 强制上下文长度(1048576=1M, 131072=128K, None=auto)
+  --thinking-tokens: 思考pass预算(默认4096, 可6144)
+  --no-output-limit: 无限续写直到报告完整(999 passes)
+  --pass-tokens: 每pass生成tokens(默认12288)
+  --max-passes: 最大续写轮数(默认20)
+  --no-thinking: 关闭思考模式
+  --model/--image/--rag-kb/--bge-model: 路径覆盖
+
+二、VRAM分析增强(_analyze_vram_for_context):
+  显式计算KV cache per token(~72KB)、模型权重(~8.5GB)、overhead(~2.5GB)
+  动态推算安全上下文上限
+  1M上下文请求时自动评估VRAM需求并给出硬件推荐
+  VRAM不足时自动fallback到安全值并警告
+  分级推荐: 131K=20GB, 256K=28GB, 512K=46GB, 1M=80GB
+
+三、思考模式强化(_build_thinking_prompt):
+  5步扩展为深度结构化分析，每步至少5个展开要点
+  第1步：影像学征象详细解读(10+要点，解剖定位/形态/周围关系/间接征象/阴性描述)
+  第2步：病理生理机制推断(因果关系+文献引用[文X]+年龄分析)
+  第3步：鉴别诊断体系构建(≥7个，每个含支持/不支持/鉴别方法/来源标注)
+  第4步：证据一致性交叉验证(内部一致性/文献一致性/矛盾/缺口/确认方案)
+  第5步：报告撰写策略规划(局限分析/检查优先级/临床要点)
+  CoT预算：2048→4096 tokens
+
+四、报告生成强化(_build_report_prompt):
+  分步撰写引导(STEP1-9，每步含具体格式要求和展开方向)
+  强制扩充：每节标注最低字数要求(三≥400字,四≥150字,五≥350字等)
+  参考文献格式强制：**序号.** (年份) **标题** \n 来源: xxx \n 内容节选: xxx
+  10条CRITICAL RULES(防思考泄露/防编造/防格式错误)
+
+五、无限续写(_generate_with_continuation):
+  NO_OUTPUT_LIMIT=True时999 passes(≈12M tokens)
+  每pass 12288 tokens(原8192→12288)
+  续写重叠窗口512 tokens
+  短pass检测(<50 tokens)防止空续
+
+六、后处理改进:
+  _strip_thinking_process增强：多阶段检测(开头/对话碎片/畸形标题/重复章节)
+  _validate_section_lengths新增：按章节检测最低字数并报告
+  _check_report_complete增强：检测句末未完成
+  引用格式校验：统计[文X]数量并告警
+
+七、YaRN上下文扩展(_load_qwen_with_context):
+  Qwen3.5-4B原生~32K→通过rope_scaling(type=yarn)扩展到指定长度
+  显示扩展倍数和状态
+
+八、其他改进:
+  RAG检索增加英文查询；返回top12文献(vs10)
+  模型加载后detach think tensors避免显存泄漏
+  报告文件名含context/mode/limit用于追溯
+  思考分析用details/summary折叠在输出文件中
+  新增15项质量检查(vs12项)
+
+## Verification
+- GetDiagnostics: 0 errors
+- py_compile: OK
+- 语法检查通过
+
+## Result
+- test_full_pipeline_gpu0.py已全面升级为v2 Enhanced
+- 支持CLI: --max-model-len 1048576 --thinking-tokens 6144 --no-output-limit
+- 1M上下文原理：Qwen3.5-4B通过YaRN(RoPE线性扩展)可将32K原生上下文扩展到1M
+- VRAM是硬限制：1M需~80GB(A100/H100)，20GB GPU安全~131K
+- 单次生成≠1M：max_new_tokens/ pass建议8192~16384，通过续写实现无限输出
+- 参考文献格式：序号+年份+标题+来源+内容节选，底部知识库标注引用来源
+- 提示词加入"分步引导"(STEP1-9)和"强制扩充"(每节最低字数)
+
+## Commands
+- 默认运行: & .\venv\Scripts\python.exe .\scripts\test\test_full_pipeline_gpu0.py
+- 1M上下文(需大显存): & .\venv\Scripts\python.exe .\scripts\test\test_full_pipeline_gpu0.py --max-model-len 1048576 --thinking-tokens 6144 --no-output-limit
+- 无限输出+深思考: & .\venv\Scripts\python.exe .\scripts\test\test_full_pipeline_gpu0.py --thinking-tokens 6144 --no-output-limit --pass-tokens 12288
+- 直接生成(无思考): & .\venv\Scripts\python.exe .\scripts\test\test_full_pipeline_gpu0.py --no-thinking
