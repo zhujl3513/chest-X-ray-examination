@@ -128,7 +128,7 @@ _YOLO_DEVICE = os.environ.get("YOLO_DEVICE", "cuda:0")
 # _VLM_DEVICE = os.environ.get("VLM_DEVICE", "cuda:1")
 _YOLO_MODEL_PATH = os.environ.get(
     "YOLO_MODEL_PATH",
-    str(_PROJECT_ROOT / "runs" / "detect" / "train_v1_from_scratch_currentparams_20260419_230303" / "weights" / "epoch37.pt"),
+    str(_PROJECT_ROOT / "best_yolo11l.pt"),
 )
 _YOLO_MAX_VRAM_MB = int(os.environ.get("YOLO_MAX_VRAM_MB", "6144"))
 # _VLM_MAX_VRAM_MB = int(os.environ.get("VLM_MAX_VRAM_MB", "8192"))
@@ -224,6 +224,9 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False):
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
+    _ultralytics_src = os.environ.get("ULTRALYTICS_SRC", str(_PROJECT_ROOT / "ultralytics"))
+    if _ultralytics_src not in sys.path:
+        sys.path.insert(0, _ultralytics_src)
     tasks_module = importlib.import_module("ultralytics.nn.tasks")
     modules_module = importlib.import_module("ultralytics.nn.modules")
     block_module = importlib.import_module("ultralytics.nn.modules.block")
@@ -561,6 +564,9 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False):
 def _load_yolo_model_cached():
     import torch
     try:
+        _ultralytics_src = os.environ.get("ULTRALYTICS_SRC", str(_PROJECT_ROOT / "ultralytics"))
+        if _ultralytics_src not in sys.path:
+            sys.path.insert(0, _ultralytics_src)
         _patch_ultralytics_custom_modules(enable_custom_arch=False)
         model_path = Path(_YOLO_MODEL_PATH)
         if not model_path.exists():
@@ -941,6 +947,27 @@ def _strip_markdown_for_pdf(text):
     return text
 
 
+def _strip_emoji_for_pdf(text):
+    import re
+    text = re.sub(r'[\U0001F300-\U0001F9FF]', '', text)
+    text = re.sub(r'[\U0001FA00-\U0001FA6F]', '', text)
+    text = re.sub(r'[\U0001FA70-\U0001FAFF]', '', text)
+    text = re.sub(r'[\U00002600-\U000027BF]', '', text)
+    text = re.sub(r'[\U0001F600-\U0001F64F]', '', text)
+    text = re.sub(r'[\U0001F680-\U0001F6FF]', '', text)
+    text = re.sub(r'[\U0001F900-\U0001F9FF]', '', text)
+    text = re.sub(r'[\u2702-\u27B0]', '', text)
+    text = re.sub(r'[\U0001F100-\U0001F1FF]', '', text)
+    text = re.sub(r'[\U0001F200-\U0001F2FF]', '', text)
+    text = re.sub(r'[\U0001F400-\U0001F53F]', '', text)
+    text = re.sub(r'[\U0001F700-\U0001F77F]', '', text)
+    text = re.sub(r'[\U0001F780-\U0001F7FF]', '', text)
+    text = re.sub(r'\ufe0f', '', text)
+    text = re.sub(r'\ufe0e', '', text)
+    text = re.sub(r'\u200d', '', text)
+    return text
+
+
 def report_to_pdf(report_text, patient_info):
     try:
         from reportlab.lib.pagesizes import A4
@@ -972,6 +999,7 @@ def report_to_pdf(report_text, patient_info):
         story.append(Paragraph("智能医学影像分析报告", title_style))
         story.append(Spacer(1, 0.2*inch))
         clean_text = _strip_markdown_for_pdf(report_text)
+        clean_text = _strip_emoji_for_pdf(clean_text)
         for line in clean_text.split('\n'):
             stripped = line.strip()
             if not stripped:
@@ -1106,6 +1134,8 @@ def analysis_page():
         st.session_state.current_record_id = None
     if "batch_results" not in st.session_state:
         st.session_state.batch_results = []
+    if "saved_uploaded_files" not in st.session_state:
+        st.session_state.saved_uploaded_files = []
     #     if "enable_vlm_analysis" not in st.session_state:
 #         st.session_state.enable_vlm_analysis = False
 #     if "keep_vlm_model_loaded" not in st.session_state:
@@ -1141,8 +1171,13 @@ def analysis_page():
         else:
             pass
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
-                                         accept_multiple_files=True,
+                                         accept_multiple_files=True, key="file_uploader_widget",
                                          help="请上传清晰的胸部X线正位片，支持Ctrl或Shift多选")
+        if uploaded_files:
+            st.session_state.saved_uploaded_files = uploaded_files
+        if not uploaded_files and st.session_state.saved_uploaded_files:
+            uploaded_files = st.session_state.saved_uploaded_files
+            st.info(f"已恢复之前上传的 {len(uploaded_files)} 张图片。如需更换，请重新上传。")
         if uploaded_files:
             num_files = len(uploaded_files)
             st.success(f"已选择 {num_files} 张图片")
