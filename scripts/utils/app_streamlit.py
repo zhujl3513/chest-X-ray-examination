@@ -27,8 +27,8 @@ _LLM_PATH = _MODEL_ROOT / "Qwen3.5-4B"
 _EMBEDDING_PATH = _MODEL_ROOT / "Qwen3-Embedding-4B"
 _RERANKER_PATH = _MODEL_ROOT / "qwen3-reranker-4B"
 _KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
-_GPU_YOLO = 0
-_GPU_LLM = 1
+_GPU_YOLO = 1
+_GPU_LLM = 0
 _MAX_NEW_TOKENS = 16384
 _ENABLE_THINKING = True
 _S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
@@ -83,12 +83,12 @@ def _load_reranker():
     if _saved_reranker_model is not None:
         return
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    torch.cuda.set_device(_GPU_LLM)
-    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_LLM} (用完即释放)")
+    torch.cuda.set_device(_GPU_YOLO)
+    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_YOLO} (用完即释放)")
     _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
     _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
         str(_RERANKER_PATH), torch_dtype=torch.float16,
-        device_map={"": _GPU_LLM}, trust_remote_code=True
+        device_map={"": _GPU_YOLO}, trust_remote_code=True
     ).eval()
 
 def _free_reranker():
@@ -98,10 +98,10 @@ def _free_reranker():
         del _saved_re_tokenizer
         _saved_reranker_model = None
         _saved_re_tokenizer = None
-        torch.cuda.set_device(_GPU_LLM)
+        torch.cuda.set_device(_GPU_YOLO)
         torch.cuda.empty_cache()
         gc.collect()
-        print(f"[Rerank] 已释放，GPU{_GPU_LLM} VRAM: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB")
+        print(f"[Rerank] 已释放，GPU{_GPU_YOLO} VRAM: {torch.cuda.memory_allocated(_GPU_YOLO)/1e9:.1f}GB")
 
 def _show_vram():
     for g in [0, 1]:
@@ -319,7 +319,7 @@ def _generate_llm_report(detections, patient_info, image_shape):
         messages, tokenize=False, add_generation_prompt=True, enable_thinking=_ENABLE_THINKING
     )
     inputs = _saved_llm_tokenizer(text, return_tensors="pt", truncation=True, max_length=262144).to(f"cuda:{_GPU_LLM}")
-    gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.15, top_p=0.95, top_k=50,
+    gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.6, top_p=0.95, top_k=50,
               repetition_penalty=1.03, eos_token_id=_saved_llm_tokenizer.eos_token_id,
               pad_token_id=_saved_llm_tokenizer.pad_token_id or _saved_llm_tokenizer.eos_token_id)
     with torch.no_grad():
@@ -1151,13 +1151,26 @@ def _generate_fallback_report(detections, patient_info, image_shape):
 
 def display_medical_report(detections, patient_info, image_shape, medical_report=None):
     st.header("医学影像AI辅助分析报告")
-    st.caption(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    st.caption(f"AI引擎：YOLO11L十四分类检测 + Qwen3.5-4B大语言模型 (纯提示词控制) | max_tokens={_MAX_NEW_TOKENS} | Thinking={'ON' if _ENABLE_THINKING else 'OFF'} | 双GPU并行(GPU0:YOLO+Embed, GPU1:LLM+Reranker)")
+    
     if detections:
         _show_detection_summary_table(detections)
         st.divider()
     if medical_report:
         st.markdown(medical_report)
+        st.divider()
+        try:
+            re = _get_report_engine()
+            structured = re["build_structured_report"](detections=detections, patient_info=patient_info, image_shape=image_shape)
+            quality = re["score_report_quality"](structured)
+            with st.expander(f"📊 报告质量评估 — {quality['total_score']}/{quality['max_score']}分 ({quality['grade']})", expanded=False):
+                st.progress(quality['total_score'] / quality['max_score'])
+                dim_names = {"completeness":"完整性","professionalism":"专业规范性","clinical_value":"临床价值","structure":"结构规范性","safety":"安全性"}
+                for dim, score in quality['dimension_scores'].items():
+                    dim_max = quality['dimension_max'][dim]
+                    dim_label = dim_names.get(dim, dim)
+                    st.metric(dim_label, f"{score}/{dim_max}")
+        except Exception:
+            pass
         st.divider()
         st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
         return
@@ -1201,7 +1214,6 @@ def _show_detection_summary_table(detections):
 
 def _show_legacy_display(detections, patient_info, image_shape):
     st.header("医学影像AI辅助分析报告")
-    st.caption(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     with st.expander("患者基本信息", expanded=True):
         st.table({"项目":["姓名","年龄","性别","主要症状","既往病史"],"内容":[patient_info.get('name','未填写'),f"{patient_info.get('age','未填写')} 岁",patient_info.get('gender','未填写'),patient_info.get('symptoms','未填写'),patient_info.get('medical_history','未填写')]})
     st.divider()
@@ -1226,7 +1238,6 @@ def _show_legacy_display(detections, patient_info, image_shape):
     st.divider()
     st.subheader("综合建议")
     st.markdown("建议结合临床症状和其他检查结果进行综合判断，必要时进行CT进一步检查。")
-    st.caption("⚠️ 本报告由AI辅助系统生成，仅供临床参考，不能替代专业医生的诊断。")
 
 
 def generate_report_filename(patient_info):
