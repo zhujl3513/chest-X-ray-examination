@@ -12,7 +12,7 @@ from locust.runners import MasterRunner
 
 _IMAGE_DIR = Path(os.environ.get(
     "TEST_IMAGE_DIR",
-    "E:/biyesheji/runs/detect_rf_detr/gpu0_rfdetr_m2detr_polish_960_20260517_r1/saved_train_images/source"
+    "E:/biyesheji/runs/detect_rf_detr/gpu1_rfdetr_curriculum_stage2_global_recall_res832_ep25_bs2_ckpt1/saved_train_images/source"
 ))
 
 _image_paths = []

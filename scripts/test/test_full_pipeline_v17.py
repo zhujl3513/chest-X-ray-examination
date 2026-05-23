@@ -222,8 +222,15 @@ def step2_rag(dets: list[dict]) -> tuple[list[dict], bool]:
                             continue
                         if _is_llm_prompt_fragment(raw_text):
                             continue
-                        if len(raw_text) >= 30:
-                            all_docs.append({"text": raw_text, "score": float(d), "source": chunk.get("source", "unknown"), "query": q})
+                        # v17.6: KB chunk quality filter
+                        if len(raw_text) < 30:
+                            continue
+                        cn_chars = sum(1 for c in raw_text if '\u4e00' <= c <= '\u9fff')
+                        if len(raw_text) > 50 and cn_chars < 10:
+                            continue
+                        if len(raw_text) > 2000:
+                            raw_text = raw_text[:2000]
+                        all_docs.append({"text": raw_text, "score": float(d), "source": chunk.get("source", "unknown"), "query": q})
 
             del emb_model, idx
             torch.cuda.empty_cache()
@@ -335,7 +342,7 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
     sorted_dets = sorted(dets, key=lambda x: x['confidence'], reverse=True)
     if sorted_dets:
         det_text_short = "；".join(
-            f"{d['class_cn']}（置信度{d['confidence']:.1%}，{d['hint']}）"
+            f"{d['class_cn']}（置信度{d['confidence']:.1%}，面积约{d['est_area_cm2']:.1f}cm²/占全胸片{d['img_ratio']*100:.1f}%，{d['hint']}）"
             for d in sorted_dets)
     else:
         det_text_short = "阴性：未检出明显异常"
@@ -355,7 +362,9 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
 
     def _gen_section(prompt: str, section_name: str) -> str:
         """生成单个节，返回清理后的节内容。若检测到英文思考泄漏则自动重试"""
-        base_prompt = prompt + "\n\n[仅直接输出本节正文内容，禁止任何思考过程、分析、列表外文本]"
+        # v17.6: 前缀抑制thinking行为，防止模型输出thinking/response标记
+        sys_hint = "[系统指令：必须以纯中文直接输出最终正文，不得包含thinking/response/assistant等角色标签，不得用英文思考，不得输出推理过程。]\n\n"
+        base_prompt = sys_hint + prompt + "\n\n[仅直接输出本节正文内容，禁止任何思考过程、分析、列表外文本]"
         zh_constraint = "\n\n[⚠ 非常重要：必须用中文输出！禁止任何英文单词、英文思考、英文分析。只输出中文医学正文。]"
         for attempt in range(3):
             cur_prompt = base_prompt if attempt == 0 else (base_prompt + zh_constraint)
@@ -365,7 +374,8 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
             with torch.no_grad():
                 gids = model.generate(
                     **inputs, max_new_tokens=_MAX_NEW_TOKENS_PER_SECTION,
-                    do_sample=False, repetition_penalty=1.05,
+                    do_sample=True, temperature=0.1, top_p=0.95, top_k=50,
+                    repetition_penalty=1.05,
                     eos_token_id=tokenizer.eos_token_id,
                     pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
                 )
@@ -398,6 +408,15 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
             if len(raw) < 50 or (w_cnt >= 3 and len(raw) < 200):
                 return "（模型生成异常，请人工补充本节内容）"
 
+            # v17.6: 最终返回前暴力去除thinking/response前缀
+            # clean_llm_output的清理可能因为某些原因失效，这里做最后兜底
+            lines_final = raw.split('\n')
+            while lines_final and lines_final[0].strip().lower() in ('', 'thinking', 'response', 'think', 'assistant', 'user', 'human'):
+                lines_final = lines_final[1:]
+            # remove empty first line again (covers \n\n before "response")
+            while lines_final and lines_final[0].strip().lower() in ('', 'thinking', 'response', 'think', 'assistant', 'user', 'human'):
+                lines_final = lines_final[1:]
+            raw = '\n'.join(lines_final)
             print(f"  [{section_name}] {len(raw)}字, {elapsed:.1f}s")
             return raw
 
@@ -406,23 +425,29 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
 
     # 生成各节
     is_negative_case = len(sorted_dets) == 0
+    # v17.6: 通用系统提示 - 抑制thinking行为
+    _SYSTEM_HINT = (
+        "⚠ 必须以纯中文直接输出正文，不得包含\"thinking\"、\"response\"、\"assistant\"等角色标记，"
+        "不得用英文思考或输出英文，不得输出推理过程。仅输出最终的正式医学报告正文内容。"
+    )
     if is_negative_case:
         sec3_prompt = (
             f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的第\"三、影像诊断印象\"一节。\n"
             f"⚠ 重要：本次AI检测结果为阴性(未检出任何异常)，你必须基于阴性结果撰写，严禁编造任何疾病诊断。请直接输出本节正文，不要任何开场白或角色标记。\n\n"
             f"【患者】{PATIENT['name']}，{PATIENT['age']}岁，{PATIENT['gender']}。无明显不适，健康体检。\n\n"
             f"【AI检测结果】阴性：未检出任何异常征象（气胸、胸腔积液、肺实变、结节/肿块、胸膜增厚、肺不张、心影增大均未检出）\n\n"
-            f"【写作要求——必须严格遵守】\n"
-            f"1. 必须用\"1. \"\"2. \"\"3. \"数字编号开头，每条描述一个系统/区域的未见异常表现\n"
-            f"2. 格式示例：\n"
-            f"   1. **肺部及气道**：双肺野透亮度正常，未见斑片状密度增高影及结节影，肺纹理走行自然，气道通畅。\n"
-            f"   2. **心脏及纵隔**：心影大小形态未见异常，纵隔居中，大血管轮廓正常。\n"
-            f"   3. **胸膜及胸壁**：双侧肋膈角锐利，未见胸腔积液及胸膜增厚征象。\n"
-            f"3. 强制禁止编造以下任何异常诊断或描述：肺部感染、肺炎、肺结核、胸腔积液、心脏扩大、纵隔淋巴结肿大、肋骨骨折、主动脉扩张等——这些均不在本次检出结果内\n"
+            f"【写作要求——必须严格遵守，仅作为写作指导禁止输出要求文字】\n"
+            f"1. 必须用\"1. \"\"2. \"\"3. \"数字编号开头，逐条描述各系统/区域的未见异常表现，每条至少写足60字\n"
+            f"2. 每条格式示例（请按此格式丰富内容）：\n"
+            f"   1. **肺部及气道**：双肺野透亮度正常，未见斑片状密度增高影及结节影，肺纹理走行自然且分布对称，气管及主支气管管腔通畅，无狭窄或阻塞征象，未发现肺气肿或肺大疱形成。\n"
+            f"   2. **心脏及纵隔**：心影大小形态未见异常，心胸比率在正常范围，心脏各房室轮廓正常，纵隔居中，主动脉弓及肺动脉段未见异常膨隆或狭窄，气管居中无偏移。\n"
+            f"   3. **胸膜及胸壁**：双侧肋膈角锐利，未见胸腔积液及胸膜增厚征象，双侧横膈位置正常且光整，胸壁软组织结构对称未见异常。\n"
+            f"   4. **骨骼及软组织**：双侧肋骨走行自然未见骨质破坏或骨折征象，胸椎排列整齐未见压缩性改变，胸壁软组织未见异常密度影。\n"
+            f"3. 强制禁止编造以下任何异常诊断或描述：肺部感染、肺炎、肺结核、胸腔积液、心脏扩大、纵隔淋巴结肿大、肋骨骨折、主动脉扩张等\n"
             f"4. 全部使用中文医学术语，禁止英文诊断名、禁止任何英文单词\n"
             f"5. 语言正式严谨，不使用口语化或拟人化表达\n"
-            f"6. 每条控制在60-120字以内，共3-5条\n"
-            f"7. 列表结束后用一句正式总结收尾（如\"综上，本次胸部X线平片未见明确异常影像学表现\"）\n\n"
+            f"6. 共列出4-5条，每条至少60字\n"
+            f"7. 列表结束后用一句正式总结收尾\n\n"
             f"三、影像诊断印象"
         )
     else:
@@ -492,12 +517,15 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
             if len(cells) >= 2:
                 data_rows += 1
         if '|' not in sec4 or len(sec4) < 80 or data_rows < 1:
-            det_list = [d['class_cn'] for d in sorted_dets[:3]] if sorted_dets else ['异常']
+            det_list = [d['class_cn'] for d in sorted_dets[:3]] if sorted_dets else []
             diag_rows = []
             for diag in det_list[:2]:
                 diag_rows.append(f"| {diag} | 中高 | 基于AI检测结果，需结合临床 | 缺乏特异性征象 | 建议CT进一步明确 |")
-            fallback_table = "| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n" + "\n".join(diag_rows)
-            sec4 = fallback_table if diag_rows else f"| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n| {det_list[0] if det_list else '待定'} | 待评估 | 需结合临床 | 需进一步检查 | 建议完善相关检查 |"
+            if diag_rows:
+                fallback_table = "| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n" + "\n".join(diag_rows)
+                sec4 = fallback_table
+            else:
+                sec4 = fallback_table = f"| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n| {' '.join(det_list) if det_list else '未明确诊断'} | 待评估 | 缺乏特异性影像学表现 | 需进一步检查 | 建议CT进一步明确 |"
             print(f"  [SEC4] 空表回退生效 (data_rows={data_rows}, len={len(sec4)})")
 
     sec5_prompt = (
@@ -555,11 +583,11 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的\"八、总结\"一节。请直接输出本节正文，不要任何开场白。\n\n"
         f"【检出异常】{det_text_short}\n\n"
         f"【已生成诊断摘要】{diag_summary}\n\n"
-        f"【写作要求】\n"
+        f"【写作要求——仅作为指导，严禁作为内容输出】\n"
         f"1. 以3-5句正式精炼语言概括：核心发现、主要诊断方向、关键后续步骤\n"
         f"2. 语言正式严谨，不可使用感叹句\n"
         f"3. 控制在150-250字\n"
-        f"4. 绝对禁止输出任何政治口号、宣传标语、祝福语、排比句堆砌——报告在此节结束即停止\n\n"
+        f"4. 仅输出医学总结内容，禁止将写作要求作为正文输出\n\n"
         f"八、总结"
     )
     sec8 = _gen_section(sec8_prompt, "八.总结")
@@ -651,13 +679,13 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         final_data = [l for l in final_lines if '|' in l and '---' not in l and '鉴别诊断' not in l]
         if len(final_data) < 1:
             print(f"  [SEC4] 最终兜底回退 (final_data_rows={len(final_data)})")
-            dlist = [d['class_cn'] for d in sorted_dets[:3]] if sorted_dets else ['异常']
+            dlist = [d['class_cn'] for d in sorted_dets[:3]] if sorted_dets else []
             rows = []
             for d in dlist[:2]:
                 rows.append(f"| {d} | 中高 | 基于AI检测结果，需结合临床 | 缺乏特异性征象 | 建议CT进一步明确 |")
             hdr = "| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |"
             sep_line = "| --- | --- | --- | --- | --- |"
-            sec4 = hdr + "\n" + sep_line + "\n" + "\n".join(rows) if rows else hdr + "\n" + sep_line + "\n| " + (dlist[0] if dlist else '待定') + " | 待评估 | 需结合临床 | 需进一步检查 | 建议完善相关检查 |"
+            sec4 = hdr + "\n" + sep_line + "\n" + "\n".join(rows) if rows else hdr + "\n" + sep_line + "\n| " + (' '.join(dlist) if dlist else '未明确诊断') + " | 待评估 | 缺乏特异性影像学表现 | 需进一步检查 | 建议CT进一步明确 |"
 
     # 清理 | assistant | 在表行中任意位置的泄漏
     sec4 = re.sub(r'\|\s*assistant\s*\|', '| — |', sec4, flags=re.IGNORECASE)
@@ -683,6 +711,17 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         "## 七、临床建议", sec7,
         "## 八、总结", sec8,
     ]
+    # v17.6: 安全网 - 组装阶段再次清除thinking/response泄漏
+    for i in range(len(sections)):
+        s = sections[i]
+        if not s:
+            continue
+        lines = s.split('\n')
+        while lines and lines[0].strip().lower() in ('', 'thinking', 'response', 'think', 'assistant', 'user'):
+            lines = lines[1:]
+        while lines and lines[0].strip().lower() in ('', 'thinking', 'response', 'think', 'assistant', 'user'):
+            lines = lines[1:]
+        sections[i] = '\n'.join(lines)
     for si, s in enumerate(sections):
         if s:
             print(f"  [ASSEMBLE] sections[{si}] len={len(s)}, preview: {s[:80].strip()}")
@@ -778,8 +817,13 @@ def build_section_9_references(unique_docs: list[dict]) -> str:
             arxiv_url = f"https://arxiv.org/abs/{paper_id}"
             id_str = f"  [📄 {paper_id}]({arxiv_url})"
 
-        display_text = ref_text.replace('\n', ' ').strip()
+        display_text = ref_text.replace('\n', ' ').replace('\\n', ' ').replace('\\t', ' ').strip()
         display_text = re.sub(r'\s+', ' ', display_text)
+        display_text = re.sub(r'#+\s*', '', display_text)
+        display_text = re.sub(r'\*\*+\s*', '', display_text)
+        display_text = re.sub(r'_{2,}', '', display_text)
+        display_text = re.sub(r'^[#>*-]+\s*', '', display_text)
+        display_text = re.sub(r'\s*[#>*-]+\s*$', '', display_text)
         if len(display_text) > 600:
             cut = display_text.rfind('。', 500, 600)
             if cut > 450:
@@ -791,7 +835,7 @@ def build_section_9_references(unique_docs: list[dict]) -> str:
                 else:
                     display_text = display_text[:550] + '…'
 
-        lines.append(f"**文献{i}**{id_str}<br>相关度 cos={d['score']:.3f} | 来源: {d.get('source','未知')}")
+        lines.append(f"**文献{i}**{id_str}<br>相关度 cos={d['score']:.3f} | 来源: {d.get('source','未知').replace('提取质量较低','').replace('部分提取','').replace('quality_low','').strip()}")
         lines.append(f"\n> {display_text}\n")
         added += 1
     return "\n".join(lines)
@@ -955,6 +999,17 @@ def clean_llm_output(raw: str) -> str:
     raw = raw.strip()
     raw = raw.replace('\r\n', '\n').replace('\r', '\n')
 
+    # v17.6: 立即去除开头的thinking/response — 最直接的方式
+    while '\n' in raw:
+        head = raw.split('\n', 1)[0].strip().lower()
+        if head in ('', 'thinking', 'response', 'think', 'assistant', 'user'):
+            raw = raw.split('\n', 1)[1]
+        else:
+            break
+    # 如果单行就是thinking/response
+    if raw.strip().lower() in ('thinking', 'response', 'think', 'assistant', 'user'):
+        raw = ''
+
     eng_lines = 0
     for line in raw.split('\n')[:20]:
         stripped = line.strip()
@@ -1069,6 +1124,21 @@ def clean_llm_output(raw: str) -> str:
     raw = re.sub(r'\n*\s*(think|thinking|思考|思考过程|思维链|reasoning)\s*\n[\s\S]*?(?=\n###|\n\*\*)', '\n', raw, flags=re.IGNORECASE)
 
     raw = re.sub(r'(?i)(user|assistant|human|ai|data|system|response):\s*', '', raw)
+
+    # v17.6: 清除"thinking\n\nresponse\n\n"模式泄漏
+    raw = re.sub(r'^\s*thinking\s*\n+\s*response\s*\n+', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'\n\s*thinking\s*\n+\s*response\s*\n+', '\n', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'^\s*(?:thinking|response|think)\s*\n+', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'\n\s*(?:thinking|response|think)\s*\n+', '\n', raw, flags=re.IGNORECASE)
+    # v17.6: 暴力兜底 - 直接去除开头的thinking/response关键词
+    for keyword in ['thinking', 'response', 'think']:
+        if raw.lower().lstrip().startswith(keyword):
+            idx = raw.lower().lstrip().index(keyword)
+            raw = raw.lstrip()[:idx] + raw.lstrip()[idx+len(keyword):]
+            raw = raw.lstrip('\n\r\t ')
+            break
+    while '\n' in raw and raw.split('\n', 1)[0].strip().lower() in ('', 'thinking', 'response', 'think'):
+        raw = raw.split('\n', 1)[1] if '\n' in raw else ''
 
     # v17.4: 检测内容重复/循环 - 找到重复短语区域并截断
     rep_patterns = re.findall(r'([\u4e00-\u9fff\w]{5,40})\1{3,}', raw)
@@ -1293,6 +1363,9 @@ def final_report_cleanup(report: str, dets: list[dict]) -> str:
     report = report.replace('\u3000', ' ')
     report = report.replace('\uff0c', ',')
     report = report.replace('\uff1a', ':')
+    report = report.replace('\\n', ' ').replace('\\t', ' ').replace('\\r', ' ')
+    report = re2.sub(r'(?<!\\)\\n', ' ', report)
+    report = re2.sub(r'(?<!\\)#\s*', ' ', report)
 
     report = report.replace('&end_table;', '')
     report = re2.sub(r'<br\s*/?\s*>', '', report)
@@ -1340,6 +1413,9 @@ def final_report_cleanup(report: str, dets: list[dict]) -> str:
         r'(?m)^\s*\d+\s*[\.\）\)]\s*语言正式严谨[^\n]*',    # "4. 语言正式严谨..."
         r'(?m)^\s*\d+\s*[\.\）\)]\s*控制[在到]\s*\d+[^\n]*', # "5. 控制在150-250字"
         r'(?m)^\s*\d+\s*[\.\）\)]\s*报告在[此该]节[^\n]*',  # "6. 报告在此节结束"
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*以\s*\d+\s*[-–—]\s*\d+\s*句[^\n]*', # "1. 以3-5句..."
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*仅输出医学[^\n]*',     # "4. 仅输出医学总结内容..."
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*禁止将[^\n]*',         # "...禁止将写作要求作为正文输出"
     ]
     for lp in leak_patterns:
         match = re2.search(lp, report)
@@ -1356,7 +1432,7 @@ def final_report_cleanup(report: str, dets: list[dict]) -> str:
         r'|生机勃勃|心灵慰藉|传递希望|温暖人心|无怨无悔'
         r'|光荣伟大|崇高神圣|庄严不容|坚定信仰|信念不动摇|始终如一贯彻'
         r'|坚定不移前行|伟大复兴|国泰民安|繁荣昌盛|和谐共生'
-        r'|使命光荣|圆满完成|神圣使命|千秋万代|永垂不朽'
+        r'|使命光荣|神圣使命|千秋万代|永垂不朽'
         r'|势不可挡|排山倒海|一往无前|奋发图强|自强不息)', report)
     if ramp_stop:
         print(f"  [CLEANUP] ramp_stop HIT at pos={ramp_stop.start()}: matched='{ramp_stop.group()[:80]}'")
