@@ -497,34 +497,51 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
     gc.collect()
     verify_gpu()
 
-    # v17.2: Section 4 表格去重（检测简繁体重复表格）
-    sec4_tables = sec4.split('| ---')
-    if len(sec4_tables) >= 3:
-        # 存在多个表格分隔符，可能重复
-        parts = []
-        seen_first_header = False
-        for i, part in enumerate(sec4_tables):
-            if i == 0:
-                parts.append(part)
+    # v17.3: Section 4 表格去重 + 清理 —— 按段落边界分割，检测繁体删除，清理assistant/thinking泄漏
+    _TRAD_MARKERS = set(
+        '別鑑學關臨聯療後續為與發體檢測異積壓彌變結準確證實經藥劑組織術專員從氣動機問區劃執設報場創達勞節萬與醜劃歷'
+        '匯獲盡驚麵診斷等級徵聯排除缺乏線索策略炎核性膜評佔侵阻塞瀰漫佈及既往化療機率強烈議掃描觀查節況引導剷取證據'
+        '薦則例呈凹面弧形密影符滲液典型需估活動期免狀無鈣化提示陳舊變遷區單膿腫於際背景機轉移所至警覺原惡腫瘤膜引致'
+        '滯僅方非堆盜汗綜合否患肺結核曾積曾經免疫抑制治療史胸部穿刺抽化驗'
+    )
+    def _count_traditional(text: str) -> int:
+        return sum(1 for c in text if c in _TRAD_MARKERS)
+
+    table_blocks = re.split(r'\n\s*\n(?=\|)', sec4)
+    if len(table_blocks) >= 2:
+        kept = [table_blocks[0]]
+        for block in table_blocks[1:]:
+            trad_count = _count_traditional(block)
+            if trad_count >= 5:
+                print(f"  [SEC4] 检测到繁体中文重复表格(trad_chars={trad_count})，已删除")
                 continue
-            part = '| ---' + part
-            # 检查是否有重复表格头
-            has_dup = False
-            for prev in parts:
-                prev_norm = re.sub(r'[|｜]', '|', prev)
-                part_norm = re.sub(r'[|｜]', '|', part)
-                prev_key = re.sub(r'[\u4e00-\u9fff]+', '', prev_norm)[:60]
-                part_key = re.sub(r'[\u4e00-\u9fff]+', '', part_norm)[:60]
-                if prev_key == part_key:
-                    has_dup = True
-                    break
-            if not has_dup:
-                parts.append(part)
-            else:
-                print(f"  [SEC4] 检测到重复表格，已跳过")
-        sec4 = ''.join(parts)
-    # 如果sec4以| assistant结尾则去掉
-    sec4 = re.sub(r'\|\s*assistant\s*\|\s*$', '', sec4).rstrip()
+            kept.append(block)
+        sec4 = '\n\n'.join(kept)
+    else:
+        # 备选：按 | --- 分隔
+        parts = re.split(r'\n(?=\| ---)', sec4)
+        if len(parts) >= 2:
+            sec4 = parts[0]
+            # 确保表格闭合
+            if sec4.count('| ---') > 0:
+                sec4_pipe_count = sec4.count('|')
+                if sec4_pipe_count > 0:
+                    print(f"  [SEC4] 多表格按分隔符截断，保留第一部分")
+
+    # 清理 | assistant | 在表行中任意位置的泄漏
+    sec4 = re.sub(r'\|\s*assistant\s*\|', '| — |', sec4, flags=re.IGNORECASE)
+    sec4 = re.sub(r'\|\s*assistant\s*$', '| —', sec4, flags=re.IGNORECASE)
+
+    # 清理孤立 thinking/assistant/response 行
+    sec4 = re.sub(r'(?<=\n)\s*thinking\s*(?=\n|$)', '', sec4, flags=re.IGNORECASE)
+    sec4 = re.sub(r'(?<=\n)\s*assistant\s*(?=\n|$)', '', sec4, flags=re.IGNORECASE)
+    sec4 = re.sub(r'(?<=\n)\s*response\s*(?=\n|$)', '', sec4, flags=re.IGNORECASE)
+    # 清理raw HTML闭合标签泄漏 (如</think>, </thinking>, </response>)
+    sec4 = re.sub(r'</?\s*(?:think|thinking|response|assistant)\s*>', '', sec4, flags=re.IGNORECASE)
+
+    # 清理连续空行
+    sec4 = re.sub(r'\n{3,}', '\n\n', sec4)
+    sec4 = sec4.strip()
 
     # 组装报告
     sections = [
@@ -846,6 +863,8 @@ def clean_llm_output(raw: str) -> str:
     raw = re.sub(r'(?:^|\n)请继续\s*\n?', '', raw)
     raw = re.sub(r'\s*(user|assistant|User|Assistant|USER|ASSISTANT|human|Human)\s*$', '', raw)
     raw = re.sub(r'\n\s*(user|assistant|human)\s*$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'\|\s*assistant\s*\|\s*', '| — |', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'\|\s*assistant\s*$', '| —', raw, flags=re.IGNORECASE)
 
     raw = re.sub(r'\n*(?:user|User|USER)\s*\n\s*请根据以下要求[\s\S]*?(?=\n---|\n##|\n###|\n\*\*)', '', raw)
     raw = re.sub(r'\n*(?:assistant|Assistant)\s*\n\s*(?:好的|以下是|明白了).*?(?=\n---|\n##|\n###)', '', raw)
@@ -1023,7 +1042,7 @@ def final_report_cleanup(report: str, dets: list[dict]) -> str:
     report = re2.sub(r'&lt;', '<', report)
     report = re2.sub(r'&gt;', '>', report)
     report = re2.sub(
-        r'</?\s*(?:br|p|b|i|div|span|h[1-6]|table|tr|td|th|response|thinking|answer|assistant|previous\s+reasoning|reasoning|im_start|im_end|system|user|role|content)\s*/?\s*>',
+        r'</?\s*(?:br|p|b|i|div|span|h[1-6]|table|tr|td|th|response|thinking|think|answer|assistant|previous\s+reasoning|reasoning|im_start|im_end|system|user|role|content)\s*/?\s*>',
         '', report, flags=re2.IGNORECASE)
 
     report = re2.sub(r'\|\s*—\s*\|\s*$', '| 胸部CT进一步明确 |', report, flags=re2.MULTILINE)
