@@ -382,8 +382,21 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
 
             w_cnt = raw.count('[⚠')
             if w_cnt >= 3 and len(raw) < 200:
-                print(f"  [{section_name}] 检测到{ w_cnt}个[⚠]泄漏(尝试{attempt+1}/3)，强制重试…")
-                continue
+                if attempt < 2:
+                    print(f"  [{section_name}] 检测到{ w_cnt}个[⚠]泄漏(尝试{attempt+1}/3)，强制重试…")
+                    continue
+                else:
+                    print(f"  [{section_name}] 3次尝试后仍有{ w_cnt}个[⚠]泄漏，使用兜底文本")
+
+            if len(raw) < 50:
+                if attempt < 2:
+                    print(f"  [{section_name}] 输出过短({len(raw)}字，尝试{attempt+1}/3)，强制重试…")
+                    continue
+                else:
+                    print(f"  [{section_name}] 3次尝试后输出仍过短({len(raw)}字)，使用兜底文本")
+
+            if len(raw) < 50 or (w_cnt >= 3 and len(raw) < 200):
+                return "（模型生成异常，请人工补充本节内容）"
 
             print(f"  [{section_name}] {len(raw)}字, {elapsed:.1f}s")
             return raw
@@ -1078,7 +1091,21 @@ def clean_llm_output(raw: str) -> str:
     raw = re.sub(r'\[仅直接输出本节正文内容[^\]]*\]\s*', '', raw)
     raw = re.sub(r'\[禁止任何思考过程[^\]]*\]\s*', '', raw)
     raw = re.sub(r'\[禁止[^\]]*\]\s*\n?', '', raw)
+    # v17.5: 清除泄露的【患者】【检出异常】【写作要求】等提示词片段
+    raw = re.sub(r'【患者】[\s\S]*?(?=\n建议|\n检查|\n处理|\Z)', '', raw)
+    raw = re.sub(r'【检出异常】[\s\S]*?(?=\n\d|\n建议|\n处理|\Z)', '', raw)
+    raw = re.sub(r'【写作要求】[\s\S]*?(?=\n\d|\Z)', '', raw)
+    raw = re.sub(r'(?m)^【患者】[^\n]*', '', raw)
+    raw = re.sub(r'(?m)^【检出异常】[^\n]*', '', raw)
+    raw = re.sub(r'(?m)^【写作要求】[^\n]*', '', raw)
     eng_ratio = sum(1 for c in raw if c.isascii() and c.isalpha()) / max(len(raw), 1)
+    # v17.5: 最终兜底 - 如果内容仍然是纯[⚠提示词残留，直接清空
+    leftover_warn = re.findall(r'\[⚠[^\]]*\]', raw)
+    leftover_short = re.findall(r'\[⚠', raw)
+    total_clean = re.sub(r'\[⚠[^\]]*\]', '', raw)
+    if len(total_clean.strip()) < 30 and len(leftover_short) > 0:
+        if len(total_clean.strip()) <= 10:
+            raw = ''
     if eng_ratio > 0.35 and len(raw) > 150:
         cn_blocks = re.findall(r'[\u4e00-\u9fff]+', raw)
         if cn_blocks:
@@ -1296,10 +1323,31 @@ def final_report_cleanup(report: str, dets: list[dict]) -> str:
     report = re2.sub(r'(?m)^\s*\[⚠[^\n]*$', '', report)
     report = re2.sub(r'\[仅直接输出本节正文内容[^\]]*\]\s*', '', report)
     report = re2.sub(r'\[禁止[^\]]*\]\s*\n?', '', report)
+    # v17.5: 清理泄露的【患者】【检出异常】【写作要求】等提示词片段
+    report = re2.sub(r'\n【患者】[\s\S]*?(?=\n\d|\n(?:建议|处理|检查|诊断|随访|进一步)+(?:\s*\d)?|\n## [七八九]|\Z)', '', report)
+    report = re2.sub(r'\n【检出异常】[\s\S]*?(?=\n\d|\n(?:建议|处理|检查|诊断|随访|进一步)+(?:\s*\d)?|\n## [七八九]|\Z)', '', report)
+    report = re2.sub(r'\n【写作要求】[\s\S]*?(?=\n\d|\n(?:建议|处理|检查|诊断|随访|进一步)+(?:\s*\d)?|\n## [七八九]|\Z)', '', report)
     # v17.4: 清理"user\n【患者】..." 等角色标记后的幻觉内容
     report = re2.sub(r'\n\s*(?:user|User|USER)\s*\n[\s\S]*?(?=\n## [七八九]|\Z)', '', report)
     report = re2.sub(r'\n\s*(?:data|DATA)\s*\n?', '\n', report)
     print(f"  [CLEANUP] after thinking cleanup: {len(report)} chars")
+
+    # v17.5: 检测泄露的提示词片段行（"绝对禁止"、"注意:置信度"、"以N-N句"等）
+    leak_patterns = [
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*绝对禁止[^\n]*',      # "1. 绝对禁止..."
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*注意[：:]\s*置信度[^\n]*', # "2. 注意:置信度..."
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*以\s*\d+\s*[-–]\s*\d+\s*句[^\n]*', # "3. 以3-5句..."
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*语言正式严谨[^\n]*',    # "4. 语言正式严谨..."
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*控制[在到]\s*\d+[^\n]*', # "5. 控制在150-250字"
+        r'(?m)^\s*\d+\s*[\.\）\)]\s*报告在[此该]节[^\n]*',  # "6. 报告在此节结束"
+    ]
+    for lp in leak_patterns:
+        match = re2.search(lp, report)
+        if match and match.start() > 100:
+            before = report[:match.start()].rstrip()
+            print(f"  [CLEANUP] 截断提示词泄漏 @pos={match.start()}: {match.group()[:60]}")
+            report = before
+            break
 
     ramp_stop = re2.search(
         r'(中华民族伟大复兴|哈哈+|嘻嘻+|嘿嘿+|呵呵+|\*\*幸福\*\*|\*\*快乐\*\*'
