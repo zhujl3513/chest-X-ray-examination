@@ -1,0 +1,41 @@
+# 2026-05-23 22:00 | 评估S4训练管线+PDF去AI化+前端优化
+
+## Plan
+- 评估训练配置: configs/train_lines/pipeline_s4_14class_full_from_s3_896_20260522.yaml
+- 下载文件去AI化: 移除"AI推理过程"章节和"AI检测模型"提示(面向患者)
+- PDF优化: 表格背景色改为纯白 + 影像学发现下加入检测对比图
+- 测试验证后Git备份
+
+## Execution
+
+### S4训练管线评估
+- 当前: S3 r12 test mAP50=0.399, mAP50-95=0.200 (14类)
+- S4配置核心策略:
+  - freeze=0全解冻 + 极低lr=5e-5 + AdamW
+  - cls_per_class_weights: Pneumothorax=3.2x, Atelectasis=2.1x等弱类加权
+  - 强增强: mosaic=0.65, erasing=0.08 + CLAHE
+  - smart_early_stop + patience=18 防过拟合
+  - close_mosaic@20, 60epoch
+- 评估结论: 可行冲高, 预计mAP50>0.42 (+0.021), mAP50-95>0.21 (+0.010)
+  - 优势: 低lr保护初始化, 类别加权提升弱类, 全解冻释放能力
+  - 风险: 低(lr极低+smat_early_stop+长warmup)
+  - 对比旧稳定线: 远超yolo11s stable refine (test=0.117), 也比yolo11l 7class(0.30)更强
+
+### PDF去AI化+优化
+- medical_report_engine.py: 移除"AI推理过程"整节(行604-610), 移除报告头"AI检测模型"行(行537)
+- app_streamlit.py: model_name从"YOLO11/RF-DETR胸部X线检测模型"改为"智能医学影像分析系统"
+- PDF表格: BACKGROUND从#2c3e50改为white, TEXTCOLOR从white改为black, 去除ROWBACKGROUNDS交替色
+- PDF对比图: report_to_pdf新增comparison_image_bytes参数, 在"影像学发现"标题后嵌入对比图
+- 调用点: analysis_page生成comp_bytes并传给report_to_pdf
+
+### 验证结果
+- py_compile: 两个文件均编译通过
+- 报告内容验证: "AI推理过程"False, "AI检测模型"False, "YOLO11"False, "RF-DETR"False, "影像学发现"True
+- Streamlit: Port 8501正常
+- GPU检测: Port 8502 cuda:0正常
+
+## Result
+- S4值得训练, 预期能突破S3的mAP50=0.399至>0.42
+- 下载文件（MD/PDF/TXT/网页）均不再出现AI内部技术信息
+- PDF表格已改为纯白背景, 影像学发现下有对比图
+- Git已提交并推送

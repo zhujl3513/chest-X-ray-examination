@@ -705,7 +705,7 @@ def generate_medical_report(detections, patient_info, image_shape):
         re = _get_report_engine()
         result = re["generate_full_report"](
             detections=detections, patient_info=patient_info,
-            image_shape=image_shape, model_name="YOLO11/RF-DETR胸部X线检测模型",
+            image_shape=image_shape, model_name="智能医学影像分析系统",
             output_format="all",
         )
         return result["markdown"]
@@ -950,12 +950,12 @@ def _strip_text_for_pdf(text):
     return text
 
 
-def _md_to_pdf_story(report_text, chinese_font, styles):
+def _md_to_pdf_story(report_text, chinese_font, styles, comparison_image_bytes=None):
     """将Markdown文本解析为reportlab story列表，保留表格和完整格式"""
     import re
-    from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, HRFlowable
+    from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, HRFlowable, Image
     from reportlab.lib import colors
-    from reportlab.lib.units import inch
+    from reportlab.lib.units import inch, mm
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.enums import TA_LEFT, TA_CENTER
 
@@ -1029,14 +1029,14 @@ def _md_to_pdf_story(report_text, chinese_font, styles):
                                               table_header_style) for c in header_row]
                     tbl = Table([header_paras] + body_rows, colWidths=None)
                     tbl_style = TableStyle([
-                        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c3e50')),
-                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                        ('BACKGROUND', (0, 0), (-1, 0), colors.white),
+                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('FONTNAME', (0, 0), (-1, -1), chinese_font),
                         ('FONTSIZE', (0, 0), (-1, -1), 9),
                         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
                         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bdc3c7')),
-                        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8f9fa')]),
+                        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#d5dbdb')),
+                        ('LINEBELOW', (0, 0), (-1, 0), 1, colors.HexColor('#999999')),
                         ('TOPPADDING', (0, 0), (-1, -1), 4),
                         ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
                         ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -1062,6 +1062,19 @@ def _md_to_pdf_story(report_text, chinese_font, styles):
                 story.append(Paragraph(content, h2_style))
             else:
                 story.append(Paragraph(content, h3_style))
+
+            if '影像学发现' in content and level == 3 and comparison_image_bytes is not None:
+                try:
+                    from io import BytesIO as Bio
+                    img_stream = Bio(comparison_image_bytes)
+                    img = Image(img_stream, width=5.5*inch, height=2.8*inch)
+                    img.hAlign = 'CENTER'
+                    story.append(Spacer(1, 6))
+                    story.append(img)
+                    story.append(Spacer(1, 4))
+                except Exception:
+                    pass
+
             i += 1
             continue
 
@@ -1106,7 +1119,7 @@ def _render_bold_pdf(text):
     return re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
 
 
-def report_to_pdf(report_text, patient_info):
+def report_to_pdf(report_text, patient_info, comparison_image_bytes=None):
     """生成保留完整Markdown内容（含表格）的PDF报告"""
     try:
         from reportlab.lib.pagesizes import A4
@@ -1136,7 +1149,7 @@ def report_to_pdf(report_text, patient_info):
         if chinese_font is None:
             chinese_font = 'Helvetica'
 
-        story = _md_to_pdf_story(report_text, chinese_font, None)
+        story = _md_to_pdf_story(report_text, chinese_font, None, comparison_image_bytes=comparison_image_bytes)
 
         doc.build(story)
         buffer.seek(0)
@@ -1429,7 +1442,28 @@ def analysis_page():
                     has_reportlab = False
                 dl_cols = st.columns(4)
                 with dl_cols[0]:
-                    pdf_data = report_to_pdf(current_result['medical_report'], patient_info_for_name)
+                    _comp_bytes = None
+                    try:
+                        if current_result.get('original_image') is not None and current_result.get('marked_image') is not None:
+                            orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
+                            _marked = current_result['marked_image']
+                            if isinstance(_marked, Image.Image):
+                                marked_rgb = np.array(_marked)
+                            else:
+                                marked_rgb = _marked.copy()
+                            h = max(orig_rgb.shape[0], marked_rgb.shape[0])
+                            w = orig_rgb.shape[1] + marked_rgb.shape[1]
+                            comp = np.zeros((h, w, 3), dtype=np.uint8)
+                            comp[:orig_rgb.shape[0], :orig_rgb.shape[1]] = orig_rgb
+                            comp[:marked_rgb.shape[0], orig_rgb.shape[1]:orig_rgb.shape[1]+marked_rgb.shape[1]] = marked_rgb
+                            comp_pil = Image.fromarray(comp)
+                            buf = io.BytesIO()
+                            comp_pil.save(buf, format='JPEG', quality=90)
+                            _comp_bytes = buf.getvalue()
+                    except Exception:
+                        _comp_bytes = None
+
+                    pdf_data = report_to_pdf(current_result['medical_report'], patient_info_for_name, comparison_image_bytes=_comp_bytes)
                     if isinstance(pdf_data, bytes):
                         st.download_button("📑 PDF", data=pdf_data,
                             file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="application/pdf", use_container_width=True)

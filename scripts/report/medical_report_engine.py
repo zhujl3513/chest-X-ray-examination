@@ -534,7 +534,6 @@ def structured_to_markdown(structured: dict[str, Any]) -> str:
     _h(lines, 1, "医学影像AI辅助分析报告")
     lines.append(f"\n**报告生成时间：** {meta['generated_at']}")
     lines.append(f"**报告编号：** {meta['report_id']}")
-    lines.append(f"**AI检测模型：** {meta['model']}")
     lines.append("")
 
     # 患者基本信息
@@ -600,14 +599,6 @@ def structured_to_markdown(structured: dict[str, Any]) -> str:
             lines.append(f"- **可能病因：** {'; '.join(f['common_causes'])}")
             if f["red_flags"]:
                 lines.append(f"- **⚠️ 警示信号：** {'; '.join(f['red_flags'])}")
-
-    # AI推理过程
-    _h(lines, 2, "AI推理过程")
-    lines.append("")
-    lines.append("1. **图像预处理**：灰度归一化、对比度增强、尺寸标准化(896×896)")
-    lines.append(f"2. **深度学习特征提取**：采用{meta['model']}目标检测架构进行多尺度特征提取与特征金字塔融合")
-    lines.append(f"3. **病变识别与定位**：检测到{meta['total_findings']}处异常区域，逐一精确标注边界框")
-    lines.append("4. **医学知识增强**：结合14类胸部病变专业知识库，生成结构化诊断与建议")
 
     lines.append("")
     lines.append("---")
