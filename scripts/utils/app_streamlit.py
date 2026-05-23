@@ -17,6 +17,8 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 import streamlit as st
+import numpy as np
+import cv2
 from PIL import Image, ImageDraw, ImageFont
 
 st.set_page_config(
@@ -64,6 +66,33 @@ st.markdown("""
 }
 [data-testid="stSidebar"] {
     min-width: 220px !important;
+}
+/* 完全隐藏折叠状态的侧边栏 */
+[data-testid="stSidebar"][aria-expanded="false"] {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden !important;
+}
+/* 折叠按钮完全推到左边 */
+[data-testid="collapsedControl"] {
+    position: fixed !important;
+    left: 0 !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+}
+/* 侧边栏收起后主内容区占满全宽 */
+[data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stAppViewContainer"] {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+/* 隐藏默认的collapse按钮背景 */
+[data-testid="collapsedControl"] button {
+    background: rgba(0,0,0,0.05) !important;
+    border-radius: 0 8px 8px 0 !important;
 }
 .stApp > header {
     display: none !important;
@@ -528,7 +557,7 @@ def _patch_ultralytics_custom_modules(enable_custom_arch: bool = False):
         tasks_module._biyesheji_custom_modules_arch_patch = True
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def _load_yolo_model_cached():
     import torch
     try:
@@ -1054,14 +1083,16 @@ def analysis_page():
         st.markdown("### 📤 批量上传医学影像")
         st.markdown("支持 JPG、PNG 格式的胸部X线片，可多选上传")
         if st.session_state.yolo_model is None:
-            with st.expander("⚙️ 加载检测模型", expanded=True):
-                st.caption("首次使用需要加载检测模型，点击下方按钮开始加载")
-                if st.button("🚀 加载模型", use_container_width=True):
-                    with st.spinner("正在加载检测模型，请稍候..."):
-                        m, s = _load_yolo_model_cached()
-                        st.session_state.yolo_model = m
-                        st.session_state.yolo_status = s
+            with st.spinner("🔧 正在自动加载检测模型..."):
+                try:
+                    m, s = _load_yolo_model_cached()
+                    st.session_state.yolo_model = m
+                    st.session_state.yolo_status = s
                     st.rerun()
+                except Exception as e:
+                    st.error(f"检测模型加载失败: {e}")
+                    if st.button("🔄 重试加载模型"):
+                        st.rerun()
         else:
             st.markdown(f'<p class="sub-header">{st.session_state.yolo_status}</p>', unsafe_allow_html=True)
             with st.expander("⚙️ 检测参数", expanded=False):
@@ -1220,25 +1251,36 @@ def analysis_page():
                     has_reportlab = True
                 except ImportError:
                     has_reportlab = False
-                dl_cols = st.columns(4) if has_reportlab else st.columns(3)
+                dl_cols = st.columns(4)
                 with dl_cols[0]:
-                    st.download_button("📝 Markdown", data=current_result['medical_report'],
-                        file_name=f"{generate_report_filename(patient_info_for_name)}.md", mime="text/markdown", use_container_width=True)
+                    pdf_data = report_to_pdf(current_result['medical_report'], patient_info_for_name)
+                    if isinstance(pdf_data, bytes):
+                        st.download_button("📑 PDF", data=pdf_data,
+                            file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="application/pdf", use_container_width=True)
+                    else:
+                        st.download_button("📑 PDF", data=current_result['medical_report'],
+                            file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="text/plain", use_container_width=True, disabled=True)
                 with dl_cols[1]:
+                    st.download_button("📝 MD", data=current_result['medical_report'],
+                        file_name=f"{generate_report_filename(patient_info_for_name)}_report.md", mime="text/markdown", use_container_width=True)
+                with dl_cols[2]:
                     if current_result['marked_image'] is not None:
                         img_bytes = marked_image_to_bytes(current_result['marked_image'])
-                        st.download_button("🖼️ 标记图像", data=img_bytes,
-                            file_name=f"{generate_report_filename(patient_info_for_name)}_标记图像.jpg", mime="image/jpeg", use_container_width=True)
-                with dl_cols[2]:
-                    plain_text = markdown_to_text(current_result['medical_report'])
-                    st.download_button("📄 纯文本", data=plain_text,
-                        file_name=f"{generate_report_filename(patient_info_for_name)}.txt", mime="text/plain", use_container_width=True)
-                if has_reportlab:
-                    with dl_cols[3]:
-                        pdf_data = report_to_pdf(current_result['medical_report'], patient_info_for_name)
-                        if isinstance(pdf_data, bytes):
-                            st.download_button("📑 PDF报告", data=pdf_data,
-                                file_name=f"{generate_report_filename(patient_info_for_name)}.pdf", mime="application/pdf", use_container_width=True)
+                        st.download_button("🖼️ 标记图", data=img_bytes,
+                            file_name=f"{generate_report_filename(patient_info_for_name)}_标注图.jpg", mime="image/jpeg", use_container_width=True)
+                with dl_cols[3]:
+                    if current_result.get('original_image') is not None and current_result.get('marked_image') is not None:
+                        orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
+                        marked_rgb = current_result['marked_image'].copy()
+                        h = max(orig_rgb.shape[0], marked_rgb.shape[0])
+                        w = orig_rgb.shape[1] + marked_rgb.shape[1]
+                        comp = np.zeros((h, w, 3), dtype=np.uint8)
+                        comp[:orig_rgb.shape[0], :orig_rgb.shape[1]] = orig_rgb
+                        comp[:marked_rgb.shape[0], orig_rgb.shape[1]:orig_rgb.shape[1]+marked_rgb.shape[1]] = marked_rgb
+                        comp_rgb = Image.fromarray(comp) if not isinstance(comp, Image.Image) else comp
+                        comp_bytes = marked_image_to_bytes(comp_rgb)
+                        st.download_button("🔬 对比图", data=comp_bytes,
+                            file_name=f"{generate_report_filename(patient_info_for_name)}_对比图.jpg", mime="image/jpeg", use_container_width=True)
         else:
             st.info("请先上传图片进行分析")
 
@@ -1382,6 +1424,7 @@ def _generate_medical_chat_response(user_input: str, chat_history: list) -> str:
 
 def chat_page():
     st.markdown("<h2 class='main-header'>💬 AI健康咨询</h2>", unsafe_allow_html=True)
+    st.caption("基于医学知识库的智能问答（关键词匹配模式，非大模型推理）")
     if st.session_state.get("batch_results"):
         recent_dets = []
         for r in st.session_state.batch_results:
@@ -1427,24 +1470,24 @@ def about_page():
     st.markdown("---")
     st.markdown("### 📌 系统简介")
     st.markdown(
-        "本系统基于深度学习技术，实现对胸部X线影像的智能检测与辅助诊断。"
-        "系统采用YOLO11目标检测模型进行14类胸部病变的自动识别，"
-        "并结合VLM（视觉语言模型）生成结构化医学诊断报告，"
-        "为临床医生提供高效、准确的辅助诊断参考。"
+        "本系统为毕业设计项目，基于深度学习技术实现对胸部X线影像的智能检测与辅助诊断。"
+        "采用 **YOLO11-L** 目标检测模型进行14类胸部病变自动识别，"
+        "结合 **Qwen3.5-4B** 大语言模型(原生262K上下文) + RAG检索增强生成结构化医学诊断报告，"
+        "为临床提供高效、可溯源的辅助诊断参考。"
     )
     st.markdown("---")
     st.markdown("### 🏗️ 系统架构")
     arch_col1, arch_col2 = st.columns(2)
     with arch_col1:
         st.markdown("**前端层**")
-        st.markdown("- Streamlit Web交互界面\n- 用户注册/登录\n- 影像上传与批量分析\n- 报告展示与下载\n- AI健康咨询")
+        st.markdown("- Streamlit Web交互界面\n- 用户注册/登录系统\n- 胸部X线影像上传与分析\n- 报告展示与多格式下载")
         st.markdown("**推理层**")
-        st.markdown("- YOLO11-L 目标检测（GPU0）\n- MedGemma + Qwen VLM推理（GPU1）\n- 医学报告引擎\n- 级联分类门控")
+        st.markdown("- YOLO11-L 目标检测(GPU0)\n- Qwen3.5-4B 医学报告生成\n- BM25+Reranker RAG检索\n- 融语分句+语义分块知识库")
     with arch_col2:
         st.markdown("**数据层**")
-        st.markdown("- SQLite用户与记录管理\n- 14类胸部病变标注数据\n- 医学知识库")
+        st.markdown("- SQLite用户/报告数据库\n- 14类别胸部病变数据集\n- OpenAlex医学文献RAG知识库(14K条)")
         st.markdown("**训练层**")
-        st.markdown("- Ultralytics YOLO训练框架\n- 自定义MedicalSimAM/CBAM/Mamba模块\n- 渐进解冻+综合早停策略\n- RF-DETR/M²-DETR架构")
+        st.markdown("- Ultralytics YOLO训练框架\n- 自定义MedicalSimAM/CBAM/Mamba模块\n- 渐进解冻+综合早停策略")
     st.markdown("---")
     st.markdown("### 🔬 核心技术")
     tech_data = [
@@ -1457,8 +1500,8 @@ def about_page():
         ["sqrt_norm_bce", "正负样本极度不平衡下的损失归一化"],
         ["渐进解冻", "先冻结backbone精修head，再逐步释放backbone"],
         ["综合早停", "mAP+训练损失+验证损失+过拟合趋势综合判断"],
-        ["VLM推理", "MedGemma看片+Qwen中文整理，生成结构化报告"],
-        ["级联门控", "先分类再检测，减少无效推理"],
+        ["Qwen3.5-4B", "原生262K上下文，RAG检索增强生成结构化报告"],
+        ["BM25+Reranker", "BM25粗筛+embedding余弦相似度精排(14K条文献)"],
     ]
     st.table(tech_data)
     st.markdown("---")
@@ -1479,14 +1522,31 @@ def about_page():
     env_col1, env_col2 = st.columns(2)
     with env_col1:
         st.markdown("**硬件**")
-        st.markdown("- GPU0: YOLO检测 (≤6GB显存)\n- GPU1: VLM推理 (≤8GB显存)\n- CUDA加速推理")
+        try:
+            import torch
+            if torch.cuda.is_available():
+                nc = torch.cuda.device_count()
+                gpu_names = [torch.cuda.get_device_name(i) for i in range(nc)]
+                vram_str = f"{torch.cuda.get_device_properties(0).total_mem//(1024**3)}GB" if nc>0 else "N/A"
+                st.markdown(f"- GPU: {gpu_names[0] if nc>0 else 'N/A'}\n- 显存: {vram_str} ×{nc}\n- CUDA加速推理")
+                if nc > 1:
+                    st.caption(f"第2卡: {gpu_names[1]}")
+            else:
+                st.markdown("- 无可用GPU (CPU模式)")
+        except Exception:
+            st.markdown("- NVIDIA RTX 3080 ×2\n- 每卡20GB显存")
         st.markdown("**开发框架**")
-        st.markdown("- Python 3.10+\n- PyTorch + CUDA\n- Ultralytics YOLO\n- Streamlit\n- Transformers (HuggingFace)")
+        try:
+            import ultralytics
+            yolo_ver = ultralytics.__version__
+        except Exception:
+            yolo_ver = "latest"
+        st.markdown(f"- Python 3.12\n- PyTorch + CUDA\n- Ultralytics {yolo_ver}\n- Streamlit")
     with env_col2:
         st.markdown("**软件**")
-        st.markdown("- Windows 10/11\n- CUDA 12.x\n- SQLite数据库")
+        st.markdown("- Windows 10/11\n- CUDA 12.4\n- SQLite数据库")
         st.markdown("**AI模型**")
-        st.markdown("- YOLO11-L (检测)\n- MedGemma 1.5 4B (视觉语言)\n- Qwen 3.5 (文本生成)")
+        st.markdown("- YOLO11-L (目标检测)\n- Qwen3.5-4B (医学报告)\n- qwen3-reranker-4B (文献重排)")
     st.markdown("---")
     st.caption("📌 本系统为毕业设计项目，仅供学术研究与演示，不能替代专业医疗诊断。")
 

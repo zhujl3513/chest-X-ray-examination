@@ -1,0 +1,37 @@
+# 20260523 前端优化：app_streamlit.py 7项改进
+
+## 改进1：检测模型自动加载
+- 去掉手动"加载模型"按钮+expander("首次使用需要加载检测模型...")
+- 改为页面初始化时自动加载(spinner提示"正在自动加载检测模型...")
+- 添加@st.cache_resource缓存，后续访问零等待
+- 失败时显示重试按钮
+
+## 改进2：下载按钮改为 PDF/MD/标记图/对比图
+- 原版：[MD, 标记图像, TXT, PDF]
+- 新版：[PDF, MD, 标记图, 对比图]
+- 对比图：左侧原图+右侧标记图的水平拼接图(JPG)
+- 使用cv2/numpy实现拼接(已添加全局import)
+
+## 改进3：左侧菜单栏完全隐藏
+- 添加CSS规则：折叠状态侧边栏 display:none，宽度0
+- 折叠按钮>>推到最左边 left:0
+- 主内容区满宽 margin-left:0
+- 折叠后不再残留空白/按钮
+
+## 改进4：AI咨询分析
+- 证实：AI咨询不使用任何LLM！纯关键词匹配+_MEDICAL_KNOWLEDGE字典(14条规则)
+- 添加说明："基于医学知识库的智能问答（关键词匹配模式，非大模型推理）"
+
+## 改进5：关于系统升级
+- 系统简介：VLM→Qwen3.5-4B+BM25+Reranker RAG
+- 架构：移除MedGemma/级联门控/RF-DETR，更新为Qwen3.5-4B+RAG
+- 核心技术表：VLM推理→Qwen3.5-4B+BM25+Reranker
+- 运行环境：硬编码→动态检测GPU型号+显存+Ultralytics版本
+- 数据层：新增OpenAlex文献RAG知识库14K条
+
+## 改动文件
+- scripts/utils/app_streamlit.py: +import numpy/cv2, 自动加载, 下载按钮, CSS, 关于
+
+## 验证
+- py_compile通过
+- 前端已在运行(port 8527)，刷新即可看到效果
