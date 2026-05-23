@@ -30,6 +30,8 @@ _KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
 _GPU_YOLO = 0
 _GPU_LLM = 1
 _MAX_NEW_TOKENS = 16384
+_ENABLE_THINKING = True
+_S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
 _LLM_DISEASE_KB = {
     "气胸": {"category":"胸膜病变","imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命","common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],"differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],"recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],"treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
     "肺不张": {"category":"肺实质病变","imaging_terms":"肺容积减小、密度增高、叶间裂移位、膈肌抬高","clinical_significance":"可导致通气/血流比例失调和低氧血症","common_causes":["气道阻塞","胸腔积液压迫","术后","痰栓"],"red_flags":["大面积肺不张可导致严重低氧血症"],"differential_diagnoses":[{"condition":"肺实变","probability":"中","rationale":"均为密度增高影但容积变化不同"}],"recommendations":["支气管镜排除气道阻塞","胸部CT明确病因","肺功能检查"],"treatment_guidelines":["解除气道阻塞","胸部物理治疗","支气管镜吸痰"]},
@@ -38,6 +40,13 @@ _LLM_DISEASE_KB = {
     "肺实变": {"category":"肺实质病变","imaging_terms":"均匀密度增高影、含气支气管征、边界不清、肺段/肺叶分布","clinical_significance":"最常见的肺部感染影像学表现，严重可致脓毒症","common_causes":["细菌性肺炎","病毒性肺炎","吸入性肺炎","肺水肿","肺泡出血"],"red_flags":["合并脓毒症休克","呼吸衰竭","免疫抑制患者"],"differential_diagnoses":[{"condition":"肺不张","probability":"中","rationale":"均为密度增高但肺容积变化不同"},{"condition":"肺泡细胞癌","probability":"低","rationale":"慢性进展的实变需鉴别"}],"recommendations":["血常规+CRP+PCT","痰培养及药敏","胸部CT明确范围","CURB-65评分"],"treatment_guidelines":["经验性抗生素治疗","支持治疗（氧疗、补液）","重症者住院治疗"]},
     "胸腔积液": {"category":"胸膜病变","imaging_terms":"肋膈角变钝或消失、沿胸壁的弧形高密度影、上缘呈外高内低弧形","clinical_significance":"病因多样，可为心衰、感染、肿瘤等原因导致","common_causes":["心力衰竭","感染","低蛋白血症","恶性肿瘤胸膜转移","肺栓塞"],"red_flags":["大量积液致呼吸困难","脓胸需紧急引流","血性积液提示恶性可能"],"differential_diagnoses":[{"condition":"胸膜增厚","probability":"中","rationale":"积液为游离液体而增厚为纤维化"},{"condition":"肺底积液","probability":"低","rationale":"卧位或CT可鉴别"}],"recommendations":["超声定位定界","诊断性胸腔穿刺","胸部CT增强扫描","BNP+心脏超声排查心衰"],"treatment_guidelines":["利尿（心衰性）","胸腔穿刺引流","针对病因治疗"]},
     "胸膜增厚": {"category":"胸膜病变","imaging_terms":"沿胸壁的不规则线状或带状高密度影，不随体位改变","clinical_significance":"通常为慢性过程，可为陈旧性病变或活动性炎症","common_causes":["陈旧性胸膜炎","结核性胸膜炎","石棉接触","外伤后","间皮瘤"],"red_flags":["广泛增厚+胸痛+消瘦需排除间皮瘤","活动性进展提示活动性炎症"],"differential_diagnoses":[{"condition":"少量胸腔积液","probability":"中","rationale":"卧位胸片或超声可鉴别"},{"condition":"胸膜斑块","probability":"低","rationale":"局限性钙化性增厚需考虑石棉相关"}],"recommendations":["对比既往影像资料判断稳定性","若为新出现需CT进一步评估","必要时胸膜活检"],"treatment_guidelines":["陈旧稳定性无需特殊处理","活动性炎症需抗炎治疗","定期随访观察变化"]},
+    "主动脉增宽": {"category":"血管病变","imaging_terms":"主动脉轮廓增宽、主动脉弓突出、降主动脉迂曲扩张","clinical_significance":"主动脉瘤或主动脉夹层的潜在征兆，老年患者常见高血压相关改变","common_causes":["高血压","动脉粥样硬化","主动脉瘤","马力综合征","梅毒性主动脉炎"],"red_flags":["急性胸痛+主动脉增宽需急诊排除主动脉夹层","快速进展性增宽提示动脉瘤扩张"],"differential_diagnoses":[{"condition":"纵隔增宽","probability":"中","rationale":"需鉴别纵隔肿瘤或淋巴结肿大"},{"condition":"主动脉迂曲","probability":"低","rationale":"老年人常见退行性改变需鉴别"}],"recommendations":["监测血压严格控制","定期影像随访评估增宽速度","必要时CTA/MRA评估","血管外科会诊"],"treatment_guidelines":["控制血压及动脉粥样硬化危险因素","动脉瘤达手术指征时行支架植入或开放手术","定期随访（每6-12个月）"]},
+    "钙化": {"category":"其他","imaging_terms":"高密度钙质沉着影，可位于肺实质、淋巴结、胸膜、血管壁","clinical_significance":"多为陈旧性或良性过程，但特定分布模式需警惕潜在病变","common_causes":["陈旧性肉芽肿（结核/真菌）","肺错构瘤","矽肺","支气管结石","血管钙化"],"red_flags":["肺结节内钙化形态异常（偏心病灶）需警惕恶性","弥漫性微钙化需考虑肺泡微结石症"],"differential_diagnoses":[{"condition":"肺结节","probability":"中","rationale":"良性钙化结节vs恶性非钙化结节需CT鉴别"},{"condition":"支气管结石","probability":"低","rationale":"钙化灶侵蚀支气管壁可致咯血"}],"recommendations":["CT薄层扫描评估钙化形态（层状/爆米花样/弥漫）","良性典型钙化无需特殊处理","必要时增强扫描排除软组织成分"],"treatment_guidelines":["典型良性钙化（弥漫/层状/中心性）定期随访","不典型钙化需进一步PET-CT或活检","对症处理咯血或感染等并发症"]},
+    "间质性肺病": {"category":"肺实质病变","imaging_terms":"网格状、蜂窝状、磨玻璃密度影，小叶间隔增厚，肺结构扭曲","clinical_significance":"多种病因导致的弥漫性肺间质纤维化，可致进行性呼吸衰竭","common_causes":["特发性肺纤维化(IPF)","结缔组织病相关ILD","过敏性肺炎","药物性ILD","结节病","石棉肺"],"red_flags":["急性加重可导致呼吸衰竭","快速进展型需紧急评估肺移植"],"differential_diagnoses":[{"condition":"肺水肿","probability":"中","rationale":"间质水肿可呈类似网格影但分布不同"},{"condition":"肺部感染","probability":"中","rationale":"非典型感染可呈间质改变"}],"recommendations":["高分辨率CT(HRCT)明确ILD类型","肺功能检查+弥散功能","风湿免疫全套排除继发病因","必要时支气管镜肺泡灌洗"],"treatment_guidelines":["根据ILD亚型选择抗纤维化或免疫抑制治疗","戒烟及避免职业暴露","长期氧疗（低氧血症者）","肺康复训练"]},
+    "浸润": {"category":"肺实质病变","imaging_terms":"边界模糊的斑片状或片状密度增高影，可单发或多发","clinical_significance":"非特异性表现，可为感染早期、炎症或早期肿瘤","common_causes":["早期肺炎","病毒性肺炎","过敏性肺炎","嗜酸粒细胞性肺炎","肺泡细胞癌"],"red_flags":["免疫抑制患者需警惕机会性感染","持续不减需排除肿瘤"],"differential_diagnoses":[{"condition":"肺实变","probability":"高","rationale":"实变密度更高且更均匀"},{"condition":"肺水肿","probability":"中","rationale":"分布以肺门为中心呈蝶翼状"}],"recommendations":["血常规+CRP+PCT评估感染","对比既往影像评估动态变化","短期内CT复查","必要时支气管镜检查"],"treatment_guidelines":["根据病因选择抗感染或抗炎治疗","随访观察短期变化","免疫抑制者需扩大病原学检查"]},
+    "肺阴影": {"category":"肺实质病变","imaging_terms":"肺内不透光影（opacity），可呈磨玻璃或实性密度","clinical_significance":"涵盖多种病变的通用影像学术语，需进一步鉴别具体病因","common_causes":["感染","ARDS/肺水肿","吸入性肺炎","肺泡出血","早期肿瘤"],"red_flags":["快速进展伴呼吸衰竭","咯血伴阴影增大"],"differential_diagnoses":[{"condition":"肺实变","probability":"高","rationale":"实变密度更高更均匀"},{"condition":"肺不张","probability":"中","rationale":"伴容积减小的密度增高"}],"recommendations":["短期影像随访观察变化","结合临床及实验室检查","必要时CT进一步评估","根据分布和形态缩小鉴别范围"],"treatment_guidelines":["针对最可能病因经验性治疗","短期随访（1-2周）评估演变","多学科协作明确诊断"]},
+    "其他病变": {"category":"其他","imaging_terms":"无法归入以上类别的胸部异常影像表现","clinical_significance":"需结合具体影像特征、临床表现和病史综合判断","common_causes":["先天性变异","术后改变","异物","纵隔病变","胸壁病变"],"red_flags":["需明确排除恶性病变","快速进展者需紧急评估"],"differential_diagnoses":[{"condition":"需逐一排除各类特定病变","probability":"N/A","rationale":"综合影像+临床+实验室多维度鉴别"}],"recommendations":["详细记录影像特征的精确描述","结合完整临床资料综合判断","必要时多学科MDT讨论","短期随访或进一步检查明确"],"treatment_guidelines":["明确诊断后按对应疾病指南处理","诊断不明时以对症支持为主","定期随访评估演变"]},
+    "肺纤维化": {"category":"肺实质病变","imaging_terms":"网格状、蜂窝状、牵拉性支气管扩张、肺容积减小、弥漫分布","clinical_significance":"不可逆的终末期肺部改变，可导致呼吸衰竭和肺动脉高压","common_causes":["特发性肺纤维化(IPF)","结缔组织病","石棉肺","药物性","放疗后","过敏性肺炎终末期"],"red_flags":["急性加重死亡率高(>50%)","合并肺动脉高压提示预后不良"],"differential_diagnoses":[{"condition":"间质性肺病(ILD)","probability":"高","rationale":"ILD为广义诊断，纤维化为其终末阶段"},{"condition":"肺气肿","probability":"低","rationale":"均为肺结构破坏但机制不同"}],"recommendations":["高分辨率CT(HRCT)明确UIP或非UIP类型","肺功能+弥散功能+6分钟步行试验","风湿免疫+自身抗体全套","心脏超声评估肺动脉压力","多学科ILD-MDT讨论"],"treatment_guidelines":["抗纤维化治疗（吡非尼酮/尼达尼布）","长期氧疗（SpO2<88%）","肺康复训练","终末期评估肺移植","定期肺功能+CT监测进展"]},
 }
 
 _saved_llm_model = None
@@ -53,7 +62,7 @@ def _load_llm_models():
     from transformers import AutoModelForCausalLM, AutoTokenizer, AutoModelForSequenceClassification
     from sentence_transformers import SentenceTransformer
     torch.cuda.set_device(_GPU_LLM)
-    print(f"[LLM] 加载 Qwen3.5-4B → GPU{_GPU_LLM}")
+    print(f"[LLM] 加载 Qwen3.5-4B → GPU{_GPU_LLM} (max_new_tokens={_MAX_NEW_TOKENS}, thinking={_ENABLE_THINKING})")
     _saved_llm_tokenizer = AutoTokenizer.from_pretrained(str(_LLM_PATH), trust_remote_code=True)
     if _saved_llm_tokenizer.pad_token is None:
         _saved_llm_tokenizer.pad_token = _saved_llm_tokenizer.eos_token
@@ -61,19 +70,44 @@ def _load_llm_models():
         str(_LLM_PATH), torch_dtype=torch.float16,
         device_map={"": _GPU_LLM}, trust_remote_code=True
     ).eval()
-    torch.cuda.set_device(_GPU_LLM)
-    print(f"[Embed] 加载 Qwen3-Embedding-4B → GPU{_GPU_LLM}")
-    _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_LLM}")
     torch.cuda.set_device(_GPU_YOLO)
-    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_YOLO}")
+    print(f"[Embed] 加载 Qwen3-Embedding-4B → GPU{_GPU_YOLO}")
+    _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_YOLO}")
+    _load_reranker()
+    torch.cuda.set_device(_GPU_YOLO)
+    _show_vram()
+    return True
+
+def _load_reranker():
+    global _saved_reranker_model, _saved_re_tokenizer
+    if _saved_reranker_model is not None:
+        return
+    from transformers import AutoTokenizer, AutoModelForSequenceClassification
+    torch.cuda.set_device(_GPU_LLM)
+    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_LLM} (用完即释放)")
     _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
     _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
         str(_RERANKER_PATH), torch_dtype=torch.float16,
-        device_map={"": _GPU_YOLO}, trust_remote_code=True
+        device_map={"": _GPU_LLM}, trust_remote_code=True
     ).eval()
-    torch.cuda.set_device(_GPU_YOLO)
-    print(f"[VRAM] GPU0: {torch.cuda.memory_allocated(0)/1e9:.1f}GB | GPU1: {torch.cuda.memory_allocated(1)/1e9:.1f}GB")
-    return True
+
+def _free_reranker():
+    global _saved_reranker_model, _saved_re_tokenizer
+    if _saved_reranker_model is not None:
+        del _saved_reranker_model
+        del _saved_re_tokenizer
+        _saved_reranker_model = None
+        _saved_re_tokenizer = None
+        torch.cuda.set_device(_GPU_LLM)
+        torch.cuda.empty_cache()
+        gc.collect()
+        print(f"[Rerank] 已释放，GPU{_GPU_LLM} VRAM: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB")
+
+def _show_vram():
+    for g in [0, 1]:
+        a = torch.cuda.memory_allocated(g) / 1e9
+        t = torch.cuda.get_device_properties(g).total_memory / 1e9
+        print(f"[VRAM] GPU{g}: {a:.1f}/{t:.1f}GB ({a/t*100:.0f}%)")
 
 def _do_rag_retrieval(detections):
     import faiss
@@ -102,6 +136,7 @@ def _do_rag_retrieval(detections):
                 if len(rt) > 50 and cn_chars < 10:
                     continue
                 all_docs.append({"text": rt, "score": float(dv), "source": ch.get("source", "?")})
+    _load_reranker()
     seen = set()
     unique = []
     for d in sorted(all_docs, key=lambda x: x["score"], reverse=True):
@@ -142,7 +177,7 @@ def _build_full_prompt(detections, patient_info, image_shape):
     rag_docs = _do_rag_retrieval(sorted_dets)
 
     data_lines = [f"## 影像原始数据", f"- 图像分辨率: {img_w}×{img_h}像素",
-                  f"- 检测模型: YOLO11L胸部X线七分类检测模型", f"- 检出异常总数: {len(sorted_dets)}处"]
+                  f"- 检测模型: YOLO11L胸部X线十四分类检测模型", f"- 检出异常总数: {len(sorted_dets)}处"]
     if sorted_dets:
         data_lines.append("\n| 序号 | 中文名称 | 英文名称 | 置信度 | 严重程度 | 位置 | 像素面积(px²) | bbox |")
         data_lines.append("|------|----------|----------|--------|----------|------|---------------|------|")
@@ -191,6 +226,10 @@ def _build_full_prompt(detections, patient_info, image_shape):
 5. 直接输出完整报告，严禁输出"好的"、"以下是报告"等开场白及任何前缀话语
 6. 严禁输出任何政治内容
 
+[检测范围说明]
+本系统使用YOLO11L胸部X线十四分类检测模型，覆盖以下14类胸部病变：
+主动脉增宽、肺不张、钙化、心脏增大、肺实变、间质性肺病(ILD)、浸润、肺阴影、结节/肿块、其他病变、胸腔积液、胸膜增厚、气胸、肺纤维化
+
 [患者信息]
 - 姓名: {patient_info.get('name','朱晓')}
 - 年龄: {patient_info.get('age',43)} 岁
@@ -201,11 +240,12 @@ def _build_full_prompt(detections, patient_info, image_shape):
 - 检查类型: 胸部X线正位片（数字化摄影）
 
 [输出格式要求 — 生成完整的Markdown医学报告]
+请严格按照以下九章节结构生成报告，每个章节都必须完整充实，不得敷衍了事：
 
 # 医学影像AI辅助分析报告
 
 **报告生成时间：** {now_str}
-**AI检测模型：** YOLO11L 胸部X线七分类检测模型
+**AI检测模型：** YOLO11L 胸部X线十四分类检测模型
 **图像分辨率：** {img_w}×{img_h}
 
 ## 一、患者基本信息
@@ -214,35 +254,43 @@ def _build_full_prompt(detections, patient_info, image_shape):
 
 ## 二、影像学发现
 
-先写一段总体概述（2-3句），总结本次检查的核心发现或阴性结果。如有异常发现，以Markdown表格逐一列出（序号、名称、置信度、严重程度、位置、面积）。然后逐项详细描述每处异常：(A)影像学特征描述 (B)位置与范围 (C)知识库关联分析（病因、临床意义）。如果是阴性结果，按"肺部及气道"、"心脏及纵隔"、"胸膜及胸壁"、"骨骼及软组织"四个系统分别描述，每个系统必须写完整的阴性描述（2-3句），不得只写"未见异常"四个字。
+先写一段总体概述（2-3句），总结本次检查的核心发现或阴性结果。如有异常发现，以Markdown表格逐一列出（序号、名称、置信度、严重程度、位置、面积）。然后逐项详细描述每处异常：(A)影像学特征描述 (B)位置与范围 (C)知识库关联分析（病因、临床意义）。如果是阴性结果，按以下四个系统分别描述，每个系统必须写完整的阴性描述（2-3句），不得只写"未见异常"四个字：
+1. 肺部及气道：描述肺野透亮度、肺纹理分布、气道形态
+2. 心脏及纵隔：描述心影大小形态、纵隔宽度、大血管轮廓
+3. 胸膜及胸壁：描述肋膈角形态、胸膜线光滑度、胸壁软组织
+4. 骨骼及软组织：描述肋骨、锁骨、胸椎及周围软组织结构
 
 ## 三、影像诊断印象
 
-使用"1. " "2. " 数字编号列出诊断印象，覆盖四个系统。阳性发现需详细描述影像学特征，阴性发现需明确说明"未见明确异常征象"并给出正常影像学表现的描述。至少列出4条。
+使用"1. " "2. " 数字编号列出诊断印象，覆盖上述四个系统。阳性发现需详细描述影像学特征并注明位置和严重程度，阴性发现需明确说明"未见明确异常征象"并给出正常影像学表现的描述。至少列出4条。
 
 ## 四、鉴别诊断分析
 
 ### A. 多模态证据交叉验证
-分析文本证据（患者症状/病史）与影像证据之间的一致性。
+分析文本证据（患者症状/病史）与影像证据之间的一致性，指出哪些发现与临床表现高度吻合，哪些需要进一步确认。
 
 ### B. 鉴别诊断列表
-Markdown表格：疾病名称 | 可能性 | 影像学支持证据 | 不支持因素 | 进一步检查建议。至少列出2-4项鉴别。
+以Markdown表格形式列出：疾病名称 | 可能性 | 影像学支持证据 | 不支持因素 | 进一步检查建议。至少列出2-4项鉴别，涵盖可能性高、中、低三个层级。
 
 ## 五、临床关联分析
 
-1. 2. 3. 编号，结合患者的年龄、性别、症状、病史，分析AI发现与临床表现的关联。共3-4条。
+1. 2. 3. 编号，结合患者的年龄、性别、症状、病史，分析AI发现与临床表现的关联。每条需包含具体推理逻辑，指明检测发现如何解释或排除相关临床症状。共3-4条。
 
 ## 六、检查局限性
 
-1. 2. 3. 编号，分析本次X线检查的局限性：二维投影局限、AI模型边界、图像质量因素、需补充检查等。共3-4条。
+1. 2. 3. 编号，分析本次X线检查的局限性：二维投影对重叠结构的局限、AI模型对罕见或微小病变的检测边界、图像质量因素（投照条件/体位/呼吸配合）、需补充检查（CT/MRI/超声/实验室）等。共3-4条。
 
 ## 七、临床建议
 
-1. 2. 3. 编号，分为：(A)紧急处理事项 (B)建议进一步检查 (C)随访计划 (D)生活方式建议。共4-6条具体可执行的建议。
+1. 2. 3. 编号，分为以下四个类别，共4-6条具体可执行的建议：
+(A) 紧急处理事项（需要立即或24小时内处理的问题）
+(B) 建议进一步检查（明确的检查项目及优先級）
+(C) 随访计划（时间节点和复查内容）
+(D) 生活方式建议（饮食/运动/戒烟等）
 
 ## 八、总结
 
-3-5句概括核心发现、诊断方向、后续步骤和管理原则。
+3-5句概括核心发现、主要诊断方向、后续步骤和管理原则。总结需呼应前文所有关键发现，形成完整的临床推理闭环。
 
 ---
 ## 九、参考文献
@@ -260,18 +308,27 @@ def _generate_llm_report(detections, patient_info, image_shape):
     if _saved_llm_model is None:
         _load_llm_models()
     prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
+    _free_reranker()
     torch.cuda.set_device(_GPU_LLM)
     torch.cuda.empty_cache()
-    inputs = _saved_llm_tokenizer(prompt, return_tensors="pt", truncation=True, max_length=32768).to(f"cuda:{_GPU_LLM}")
+    messages = [
+        {"role": "system", "content": "你是一位拥有30年临床经验的放射科主任医师。请严格按照用户指令中的格式要求撰写完整医学报告。先进行深度思考分析（包括鉴别诊断推理、证据一致性评估、临床关联分析），然后输出最终报告。"},
+        {"role": "user", "content": prompt}
+    ]
+    text = _saved_llm_tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True, enable_thinking=_ENABLE_THINKING
+    )
+    inputs = _saved_llm_tokenizer(text, return_tensors="pt", truncation=True, max_length=262144).to(f"cuda:{_GPU_LLM}")
     gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.15, top_p=0.95, top_k=50,
               repetition_penalty=1.03, eos_token_id=_saved_llm_tokenizer.eos_token_id,
               pad_token_id=_saved_llm_tokenizer.pad_token_id or _saved_llm_tokenizer.eos_token_id)
     with torch.no_grad():
         gids = _saved_llm_model.generate(**inputs, **gk)
     raw_out = _saved_llm_tokenizer.decode(gids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+    out_tokens = int(gids.shape[1] - inputs["input_ids"].shape[1])
     thinking = ""
     rr = raw_out
-    tp = rr.find(" response")
+    tp = rr.find("</think>")
     if tp > 0:
         thinking = rr[:tp].strip()
         rr = rr[tp:].strip()
@@ -292,12 +349,16 @@ def _generate_llm_report(detections, patient_info, image_shape):
     os.makedirs(str(records_dir), exist_ok=True)
     tsp = datetime.now().strftime("%Y%m%d_%H%M%S")
     with open(str(records_dir / f"thinking_{tsp}.txt"), "w", encoding="utf-8") as f:
-        f.write(f"=== Qwen3.5-4B 思考记录 ({tsp}) ===\nmax_tokens:{_MAX_NEW_TOKENS}\n{thinking if thinking else '(模型未输出思考过程)'}")
+        f.write(f"=== Qwen3.5-4B 思考记录 ({tsp}) ===\n")
+        f.write(f"max_tokens:{_MAX_NEW_TOKENS} | enable_thinking:{_ENABLE_THINKING} | output_tokens:{out_tokens}\n")
+        f.write(f"GPU{_GPU_LLM}_VRAM_after_gen: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB\n")
+        f.write(f"{'='*60}\n{thinking if thinking else '(模型未输出思考过程)'}")
+        f.write(f"\n{'='*60}\n=== 完整报告（前2000字）===\n{cleaned[:2000]}")
 
     return cleaned, sorted_dets, rag_docs, thinking, _MAX_NEW_TOKENS
 
 st.set_page_config(
-    page_title="🏥 智能肺炎辅助诊断系统",
+    page_title="胸部X线十四分类AI辅助诊断系统",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -376,34 +437,33 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 DISEASE_CLASSES = [
-    "Aortic Enlargement", "Atelectasis", "Calcification", "Cardiomegaly",
-    "Consolidation", "Interstitial Lung Disease", "Infiltration", "Lung Opacity",
-    "Nodule/Mass", "Other Lesion", "Pleural Effusion", "Pleural Thickening",
-    "Pneumonia", "Pneumothorax"
+    "Aortic enlargement", "Atelectasis", "Calcification", "Cardiomegaly",
+    "Consolidation", "ILD", "Infiltration", "Lung Opacity",
+    "Nodule/Mass", "Other lesion", "Pleural effusion", "Pleural thickening",
+    "Pneumothorax", "Pulmonary fibrosis"
 ]
 
 DISEASE_CN = {
-    "Aortic Enlargement": "主动脉增宽",
+    "Aortic enlargement": "主动脉增宽",
     "Atelectasis": "肺不张",
     "Calcification": "钙化",
     "Cardiomegaly": "心脏增大",
-    "Consolidation": "实变",
-    "Interstitial Lung Disease": "间质性肺病",
+    "Consolidation": "肺实变",
+    "ILD": "间质性肺病",
     "Infiltration": "浸润",
-    "Lung Opacity": "肺不透明度",
+    "Lung Opacity": "肺阴影",
     "Nodule/Mass": "结节/肿块",
-    "Other Lesion": "其他病变",
-    "Pleural Effusion": "胸腔积液",
-    "Pleural Thickening": "胸膜增厚",
-    "Pneumonia": "肺纤维化",
-    "Pneumothorax": "气胸"
+    "Other lesion": "其他病变",
+    "Pleural effusion": "胸腔积液",
+    "Pleural thickening": "胸膜增厚",
+    "Pneumothorax": "气胸",
+    "Pulmonary fibrosis": "肺纤维化"
 }
 
-_YOLO_DEVICE = os.environ.get("YOLO_DEVICE", "cuda:0")
-# _VLM_DEVICE = os.environ.get("VLM_DEVICE", "cuda:1")
+_YOLO_DEVICE = os.environ.get("YOLO_DEVICE", f"cuda:{_GPU_YOLO}")
 _YOLO_MODEL_PATH = os.environ.get(
     "YOLO_MODEL_PATH",
-    str(_PROJECT_ROOT / "best_yolo11l.pt"),
+    str(_S3_R12_MODEL),
 )
 _YOLO_MAX_VRAM_MB = int(os.environ.get("YOLO_MAX_VRAM_MB", "6144"))
 # _VLM_MAX_VRAM_MB = int(os.environ.get("VLM_MAX_VRAM_MB", "8192"))
@@ -1012,8 +1072,11 @@ def draw_detections_on_image(image, results, conf_threshold=0.25):
         font = ImageFont.load_default()
         font_small = ImageFont.load_default()
     color_map = {
-        "Pneumonia": "#ff0000", "Lung Opacity": "#ff6600", "Cardiomegaly": "#ff00ff",
-        "Pleural Effusion": "#00ffff", "Consolidation": "#ff9966", "Nodule/Mass": "#ffff00",
+        "Aortic enlargement": "#ff4444", "Atelectasis": "#ff8800", "Calcification": "#ffff00",
+        "Cardiomegaly": "#ff00ff", "Consolidation": "#ff9966", "ILD": "#00ff88",
+        "Infiltration": "#88ff00", "Lung Opacity": "#ff6600", "Nodule/Mass": "#ffcc00",
+        "Other lesion": "#888888", "Pleural effusion": "#00ffff", "Pleural thickening": "#0088ff",
+        "Pneumothorax": "#ff0000", "Pulmonary fibrosis": "#cc44ff",
         "default": "#00ff00"
     }
     detections = []
@@ -1089,7 +1152,7 @@ def _generate_fallback_report(detections, patient_info, image_shape):
 def display_medical_report(detections, patient_info, image_shape, medical_report=None):
     st.header("医学影像AI辅助分析报告")
     st.caption(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    st.caption(f"AI引擎：YOLO11L检测 + Qwen3.5-4B大语言模型 (纯提示词控制) | max_tokens={_MAX_NEW_TOKENS} | Thinking=ON | 双GPU并行")
+    st.caption(f"AI引擎：YOLO11L十四分类检测 + Qwen3.5-4B大语言模型 (纯提示词控制) | max_tokens={_MAX_NEW_TOKENS} | Thinking={'ON' if _ENABLE_THINKING else 'OFF'} | 双GPU并行(GPU0:YOLO+Embed, GPU1:LLM+Reranker)")
     if detections:
         _show_detection_summary_table(detections)
         st.divider()
@@ -1171,7 +1234,7 @@ def generate_report_filename(patient_info):
     name = "".join(c for c in name if c.isalnum() or c in (' ', '-', '_'))
     name = name.strip() or "未命名"
     timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-    return f"{name}_肺炎诊断报告_{timestamp}"
+    return f"{name}_X线AI辅助分析报告_{timestamp}"
 
 
 def markdown_to_text(markdown_text):
@@ -1510,7 +1573,7 @@ def main_app():
 
 
 def analysis_page():
-    st.markdown(f'<h2 class="main-header">🩺 智能肺炎辅助诊断系统</h2>', unsafe_allow_html=True)
+    st.markdown(f'<h2 class="main-header">胸部X线十四分类AI辅助诊断系统</h2>', unsafe_allow_html=True)
     if "current_record_id" not in st.session_state:
         st.session_state.current_record_id = None
     if "batch_results" not in st.session_state:
