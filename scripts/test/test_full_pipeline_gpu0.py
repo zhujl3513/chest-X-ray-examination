@@ -1,4 +1,4 @@
-"""Full Pipeline Test — Auto GPU Preselection | 128K Native Context | Unlimited Output | v7
+"""Full Pipeline Test — Auto GPU Preselection | 128K Native Context | Unlimited Output | v8
 
 Pipeline:
   YOLO11l (refine2/headonly) → structured detections
@@ -12,13 +12,17 @@ Defaults (all max):
 GPU Preselection: Before any torch import, checks nvidia-smi and sets CUDA_VISIBLE_DEVICES.
   If GPU0 busy → auto-select GPU1. Both busy → GPU0 with reduced context.
 
-v7 changes:
-  - GPU preselection: sets CUDA_VISIBLE_DEVICES before any torch import
-  - Thinking filter: strips English meta-thinking, keeps only Chinese structured output
-  - Dual output: _full.md (preview, Chinese COT only) + _report.md (formal, no COT)
+v8 changes:
+  - Random image selection from valid/images/ directory (1 random per test)
+  - Real date format in report header (YYYY年MM月DD日)
+  - Removed 设备型号/阅片医师 fields from report
+  - Strengthened 鉴别诊断 table rules (mandatory disease names, ≥8 rows)
+  - Faster thinking (default 5120t, CLI --thinking-tokens for override)
+  - [文X] format enforcement (no space) + checker accepts both [文1] and [文 1]
+  - Anti-empty sub-section rules strengthened
+  - VRAM-safe cap raised 16K→28K
+  - English stripping less aggressive (CJK-aware)
   - MinerU2.5 path added for future document parsing integration
-  - Stricter Chinese-only enforcement in thinking prompts
-  - Formal report auto-strips residual English lines
 """
 import argparse, json, os, pickle, re, sys, time, subprocess
 from datetime import datetime
@@ -34,11 +38,11 @@ OUTPUT_DIR = PROJECT_ROOT / "pipeline_test_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 DEFAULT_YOLO_MODEL = str(PROJECT_ROOT / "runs/detect/yolo11l_7class_weakboost_refine2_896_20260520_r12/weights/best.pt")
-DEFAULT_TEST_IMAGE = str(PROJECT_ROOT / "datasets/rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15/valid/chestx_00004578_004.jpg")
+DEFAULT_TEST_IMAGE = str(PROJECT_ROOT / "datasets/rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15_subset_t6000_v0_te0_p0_82_s4292/valid")
 DEFAULT_RAG_KB_DIR = str(PROJECT_ROOT / "knowledge/unified_pneumonia_rag_v3_20260522")
 DEFAULT_EMBED_MODEL_PATH = os.environ.get("EMBED_MODEL_PATH", r"E:\Qwen3-Embedding-4B")
 DEFAULT_RERANKER_MODEL_PATH = os.environ.get("RERANKER_MODEL_PATH", r"E:\qwen3-reranker-4B")
-DISABLE_RERANKER = True  # score.weight missing from checkpoint, needs fine-tuning
+DISABLE_RERANKER = False  # Using embedding cosine similarity (no classification head needed)
 DEFAULT_QWEN_MODEL_PATH = os.environ.get("QWEN_MODEL_PATH", r"E:\Qwen3.5-4B")
 DEFAULT_MINERU_MODEL_PATH = os.environ.get("MINERU_MODEL_PATH", r"E:\MinerU2.5-Pro-2605-1.2B")
 
@@ -119,7 +123,7 @@ ENABLE_THINKING_MODE = True
 MAX_NEW_TOKENS_PER_PASS = 16384     # VRAM-safe per-pass (256K total via continuation)
 MAX_CONTINUATION_PASSES = 999       # effectively unlimited
 CONTINUATION_OVERLAP_TOKENS = 1024
-THINKING_MAX_TOKENS = 16384         # 16K deep CoT
+THINKING_MAX_TOKENS = 5120          # 5K deep CoT (fast, sufficient for 5-step reasoning)
 USER_MAX_MODEL_LEN = 262144         # 256K native context (Qwen3.5-4B supports this!)
 NO_OUTPUT_LIMIT = True              # default unlimited
 UNLIMITED_TOTAL_BUDGET = 262144     # 256K tokens total budget (single generate max_new_tokens)
@@ -371,7 +375,7 @@ RAG文献(2517篇):
 {rag_text}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-以资深放射科主任医师身份，逐步完成以下五步结构化思考。
+以资深放射科主任医师和肺炎专家身份，逐步完成以下五步结构化思考。
 每步≥8个要点。所有结论标注依据: 影像直接观察/文献证据[文X]/推理判断。
 
 ═══ 第1步: 影像征象详细解读（≥10要点） ═══
@@ -443,7 +447,7 @@ def _build_report_prompt(detections, rag_results, thinking_text=""):
     rag_block = "\n".join(rag_lines) if rag_lines else "无"
     think_block = thinking_text[:6000] if thinking_text else "（无深度思考）"
 
-    return f"""你是资深放射科主任医师(30年经验)，撰写正式胸部X线结构化诊断报告。
+    return f"""你是资深放射科主任医师和肺炎专家(30年经验)，撰写正式胸部X线结构化诊断报告。
 要求: 可直接用于临床决策、教学讨论和同行评议。
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -471,7 +475,7 @@ STEP 1 → ## 一、检查信息
   | 姓名 | {{患者名}} |
   | 性别 | 男/女 |
   | 年龄 | {{N}}岁 |
-  | 检查日期 | 2026-XX-XX |
+  | 检查日期 | {{今天真实日期，格式：YYYY年M月D日}} |
   | 检查方式 | 胸部正侧位X线平片(数字化DR) |
   | 投照体位 | 后前位(PA)+左侧位 |
   | 临床诊断 | (原申请单诊断) |
@@ -488,12 +492,15 @@ STEP 2 → ## 二、AI辅助检测结果
   正常区域阴性描述
 
 STEP 3 → ## 三、影像学所见（分4小节，每小节≥120字）
+  ⚠️ 每小节至少引用1个[文X]支持诊断描述！
   ### 3.1 肺部
     肺野透亮度/纹理/异常密度影/病灶边界形态/
     磨玻璃影/网格/结节/实变/空洞/钙化/空气支气管征等
+    有异常→引用[文X]描述；无异常→"两肺纹理清晰，未见明确实质病变"
   ### 3.2 心脏大血管
     心影形态大小/心胸比率/主动脉结/肺动脉段/
     上纵隔/肺门/血管纹理
+    AI检出心脏增大→引用[文X]说明诊断标准和临床意义
   ### 3.3 胸膜与胸腔
     胸膜光滑度/增厚/粘连/钙化/肋膈角/
     积液/气胸征象
@@ -501,44 +508,66 @@ STEP 3 → ## 三、影像学所见（分4小节，每小节≥120字）
     肋骨/锁骨/肩胛骨/胸椎/软组织/
     骨质破坏/骨折/肿块
 
-STEP 4 → ## 四、影像诊断印象
+STEP 4 → ## 四、影像诊断印象（≥200字，至少引用2个[文X]）
+  ⚠️ 每个诊断必须引用[文X]佐证诊断标准或临床依据！
   分级: 主要诊断(明确)/次要发现(可疑)/不确定(待排)
-  每诊断括注(明确|可疑|待排)
+  每诊断括注(明确|可疑|待排)+引用[文X]
 
-STEP 5 → ## 五、鉴别诊断（≥6行表格，每行≥80字）
-  | 鉴别诊断 | 可能性 | 支持依据(影像) | 不支持依据 | 鉴别方法 |
-  引用文献[文X]
+STEP 5 → ## 五、鉴别诊断（≥6行表格，每行≥80字，必须引用[文X]）
+  ⚠️ 每行第1列必须是疾病中文全称（如'高血压性心脏病'/'扩张型心肌病'），严禁留空或缩写！
+  ⚠️ 必须生成≥8行，每行都填满5列，严禁出现空单元格！
+  | 鉴别诊断 | 可能性 | 支持依据(影像·文献) | 不支持依据 | 鉴别方法 |
+  |:---|:---|:---|:---|:---|
+  | (疾病全称) | 高/中/低 | (影像描述)+[文X] | ... | 心脏超声/胸部CT等 |
+  每行必须引用文献[文X]，总计≥6个引用
+  所有英文疾病名改为中文: TB→肺结核, CAD→冠心病, COPD→慢阻肺, DCM→扩张型心肌病
 
-STEP 6 → ## 六、证据交叉验证（≥300字）
-  ⚠️ 必须分4个独立小节（### 6.1/6.2/6.3/6.4），禁止写成一段！
-  ### 6.1 AI结果与文献标准对照
+STEP 6 → ## 六、证据交叉验证（≥400字，分4独立小节，每小节≥80字）
+  ⚠️ 必须分4个独立小节（### 6.1/6.2/6.3/6.4），每个小节≥80字具体内容！
+  ### 6.1 AI结果与文献标准对照（≥80字）
   - 逐条列出AI检测结果(注明置信度)，对照RAG文献[文X]的标准定义和诊断阈值
   - 明确标注"一致"/"部分一致"/"不一致"
-  - 如AI检出心脏增大95.6%，对照[文X]心胸比>0.5标准
+  - 示例: "AI检出心脏增大(95.6%)与[文X]定义的心胸比>0.5标准一致"
+  - 必须写满3行以上内容，禁止仅写"本节略"
   
-  ### 6.2 文献支持程度分级评估
-  - 强支持(≥3篇一致): 列出具体文献和结论
+  ### 6.2 文献支持程度分级评估（≥80字）
+  - 强支持(≥3篇一致): 列出具体文献[文X][文Y]和结论
   - 中等支持(1-2篇): 列出并说明局限性
   - 弱支持/缺乏证据: 如实标注"文献证据不足"
+  - 必须写满3行以上内容
   
-  ### 6.3 信息缺口与矛盾点识别
+  ### 6.3 信息缺口与矛盾点识别（≥80字）
   - 列出所有"影像/文献/临床"三方不一致之处
-  - 如"AI高置信度但无临床症状支持"、"文献偏重儿科但患者为成人"
+  - 示例: "AI高置信度(95.6%)检出心脏增大，但患者43岁无明显心衰症状——需超声确认"
+  - 写实际缺口，不要写"无矛盾"一笔带过
+  - 必须写满3行以上内容
   
-  ### 6.4 证据等级综合评定
+  ### 6.4 证据等级综合评定（≥80字）
   - 整体证据等级: 高/中/低
   - 每项结论的可信度评级
   - 需额外证据弥补的关键缺口
 
-STEP 7 → ## 七、检查局限性（≥250字）
-  分4类说明：模态局限/X线局限/AI技术局限/信息缺失
-  - X线固有局限：二维投影/组织重叠/分辨率限制
-  - AI检测局限：置信度≠确诊/泛化差异/特定类别敏感性
-  - 信息缺失：无既往史/无实验室/无超声对比
-  - 技术因素：曝光/体位/伪影可能影响
-  每项标注"未提供"/"待补充"
+STEP 7 → ## 七、检查局限性（≥300字）
+  分4类独立小节（### 7.1/7.2/7.3/7.4），每小节≥60字具体内容
+  必须写具体、实际的内容，不要写"无"或"不适用"
+  ### 7.1 模态固有局限
+  - X线二维投影/组织重叠/分辨率限制
+  - 对磨玻璃影、小结节、纵隔病变不敏感
+  ### 7.2 X线技术局限
+  - 曝光条件/投照体位/吸气深度对图像质量影响
+  - 本次检查具体体位(PA+侧位)的覆盖范围说明
+  ### 7.3 AI检测技术局限（≥60字，引用[文X]说明AI局限性）
+  - 置信度≠确诊(本次最高95.6%，但仅为统计学概率)
+  - YOLO11l模型泛化差异: 训练集特征与本次影像的异同[文X]
+  - 单次AI检测无时序对比，无法判断进展/稳定
+  - 特定类别(结节<5mm/GGO/纵隔肿块)敏感性可能较低
+  ### 7.4 信息缺失
+  - 无既往胸片对比→无法判断急慢性
+  - 无实验室检查(血常规/炎症指标/BNP/心肌酶)
+  - 无超声/CT对照确认
+  - 无完整病史(仅知姓名/年龄)
 
-STEP 8 → ## 八、临床建议（≥500字）
+STEP 8 → ## 八、临床建议（≥500字，至少引用1个[文X]）
   分三部分，每部分≥150字：
   ### 8.1 进一步检查建议（P0/P1分级）
   - P0紧急（48h内完成）：超声心动图(TTE)测EF值+室壁厚度/心电图(ECG)/胸部CT平扫
@@ -612,15 +641,16 @@ STEP 9 → ## 九、参考文献
   必须引用实际RAG内容，不编造。
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️ RULES:
-1. 第一个输出必须是'## 一、检查信息'，禁止前言/开场白/问候语
+⚠️ FINAL RULES（违反将导致报告不合格）:
+1. 第一个输出必须是'## 一、检查信息'，禁止前言/开场白/问候语/翻译表
 2. 禁止在##前加#，禁止输出'好的'/'以下是'/'让我'等
-3. 禁止输出思考过程/推理链/对话碎片
-4. 引用RAG标注[文X]序号
+3. 禁止输出思考过程/推理链/对话碎片/翻译对照表
+4. ⚠️ [文X]引用铁律：三/四/五/六/七/八每章≥1个[文X]，五≥6个，全文≥12个。格式如'与[文3]报道一致'。注意：[文3]不是[文 3]（数字紧接文）
 5. 未知/缺失→'未提供'或'待补充'，绝不编造
 6. 每章充分展开至指定字数，报告总长>3500字
-7. 写完即停，不输出'报告完毕'等结尾
-8. 若未写完系统自动续写，请尽量一次完成
+7. ⚠️ 6.1/6.2/6.3/6.4/7.3/8.1/8.2/8.3每小节≥60字，禁止仅写标题或###后紧跟另一个###而中间无内容
+8. 写完即停，不输出'报告完毕'等结尾
+9. 若未写完系统自动续写，请尽量一次完成
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"""
 
 
@@ -742,7 +772,7 @@ def _calc_vram_safe_per_pass(free_vram_mb):
     free_for_kv_mb = max(200, free_vram_mb - OVERHEAD_MB)
     max_kv_tokens = free_for_kv_mb / KV_KB_PER_TOKEN * 0.65
     safe_gen = int(max_kv_tokens - OVERLAP_TOKENS)
-    safe_gen = max(4096, min(safe_gen, 16384))
+    safe_gen = max(4096, min(safe_gen, 28672))
     return safe_gen
 
 
@@ -1060,19 +1090,19 @@ def stage2_rag(detections, rag_kb_dir, embed_model_path, reranker_model_path=Non
         print("    WARNING: no matches, returning empty")
         return []
 
-    # Rerank with qwen3-reranker-4B
+    # Rerank with qwen3-reranker-4B (embedding cosine similarity, no classification head needed)
     if reranker_model_path and os.path.isdir(reranker_model_path):
         import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        from transformers import AutoModel, AutoTokenizer
 
-        print(f"  Loading reranker: qwen3-reranker-4B...")
+        print(f"  Loading reranker (embedding mode): qwen3-reranker-4B...")
         t1 = time.time()
         reranker_tok = AutoTokenizer.from_pretrained(reranker_model_path, trust_remote_code=True)
         if reranker_tok.pad_token is None:
             reranker_tok.pad_token = reranker_tok.eos_token
-        reranker_model = AutoModelForSequenceClassification.from_pretrained(
+        reranker_model = AutoModel.from_pretrained(
             reranker_model_path, trust_remote_code=True,
-            torch_dtype=torch.float16, device_map="cuda:0"
+            dtype=torch.float16, device_map="cuda:0"
         )
         reranker_model.eval()
         print(f"    Loaded in {time.time()-t1:.0f}s")
@@ -1081,30 +1111,28 @@ def stage2_rag(detections, rag_kb_dir, embed_model_path, reranker_model_path=Non
         query_str += " ".join(d.get("name_zh", "") for d in detections if d.get("name_zh") != "无明显异常")
         query_str += " 胸部X线诊断 影像学 临床表现"
 
-        rerank_pairs = [(query_str, str(texts[idx])[:800]) for _, idx in top_candidates]
+        def encode_text(text):
+            inputs = reranker_tok(text, return_tensors="pt", truncation=True, max_length=512).to("cuda:0")
+            with torch.no_grad():
+                out = reranker_model(**inputs)
+                return out.last_hidden_state.mean(dim=1)
 
-        print(f"    Reranking {len(rerank_pairs)} pairs...")
-        with torch.no_grad():
-            inputs = reranker_tok(
-                [p[0] for p in rerank_pairs],
-                [p[1] for p in rerank_pairs],
-                padding=True, truncation=True, max_length=1024,
-                return_tensors="pt"
-            ).to("cuda:0")
-            scores = reranker_model(**inputs).logits.squeeze(-1).cpu().numpy()
-            if scores.ndim == 0:
-                scores = np.array([float(scores)])
+        q_emb = encode_text(query_str)
+
+        print(f"    Reranking {len(top_candidates)} docs by cosine similarity...")
+        scores = []
+        for _, idx in top_candidates:
+            d_text = str(texts[idx])[:800]
+            d_emb = encode_text(d_text)
+            sim = torch.cosine_similarity(q_emb, d_emb).item()
+            scores.append((sim, idx))
 
         del reranker_model, reranker_tok
         torch.cuda.empty_cache()
 
-        # Merge scores and sort
-        for i, (_, idx) in enumerate(top_candidates):
-            if i < len(scores):
-                top_candidates[i] = (float(scores[i]), idx)
-        top_candidates.sort(key=lambda x: -x[0])
-        top_candidates = top_candidates[:16]
-        print(f"    Top rerank score: {top_candidates[0][0]:.3f}" if top_candidates else "")
+        scores.sort(key=lambda x: -x[0])
+        top_candidates = [(s, idx) for s, idx in scores[:16]]
+        print(f"    Top rerank score: {top_candidates[0][0]:.4f}" if top_candidates else "")
     else:
         print(f"  No reranker, using keyword scores only")
 
@@ -1170,18 +1198,18 @@ def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len
                 "你是资深放射科主任医师(30年胸部影像诊断经验)，正在内部进行临床推理分析。"
                 "\n═══════════════════════════════════════"
                 "\n🚫 绝对禁令（违反即为不合格输出，导致诊断报告无效）:"
-                "\n1. 禁止任何英文字母/单词/缩写/标点符号——全程纯中文，连'AI'都不允许写"
-                "\n2. 禁止'Thinking Process'/'Analyze'/'Step 1:'/'Let me'/'Wait'/'Okay'/'Drafting'等任何英文碎片"
-                "\n3. 禁止分析'这个请求是什么'/'我需要做什么'——直接输出影像诊断推理内容"
+                "\n1. 推理全程使用中文。允许标准医学术语缩写(AI/CT/MRI/DR/PA/X线/DL/ROC/AUC/NPV/PPV等)，禁止完整英文句子"
+                "\n2. 禁止'Thinking Process'/'Analyze'/'Step 1:'/'Let me'/'Wait'/'Okay'/'Drafting'等英文思考碎片"
+                "\n3. 禁止分析'这个请求是什么'/'我需要做什么'/'禁止英文够不够严格'等元推理——直接输出影像诊断内容"
                 "\n4. 禁止用英文序号(1. 2. 3.)——必须用中文序号(1.1 1.2 一、二、)"
-                "\n5. 禁止任何非中文字符出现在输出中，包括英文括号/冒号/引号，全部替换为中文全角符号"
+                "\n5. ⚠️ 严禁输出英文术语翻译对照表！严禁'AI→人工智能/CT→计算机断层扫描/MRI→磁共振'等逐词对照！严禁讨论如何使用英文缩写！"
                 "\n═══════════════════════════════════════"
                 "\n✅ 必须遵守的好输出规范:"
-                "\n1. 全程严格纯中文，绝对不能出现任何一个英文字母"
+                "\n1. 全程中文推理，允许自然嵌入标准缩写(如'AI检出、CT确认、X线表现')，不要翻译缩写"
                 "\n2. 直接用'═══ 第1步：影像征象详细解读 ═══'作为各步骤标题"
                 "\n3. 所有结论标注依据：影像直接观察/文献证据[文X]/推理判断"
                 "\n4. 每步≥8个要点，第1步≥10个要点，第3步≥8个鉴别疾病"
-                "\n5. 直接写临床内容如'心影增大，心胸比超过零點五'、'右肺中野可见片状实变影'"
+                "\n5. 直接写临床内容如'心影增大，心胸比>0.5'、'右肺中野可见片状实变影[文3]'。注意：[文3]不是[文 3]"
             )},
             {"role": "user", "content": thinking_prompt},
         ]
@@ -1246,19 +1274,24 @@ def stage3_generate_report(detections, rag_results, vram_analysis, max_model_len
     report_msgs = [
         {"role": "system", "content": (
             "你是资深放射科主任医师(30年)，撰写正式胸部X线诊断报告。"
-            "全程使用中文，禁止任何英文内容。"
+            "全程使用中文，禁止完整英文句子。允许标准医学术语缩写(如AI/CT/MRI/DR/PA/X线/DL等)，但报告正文必须中文。"
             "推理严密/描述精准/格式规范/循证医学。只基于YOLO检测和RAG文献撰写。"
             "\n═══════════════════════════════════════"
-            "\nCRITICAL RULES:"
-            "\n1. 首字必须是'## 一、检查信息'，禁止前言/问候语/英文"
-            "\n2. 禁止输出思考/推理链/Thinking Process/对话碎片/英文"
+            "\nCRITICAL RULES（违规导致报告不合格）:"
+            "\n1. 首字必须是'## 一、检查信息'，禁止前言/问候语/完整英文/翻译对照表"
+            "\n2. 禁止输出思考/推理链/Thinking Process/对话碎片/英文句子/翻译对照表"
             "\n3. 必须完成全部9个章节(一至九)，每章充分展开"
             "\n4. 控制每章长度使其均衡(每章500-800字)，确保一次生成功完成全部9章"
-            "\n5. 引用文献→[文X]序号"
+            "\n5. ⚠️ [文X]引用铁律：步骤三/四/五/六/七/八每个章节至少1个[文X]，步骤五≥6个，全文≥12个[文X]。格式如'与[文3]报道的0.50阈值一致'。注意：[文3]不是[文 3]（数字紧接文，中间无空格）"
             "\n6. 未知→'未提供'/'待补充'，禁止编造"
             "\n7. 参考文献必须引用RAG文献，带来源+内容节选"
             "\n8. 完成所有9章后立即停止，不要输出'报告完毕'等结尾语"
             "\n9. ##八、临床建议 必须包含8.1检查建议、8.2随访计划、8.3患者全方位健康指导"
+            "\n10. ⚠️ 子章节铁律：6.1/6.2/6.3/6.4/7.3/8.1/8.2/8.3每个子章节≥60字(3行以上)，必须有具体医学内容，严禁仅写标题或'本节略'/'参阅上文'"
+            "\n11. ⚠️ 严禁###标题后紧跟另一个###标题而中间无内容！每个###小节标题独占一行后，下一行必须是正文正文（非另一个###），否则报告无效！"
+            "\n12. ⚠️ 禁止包含'设备型号'/'阅片医师'/'报告医师'字段！表格只保留必要医学信息栏"
+            "\n═══════════════════════════════════════"
+            "\n⚠️ 完成9章后立即自检：①[文X]≥12个（格式[文3]无空格）？②6.1-6.4/7.3/8.1-8.3均有≥60字？③无###空小节？→不满足则补充缺失内容"
         )},
         {"role": "user", "content": report_prompt},
     ]
@@ -1342,6 +1375,21 @@ def main(args):
 
     yolo_model = args.model or DEFAULT_YOLO_MODEL
     test_image = args.image or DEFAULT_TEST_IMAGE
+    # Random image selection if directory is given
+    if os.path.isdir(test_image):
+        import random as _random
+        jpgs = sorted([
+            os.path.join(test_image, f) for f in os.listdir(test_image)
+            if f.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp'))
+        ])
+        if jpgs:
+            num_pick = 1
+            picked = _random.sample(jpgs, num_pick)
+            print(f"  Randomly selected 1 image from {len(jpgs)} valid images:")
+            print(f"    {os.path.basename(picked[0])}")
+            test_image = picked[0]
+        else:
+            raise FileNotFoundError(f"No images found in {test_image}")
     rag_kb = args.rag_kb or DEFAULT_RAG_KB_DIR
     embed_model = args.embed_model or DEFAULT_EMBED_MODEL_PATH
     reranker_model = None
@@ -1455,14 +1503,20 @@ def main(args):
     # ---- _report.md: 正式版（给用户/临床展示） ----
     # Strip any residual English or thinking fragments from final report
     clean_report = final_report
-    # Remove any remaining English-only paragraphs
-    clean_report = re.sub(r'\n[^\n]*[a-zA-Z]{4,}[^\n]*\n', '\n', clean_report)
-    clean_report = re.sub(r'\n{3,}', '\n\n', clean_report)
+    # Remove English-only lines (lines with <20% CJK chars and 4+ consecutive English letters)
+    clean_lines = []
+    for line in clean_report.split('\n'):
+        cjk_chars = sum(1 for c in line if '\u4e00' <= c <= '\u9fff' or '\u3000' <= c <= '\u303f')
+        has_en = bool(re.search(r'[a-zA-Z]{4,}', line))
+        if has_en and len(line.strip()) > 0 and cjk_chars < max(1, len(line) * 0.2):
+            continue
+        clean_lines.append(line)
+    clean_report = '\n'.join(clean_lines)
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(f"# 胸部X线诊断报告\n\n")
         f.write(f"**患者姓名**: {PATIENT_INFO['name']} | **性别**: {PATIENT_INFO['gender']} | **年龄**: {PATIENT_INFO['age']}岁\n")
-        f.write(f"**报告日期**: {datetime.now():%Y-%m-%d} | **检查方式**: 胸部正侧位X线平片（数字化DR）\n")
-        f.write(f"**AI辅助**: YOLO11l Refine2 (test mAP=0.297) + Qwen3.5-4B 智能生成\n\n---\n\n")
+        f.write(f"**报告日期**: {datetime.now():%Y年%m月%d日} | **检查方式**: 胸部正侧位X线平片（数字化DR）\n")
+        f.write(f"**AI辅助**: YOLO11l Refine2 + Qwen3.5-4B 智能生成\n\n---\n\n")
         f.write(f"{clean_report}\n\n---\n\n")
         f.write(f"*本报告由AI辅助生成，仅供临床参考，最终诊断以执业医师审核签字为准。*")
 
@@ -1492,7 +1546,7 @@ def main(args):
     else:
         print(f"  ✓ All sections ≥ minimum")
 
-    ref_count = len(re.findall(r'\[文\d+\]', final_report))
+    ref_count = len(re.findall(r'\[文\s*\d+\]', final_report))
     has_9_sections = len(set(re.findall(r'##\s+[一二三四五六七八九]、', final_report))) >= 8
     print(f"  Refs: {ref_count} | 9-Sections: {has_9_sections} | "
           f"Length: {len(final_report):,} chars")
