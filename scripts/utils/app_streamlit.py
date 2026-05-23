@@ -165,7 +165,11 @@ def _build_full_prompt(detections, patient_info, image_shape):
                 data_lines.append(f"- 临床意义: {kb.get('clinical_significance','')}")
                 data_lines.append(f"- 常见病因: {'; '.join(kb.get('common_causes',[]))}")
                 data_lines.append(f"- 红旗警示: {'; '.join(kb.get('red_flags',[]))}")
-                data_lines.append(f"- 鉴别诊断: {'; '.join(f\"{dd['condition']}({dd['probability']}可能):{dd['rationale']}\" for dd in kb.get('differential_diagnoses',[]))}")
+                ddx_parts = []
+                for dd in kb.get('differential_diagnoses', []):
+                    ddx_parts.append(dd['condition'] + '(' + dd['probability'] + '可能):' + dd['rationale'])
+                ddx_str = '; '.join(ddx_parts)
+                data_lines.append(f"- 鉴别诊断: {ddx_str}")
                 data_lines.append(f"- 建议检查: {'; '.join(kb.get('recommendations',[]))}")
                 data_lines.append(f"- 治疗指南: {'; '.join(kb.get('treatment_guidelines',[]))}")
 
@@ -852,18 +856,7 @@ def _load_yolo_model_cached():
                     return None, f"模型文件不存在: {model_path}，请设置 YOLO_MODEL_PATH 环境变量"
         from ultralytics import YOLO
         model = YOLO(str(model_path))
-        if torch.cuda.is_available():
-            best_device = "cpu"
-            min_used = float('inf')
-            for i in range(torch.cuda.device_count()):
-                free, total = torch.cuda.mem_get_info(i)
-                used = total - free
-                if used < min_used:
-                    min_used = used
-                    best_device = f"cuda:{i}"
-            device = best_device
-        else:
-            device = "cpu"
+        device = f"cuda:{_GPU_YOLO}" if torch.cuda.is_available() else "cpu"
         model.to(device)
         return model, None
     except Exception as e:
@@ -1094,138 +1087,43 @@ def _generate_fallback_report(detections, patient_info, image_shape):
 
 
 def display_medical_report(detections, patient_info, image_shape, medical_report=None):
-    re = _get_report_engine()
-    img_h, img_w = image_shape[:2]
+    st.header("医学影像AI辅助分析报告")
+    st.caption(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    st.caption(f"AI引擎：YOLO11L检测 + Qwen3.5-4B大语言模型 (纯提示词控制) | max_tokens={_MAX_NEW_TOKENS} | Thinking=ON | 双GPU并行")
+    if detections:
+        _show_detection_summary_table(detections)
+        st.divider()
     if medical_report:
-        st.header("医学影像AI辅助分析报告")
-        st.caption(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-        if detections:
-            _show_detection_summary_table(detections)
-            st.divider()
         st.markdown(medical_report)
+        st.divider()
+        st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
         return
     try:
-        structured = re["build_structured_report"](detections=detections, patient_info=patient_info, image_shape=image_shape)
-        quality = re["score_report_quality"](structured)
+        structured = None
+        try:
+            re = _get_report_engine()
+            structured = re["build_structured_report"](detections=detections, patient_info=patient_info, image_shape=image_shape)
+        except Exception:
+            pass
+        if structured:
+            meta = structured.get("report_metadata", {})
+            findings = structured.get("findings", [])
+            overall = structured.get("overall_assessment", {})
+            if findings:
+                st.subheader("影像学发现")
+                st.markdown(f"共检测到 **{len(findings)}** 处异常区域")
+                for f in findings:
+                    sev = f.get("severity", "mild")
+                    sev_icon = {"critical":"🛑","severe":"🔴","moderate":"🟡","mild":"🟢"}.get(sev,"⚪")
+                    with st.expander(f"{sev_icon} {f.get('class_name_cn','')}（置信度 {f.get('confidence_str','')}）"):
+                        st.markdown(f"**影像学特征：** {f.get('imaging_terms', f.get('description', ''))}")
+                        st.markdown(f"**位置：** {f.get('location_description', '')}")
+            st.subheader("总结")
+            st.markdown(overall.get("summary","本报告由AI辅助系统生成，请结合临床表现综合判断。"))
+        else:
+            _show_legacy_display(detections, patient_info, image_shape)
     except Exception:
         _show_legacy_display(detections, patient_info, image_shape)
-        return
-    st.header("医学影像AI辅助分析报告 v2.0")
-    meta = structured["report_metadata"]
-    col1, col2, col3 = st.columns(3)
-    col1.caption(f"生成时间：{meta['generated_at']}")
-    col2.caption(f"报告编号：{meta['report_id']}")
-    col3.caption(f"引擎版本：{meta.get('engine_version', '2.0')}")
-    if quality:
-        pct = quality["percentage"]
-        grade = quality["grade"]
-        color = "green" if pct >= 85 else "orange" if pct >= 70 else "red"
-        with st.expander(f"报告质量评估：{grade} ({pct}%)", expanded=False):
-            dims = quality.get("dimension_scores", {})
-            dim_max = quality.get("dimension_max", {})
-            for dim_name, dim_label in [("completeness","完整性"),("professionalism","专业性"),("clinical_value","临床价值"),("structure","结构规范"),("safety","安全性")]:
-                s = dims.get(dim_name, 0)
-                m = dim_max.get(dim_name, 1)
-                st.progress(s / m if m > 0 else 0, f"{dim_label}: {s}/{m}")
-    st.divider()
-    st.subheader("第一部分：智能医学影像分析报告")
-    with st.expander("患者基本信息", expanded=True):
-        patient = structured["patient_info"]
-        cols = st.columns(3)
-        cols[0].metric("姓名", patient["name"])
-        cols[1].metric("年龄", f"{patient['age']} 岁" if patient["age"] != "未填写" else "未填写")
-        cols[2].metric("性别", patient["gender"])
-        st.caption(f"主要症状：{patient['chief_complaint']}")
-        st.caption(f"症状持续时间：{patient['symptom_duration']}")
-        st.caption(f"既往病史：{patient['medical_history']}")
-    st.divider()
-    findings = structured.get("findings", [])
-    if not findings:
-        st.info("✅ AI模型未检测到明显的病理性改变，建议结合临床症状综合判断。")
-    else:
-        overall = structured.get("overall_assessment", {})
-        st.subheader("🔍 影像学发现")
-        st.markdown(f"共检测到 **{len(findings)}** 处异常区域")
-        _show_detection_summary_table(detections)
-        primary = structured.get("primary_finding", {})
-        if primary:
-            st.subheader("主要发现")
-            st.markdown(f"**主要病变：** {primary['class_name_cn']}（AI置信度 {primary['confidence_str']}）")
-            st.markdown(f"**影像学特征：** {primary.get('imaging_terms', primary.get('description', ''))}")
-            st.markdown(f"**位置：** {primary['location_description']}")
-            st.markdown(f"**临床意义：** {primary['clinical_significance']}")
-        st.subheader("逐项详析")
-        for f in findings:
-            sev = f["severity"]
-            sev_icon = {"critical":"🛑","severe":"🔴","moderate":"🟡","mild":"🟢"}.get(sev,"⚪")
-            sev_label = {"critical":"危急","severe":"严重","moderate":"中等","mild":"轻度"}.get(sev,"待评估")
-            with st.expander(f"{sev_icon} 发现{f['id']}：{f['class_name_cn']}（置信度 {f['confidence_str']}, {sev_label}）", expanded=(sev in ("critical","severe"))):
-                st.markdown(f"**影像学特征：** {f.get('imaging_terms', f.get('description', ''))}")
-                st.markdown(f"**位置：** {f['location_description']}")
-                st.markdown(f"**可能病因：** {'; '.join(f['common_causes'])}")
-                if f.get("clinical_correlation"):
-                    st.markdown(f"**临床关联：** {f['clinical_correlation']}")
-                if f.get("red_flags"):
-                    st.warning("⚠️ 警示信号：" + "；".join(f["red_flags"]))
-    st.divider()
-    st.subheader("第二部分：病情深度剖析与临床路径建议")
-    if findings:
-        overall = structured.get("overall_assessment", {})
-        st.subheader("🩺 鉴别诊断分析")
-        st.markdown("**A. 多模态证据交叉验证**")
-        textual = re["_build_textual_evidence"](structured["patient_info"])
-        imaging = re["_build_imaging_evidence"](findings)
-        consistency = re["_analyze_consistency"](findings, structured["patient_info"])
-        st.caption(f"文本证据：{textual}")
-        st.caption(f"影像证据：{imaging}")
-        st.markdown(f"**一致性分析：** {consistency}")
-        all_ddx = re["_collect_differential_diagnoses"](findings, structured["patient_info"])
-        if all_ddx:
-            st.markdown("**B. 鉴别诊断列表（按可能性排序）**")
-            ddx_data = []
-            for rank, ddx in enumerate(all_ddx[:8], 1):
-                ddx_data.append({"排序":rank,"疾病":ddx["condition"],"可能性":ddx["probability"],"排除/支持依据":ddx["differentiator"]})
-            st.dataframe(ddx_data, use_container_width=True, hide_index=True)
-        st.subheader("⚠️ 风险分层与预警")
-        cols = st.columns(3)
-        cols[0].metric("综合风险等级", overall.get("risk_level","待评估"))
-        cols[1].metric("处置紧急程度", overall.get("urgency","常规"))
-        cols[2].metric("异常发现数", len(findings))
-        if overall.get("emergency_signs"):
-            for sign in overall["emergency_signs"]:
-                st.error(f"🚨 {sign}")
-        st.subheader("✅ 临床路径建议")
-        urgent = re["_collect_urgent_actions"](findings)
-        if urgent:
-            st.markdown("**A. 紧急行动项**")
-            for a in urgent[:5]:
-                st.error(f"• {a}")
-        else:
-            st.caption("暂无需要立即执行的紧急处理措施")
-        st.markdown("**B. 建议进一步检查**")
-        recs = re["_collect_unique_recommendations"](findings)
-        for r in recs[:8]:
-            st.markdown(f"- {r}")
-        tx = re["_collect_treatment_pathways"](findings)
-        if tx:
-            st.markdown("**C. 治疗路径建议**")
-            for t in tx[:6]:
-                st.markdown(f"- {t}")
-        st.markdown("**D. 随访与预防**")
-        st.caption("1. 影像随访：若有阳性发现或不确定病灶，建议1-3月内复查胸部X线或CT平扫。")
-        st.caption("2. 临床随访：定期监测血压及心脏功能（如有心血管相关发现）。")
-        st.caption("3. 疫苗接种：建议中老年人（>65岁）接种肺炎球菌疫苗及每年流感疫苗。")
-        st.subheader("📌 总结")
-        st.markdown(overall.get("summary",""))
-        st.markdown(f"**核心问题：** {re['_build_core_problem'](findings, overall)}")
-        st.markdown(f"**处置原则：** {re['_build_management_principle'](overall)}")
-    with st.expander("AI推理流程"):
-        st.markdown("1. **图像预处理**：灰度归一化、对比度增强、尺寸标准化(896×896)")
-        st.markdown("2. **深度学习特征提取**：多尺度特征提取与特征金字塔融合")
-        st.markdown(f"3. **病变识别与定位**：检测到{meta['total_findings']}处异常区域，逐一精确标注")
-        st.markdown("4. **医学知识增强**：结合14类胸部病变专业知识库，生成结构化诊断与临床建议")
-    st.divider()
-    st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
 
 
 def _show_detection_summary_table(detections):
@@ -1630,6 +1528,8 @@ def analysis_page():
         st.session_state.conf_threshold = 0.55
     if "iou_threshold" not in st.session_state:
         st.session_state.iou_threshold = 0.8
+    if "enable_lung_mask" not in st.session_state:
+        st.session_state.enable_lung_mask = True
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -1707,6 +1607,11 @@ def analysis_page():
 #                 st.session_state.enable_vlm_analysis = False
 
             st.markdown("### 📝 患者信息（批量共用）")
+            lung_mask_col, _ = st.columns([1, 2])
+            with lung_mask_col:
+                enable_lung_mask = st.checkbox("🫁 启用肺部分割过滤", value=st.session_state.enable_lung_mask,
+                    help="开启后自动过滤肺外区域的假阳性检测框（推荐）。关闭后可查看原始检测结果用于对比调试。")
+                st.session_state.enable_lung_mask = enable_lung_mask
             with st.form("patient_form"):
                 name_col, age_col = st.columns(2)
                 with name_col:
@@ -1733,16 +1638,21 @@ def analysis_page():
                                     img_rgb_np = np.array(img_rgb)
                                     img = cv2.cvtColor(img_rgb_np, cv2.COLOR_RGB2BGR)
 
-                                    body_mask = _lung_segmentation_mask(img)
-                                    img_masked = img.copy()
-                                    img_masked[body_mask == 0] = 0
+                                    body_mask = None
+                                    img_for_detect = img
+                                    if st.session_state.get("enable_lung_mask", True):
+                                        body_mask = _lung_segmentation_mask(img)
+                                        img_masked = img.copy()
+                                        img_masked[body_mask == 0] = 0
+                                        img_for_detect = img_masked
 
-                                    results = model(img_masked, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
+                                    results = model(img_for_detect, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
                                     marked_img, dets = draw_detections_on_image(img_rgb, results)
 
-                                    dets, removed = _filter_detections_outside_body(dets, body_mask)
-                                    if removed > 0:
-                                        st.toast(f"已过滤 {removed} 个体外假阳性检测框", icon="🔍")
+                                    if body_mask is not None:
+                                        dets, removed = _filter_detections_outside_body(dets, body_mask)
+                                        if removed > 0:
+                                            st.toast(f"已过滤 {removed} 个体外假阳性检测框", icon="🔍")
 
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
@@ -1908,21 +1818,69 @@ def history_page():
             detail = db["get_record_detail"](st.session_state.view_record_id, st.session_state.user_id)
             if detail:
                 st.divider()
-                st.markdown(f"### 📄 记录 {st.session_state.view_record_id} 详情")
+                st.markdown(f"### 📄 记录详情 #{st.session_state.view_record_id}")
+                st.markdown(f"**日期：** {detail.get('created_at', '未知')}")
+                info_c1, info_c2, info_c3 = st.columns(3)
+                with info_c1:
+                    st.markdown(f"**患者：** {detail.get('patient_name', '未知')}")
+                with info_c2:
+                    st.markdown(f"**年龄：** {detail.get('patient_age', '未知')}")
+                with info_c3:
+                    st.markdown(f"**性别：** {detail.get('patient_gender', '未知')}")
+                if detail.get('symptoms'):
+                    st.markdown(f"**症状：** {detail['symptoms']}")
+                if detail.get('symptom_duration'):
+                    st.markdown(f"**持续时间：** {detail['symptom_duration']}")
+                if detail.get('medical_history'):
+                    st.markdown(f"**既往病史：** {detail['medical_history']}")
+
+                dets = detail.get('detection_results', [])
+                if dets:
+                    st.markdown("#### 🔬 检测结果")
+                    det_table = []
+                    for i, d in enumerate(dets):
+                        cn = d.get("class_cn", d.get("class", ""))
+                        conf = d.get("confidence", 0)
+                        bbox = d.get("bbox", [0,0,0,0])
+                        det_table.append({
+                            "序号": i+1,
+                            "病变类型": cn,
+                            "置信度": f"{conf*100:.1f}%",
+                            "位置": f"({bbox[0]},{bbox[1]})-({bbox[2]},{bbox[3]})"
+                        })
+                    st.dataframe(det_table, use_container_width=True, hide_index=True)
+                else:
+                    st.info("未检测到明显病变")
+
+                st.markdown("#### 📝 分析报告")
                 with st.container(border=True):
-                    st.text(detail['report'])
+                    st.markdown(detail.get('report', '无报告内容'))
+
                 st.divider()
-                st.markdown("### 📥 下载历史记录")
+                st.markdown("### 📥 下载")
                 patient_info_for_name = {'name': detail.get('patient_name', '未命名')}
-                h_dl_col1, h_dl_col2 = st.columns(2)
+                h_dl_col1, h_dl_col2, h_dl_col3 = st.columns(3)
                 with h_dl_col1:
-                    st.download_button("📝 Markdown", data=detail['report'],
+                    st.download_button("📝 Markdown", data=detail['report'] if detail.get('report') else '',
                         file_name=f"{generate_report_filename(patient_info_for_name)}.md", mime="text/markdown", use_container_width=True)
                 with h_dl_col2:
-                    plain_text = markdown_to_text(detail['report'])
-                    st.download_button("📄 纯文本", data=plain_text,
+                    if detail.get('report'):
+                        try:
+                            pdf_bytes = report_to_pdf(detail['report'], patient_info_for_name, None)
+                            st.download_button("📕 PDF报告", data=pdf_bytes,
+                                file_name=f"{generate_report_filename(patient_info_for_name)}.pdf", mime="application/pdf", use_container_width=True)
+                        except Exception:
+                            plain_text = markdown_to_text(detail['report'])
+                            st.download_button("📄 纯文本", data=plain_text,
+                                file_name=f"{generate_report_filename(patient_info_for_name)}.txt", mime="text/plain", use_container_width=True)
+                    else:
+                        st.download_button("📄 纯文本", data='',
+                            file_name=f"{generate_report_filename(patient_info_for_name)}.txt", mime="text/plain", use_container_width=True, disabled=True)
+                with h_dl_col3:
+                    plain_text = markdown_to_text(detail.get('report', ''))
+                    st.download_button("📋 纯文本", data=plain_text,
                         file_name=f"{generate_report_filename(patient_info_for_name)}.txt", mime="text/plain", use_container_width=True)
-            if st.button("关闭详情", key="close_detail"):
+            if st.button("🔙 关闭详情", key="close_detail", use_container_width=True):
                 if "view_record_id" in st.session_state:
                     del st.session_state.view_record_id
                 st.rerun()
