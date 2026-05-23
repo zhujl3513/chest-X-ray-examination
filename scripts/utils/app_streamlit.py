@@ -932,52 +932,197 @@ def markdown_to_text(markdown_text):
     return text
 
 
-def _strip_markdown_for_pdf(text):
+def _strip_text_for_pdf(text):
+    """保留文本结构和格式标签，仅移除会损坏PDF的emoji"""
     import re
-    text = re.sub(r'^#{1,6}\s+', '', text, flags=re.MULTILINE)
-    text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
-    text = re.sub(r'\*(.+?)\*', r'\1', text)
-    text = re.sub(r'`(.+?)`', r'\1', text)
-    text = re.sub(r'^[-*+]\s+', '  • ', text, flags=re.MULTILINE)
-    text = re.sub(r'!\[.*?\]\(.*?\)', '', text)
-    text = re.sub(r'\[([^\]]*?)\]\(.*?\)', r'\1', text)
-    text = re.sub(r'^\s*---+\s*$', '', text, flags=re.MULTILINE)
-    text = re.sub(r'^\s*\|.*\|.*$', '', text, flags=re.MULTILINE)
-    text = re.sub(r'\n{3,}', '\n\n', text)
-    return text
-
-
-def _strip_emoji_for_pdf(text):
-    import re
-    text = re.sub(r'[\U0001F300-\U0001F9FF]', '', text)
-    text = re.sub(r'[\U0001FA00-\U0001FA6F]', '', text)
-    text = re.sub(r'[\U0001FA70-\U0001FAFF]', '', text)
-    text = re.sub(r'[\U00002600-\U000027BF]', '', text)
-    text = re.sub(r'[\U0001F600-\U0001F64F]', '', text)
-    text = re.sub(r'[\U0001F680-\U0001F6FF]', '', text)
-    text = re.sub(r'[\U0001F900-\U0001F9FF]', '', text)
-    text = re.sub(r'[\u2702-\u27B0]', '', text)
-    text = re.sub(r'[\U0001F100-\U0001F1FF]', '', text)
-    text = re.sub(r'[\U0001F200-\U0001F2FF]', '', text)
-    text = re.sub(r'[\U0001F400-\U0001F53F]', '', text)
-    text = re.sub(r'[\U0001F700-\U0001F77F]', '', text)
-    text = re.sub(r'[\U0001F780-\U0001F7FF]', '', text)
+    emoji_ranges = [
+        r'[\U0001F300-\U0001F9FF]', r'[\U0001FA00-\U0001FA6F]', r'[\U0001FA70-\U0001FAFF]',
+        r'[\U00002600-\U000027BF]', r'[\U0001F600-\U0001F64F]', r'[\U0001F680-\U0001F6FF]',
+        r'[\U0001F900-\U0001F9FF]', r'[\u2702-\u27B0]', r'[\U0001F100-\U0001F1FF]',
+        r'[\U0001F200-\U0001F2FF]', r'[\U0001F400-\U0001F53F]', r'[\U0001F700-\U0001F77F]',
+        r'[\U0001F780-\U0001F7FF]',
+    ]
+    for pat in emoji_ranges:
+        text = re.sub(pat, '', text)
     text = re.sub(r'\ufe0f', '', text)
     text = re.sub(r'\ufe0e', '', text)
     text = re.sub(r'\u200d', '', text)
     return text
 
 
+def _md_to_pdf_story(report_text, chinese_font, styles):
+    """将Markdown文本解析为reportlab story列表，保留表格和完整格式"""
+    import re
+    from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, HRFlowable
+    from reportlab.lib import colors
+    from reportlab.lib.units import inch
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.enums import TA_LEFT, TA_CENTER
+
+    title_style = ParagraphStyle('MdTitle', fontName=chinese_font, fontSize=18, leading=24,
+                                  spaceAfter=12, spaceBefore=6)
+    h1_style = ParagraphStyle('MdH1', fontName=chinese_font, fontSize=16, leading=22,
+                               textColor=colors.HexColor('#1a1a2e'), spaceAfter=8, spaceBefore=12)
+    h2_style = ParagraphStyle('MdH2', fontName=chinese_font, fontSize=14, leading=19,
+                               textColor=colors.HexColor('#16213e'), spaceAfter=6, spaceBefore=10)
+    h3_style = ParagraphStyle('MdH3', fontName=chinese_font, fontSize=12, leading=16,
+                               textColor=colors.HexColor('#0f3460'), spaceAfter=4, spaceBefore=8)
+    h4_style = ParagraphStyle('MdH4', fontName=chinese_font, fontSize=11, leading=15,
+                               textColor=colors.HexColor('#333333'), spaceAfter=3, spaceBefore=6)
+    body_style = ParagraphStyle('MdBody', fontName=chinese_font, fontSize=10, leading=14,
+                                 spaceAfter=4, spaceBefore=2)
+    bold_body_style = ParagraphStyle('MdBoldBody', fontName=chinese_font, fontSize=10, leading=14,
+                                      spaceAfter=4, spaceBefore=2)
+    list_style = ParagraphStyle('MdList', fontName=chinese_font, fontSize=10, leading=14,
+                                 leftIndent=20, spaceAfter=2, spaceBefore=1)
+    num_list_style = ParagraphStyle('MdNumList', fontName=chinese_font, fontSize=10, leading=14,
+                                     leftIndent=20, spaceAfter=2, spaceBefore=1)
+    table_cell_style = ParagraphStyle('MdTableCell', fontName=chinese_font, fontSize=9, leading=12,
+                                       alignment=TA_LEFT)
+    table_header_style = ParagraphStyle('MdTableHeader', fontName=chinese_font, fontSize=9, leading=12,
+                                         alignment=TA_CENTER)
+
+    story = []
+    text = _strip_text_for_pdf(report_text)
+    lines = text.split('\n')
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        # Horizontal rule
+        if re.match(r'^[-*_]{3,}$', stripped):
+            story.append(Spacer(1, 6))
+            story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#cccccc')))
+            story.append(Spacer(1, 6))
+            i += 1
+            continue
+
+        # Table detection: line starts with | and has at least one more |
+        if stripped.startswith('|') and stripped.count('|') >= 2 and not re.match(r'^\|[\s\-:]+\|', stripped):
+            table_lines = []
+            while i < len(lines) and lines[i].strip().startswith('|') and lines[i].strip().count('|') >= 2:
+                table_lines.append(lines[i].strip())
+                i += 1
+            # Filter out separator lines like |---|:---|
+            data_rows = [tl for tl in table_lines if not re.match(r'^\|[\s\-:]+\|', tl)]
+            if len(data_rows) >= 2:
+                all_rows = []
+                for tl in data_rows:
+                    cells = [c.strip() for c in tl.split('|')[1:-1]]
+                    all_rows.append(cells)
+                if all_rows:
+                    ncols = max(len(r) for r in all_rows)
+                    normalized = []
+                    for r in all_rows:
+                        while len(r) < ncols:
+                            r.append('')
+                        normalized.append([Paragraph(c, table_cell_style) for c in r])
+                    header_row = normalized[0]
+                    body_rows = normalized[1:]
+                    header_paras = [Paragraph(c.getPlainText() if hasattr(c, 'getPlainText') else str(c),
+                                              table_header_style) for c in header_row]
+                    tbl = Table([header_paras] + body_rows, colWidths=None)
+                    tbl_style = TableStyle([
+                        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c3e50')),
+                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                        ('FONTNAME', (0, 0), (-1, -1), chinese_font),
+                        ('FONTSIZE', (0, 0), (-1, -1), 9),
+                        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+                        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bdc3c7')),
+                        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8f9fa')]),
+                        ('TOPPADDING', (0, 0), (-1, -1), 4),
+                        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                        ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ])
+                    tbl.setStyle(tbl_style)
+                    story.append(Spacer(1, 4))
+                    story.append(tbl)
+                    story.append(Spacer(1, 6))
+            continue
+
+        # Heading detection
+        h_match = re.match(r'^(#{1,6})\s+(.+)$', stripped)
+        if h_match:
+            level = len(h_match.group(1))
+            content = h_match.group(2)
+            content = _escape_pdf_xml(content)
+            if level == 1:
+                story.append(Paragraph(content, title_style))
+            elif level == 2:
+                story.append(Paragraph(content, h1_style))
+            elif level == 3:
+                story.append(Paragraph(content, h2_style))
+            else:
+                story.append(Paragraph(content, h3_style))
+            i += 1
+            continue
+
+        # Numbered list: 1. 2. 3.
+        num_match = re.match(r'^(\d+)\.\s+(.+)$', stripped)
+        if num_match:
+            content = _escape_pdf_xml(num_match.group(2))
+            content = _render_bold_pdf(content)
+            story.append(Paragraph(f"{num_match.group(1)}. {content}", num_list_style))
+            i += 1
+            continue
+
+        # Bullet list: - * +
+        bullet_match = re.match(r'^[-*+]\s+(.+)$', stripped)
+        if bullet_match:
+            content = _escape_pdf_xml(bullet_match.group(1))
+            content = _render_bold_pdf(content)
+            story.append(Paragraph(f"\u2022 {content}", list_style))
+            i += 1
+            continue
+
+        # Regular paragraph
+        content = _escape_pdf_xml(stripped)
+        content = _render_bold_pdf(content)
+        story.append(Paragraph(content, body_style))
+        i += 1
+
+    return story
+
+
+def _escape_pdf_xml(text):
+    """转义XML特殊字符用于reportlab"""
+    text = text.replace('&', '&amp;')
+    text = text.replace('<', '&lt;')
+    text = text.replace('>', '&gt;')
+    return text
+
+
+def _render_bold_pdf(text):
+    """将**text**转换为reportlab <b>标签"""
+    import re
+    return re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
+
+
 def report_to_pdf(report_text, patient_info):
+    """生成保留完整Markdown内容（含表格）的PDF报告"""
     try:
         from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.styles import getSampleStyleSheet
         from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
         from reportlab.lib.units import inch
+        from reportlab.lib import colors
         from reportlab.pdfbase import pdfmetrics
         from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.platypus.tableofcontents import TableOfContents
         buffer = io.BytesIO()
-        doc = SimpleDocTemplate(buffer, pagesize=A4)
+        doc = SimpleDocTemplate(
+            buffer, pagesize=A4,
+            leftMargin=0.6*inch, rightMargin=0.6*inch,
+            topMargin=0.5*inch, bottomMargin=0.5*inch,
+        )
         font_paths = ["C:\\Windows\\Fonts\\msyh.ttc","C:\\Windows\\Fonts\\simsun.ttc","C:\\Windows\\Fonts\\simhei.ttf"]
         chinese_font = None
         for fp in font_paths:
@@ -990,44 +1135,17 @@ def report_to_pdf(report_text, patient_info):
                     continue
         if chinese_font is None:
             chinese_font = 'Helvetica'
-        styles = getSampleStyleSheet()
-        title_style = ParagraphStyle('ChineseTitle', parent=styles['Title'], fontName=chinese_font, fontSize=18, leading=22)
-        heading1_style = ParagraphStyle('ChineseHeading1', parent=styles['Heading1'], fontName=chinese_font, fontSize=16, leading=20)
-        heading2_style = ParagraphStyle('ChineseHeading2', parent=styles['Heading2'], fontName=chinese_font, fontSize=14, leading=18)
-        body_style = ParagraphStyle('ChineseBody', parent=styles['BodyText'], fontName=chinese_font, fontSize=10, leading=14)
-        story = []
-        story.append(Paragraph("智能医学影像分析报告", title_style))
-        story.append(Spacer(1, 0.2*inch))
-        clean_text = _strip_markdown_for_pdf(report_text)
-        clean_text = _strip_emoji_for_pdf(clean_text)
-        for line in clean_text.split('\n'):
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if stripped.startswith(('一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、', '九、')) or (
-                len(stripped) < 30 and ('：' not in stripped and ':' not in stripped) and not stripped.startswith('•')):
-                story.append(Paragraph(stripped, heading2_style))
-            elif stripped.startswith('•'):
-                story.append(Paragraph(stripped, body_style))
-            else:
-                is_heading = False
-                for prefix in ['报告编号', '生成时间', '患者姓名', '姓名', '年龄', '性别', 'AI影像学发现', '检测结果', '诊断意见',
-                               '建议', '随访', '注意事项', '免责声明', '参考文献', '影像所见', '检查', '表现', '结论',
-                               '鉴别诊断', '治疗', '管理', '核心', '处理']:
-                    if stripped.startswith(prefix):
-                        is_heading = True
-                        break
-                if is_heading:
-                    story.append(Paragraph(stripped, heading2_style))
-                else:
-                    story.append(Paragraph(stripped, body_style))
-            story.append(Spacer(1, 0.06*inch))
+
+        story = _md_to_pdf_story(report_text, chinese_font, None)
+
         doc.build(story)
         buffer.seek(0)
         return buffer.getvalue()
     except ImportError:
         return None
     except Exception:
+        import traceback
+        traceback.print_exc()
         return None
 
 
@@ -1329,13 +1447,17 @@ def analysis_page():
                 with dl_cols[3]:
                     if current_result.get('original_image') is not None and current_result.get('marked_image') is not None:
                         orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
-                        marked_rgb = current_result['marked_image'].copy()
+                        _marked = current_result['marked_image']
+                        if isinstance(_marked, Image.Image):
+                            marked_rgb = np.array(_marked)
+                        else:
+                            marked_rgb = _marked.copy()
                         h = max(orig_rgb.shape[0], marked_rgb.shape[0])
                         w = orig_rgb.shape[1] + marked_rgb.shape[1]
                         comp = np.zeros((h, w, 3), dtype=np.uint8)
                         comp[:orig_rgb.shape[0], :orig_rgb.shape[1]] = orig_rgb
                         comp[:marked_rgb.shape[0], orig_rgb.shape[1]:orig_rgb.shape[1]+marked_rgb.shape[1]] = marked_rgb
-                        comp_rgb = Image.fromarray(comp) if not isinstance(comp, Image.Image) else comp
+                        comp_rgb = Image.fromarray(comp)
                         comp_bytes = marked_image_to_bytes(comp_rgb)
                         st.download_button("🔬 对比图", data=comp_bytes,
                             file_name=f"{generate_report_filename(patient_info_for_name)}_对比图.jpg", mime="image/jpeg", use_container_width=True)

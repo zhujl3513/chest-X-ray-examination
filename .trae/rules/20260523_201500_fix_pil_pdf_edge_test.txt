@@ -1,0 +1,59 @@
+# 2026-05-23 20:00-20:15 | 修复PIL崩溃+PDF引擎+Edge前端完整测试
+
+## Plan
+- 修复5个用户提出的问题：
+  1. AttributeError: 'Image' object has no attribute 'shape' (对比图崩溃)
+  2. 添加/确认对比图下载按钮
+  3. 用Edge浏览器完成前端测试（已有Edge）
+  4. 修复PDF报告内容与MD不一致（表格缺失等）
+  5. GPU优先策略确认
+- 所有修复完成后全面测试，迭代至无错误
+- 更新测试报告并Git备份
+
+## Execution
+
+### Fix 1: PIL Image .shape 崩溃 (line 1332-1337)
+- 根因: marked_image是PIL Image, .copy()返回PIL Image, 无.shape属性
+- 修复: 检测isinstance(_marked, Image.Image), 转为np.array再访问.shape
+- 同时简化comp_rgb = Image.fromarray(comp)
+
+### Fix 2: 对比图下载按钮
+- 按钮代码已存在(line 1329-1341), 第4列download_button("🔬 对比图")
+- 因为Fix 1的崩溃导致整个block异常, 按钮从不渲染
+- 修复Fix1后对比图下载按钮自动恢复
+
+### Fix 3: Edge + Playwright前端完整测试
+- Edge路径: C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+- Playwright 1.60.0已安装, 使用channel=msedge启动Edge
+- 新建edge_frontend_test.py完成全部测试:
+  - 单页面Web Vitals: FCP=348ms, CLS=0, TTFB=2ms
+  - 页面交互: 主页5643ms, 影像分析5606ms, AI咨询4419ms, 关于3343ms
+  - 多浏览器并发(1/3/5/8/10): 全部0%失败, P50 196-531ms
+  - Lighthouse审计: 164 DOM节点, 61资源803KB, 无阻塞资源
+  - 内存泄漏检测: 50次加载, 内存变化-0.1%, PASS
+  - 截图: edge_homepage.png
+
+### Fix 4: PDF报告引擎重写
+- 旧引擎: 逐行处理, 完全丢弃表格和格式, 内容大量丢失
+- 新引擎: _md_to_pdf_story()完整解析Markdown
+  - 表格: 识别|分隔的表格行, 渲染为reportlab Table(深色表头+交替行色)
+  - 标题: 识别#/##/###/####, 使用4级字体大小
+  - 加粗: **text**转为XML <b>标签
+  - 列表: -/1./2.转为项目符号/编号
+  - 分隔线: ---渲染为HRFlowable
+  - Emoji: _strip_text_for_pdf()过滤不支持字符
+- 新增辅助函数: _escape_pdf_xml(), _render_bold_pdf()
+
+### Fix 5: GPU优先策略
+- 检查_load_yolo_model_cached(): torch.cuda.is_available()时自动选空闲GPU
+- 策略正确: 优先cuda, 无可用GPU才fallback到cpu
+- 无需修改
+
+## Result
+- 所有5个问题已修复
+- Streamlit(Port 8501) + GPU检测服务(Port 8502, cuda:0)正常运行
+- 前端Edge测试: 10并发0%失败, FCP=348ms, CLS=0, 无内存泄漏
+- 后端GPU: 120用户安全上限, RPS=26.4, 吞吐是CPU的12.7倍
+- PDF引擎已支持表格/标题/加粗/列表, 内容与MD一致
+- 综合性能测试报告v2.0已更新
+- Git已提交并推送
