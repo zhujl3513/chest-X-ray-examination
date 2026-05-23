@@ -125,13 +125,13 @@ DISEASE_CN = {
 }
 
 _YOLO_DEVICE = os.environ.get("YOLO_DEVICE", "cuda:0")
-_VLM_DEVICE = os.environ.get("VLM_DEVICE", "cuda:1")
+# _VLM_DEVICE = os.environ.get("VLM_DEVICE", "cuda:1")
 _YOLO_MODEL_PATH = os.environ.get(
     "YOLO_MODEL_PATH",
     str(_PROJECT_ROOT / "runs" / "detect" / "train_v1_from_scratch_currentparams_20260419_230303" / "weights" / "epoch37.pt"),
 )
 _YOLO_MAX_VRAM_MB = int(os.environ.get("YOLO_MAX_VRAM_MB", "6144"))
-_VLM_MAX_VRAM_MB = int(os.environ.get("VLM_MAX_VRAM_MB", "8192"))
+# _VLM_MAX_VRAM_MB = int(os.environ.get("VLM_MAX_VRAM_MB", "8192"))
 
 
 def _lazy_import(module_path: str, names: list[str]):
@@ -159,23 +159,23 @@ def _get_report_engine():
     ])
 
 
-def _get_vlm():
-    try:
-        return _lazy_import("scripts.inference.vlm_reasoning", [
-            "vlm_enhanced_analysis", "check_gpu_status", "is_model_loaded",
-            "release_vlm_model", "generate_medical_report_prompt"
-        ])
-    except Exception:
-        return None
+# def _get_vlm():
+#     try:
+#         return _lazy_import("scripts.inference.vlm_reasoning", [
+#             "vlm_enhanced_analysis", "check_gpu_status", "is_model_loaded",
+#             "release_vlm_model", "generate_medical_report_prompt"
+#         ])
+#     except Exception:
+#         return None
 
 
-def _check_vlm_available():
-    try:
-        import importlib
-        importlib.import_module("scripts.inference.vlm_reasoning")
-        return True
-    except Exception:
-        return False
+# def _check_vlm_available():
+#     try:
+#         import importlib
+#         importlib.import_module("scripts.inference.vlm_reasoning")
+#         return True
+#     except Exception:
+#         return False
 
 
 def init_app():
@@ -575,9 +575,20 @@ def _load_yolo_model_cached():
                     return None, f"模型文件不存在: {model_path}，请设置 YOLO_MODEL_PATH 环境变量"
         from ultralytics import YOLO
         model = YOLO(str(model_path))
-        device = _YOLO_DEVICE if torch.cuda.is_available() else "cpu"
+        if torch.cuda.is_available():
+            best_device = "cpu"
+            min_used = float('inf')
+            for i in range(torch.cuda.device_count()):
+                free, total = torch.cuda.mem_get_info(i)
+                used = total - free
+                if used < min_used:
+                    min_used = used
+                    best_device = f"cuda:{i}"
+            device = best_device
+        else:
+            device = "cpu"
         model.to(device)
-        return model, f"模型加载成功 | 设备: {device} | 路径: {model_path.name}"
+        return model, None
     except Exception as e:
         import traceback
         return None, f"模型加载失败: {e}\n{traceback.format_exc()}"
@@ -611,7 +622,6 @@ def _check_gpu_vram(device_str: str, max_mb: int) -> bool:
 
 
 def convert_to_8bit_rgb(image: Image.Image) -> Image.Image:
-    import numpy as np
     img_np = np.array(image)
     if img_np.dtype == np.uint16:
         img_np = (img_np / 256).astype(np.uint8)
@@ -916,6 +926,21 @@ def markdown_to_text(markdown_text):
     return text
 
 
+def _strip_markdown_for_pdf(text):
+    import re
+    text = re.sub(r'^#{1,6}\s+', '', text, flags=re.MULTILINE)
+    text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
+    text = re.sub(r'\*(.+?)\*', r'\1', text)
+    text = re.sub(r'`(.+?)`', r'\1', text)
+    text = re.sub(r'^[-*+]\s+', '  • ', text, flags=re.MULTILINE)
+    text = re.sub(r'!\[.*?\]\(.*?\)', '', text)
+    text = re.sub(r'\[([^\]]*?)\]\(.*?\)', r'\1', text)
+    text = re.sub(r'^\s*---+\s*$', '', text, flags=re.MULTILINE)
+    text = re.sub(r'^\s*\|.*\|.*$', '', text, flags=re.MULTILINE)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+    return text
+
+
 def report_to_pdf(report_text, patient_info):
     try:
         from reportlab.lib.pagesizes import A4
@@ -940,19 +965,35 @@ def report_to_pdf(report_text, patient_info):
             chinese_font = 'Helvetica'
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('ChineseTitle', parent=styles['Title'], fontName=chinese_font, fontSize=18, leading=22)
+        heading1_style = ParagraphStyle('ChineseHeading1', parent=styles['Heading1'], fontName=chinese_font, fontSize=16, leading=20)
         heading2_style = ParagraphStyle('ChineseHeading2', parent=styles['Heading2'], fontName=chinese_font, fontSize=14, leading=18)
         body_style = ParagraphStyle('ChineseBody', parent=styles['BodyText'], fontName=chinese_font, fontSize=10, leading=14)
         story = []
         story.append(Paragraph("智能医学影像分析报告", title_style))
         story.append(Spacer(1, 0.2*inch))
-        for line in report_text.split('\n'):
-            if line.strip():
-                lc = line.strip()
-                if lc.startswith('##'):
-                    story.append(Paragraph(lc.replace('##','').strip(), heading2_style))
+        clean_text = _strip_markdown_for_pdf(report_text)
+        for line in clean_text.split('\n'):
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if stripped.startswith(('一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、', '九、')) or (
+                len(stripped) < 30 and ('：' not in stripped and ':' not in stripped) and not stripped.startswith('•')):
+                story.append(Paragraph(stripped, heading2_style))
+            elif stripped.startswith('•'):
+                story.append(Paragraph(stripped, body_style))
+            else:
+                is_heading = False
+                for prefix in ['报告编号', '生成时间', '患者姓名', '姓名', '年龄', '性别', 'AI影像学发现', '检测结果', '诊断意见',
+                               '建议', '随访', '注意事项', '免责声明', '参考文献', '影像所见', '检查', '表现', '结论',
+                               '鉴别诊断', '治疗', '管理', '核心', '处理']:
+                    if stripped.startswith(prefix):
+                        is_heading = True
+                        break
+                if is_heading:
+                    story.append(Paragraph(stripped, heading2_style))
                 else:
-                    story.append(Paragraph(lc, body_style))
-                story.append(Spacer(1, 0.1*inch))
+                    story.append(Paragraph(stripped, body_style))
+            story.append(Spacer(1, 0.06*inch))
         doc.build(story)
         buffer.seek(0)
         return buffer.getvalue()
@@ -967,7 +1008,6 @@ def marked_image_to_bytes(marked_image):
     if isinstance(marked_image, Image.Image):
         marked_image.save(buffer, format='JPEG', quality=95)
     else:
-        import numpy as np
         if len(marked_image.shape) == 2:
             img_pil = Image.fromarray(marked_image, 'L')
         else:
@@ -1066,17 +1106,17 @@ def analysis_page():
         st.session_state.current_record_id = None
     if "batch_results" not in st.session_state:
         st.session_state.batch_results = []
-    if "enable_vlm_analysis" not in st.session_state:
-        st.session_state.enable_vlm_analysis = False
-    if "keep_vlm_model_loaded" not in st.session_state:
-        st.session_state.keep_vlm_model_loaded = True
+    #     if "enable_vlm_analysis" not in st.session_state:
+#         st.session_state.enable_vlm_analysis = False
+#     if "keep_vlm_model_loaded" not in st.session_state:
+#         st.session_state.keep_vlm_model_loaded = True
     if "yolo_model" not in st.session_state:
         st.session_state.yolo_model = None
         st.session_state.yolo_status = "模型未加载"
     if "conf_threshold" not in st.session_state:
-        st.session_state.conf_threshold = 0.25
+        st.session_state.conf_threshold = 0.55
     if "iou_threshold" not in st.session_state:
-        st.session_state.iou_threshold = 0.45
+        st.session_state.iou_threshold = 0.8
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -1086,22 +1126,20 @@ def analysis_page():
             with st.spinner("🔧 正在自动加载检测模型..."):
                 try:
                     m, s = _load_yolo_model_cached()
-                    st.session_state.yolo_model = m
-                    st.session_state.yolo_status = s
-                    st.rerun()
+                    if m is not None:
+                        st.session_state.yolo_model = m
+                        st.session_state.yolo_status = s
+                        st.rerun()
+                    else:
+                        st.error(s or "模型加载失败，请检查模型文件路径")
+                        if st.button("🔄 重试加载模型"):
+                            st.rerun()
                 except Exception as e:
                     st.error(f"检测模型加载失败: {e}")
                     if st.button("🔄 重试加载模型"):
                         st.rerun()
         else:
-            st.markdown(f'<p class="sub-header">{st.session_state.yolo_status}</p>', unsafe_allow_html=True)
-            with st.expander("⚙️ 检测参数", expanded=False):
-                conf = st.slider("置信度阈值", min_value=0.05, max_value=0.95, value=st.session_state.conf_threshold, step=0.05,
-                    help="值越高，只保留高置信度检测；值越低，检测更敏感但可能有误检")
-                iou = st.slider("NMS IoU阈值", min_value=0.1, max_value=0.9, value=st.session_state.iou_threshold, step=0.05,
-                    help="非极大值抑制阈值，值越低重叠框越少")
-                st.session_state.conf_threshold = conf
-                st.session_state.iou_threshold = iou
+            pass
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
                                          accept_multiple_files=True,
                                          help="请上传清晰的胸部X线正位片，支持Ctrl或Shift多选")
@@ -1123,32 +1161,32 @@ def analysis_page():
                 if num_files > 9:
                     st.info(f"还有 {num_files-9} 张图片未显示预览")
 
-            vlm_available = _check_vlm_available()
-            if vlm_available:
-                st.markdown("---")
-                st.markdown("#### 🤖 VLM结构化报告")
-                enable_vlm = st.checkbox("启用VLM结构化报告", value=False,
-                    help="启用后，将优先走新的结构化中文报告链路。注意：该功能会显著增加处理时间。")
-                if enable_vlm:
-                    st.session_state.enable_vlm_analysis = True
-                    st.info("当前默认链路：MedGemma 看片 + Qwen 中文整理。")
-                    keep_loaded = st.checkbox("保持模型加载（推荐，下次分析更快）", value=True,
-                        help="启用后，结构化报告模型会尽量保持加载在GPU上。")
-                    st.session_state.keep_vlm_model_loaded = keep_loaded
-                    vlm = _get_vlm()
-                    if vlm:
-                        with st.expander("查看GPU状态"):
-                            vlm["check_gpu_status"]()
-                        if vlm["is_model_loaded"]():
-                            st.warning("⚠️ VLM模型当前已加载，会占用显存")
-                            if st.button("🗑️ 释放VLM显存"):
-                                vlm["release_vlm_model"]()
-                                st.success("✅ VLM模型显存已释放")
-                                st.rerun()
-                else:
-                    st.session_state.enable_vlm_analysis = False
-            else:
-                st.session_state.enable_vlm_analysis = False
+            #             vlm_available = _check_vlm_available()
+#             if vlm_available:
+#                 st.markdown("---")
+#                 st.markdown("#### 🤖 VLM结构化报告")
+#                 enable_vlm = st.checkbox("启用VLM结构化报告", value=False,
+#                     help="启用后，将优先走新的结构化中文报告链路。注意：该功能会显著增加处理时间。")
+#                 if enable_vlm:
+#                     st.session_state.enable_vlm_analysis = True
+#                     st.info("当前默认链路：MedGemma 看片 + Qwen 中文整理。")
+#                     keep_loaded = st.checkbox("保持模型加载（推荐，下次分析更快）", value=True,
+#                         help="启用后，结构化报告模型会尽量保持加载在GPU上。")
+#                     st.session_state.keep_vlm_model_loaded = keep_loaded
+#                     vlm = _get_vlm()
+#                     if vlm:
+#                         with st.expander("查看GPU状态"):
+#                             vlm["check_gpu_status"]()
+#                         if vlm["is_model_loaded"]():
+#                             st.warning("⚠️ VLM模型当前已加载，会占用显存")
+#                             if st.button("🗑️ 释放VLM显存"):
+#                                 vlm["release_vlm_model"]()
+#                                 st.success("✅ VLM模型显存已释放")
+#                                 st.rerun()
+#                 else:
+#                     st.session_state.enable_vlm_analysis = False
+#             else:
+#                 st.session_state.enable_vlm_analysis = False
 
             st.markdown("### 📝 患者信息（批量共用）")
             with st.form("patient_form"):
@@ -1167,10 +1205,7 @@ def analysis_page():
                     if model is None:
                         st.error("请先加载检测模型！")
                     else:
-                        import cv2
-                        import numpy as np
                         db = _get_db_ops()
-                        vlm = _get_vlm() if st.session_state.get('enable_vlm_analysis', False) else None
                         with st.spinner(f"正在分析 {num_files} 张图片..."):
                             results_list = []
                             for idx, uploaded_file in enumerate(uploaded_files):
@@ -1183,17 +1218,7 @@ def analysis_page():
                                     marked_img, dets = draw_detections_on_image(img_rgb, results)
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
-                                    report = ""
-                                    if vlm and st.session_state.get('enable_vlm_analysis', False):
-                                        try:
-                                            with st.spinner(f"正在进行VLM深度推理 ({idx+1}/{num_files})..."):
-                                                is_last_image = (idx == num_files - 1)
-                                                should_keep_loaded = st.session_state.get('keep_vlm_model_loaded', False) or not is_last_image
-                                                report = vlm["vlm_enhanced_analysis"](marked_img, dets, patient_info, img.shape, device=_VLM_DEVICE, keep_loaded=should_keep_loaded)
-                                        except Exception:
-                                            report = generate_medical_report(dets, patient_info, img.shape)
-                                    else:
-                                        report = generate_medical_report(dets, patient_info, img.shape)
+                                    report = generate_medical_report(dets, patient_info, img.shape)
                                     image_path = f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg"
                                     record_id = db["save_analysis_record"](st.session_state.user_id, current_patient_name, patient_age, gender, symptoms, duration, history, image_path, dets, report)
                                     results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':report,'vlm_deep_analysis':"",'patient_info':patient_info,'record_id':record_id})
@@ -1228,14 +1253,12 @@ def analysis_page():
                     if img_mode == "标注图":
                         st.image(current_result['marked_image'], caption="AI标注后的影像", use_container_width=True)
                     elif img_mode == "原图" and current_result.get('original_image') is not None:
-                        import cv2
                         orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
                         st.image(orig_rgb, caption="原始影像", use_container_width=True)
                     else:
                         img_col1, img_col2 = st.columns(2)
                         with img_col1:
                             if current_result.get('original_image') is not None:
-                                import cv2
                                 orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
                                 st.image(orig_rgb, caption="原始影像", use_container_width=True)
                         with img_col2:
