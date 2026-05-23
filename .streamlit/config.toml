@@ -1,0 +1,11 @@
+[server]
+port = 8527
+address = "0.0.0.0"
+enableCORS = false
+enableXsrfProtection = false
+headless = true
+maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false
+serverPort = 8527

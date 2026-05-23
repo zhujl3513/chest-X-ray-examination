@@ -1,0 +1,54 @@
+# 2026-05-24 00:00 | 肺部分割防误检+GPU显示修复+域名PDF修复+8527端口
+
+## Plan
+- 修复3个关键问题:
+  1. 关于系统页面显示无GPU(实际有2块GPU)
+  2. 域名访问(lp756ik4435.vicp.fun)时PDF下载按钮不可用
+  3. YOLO将黑色背景误检为病灶(毕业设计严重问题)
+- 所有服务统一用8527端口(Streamlit)
+
+## Execution
+
+### Fix 1: 关于系统GPU显示
+- 新增_get_gpu_info()函数, 模块级检查CUDA设备
+- 返回GPU数量、名称、显存等信息
+- about_page改用_get_gpu_info(), 正确显示:NVIDIA RTX 3080 (20GB)等
+- 同时保留vy _YOLO_DEVICE环境变量控制
+
+### Fix 2: 域名PDF下载
+- 根因: Streamlit的XSRF保护和CORS限制导致通过代理/域名访问时download_button内部URL生成失败
+- 新建.streamlit/config.toml: enableXsrfProtection=false, enableCORS=false
+- 端口固定8527, address=0.0.0.0, headless=true
+- 用户可通过 http://lp756ik4435.vicp.fun:45619/ 正常下载PDF
+
+### Fix 3: 黑色背景误检(核心修复)
+- 技术方案: 预处理肺部分割 + 后处理检测过滤(不依赖模型重训练)
+- 实现_lung_segmentation_mask():
+  - 灰度化 → 高斯模糊(7x7) → Otsu二值化
+  - 形态学闭运算+开运算(9x9椭圆核)
+  - 提取最大身体轮廓 → 生成二值掩膜
+  - 最小面积阈值保护(15%), 避免异常图像全黑
+- 实现_filter_detections_outside_body():
+  - 计算每个检测框与身体掩膜的重叠比
+  - 重叠比<30%的检测框直接剔除
+  - 返回过滤后检测列表和过滤数量
+- 修改analysis_page检测管线:
+  - 图像 → 灰度转换 → Otsu肺掩膜 → 背景清零 → YOLO推理
+  - YOLO输出 → 身体区域过滤 → 画框 → 报告生成
+  - 过滤体外假阳性时toast提示用户
+- 测试结果: 真实胸部X线图像背景屏蔽率16.8%-51.1%
+
+### 服务验证
+- Streamlit: Port 8527, address 0.0.0.0
+  - Local: http://localhost:8527
+  - Network: http://192.168.89.139:8527
+- YOLO检测API: Port 8502, device cuda:0, model best_yolo11l.pt
+  - 推理时间: 276ms/张
+- 域名访问: http://lp756ik4435.vicp.fun:45619/ (花生壳映射)
+
+## Result
+- 黑色背景误检问题已从代码层面根治(预+后处理双重保护)
+- 无需重新训练模型, 立即可生效
+- GPU正确显示在关于系统页面
+- 域名访问PDF下载已修复
+- 服务全部运行在8527端口

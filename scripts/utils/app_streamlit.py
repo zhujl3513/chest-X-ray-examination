@@ -19,7 +19,278 @@ if str(_SCRIPTS_DIR) not in sys.path:
 import streamlit as st
 import numpy as np
 import cv2
+import torch, re, pickle as pkl, gc
 from PIL import Image, ImageDraw, ImageFont
+
+_MODEL_ROOT = Path("E:/")
+_LLM_PATH = _MODEL_ROOT / "Qwen3.5-4B"
+_EMBEDDING_PATH = _MODEL_ROOT / "Qwen3-Embedding-4B"
+_RERANKER_PATH = _MODEL_ROOT / "qwen3-reranker-4B"
+_KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
+_GPU_YOLO = 0
+_GPU_LLM = 1
+_MAX_NEW_TOKENS = 16384
+_LLM_DISEASE_KB = {
+    "气胸": {"category":"胸膜病变","imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命","common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],"differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],"recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],"treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
+    "肺不张": {"category":"肺实质病变","imaging_terms":"肺容积减小、密度增高、叶间裂移位、膈肌抬高","clinical_significance":"可导致通气/血流比例失调和低氧血症","common_causes":["气道阻塞","胸腔积液压迫","术后","痰栓"],"red_flags":["大面积肺不张可导致严重低氧血症"],"differential_diagnoses":[{"condition":"肺实变","probability":"中","rationale":"均为密度增高影但容积变化不同"}],"recommendations":["支气管镜排除气道阻塞","胸部CT明确病因","肺功能检查"],"treatment_guidelines":["解除气道阻塞","胸部物理治疗","支气管镜吸痰"]},
+    "结节/肿块": {"category":"占位性病变","imaging_terms":"边界清晰的类圆形高密度影，大小不一","clinical_significance":"需鉴别良恶性，早期肺癌筛查核心目标","common_causes":["良性肉芽肿","错构瘤","原发性肺癌","转移瘤"],"red_flags":["随访增大提示恶性可能","毛刺征+胸膜凹陷征提示肺癌"],"differential_diagnoses":[{"condition":"肺内淋巴结","probability":"中","rationale":"小而光滑的周围性结节需鉴别"}],"recommendations":["按Fleischner指南随访管理","CT薄层扫描详细评估","高风险者PET-CT或穿刺活检"],"treatment_guidelines":["良性结节定期随访观察","高度可疑恶性行手术切除"]},
+    "心影增大": {"category":"心脏病变","imaging_terms":"心影轮廓增大、心胸比率>0.5、心脏横径增宽、心腰部饱满","clinical_significance":"心衰、心肌病、心包积液的影像学标志","common_causes":["高血压性心脏病","扩张型心肌病","缺血性心肌病","瓣膜病","心包积液"],"red_flags":["急性心力衰竭表现","端坐呼吸+双下肢水肿"],"differential_diagnoses":[{"condition":"心包积液","probability":"高","rationale":"心影呈烧瓶样增大需鉴别"},{"condition":"心肌病","probability":"中","rationale":"需结合超声心动图评估"}],"recommendations":["心脏超声+BNP","心电图","若合并心衰症状需紧急处理"],"treatment_guidelines":["控制血压及基础病因","利尿剂+ACEI/ARB","心脏专科随访"]},
+    "肺实变": {"category":"肺实质病变","imaging_terms":"均匀密度增高影、含气支气管征、边界不清、肺段/肺叶分布","clinical_significance":"最常见的肺部感染影像学表现，严重可致脓毒症","common_causes":["细菌性肺炎","病毒性肺炎","吸入性肺炎","肺水肿","肺泡出血"],"red_flags":["合并脓毒症休克","呼吸衰竭","免疫抑制患者"],"differential_diagnoses":[{"condition":"肺不张","probability":"中","rationale":"均为密度增高但肺容积变化不同"},{"condition":"肺泡细胞癌","probability":"低","rationale":"慢性进展的实变需鉴别"}],"recommendations":["血常规+CRP+PCT","痰培养及药敏","胸部CT明确范围","CURB-65评分"],"treatment_guidelines":["经验性抗生素治疗","支持治疗（氧疗、补液）","重症者住院治疗"]},
+    "胸腔积液": {"category":"胸膜病变","imaging_terms":"肋膈角变钝或消失、沿胸壁的弧形高密度影、上缘呈外高内低弧形","clinical_significance":"病因多样，可为心衰、感染、肿瘤等原因导致","common_causes":["心力衰竭","感染","低蛋白血症","恶性肿瘤胸膜转移","肺栓塞"],"red_flags":["大量积液致呼吸困难","脓胸需紧急引流","血性积液提示恶性可能"],"differential_diagnoses":[{"condition":"胸膜增厚","probability":"中","rationale":"积液为游离液体而增厚为纤维化"},{"condition":"肺底积液","probability":"低","rationale":"卧位或CT可鉴别"}],"recommendations":["超声定位定界","诊断性胸腔穿刺","胸部CT增强扫描","BNP+心脏超声排查心衰"],"treatment_guidelines":["利尿（心衰性）","胸腔穿刺引流","针对病因治疗"]},
+    "胸膜增厚": {"category":"胸膜病变","imaging_terms":"沿胸壁的不规则线状或带状高密度影，不随体位改变","clinical_significance":"通常为慢性过程，可为陈旧性病变或活动性炎症","common_causes":["陈旧性胸膜炎","结核性胸膜炎","石棉接触","外伤后","间皮瘤"],"red_flags":["广泛增厚+胸痛+消瘦需排除间皮瘤","活动性进展提示活动性炎症"],"differential_diagnoses":[{"condition":"少量胸腔积液","probability":"中","rationale":"卧位胸片或超声可鉴别"},{"condition":"胸膜斑块","probability":"低","rationale":"局限性钙化性增厚需考虑石棉相关"}],"recommendations":["对比既往影像资料判断稳定性","若为新出现需CT进一步评估","必要时胸膜活检"],"treatment_guidelines":["陈旧稳定性无需特殊处理","活动性炎症需抗炎治疗","定期随访观察变化"]},
+}
+
+_saved_llm_model = None
+_saved_llm_tokenizer = None
+_saved_emb_model = None
+_saved_reranker_model = None
+_saved_re_tokenizer = None
+
+def _load_llm_models():
+    global _saved_llm_model, _saved_llm_tokenizer, _saved_emb_model, _saved_reranker_model, _saved_re_tokenizer
+    if _saved_llm_model is not None:
+        return True
+    from transformers import AutoModelForCausalLM, AutoTokenizer, AutoModelForSequenceClassification
+    from sentence_transformers import SentenceTransformer
+    torch.cuda.set_device(_GPU_LLM)
+    print(f"[LLM] 加载 Qwen3.5-4B → GPU{_GPU_LLM}")
+    _saved_llm_tokenizer = AutoTokenizer.from_pretrained(str(_LLM_PATH), trust_remote_code=True)
+    if _saved_llm_tokenizer.pad_token is None:
+        _saved_llm_tokenizer.pad_token = _saved_llm_tokenizer.eos_token
+    _saved_llm_model = AutoModelForCausalLM.from_pretrained(
+        str(_LLM_PATH), torch_dtype=torch.float16,
+        device_map={"": _GPU_LLM}, trust_remote_code=True
+    ).eval()
+    torch.cuda.set_device(_GPU_LLM)
+    print(f"[Embed] 加载 Qwen3-Embedding-4B → GPU{_GPU_LLM}")
+    _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_LLM}")
+    torch.cuda.set_device(_GPU_YOLO)
+    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_YOLO}")
+    _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
+    _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
+        str(_RERANKER_PATH), torch_dtype=torch.float16,
+        device_map={"": _GPU_YOLO}, trust_remote_code=True
+    ).eval()
+    torch.cuda.set_device(_GPU_YOLO)
+    print(f"[VRAM] GPU0: {torch.cuda.memory_allocated(0)/1e9:.1f}GB | GPU1: {torch.cuda.memory_allocated(1)/1e9:.1f}GB")
+    return True
+
+def _do_rag_retrieval(detections):
+    import faiss
+    if not _KB_PATH.exists() or not _saved_emb_model:
+        return []
+    idx_f, chk_f = str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl")
+    if not os.path.exists(idx_f) or not os.path.exists(chk_f):
+        return []
+    idx = faiss.read_index(idx_f)
+    with open(chk_f, 'rb') as f:
+        chunks = pkl.load(f)
+    det_cns = [d.get("class_cn", "") for d in detections[:5]] or ["正常胸部"]
+    queries = [f"胸部X线 {cn} 诊断 影像学特征 临床管理" for cn in det_cns if cn]
+    all_docs = []
+    for q in queries:
+        qv = _saved_emb_model.encode([q], normalize_embeddings=True).astype("float32")
+        D, I = idx.search(qv, k=8)
+        for dv, i in zip(D[0], I[0]):
+            if 0 <= i < len(chunks):
+                ch = chunks[i]
+                rt = ch["text"].strip().replace('\n', ' ').replace('\t', ' ')
+                rt = re.sub(r'\s+', ' ', rt)[:1500]
+                if len(rt) < 30:
+                    continue
+                cn_chars = sum(1 for c in rt if '\u4e00' <= c <= '\u9fff')
+                if len(rt) > 50 and cn_chars < 10:
+                    continue
+                all_docs.append({"text": rt, "score": float(dv), "source": ch.get("source", "?")})
+    seen = set()
+    unique = []
+    for d in sorted(all_docs, key=lambda x: x["score"], reverse=True):
+        k = d["text"][:80]
+        if k not in seen:
+            seen.add(k)
+            unique.append(d)
+    return unique[:5]
+
+def _assess_severity(conf, bbox, img_w, img_h):
+    bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    ir = (bw * bh) / (img_w * img_h) if img_w * img_h else 0
+    if conf > 0.8 and ir > 0.1:
+        return "重度"
+    if conf > 0.6 and ir > 0.05:
+        return "中度"
+    if conf > 0.4:
+        return "轻度"
+    return "轻微"
+
+def _desc_location(x1, y1, x2, y2, iw, ih):
+    cx = (x1 + x2) / 2 / max(iw, 1)
+    cy = (y1 + y2) / 2 / max(ih, 1)
+    if cx < 0.4 and cy < 0.4: return "左上肺野"
+    if cx > 0.6 and cy < 0.4: return "右上肺野"
+    if cx < 0.4 and cy > 0.6: return "左下肺野"
+    if cx > 0.6 and cy > 0.6: return "右下肺野"
+    if cx < 0.4: return "左中肺野"
+    if cx > 0.6: return "右中肺野"
+    if cy < 0.4: return "上中肺野"
+    if cy > 0.6: return "下中肺野"
+    return "中央肺野"
+
+def _build_full_prompt(detections, patient_info, image_shape):
+    img_w, img_h = image_shape[:2] if image_shape else (0, 0)
+    now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    sorted_dets = sorted(detections, key=lambda x: x.get("confidence", 0), reverse=True)
+    rag_docs = _do_rag_retrieval(sorted_dets)
+
+    data_lines = [f"## 影像原始数据", f"- 图像分辨率: {img_w}×{img_h}像素",
+                  f"- 检测模型: YOLO11L胸部X线七分类检测模型", f"- 检出异常总数: {len(sorted_dets)}处"]
+    if sorted_dets:
+        data_lines.append("\n| 序号 | 中文名称 | 英文名称 | 置信度 | 严重程度 | 位置 | 像素面积(px²) | bbox |")
+        data_lines.append("|------|----------|----------|--------|----------|------|---------------|------|")
+        for i, d in enumerate(sorted_dets):
+            cn = d.get("class_cn", "未知")
+            en = d.get("class", "未知")
+            cf = d.get("confidence", 0)
+            bb = d.get("bbox", [0, 0, 0, 0])
+            pa = (bb[2] - bb[0]) * (bb[3] - bb[1])
+            loc = _desc_location(bb[0], bb[1], bb[2], bb[3], img_w, img_h)
+            sev = _assess_severity(cf, bb, img_w, img_h)
+            data_lines.append(f"| {i+1} | {cn} | {en} | {cf*100:.1f}% | {sev} | {loc} | {int(pa)} | ({bb[0]},{bb[1]},{bb[2]},{bb[3]}) |")
+        data_lines.append("\n### 知识库参考")
+        for i, d in enumerate(sorted_dets):
+            cn = d.get("class_cn", "")
+            kb = _LLM_DISEASE_KB.get(cn, {})
+            if kb:
+                data_lines.append(f"\n**病变{i+1}: {cn}**")
+                data_lines.append(f"- 影像学特征: {kb.get('imaging_terms','')}")
+                data_lines.append(f"- 临床意义: {kb.get('clinical_significance','')}")
+                data_lines.append(f"- 常见病因: {'; '.join(kb.get('common_causes',[]))}")
+                data_lines.append(f"- 红旗警示: {'; '.join(kb.get('red_flags',[]))}")
+                data_lines.append(f"- 鉴别诊断: {'; '.join(f\"{dd['condition']}({dd['probability']}可能):{dd['rationale']}\" for dd in kb.get('differential_diagnoses',[]))}")
+                data_lines.append(f"- 建议检查: {'; '.join(kb.get('recommendations',[]))}")
+                data_lines.append(f"- 治疗指南: {'; '.join(kb.get('treatment_guidelines',[]))}")
+
+    rag_ctx = "（未检索到相关文献）"
+    if rag_docs:
+        rag_ctx = "### 检索到的医学文献\n\n"
+        for i, d in enumerate(rag_docs):
+            rag_ctx += f"{i+1}. 相关度={d['score']:.3f}\n   > {d['text'][:500]}\n\n"
+
+    data_section = "\n".join(data_lines)
+
+    prompt = f"""你是一位拥有30年临床经验的三甲医院放射科主任医师。请基于以下AI辅助系统提供的检测数据，撰写一份完整、专业、高水平的胸部X线医学影像AI辅助分析报告。
+
+[核心原则]
+1. 全部使用中文撰写正文，参考文献可用英文
+2. 必须严格基于下方提供的检测数据、知识库数据、文献数据来撰写，严禁凭空编造
+3. 对阴性结果也必须撰写详细描述，不得留空章节
+4. 使用正式、客观、专业的医学语言风格
+5. 直接输出完整报告，严禁输出"好的"、"以下是报告"等开场白及任何前缀话语
+6. 严禁输出任何政治内容
+
+[患者信息]
+- 姓名: {patient_info.get('name','朱晓')}
+- 年龄: {patient_info.get('age',43)} 岁
+- 性别: {patient_info.get('gender','男')}
+- 主要症状: {patient_info.get('symptoms','无明显不适，健康体检')}
+- 症状持续时间: {patient_info.get('symptom_duration','无')}
+- 既往病史: {patient_info.get('medical_history','无')}
+- 检查类型: 胸部X线正位片（数字化摄影）
+
+[输出格式要求 — 生成完整的Markdown医学报告]
+
+# 医学影像AI辅助分析报告
+
+**报告生成时间：** {now_str}
+**AI检测模型：** YOLO11L 胸部X线七分类检测模型
+**图像分辨率：** {img_w}×{img_h}
+
+## 一、患者基本信息
+
+以Markdown表格输出姓名、年龄、性别、检查类型、症状、既往病史。
+
+## 二、影像学发现
+
+先写一段总体概述（2-3句），总结本次检查的核心发现或阴性结果。如有异常发现，以Markdown表格逐一列出（序号、名称、置信度、严重程度、位置、面积）。然后逐项详细描述每处异常：(A)影像学特征描述 (B)位置与范围 (C)知识库关联分析（病因、临床意义）。如果是阴性结果，按"肺部及气道"、"心脏及纵隔"、"胸膜及胸壁"、"骨骼及软组织"四个系统分别描述，每个系统必须写完整的阴性描述（2-3句），不得只写"未见异常"四个字。
+
+## 三、影像诊断印象
+
+使用"1. " "2. " 数字编号列出诊断印象，覆盖四个系统。阳性发现需详细描述影像学特征，阴性发现需明确说明"未见明确异常征象"并给出正常影像学表现的描述。至少列出4条。
+
+## 四、鉴别诊断分析
+
+### A. 多模态证据交叉验证
+分析文本证据（患者症状/病史）与影像证据之间的一致性。
+
+### B. 鉴别诊断列表
+Markdown表格：疾病名称 | 可能性 | 影像学支持证据 | 不支持因素 | 进一步检查建议。至少列出2-4项鉴别。
+
+## 五、临床关联分析
+
+1. 2. 3. 编号，结合患者的年龄、性别、症状、病史，分析AI发现与临床表现的关联。共3-4条。
+
+## 六、检查局限性
+
+1. 2. 3. 编号，分析本次X线检查的局限性：二维投影局限、AI模型边界、图像质量因素、需补充检查等。共3-4条。
+
+## 七、临床建议
+
+1. 2. 3. 编号，分为：(A)紧急处理事项 (B)建议进一步检查 (C)随访计划 (D)生活方式建议。共4-6条具体可执行的建议。
+
+## 八、总结
+
+3-5句概括核心发现、诊断方向、后续步骤和管理原则。
+
+---
+## 九、参考文献
+{rag_ctx}
+
+---
+
+{data_section}
+
+[输出完毕]"""
+
+    return prompt, sorted_dets, rag_docs
+
+def _generate_llm_report(detections, patient_info, image_shape):
+    if _saved_llm_model is None:
+        _load_llm_models()
+    prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
+    torch.cuda.set_device(_GPU_LLM)
+    torch.cuda.empty_cache()
+    inputs = _saved_llm_tokenizer(prompt, return_tensors="pt", truncation=True, max_length=32768).to(f"cuda:{_GPU_LLM}")
+    gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.15, top_p=0.95, top_k=50,
+              repetition_penalty=1.03, eos_token_id=_saved_llm_tokenizer.eos_token_id,
+              pad_token_id=_saved_llm_tokenizer.pad_token_id or _saved_llm_tokenizer.eos_token_id)
+    with torch.no_grad():
+        gids = _saved_llm_model.generate(**inputs, **gk)
+    raw_out = _saved_llm_tokenizer.decode(gids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+    thinking = ""
+    rr = raw_out
+    tp = rr.find(" response")
+    if tp > 0:
+        thinking = rr[:tp].strip()
+        rr = rr[tp:].strip()
+    if rr.lower().startswith("response"):
+        rr = rr[8:].strip()
+    cleaned = rr.strip().replace('\r\n', '\n').replace('\r', '\n')
+    mark = re.search(r'\[输出完毕\]', cleaned)
+    if mark:
+        cleaned = cleaned[:mark.start()]
+    for pfx in [r'^(好的[，,]?\s*)?(以下是[^\n]*\n)', r'^(好的[，,]?\s*)?(这是[^\n]*\n)']:
+        cleaned = re.sub(pfx, '', cleaned)
+    cleaned = cleaned.strip()
+    torch.cuda.empty_cache()
+    del inputs, gids
+    gc.collect()
+
+    records_dir = _PROJECT_ROOT / "runs" / "llm_thinking_records"
+    os.makedirs(str(records_dir), exist_ok=True)
+    tsp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    with open(str(records_dir / f"thinking_{tsp}.txt"), "w", encoding="utf-8") as f:
+        f.write(f"=== Qwen3.5-4B 思考记录 ({tsp}) ===\nmax_tokens:{_MAX_NEW_TOKENS}\n{thinking if thinking else '(模型未输出思考过程)'}")
+
+    return cleaned, sorted_dets, rag_docs, thinking, _MAX_NEW_TOKENS
 
 st.set_page_config(
     page_title="🏥 智能肺炎辅助诊断系统",
@@ -656,6 +927,89 @@ def enrich_detection_descriptions(detections, image_size):
         return detections
 
 
+def _get_gpu_info():
+    """获取GPU信息用于显示"""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            nc = torch.cuda.device_count()
+            gpus = []
+            for i in range(nc):
+                name = torch.cuda.get_device_name(i)
+                total = torch.cuda.get_device_properties(i).total_mem // (1024**3)
+                gpus.append(f"{name} ({total}GB)")
+            return {"available": True, "count": nc, "names": gpus, "device": _YOLO_DEVICE}
+    except Exception:
+        pass
+    return {"available": False, "count": 0, "names": [], "device": "cpu"}
+
+
+def _lung_segmentation_mask(img_bgr, min_body_area_ratio=0.15):
+    """肺部区域分割：使用Otsu阈值+形态学操作提取身体区域，屏蔽黑色背景
+    
+    Args:
+        img_bgr: BGR格式的胸部X线图像 (numpy array)
+        min_body_area_ratio: 身体区域占图像的最小面积比，低于此值返回全1 mask
+    
+    Returns:
+        mask: 二值掩膜 (0=背景/体外, 255=身体/肺区域)
+    """
+    h, w = img_bgr.shape[:2]
+    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    blurred = cv2.GaussianBlur(gray, (7, 7), 0)
+    _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=2)
+    opened = cv2.morphologyEx(closed, cv2.MORPH_OPEN, kernel, iterations=1)
+    contours, _ = cv2.findContours(opened, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return np.ones((h, w), dtype=np.uint8) * 255
+    largest = max(contours, key=cv2.contourArea)
+    area_ratio = cv2.contourArea(largest) / (h * w)
+    if area_ratio < min_body_area_ratio:
+        return np.ones((h, w), dtype=np.uint8) * 255
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.drawContours(mask, [largest], -1, 255, -1)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=3)
+    return mask
+
+
+def _filter_detections_outside_body(detections, body_mask, min_overlap_ratio=0.3):
+    """后处理：过滤掉身体区域外的假阳性检测框
+    
+    Args:
+        detections: draw_detections_on_image返回的检测列表
+        body_mask: 身体区域掩膜
+        min_overlap_ratio: 检测框与身体区域的最小重叠比
+    
+    Returns:
+        filtered: 过滤后的检测列表
+        removed_count: 被过滤的检测数
+    """
+    if body_mask is None or len(detections) == 0:
+        return detections, 0
+    h, w = body_mask.shape
+    filtered = []
+    removed = 0
+    for det in detections:
+        x1, y1, x2, y2 = det["bbox"]
+        x1 = max(0, int(x1))
+        y1 = max(0, int(y1))
+        x2 = min(w, int(x2))
+        y2 = min(h, int(y2))
+        if x2 <= x1 or y2 <= y1:
+            removed += 1
+            continue
+        box_area = (x2 - x1) * (y2 - y1)
+        overlap = np.sum(body_mask[y1:y2, x1:x2] > 0)
+        overlap_ratio = overlap / box_area if box_area > 0 else 0
+        if overlap_ratio < min_overlap_ratio:
+            removed += 1
+            continue
+        filtered.append(det)
+    return filtered, removed
+
+
 def draw_detections_on_image(image, results, conf_threshold=0.25):
     draw = ImageDraw.Draw(image)
     try:
@@ -702,15 +1056,13 @@ def draw_detections_on_image(image, results, conf_threshold=0.25):
 
 def generate_medical_report(detections, patient_info, image_shape):
     try:
-        re = _get_report_engine()
-        result = re["generate_full_report"](
-            detections=detections, patient_info=patient_info,
-            image_shape=image_shape, model_name="智能医学影像分析系统",
-            output_format="all",
-        )
-        return result["markdown"]
+        report_md, _, _, _, _ = _generate_llm_report(detections, patient_info, image_shape)
+        return report_md
     except Exception as e:
-        return _generate_fallback_report(detections, patient_info, image_shape)
+        import traceback
+        fallback = _generate_fallback_report(detections, patient_info, image_shape)
+        fallback += f"\n\n---\nLLM生成失败: {e}\n{traceback.format_exc()[:500]}"
+        return fallback
 
 
 def _generate_fallback_report(detections, patient_info, image_shape):
@@ -1380,8 +1732,18 @@ def analysis_page():
                                     img_rgb = convert_to_8bit_rgb(image)
                                     img_rgb_np = np.array(img_rgb)
                                     img = cv2.cvtColor(img_rgb_np, cv2.COLOR_RGB2BGR)
-                                    results = model(img, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
+
+                                    body_mask = _lung_segmentation_mask(img)
+                                    img_masked = img.copy()
+                                    img_masked[body_mask == 0] = 0
+
+                                    results = model(img_masked, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
                                     marked_img, dets = draw_detections_on_image(img_rgb, results)
+
+                                    dets, removed = _filter_detections_outside_body(dets, body_mask)
+                                    if removed > 0:
+                                        st.toast(f"已过滤 {removed} 个体外假阳性检测框", icon="🔍")
+
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
                                     report = generate_medical_report(dets, patient_info, img.shape)
@@ -1736,19 +2098,13 @@ def about_page():
     env_col1, env_col2 = st.columns(2)
     with env_col1:
         st.markdown("**硬件**")
-        try:
-            import torch
-            if torch.cuda.is_available():
-                nc = torch.cuda.device_count()
-                gpu_names = [torch.cuda.get_device_name(i) for i in range(nc)]
-                vram_str = f"{torch.cuda.get_device_properties(0).total_mem//(1024**3)}GB" if nc>0 else "N/A"
-                st.markdown(f"- GPU: {gpu_names[0] if nc>0 else 'N/A'}\n- 显存: {vram_str} ×{nc}\n- CUDA加速推理")
-                if nc > 1:
-                    st.caption(f"第2卡: {gpu_names[1]}")
-            else:
-                st.markdown("- 无可用GPU (CPU模式)")
-        except Exception:
-            st.markdown("- NVIDIA RTX 3080 ×2\n- 每卡20GB显存")
+        gpu_info = _get_gpu_info()
+        if gpu_info["available"]:
+            for i, name in enumerate(gpu_info["names"]):
+                label = f"GPU{i}" if gpu_info["count"] > 1 else "GPU"
+                st.markdown(f"- {label}: {name}\n- CUDA加速推理已启用")
+        else:
+            st.markdown("- 无可用GPU (CPU模式)")
         st.markdown("**开发框架**")
         try:
             import ultralytics
