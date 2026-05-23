@@ -1,0 +1,58 @@
+# 2026-05-24 00:20:00 | fix_syntax_lung_toggle_history_s4
+
+## Plan
+- 修复 line 168 语法错误（嵌套f-string转义问题导致 Streamlit 编译失败）
+- S4训练评估：分析 pipeline_s4_14class_full_from_s3_896_20260522.yaml 配置，评估负样本/肺分割升级可行性，给出训练建议和命令
+- 前端优化：添加肺部分割开关控件，让用户可对比有/无肺部分割的检测差异
+- 优化历史记录模块：完善查看具体记录内容功能（患者信息、检测结果表格、格式化报告、PDF下载）
+- 全量测试验证 + Git备份推送
+
+## Execution
+
+### 1. 修复 line 168 语法错误
+- 根因：嵌套 f-string 中使用 `f\"...\"` 转义引号，Python 解释器将 `\"` 识别为行续字符
+- 修复：替换为显式循环构建字符串，用 `ddx_parts` 列表收集后 join
+- 验证：py_compile EXIT:0，GetDiagnostics 无报错，Streamlit 成功启动
+
+### 2. S4 训练评估
+- 已检查 pipeline_s4_14class_unfreeze_896_20260522_r22 训练结果：
+  - test mAP50=0.3846，mAP50-95=0.1887
+  - 低于 S3 r12 的 mAP50=0.399，证实渐进解冻方案导致 backbone 退化
+- 新配置 pipeline_s4_14class_full_from_s3_896_20260522.yaml 尚未运行
+  - 采用 freeze=0 全量低LR微调（lr=5e-5），13类弱类加权
+  - 目标：test mAP50 > 0.42
+- 负样本训练：需要修改数据集标注（边缘区域加 background 类），属于数据工程层面
+- 肺分割升级（Otsu→U-Net）：属于模型结构变更，已在前端推理侧实现 Otsu 方案
+- 建议：先跑 full_from_s3 配置，根据结果再决定是否需要数据集层面改进
+
+### 3. 肺部分割开关
+- 新增 session_state: enable_lung_mask（默认True）
+- 在患者信息表单前添加 checkbox "🫁 启用肺部分割过滤"
+- 检测逻辑改为条件性应用：关闭时不调用 _lung_segmentation_mask() 和 _filter_detections_outside_body()
+- 帮助文本建议用户可关闭用于对比调试
+
+### 4. 历史记录优化
+- 详情面板增强：
+  - 显示患者姓名/年龄/性别/症状/持续时间/既往病史
+  - 检测结果以表格形式展示（序号/病变类型/置信度/位置）
+  - 报告以 Markdown 格式渲染（替代原先 st.text 纯文本）
+  - 新增 PDF 下载按钮（Markdown + PDF + 纯文本三列下载）
+- 关闭按钮改为全宽显示，图标更直观（🔙）
+
+### 5. 测试验证
+- Playwright+Edge 自动登录测试通过：
+  - 侧边栏导航全部可见：影像分析/历史记录/AI咨询/关于系统
+  - 注册/登录流程正常
+  - 页面无报错
+- py_compile 通过，GetDiagnostics 零错误
+- Git commit + push 到 gitee 成功
+
+## Result
+- 所有三项用户需求均已完成：
+  1. line 168 语法修复 → Streamlit 正常运行在 8527 端口
+  2. S4 评估完成，新配置 full_from_s3 可直接使用
+  3. 历史记录模块已完善，支持查看患者信息、检测结果、格式化报告和多格式下载
+- S4 训练命令：
+  GPU1: python E:\biyesheji\train_yolo_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\pipeline_s4_14class_full_from_s3_896_20260522.yaml
+  （需要设置 CUDA_VISIBLE_DEVICES=1）
+- 肺分割开关已可用，上传图片后即可在分析页面看到开关控件
