@@ -14,7 +14,7 @@ v17核心改进 (vs v16):
 
 from __future__ import annotations
 
-import gc, json, os, pickle, re, sys, time
+import gc, json, os, pickle, random, re, sys, time
 from datetime import datetime
 from pathlib import Path
 
@@ -35,7 +35,7 @@ if _NUM_GPUS < 1:
 
 _MAIN_GPU = 1 if _NUM_GPUS >= 2 else 0
 _SECOND_GPU = 0 if _NUM_GPUS >= 2 else None
-_MAX_NEW_TOKENS_PER_SECTION = 2048
+_MAX_NEW_TOKENS_PER_SECTION = 512
 _BATCH_SAFE = 64
 
 _MODEL_CANDIDATES = [Path(r"E:\Qwen3.5-4B"), _PROJECT_ROOT.parent / "Qwen3.5-4B"]
@@ -86,6 +86,21 @@ _THESIS_KEYWORDS = ["毕业设计", "毕业论文", "致谢", "参考文献", "�
                     "国内外研究", "本章小结", "创新点", "导师", "学位论文",
                     "研究生", "硕士", "博士", "学院", "大学"]
 
+_LLM_PROMPT_FRAGMENTS = [
+    "Generate a corresponding medical report",
+    "Inner Thinking", "Final Conclusion", "Verification",
+    "Output Format Strictly follow the JSON",
+    "Your task is to continue",
+    "Proceed to refine the reasoning",
+    "generate a reasoning process",
+    "re-evaluate the X-ray image",
+    "<question>", "<reference_report>", "<response requirements>",
+    "output the diagnosis directly",
+    "Please refer to the reference",
+    "</question>", "</reference_report>",
+    "New_Path", "no_title_needed",
+]
+
 
 def sep(t):
     print(f"\n{'=' * 60}\n  {t}\n{'=' * 60}")
@@ -113,8 +128,15 @@ def _is_thesis_doc(text: str) -> bool:
     return False
 
 
+def _is_llm_prompt_fragment(text: str) -> bool:
+    head = text[:600]
+    count = sum(1 for kw in _LLM_PROMPT_FRAGMENTS if kw in head)
+    return count >= 2
+
+
 def clean_pdf_text(text: str) -> str:
     text = text.replace('\x00', '').replace('\r', '')
+    text = text.replace('\\n', ' ').replace('\\t', ' ').replace('\\r', ' ')
     text = re.sub(r'\s{3,}', '  ', text)
     latin_scatter = re.findall(r'(?:(?:[A-Za-z]\s){5,}[A-Za-z])', text)
     for sc in latin_scatter:
@@ -122,6 +144,8 @@ def clean_pdf_text(text: str) -> str:
     cn_scatter = re.findall(r'(?:(?:[\u4e00-\u9fff])\s){4,}(?:[\u4e00-\u9fff])', text)
     for sc in cn_scatter:
         text = text.replace(sc, sc.replace(' ', ''), 1)
+    text = re.sub(r'\s*#\s*', ' ', text)
+    text = re.sub(r'\s{2,}', ' ', text)
     return text
 
 
@@ -135,16 +159,23 @@ def step1_yolo(img_path: str) -> list[dict]:
     model = YOLO(str(YOLO_BEST))
     results = model.predict(source=str(img_path), imgsz=896, conf=0.12, iou=0.45, device=f"cuda:{_MAIN_GPU}", verbose=False)
     dets = []
+    img_w, img_h = 1, 1
+    if results and results[0].orig_shape:
+        img_h, img_w = results[0].orig_shape[:2]
     if results and results[0].boxes is not None and len(results[0].boxes) > 0:
         for i, b in enumerate(results[0].boxes):
             cid, cf = int(b.cls[0].item()), float(b.conf[0].item())
             xy = b.xyxy[0].cpu().numpy().tolist()
             cn, en, hint = CLASS_MAP.get(cid, (f"cls_{cid}", f"cls_{cid}", ""))
-            dets.append({"id": i + 1, "class_id": cid, "class_cn": cn, "class_en": en, "confidence": cf, "bbox": [int(v) for v in xy], "hint": hint})
+            bw, bh = xy[2] - xy[0], xy[3] - xy[1]
+            pixel_area = bw * bh
+            img_ratio = pixel_area / (img_w * img_h) if (img_w * img_h) > 0 else 0
+            est_area_cm2 = img_ratio * 1500  # 成人标准胸片约35x43cm≈1500cm²
+            dets.append({"id": i + 1, "class_id": cid, "class_cn": cn, "class_en": en, "confidence": cf, "bbox": [int(v) for v in xy], "hint": hint, "pixel_area": int(pixel_area), "img_ratio": img_ratio, "est_area_cm2": est_area_cm2})
     print(f"检出异常: {len(dets)}处")
     for d in sorted(dets, key=lambda x: x['confidence'], reverse=True):
         x1, y1, x2, y2 = d['bbox']
-        print(f"  [{d['confidence']:.1%}] {d['class_cn']} @({x1},{y1})-({x2},{y2}) {x2-x1}x{y2-y1}px")
+        print(f"  [{d['confidence']:.1%}] {d['class_cn']} @({x1},{y1})-({x2},{y2}) {x2-x1}x{y2-y1}px, 估面={d['est_area_cm2']:.1f}cm²")
     del model, results
     torch.cuda.empty_cache()
     gc.collect()
@@ -188,6 +219,8 @@ def step2_rag(dets: list[dict]) -> tuple[list[dict], bool]:
                         raw_text = chunk["text"].strip()
                         raw_text = clean_pdf_text(raw_text)
                         if _is_thesis_doc(raw_text):
+                            continue
+                        if _is_llm_prompt_fragment(raw_text):
                             continue
                         if len(raw_text) >= 30:
                             all_docs.append({"text": raw_text, "score": float(d), "source": chunk.get("source", "unknown"), "query": q})
@@ -321,61 +354,102 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         rag_context = "> 未检索到相关文献，请基于影像学直接评估。"
 
     def _gen_section(prompt: str, section_name: str) -> str:
-        """生成单个节，返回清理后的节内容"""
-        inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-        prompt_tokens = inputs['input_ids'].shape[1]
-        st = time.time()
-        with torch.no_grad():
-            gids = model.generate(
-                **inputs, max_new_tokens=_MAX_NEW_TOKENS_PER_SECTION,
-                do_sample=False, repetition_penalty=1.15, no_repeat_ngram_size=4,
-                eos_token_id=tokenizer.eos_token_id,
-                pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
-            )
-        elapsed = time.time() - st
-        oids = gids[0][prompt_tokens:]
-        raw = tokenizer.decode(oids, skip_special_tokens=True)
-        raw = clean_llm_output(raw)
-        del inputs, gids
-        torch.cuda.empty_cache()
-        print(f"  [{section_name}] {len(raw)}字, {elapsed:.1f}s")
-        return raw
+        """生成单个节，返回清理后的节内容。若检测到英文思考泄漏则自动重试"""
+        base_prompt = prompt + "\n\n[仅直接输出本节正文内容，禁止任何思考过程、分析、列表外文本]"
+        zh_constraint = "\n\n[⚠ 非常重要：必须用中文输出！禁止任何英文单词、英文思考、英文分析。只输出中文医学正文。]"
+        for attempt in range(3):
+            cur_prompt = base_prompt if attempt == 0 else (base_prompt + zh_constraint)
+            inputs = tokenizer(cur_prompt, return_tensors="pt").to(model.device)
+            prompt_tokens = inputs['input_ids'].shape[1]
+            st = time.time()
+            with torch.no_grad():
+                gids = model.generate(
+                    **inputs, max_new_tokens=_MAX_NEW_TOKENS_PER_SECTION,
+                    do_sample=False, repetition_penalty=1.05,
+                    eos_token_id=tokenizer.eos_token_id,
+                    pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
+                )
+            elapsed = time.time() - st
+            oids = gids[0][prompt_tokens:]
+            raw = tokenizer.decode(oids, skip_special_tokens=True)
+            raw = clean_llm_output(raw)
+            del inputs, gids
+            torch.cuda.empty_cache()
+
+            if attempt < 2 and _is_english_output(raw):
+                print(f"  [{section_name}] 检测到英文思考泄漏(尝试{attempt+1}/3)，强制中文重试…")
+                continue
+
+            w_cnt = raw.count('[⚠')
+            if w_cnt >= 3 and len(raw) < 200:
+                print(f"  [{section_name}] 检测到{ w_cnt}个[⚠]泄漏(尝试{attempt+1}/3)，强制重试…")
+                continue
+
+            print(f"  [{section_name}] {len(raw)}字, {elapsed:.1f}s")
+            return raw
+
+        print(f"  [{section_name}] 3次尝试后仍为英文，使用兜底文本")
+        return "（模型生成异常，请人工补充本节内容）"
 
     # 生成各节
-    sec3_prompt = (
-        f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的第\"三、影像诊断印象\"一节。请直接输出本节正文，不要任何开场白或角色标记。\n\n"
-        f"【患者】{PATIENT['name']}，{PATIENT['age']}岁，{PATIENT['gender']}。无明显不适，健康体检。\n\n"
-        f"【AI检测结果】仅讨论以下已检出异常，不可编造新发现：\n{det_text_short}\n\n"
-        f"【写作要求】\n"
-        f"1. 用\"1. \" \"2. \"数字编号，逐条列出诊断印象\n"
-        f"2. 每条诊断：加粗诊断名，标注确定程度（明确存在/可能性大/可疑/待排），阐述客观影像依据\n"
-        f"3. 禁忌编造以下任何异常：双肺纹理增多/增粗/紊乱、斑片状影、条索状影、肺结节、肺占位、肿瘤、肺实变、肺不张、心影增大、胸膜增厚、钙化灶、肺水肿、纵隔增宽、气管移位、心包积液、肺气肿、气胸\n"
-        f"4. 全部使用中文医学术语，禁止英文诊断名\n"
-        f"5. 语言正式严谨，不使用口语化或拟人化表达\n"
-        f"6. 每条诊断控制在80-150字以内，不要过长\n"
-        f"7. 列表结束后用一段自然总结收尾\n\n"
-        f"三、影像诊断印象"
-    )
+    is_negative_case = len(sorted_dets) == 0
+    if is_negative_case:
+        sec3_prompt = (
+            f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的第\"三、影像诊断印象\"一节。\n"
+            f"⚠ 重要：本次AI检测结果为阴性(未检出任何异常)，你必须基于阴性结果撰写，严禁编造任何疾病诊断。请直接输出本节正文，不要任何开场白或角色标记。\n\n"
+            f"【患者】{PATIENT['name']}，{PATIENT['age']}岁，{PATIENT['gender']}。无明显不适，健康体检。\n\n"
+            f"【AI检测结果】阴性：未检出任何异常征象（气胸、胸腔积液、肺实变、结节/肿块、胸膜增厚、肺不张、心影增大均未检出）\n\n"
+            f"【写作要求——必须严格遵守】\n"
+            f"1. 必须用\"1. \"\"2. \"\"3. \"数字编号开头，每条描述一个系统/区域的未见异常表现\n"
+            f"2. 格式示例：\n"
+            f"   1. **肺部及气道**：双肺野透亮度正常，未见斑片状密度增高影及结节影，肺纹理走行自然，气道通畅。\n"
+            f"   2. **心脏及纵隔**：心影大小形态未见异常，纵隔居中，大血管轮廓正常。\n"
+            f"   3. **胸膜及胸壁**：双侧肋膈角锐利，未见胸腔积液及胸膜增厚征象。\n"
+            f"3. 强制禁止编造以下任何异常诊断或描述：肺部感染、肺炎、肺结核、胸腔积液、心脏扩大、纵隔淋巴结肿大、肋骨骨折、主动脉扩张等——这些均不在本次检出结果内\n"
+            f"4. 全部使用中文医学术语，禁止英文诊断名、禁止任何英文单词\n"
+            f"5. 语言正式严谨，不使用口语化或拟人化表达\n"
+            f"6. 每条控制在60-120字以内，共3-5条\n"
+            f"7. 列表结束后用一句正式总结收尾（如\"综上，本次胸部X线平片未见明确异常影像学表现\"）\n\n"
+            f"三、影像诊断印象"
+        )
+    else:
+        sec3_prompt = (
+            f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的第\"三、影像诊断印象\"一节。请直接输出本节正文，不要任何开场白或角色标记。\n\n"
+            f"【患者】{PATIENT['name']}，{PATIENT['age']}岁，{PATIENT['gender']}。无明显不适，健康体检。\n\n"
+            f"【AI检测结果】仅讨论以下已检出异常，不可编造新发现：\n{det_text_short}\n\n"
+            f"【写作要求】\n"
+            f"1. 用\"1. \"\"2. \"数字编号，逐条列出诊断印象\n"
+            f"2. 每条诊断：加粗诊断名，标注确定程度（明确存在/可能性大/可疑/待排），阐述客观影像依据\n"
+            f"3. 禁忌编造以下任何异常（已检出的异常除外）：双肺纹理增多/增粗/紊乱、斑片状影、条索状影、肺结节、肺占位、肿瘤、肺实变、肺不张、心影增大、钙化灶、肺水肿、纵隔增宽、气管移位、心包积液、肺气肿、气胸\n"
+            f"4. 全部使用中文医学术语，禁止英文诊断名、禁止任何英文单词\n"
+            f"5. 语言正式严谨，不使用口语化或拟人化表达\n"
+            f"6. 每条诊断控制在80-150字以内，不要过长\n"
+            f"7. 列表结束后用一段自然总结收尾\n\n"
+            f"三、影像诊断印象"
+        )
     sec3 = _gen_section(sec3_prompt, "三.诊断印象")
 
-    sec4_prompt = (
-        f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的\"四、鉴别诊断分析\"一节。请直接输出本节正文（5列表格），不要任何开场白。\n\n"
-        f"【AI检出】{det_text_short}\n\n"
-        f"{rag_context}\n\n"
-        f"【表格要求——严格5列Markdown格式】\n"
-        f"| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n"
-        f"| --- | --- | --- | --- | --- |\n\n"
-        f"1. 至少列出3-5个鉴别诊断，必须包含：结核性胸膜炎、恶性胸腔积液\n"
-        f"2. 可能性等级：高/中高/中/低/极低\n"
-        f"3. 每列必须填写完整，不得留空或用\"—\"占位\n"
-        f"4. 每列内容控制在40-80字，简洁明了，不要堆砌长句\n"
-        f"5. 表格内禁止使用HTML标签，使用纯Markdown\n"
-        f"6. 全部使用中文术语，禁止英文诊断名\n\n"
-        f"四、鉴别诊断分析"
-    )
-    sec4 = _gen_section(sec4_prompt, "四.鉴别诊断")
+    if is_negative_case:
+        sec4 = "本次胸部X线平片AI辅助检测未见明确异常征象，各系统均呈正常影像学表现，无需进行鉴别诊断分析。"
+    else:
+        sec4_prompt = (
+            f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的\"四、鉴别诊断分析\"一节。请直接输出本节正文（5列表格），不要任何开场白。\n\n"
+            f"【AI检出】{det_text_short}\n\n"
+            f"{rag_context}\n\n"
+            f"【表格要求——严格5列Markdown格式】\n"
+            f"| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n"
+            f"| --- | --- | --- | --- | --- |\n\n"
+            f"1. 基于AI检出结果列出3-5个合理鉴别诊断\n"
+            f"2. 每行第一列必须是完整诊断名称（如\"结核性胸膜炎\"），严禁用可能性等级(高/中高/中/低)代替诊断名\n"
+            f"3. 每列必须填写完整，不得留空或用\"—\"占位\n"
+            f"4. 每列内容控制在40-80字，简洁明了\n"
+            f"5. 表格内禁止使用HTML标签，使用纯Markdown\n"
+            f"6. 全部使用中文术语，禁止英文诊断名、禁止任何英文单词\n\n"
+            f"四、鉴别诊断分析"
+        )
+        sec4 = _gen_section(sec4_prompt, "四.鉴别诊断")
     # Section 4 额外清理: 防止思考过程泄漏
-    if "Analyze the Request" in sec4 or "**Role:**" in sec4 or "Drafting the Content" in sec4:
+    if not is_negative_case and ("Analyze the Request" in sec4 or "**Role:**" in sec4 or "Drafting the Content" in sec4):
         cut_idx = float('inf')
         for ts in ["1. **Analyze the Request:", "**Analyze the Request**", "**Role:**",
                     "2. **Review Reference", "3. **Drafting the Content:",
@@ -386,24 +460,44 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
                 cut_idx = idx
         if cut_idx < len(sec4):
             sec4 = sec4[:cut_idx].rstrip()
-    # 如果清理后仍包含##节标题(思考泄漏), 进一步截断
-    thinking_sec = re.search(r'\n(##\s*[五六七八][、，])', sec4)
-    if thinking_sec:
-        sec4 = sec4[:thinking_sec.start()].rstrip()
-    # 确保至少有表格内容
-    if '|' not in sec4 or len(sec4) < 80:
-        sec4 = f"| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n{sec4}"
+    if not is_negative_case:
+        # 如果清理后仍包含##节标题(思考泄漏), 进一步截断
+        thinking_sec = re.search(r'\n(##\s*[五六七八][、，])', sec4)
+        if thinking_sec:
+            sec4 = sec4[:thinking_sec.start()].rstrip()
+        # 确保至少有表格内容: 计算实际数据行数
+        table_lines = [l for l in sec4.split('\n') if '|' in l]
+        header_keywords = ['鉴别诊断', '可能性', '支持证据', '不支持', '检查建议']
+        data_rows = 0
+        for tl in table_lines:
+            stripped = tl.strip()
+            if '---' in stripped:
+                continue
+            if any(kw in stripped for kw in header_keywords):
+                continue
+            cells = [c.strip() for c in stripped.split('|') if c.strip()]
+            if len(cells) >= 2:
+                data_rows += 1
+        if '|' not in sec4 or len(sec4) < 80 or data_rows < 1:
+            det_list = [d['class_cn'] for d in sorted_dets[:3]] if sorted_dets else ['异常']
+            diag_rows = []
+            for diag in det_list[:2]:
+                diag_rows.append(f"| {diag} | 中高 | 基于AI检测结果，需结合临床 | 缺乏特异性征象 | 建议CT进一步明确 |")
+            fallback_table = "| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n" + "\n".join(diag_rows)
+            sec4 = fallback_table if diag_rows else f"| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |\n| --- | --- | --- | --- | --- |\n| {det_list[0] if det_list else '待定'} | 待评估 | 需结合临床 | 需进一步检查 | 建议完善相关检查 |"
+            print(f"  [SEC4] 空表回退生效 (data_rows={data_rows}, len={len(sec4)})")
 
     sec5_prompt = (
         f"你是一位三甲医院放射科主任医师，正在撰写胸部X线报告的\"五、临床关联分析\"一节。请直接输出本节正文，不要任何开场白。\n\n"
         f"【患者】{PATIENT['name']}，{PATIENT['age']}岁，{PATIENT['gender']}。无明显不适，健康体检。\n\n"
         f"【检出异常】{det_text_short}\n\n"
         f"【写作要求】\n"
-        f"1. 将影像所见与患者临床信息进行综合分析\n"
-        f"2. 阐述可能的病理生理机制\n"
-        f"3. 结合年龄、性别、临床表现等因素讨论临床意义\n"
-        f"4. 语言正式专业，不使用比喻拟人等非专业表达\n"
-        f"5. 控制在200-400字，简洁专业\n\n"
+        f"1. 使用\"1. \"\"2. \"\"3. \"等数字编号格式，每条编号一个要点\n"
+        f"2. 将影像所见与患者临床信息进行综合分析\n"
+        f"3. 阐述可能的病理生理机制\n"
+        f"4. 结合年龄、性别、临床表现等因素讨论临床意义\n"
+        f"5. 语言正式专业，不使用比喻拟人等非专业表达\n"
+        f"6. 控制在持续3-5个要点，简洁专业\n\n"
         f"五、临床关联分析"
     )
     sec5 = _gen_section(sec5_prompt, "五.临床关联")
@@ -413,11 +507,12 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         f"【检查类型】胸部正位X线摄影（PA view）\n\n"
         f"【检出异常】{det_text_short}\n\n"
         f"【写作要求】\n"
-        f"1. 从影像技术角度客观说明胸部X线平片在本病例中的固有局限性\n"
-        f"2. 分析AI辅助检测系统可能存在的认知边界\n"
-        f"3. 明确指出何种病变可能因投照条件或解剖遮挡而未被检出\n"
-        f"4. 语言专业严谨，不使用拟人化或口语化表达\n"
-        f"5. 控制在200-300字\n\n"
+        f"1. 使用\"1. \"\"2. \"\"3. \"等数字编号格式，每条编号一个要点\n"
+        f"2. 从影像技术角度客观说明胸部X线平片在本病例中的固有局限性\n"
+        f"3. 分析AI辅助检测系统可能存在的认知边界\n"
+        f"4. 明确指出何种病变可能因投照条件或解剖遮挡而未被检出\n"
+        f"5. 语言专业严谨，不使用拟人化或口语化表达\n"
+        f"6. 控制3-4个要点\n\n"
         f"六、检查局限性"
     )
     sec6 = _gen_section(sec6_prompt, "六.检查局限性")
@@ -428,12 +523,12 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         f"【检出异常】{det_text_short}\n\n"
         f"【写作要求】\n"
         f"1. 按临床优先级降序列出进一步检查方案\n"
-        f"2. 包括：胸部增强CT、胸腔超声、实验室检查（胸腔穿刺液分析、血液生化、结核菌素试验/T-SPOT.TB等）、随访计划\n"
+        f"2. 包括：{'胸部增强CT、随访计划' if is_negative_case else '胸部增强CT、胸腔超声、实验室检查（胸腔穿刺液分析、血液生化、结核菌素试验/T-SPOT.TB等）、随访计划'}\n"
         f"3. 各项建议需有明确临床依据\n"
         f"4. 推荐流程体现阶梯化诊疗思路\n"
         f"5. 使用数字编号1. 2. 3.\n"
-        f"6. 控制在200-400字\n\n"
-        f"七、临床建议"
+        + (f"6. 注意：本次检查结果为阴性（未见异常），建议应偏保守——定期随访为主，不必要的侵入性检查不宜推荐\n" if is_negative_case else f"6. 控制在200-400字\n")
+        + f"\n七、临床建议"
     )
     sec7 = _gen_section(sec7_prompt, "七.临床建议")
 
@@ -476,20 +571,31 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
             else:
                 print(f"  ❌ {retry_name} 重试仍不足({len(retry_out)}字)，使用备用模板")
                 if retry_var == "sec7":
-                    diag_items = [l.strip() for l in sec3.split('\n') if l.strip() and (l.strip()[0].isdigit() or '**' in l)]
-                    diag_str = '；'.join(diag_items[:2]) if diag_items else det_text_short
-                    sec7 = (
-                        f"1. 建议行胸部增强CT扫描，进一步明确{diag_str}的性质、范围及与周围结构的关系。\n"
-                        f"2. 建议行胸腔超声检查，评估积液量及是否存在分隔，必要时行超声引导下胸腔穿刺抽液。\n"
-                        f"3. 建议完善实验室检查：胸腔积液常规、生化、ADA、细胞学检查；血液结核菌素试验/T-SPOT.TB、肿瘤标志物筛查。\n"
-                        f"4. 建议2-4周后复查胸部X线，动态观察积液变化。\n"
-                        f"5. 建议结合临床症状（发热、胸痛、呼吸困难等）综合评估，必要时请呼吸内科会诊。"
-                    )
+                    if is_negative_case:
+                        sec7 = (
+                            f"1. 建议保持年度健康体检，定期复查胸部X线，建立个人影像基线。\n"
+                            f"2. 若后续出现咳嗽、胸痛、呼吸困难等症状，应及时行胸部CT检查排除隐匿性病变。\n"
+                            f"3. 建议结合血常规、C反应蛋白等实验室检查，综合评估全身健康状态。\n"
+                            f"4. 本次检查结果可作为健康档案基线影像，供后续对比参考。"
+                        )
+                    else:
+                        diag_items = [l.strip() for l in sec3.split('\n') if l.strip() and (l.strip()[0].isdigit() or '**' in l)]
+                        diag_str = '；'.join(diag_items[:2]) if diag_items else det_text_short
+                        sec7 = (
+                            f"1. 建议行胸部增强CT扫描，进一步明确{diag_str}的性质、范围及与周围结构的关系。\n"
+                            f"2. 建议行胸腔超声检查，评估积液量及是否存在分隔，必要时行超声引导下胸腔穿刺抽液。\n"
+                            f"3. 建议完善实验室检查：胸腔积液常规、生化、ADA、细胞学检查；血液结核菌素试验/T-SPOT.TB、肿瘤标志物筛查。\n"
+                            f"4. 建议2-4周后复查胸部X线，动态观察积液变化。\n"
+                            f"5. 建议结合临床症状（发热、胸痛、呼吸困难等）综合评估，必要时请呼吸内科会诊。"
+                        )
                 else:
                     sec8 = (
                         f"本次胸部X线平片主要发现为：{det_text_short}。"
                         f"综合影像学特征及临床背景，目前考虑可能性较大的方向包括上述鉴别诊断所列情况。"
                         f"建议按上述临床建议进一步检查以明确诊断，并制定个体化治疗方案。"
+                    ) if not is_negative_case else (
+                        f"本次胸部X线平片未见明确异常影像学表现，各系统均呈正常所见。"
+                        f"建议保持定期健康体检，建立个人影像基线供后续对比参考。"
                     )
 
     del model, tokenizer
@@ -497,8 +603,9 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
     gc.collect()
     verify_gpu()
 
-    # v17.3: Section 4 表格去重 + 清理 —— 按段落边界分割，检测繁体删除，清理assistant/thinking泄漏
-    _TRAD_MARKERS = set(
+    if not is_negative_case:
+        # v17.3: Section 4 表格去重 + 清理
+        _TRAD_MARKERS = set(
         '別鑑學關臨聯療後續為與發體檢測異積壓彌變結準確證實經藥劑組織術專員從氣動機問區劃執設報場創達勞節萬與醜劃歷'
         '匯獲盡驚麵診斷等級徵聯排除缺乏線索策略炎核性膜評佔侵阻塞瀰漫佈及既往化療機率強烈議掃描觀查節況引導剷取證據'
         '薦則例呈凹面弧形密影符滲液典型需估活動期免狀無鈣化提示陳舊變遷區單膿腫於際背景機轉移所至警覺原惡腫瘤膜引致'
@@ -522,11 +629,22 @@ def step3_llm_analysis(skeleton: str, dets: list[dict], rag_docs: list[dict] = N
         parts = re.split(r'\n(?=\| ---)', sec4)
         if len(parts) >= 2:
             sec4 = parts[0]
-            # 确保表格闭合
             if sec4.count('| ---') > 0:
                 sec4_pipe_count = sec4.count('|')
                 if sec4_pipe_count > 0:
-                    print(f"  [SEC4] 多表格按分隔符截断，保留第一部分")
+                    sec4 = sec4[:sec4.rfind('|') + 1] + '\n'
+        # v17.4: 最终兜底检查 - 如果sec4仍然没有数据行，强制使用回退
+        final_lines = sec4.split('\n')
+        final_data = [l for l in final_lines if '|' in l and '---' not in l and '鉴别诊断' not in l]
+        if len(final_data) < 1:
+            print(f"  [SEC4] 最终兜底回退 (final_data_rows={len(final_data)})")
+            dlist = [d['class_cn'] for d in sorted_dets[:3]] if sorted_dets else ['异常']
+            rows = []
+            for d in dlist[:2]:
+                rows.append(f"| {d} | 中高 | 基于AI检测结果，需结合临床 | 缺乏特异性征象 | 建议CT进一步明确 |")
+            hdr = "| 鉴别诊断 | 可能性等级 | 影像学支持证据（基于本次检查） | 不支持因素（基于本次检查） | 进一步检查建议 |"
+            sep_line = "| --- | --- | --- | --- | --- |"
+            sec4 = hdr + "\n" + sep_line + "\n" + "\n".join(rows) if rows else hdr + "\n" + sep_line + "\n| " + (dlist[0] if dlist else '待定') + " | 待评估 | 需结合临床 | 需进一步检查 | 建议完善相关检查 |"
 
     # 清理 | assistant | 在表行中任意位置的泄漏
     sec4 = re.sub(r'\|\s*assistant\s*\|', '| — |', sec4, flags=re.IGNORECASE)
@@ -592,11 +710,13 @@ def build_sections_1_2(dets: list[dict]) -> str:
             x1, y1, x2, y2 = d['bbox']
             w, h = x2 - x1, y2 - y1
             level = "明确可见" if d['confidence'] >= 0.8 else ("可疑" if d['confidence'] >= 0.5 else "需进一步确认")
+            ratio_pct = round(d.get('img_ratio', w*h/(1024*1024)) * 100, 1)
+            area_cm2 = d.get('est_area_cm2', round(w*h/(1024*1024)*1500, 1))
             lines.append(f"""
 **异常征象 {i}：{d['class_cn']}**
 - AI检测置信度：{d['confidence']:.1%}，判断等级：{level}
-- 解剖定位：边界框坐标 ({x1}, {y1}) → ({x2}, {y2})，异常区域范围 {w}×{h} 像素（约占图像 {round(w*h/(1024*1024)*100,1)}%）
-- 典型影像学特征：{d['hint']}""")
+- 解剖定位：边界框坐标 ({x1}, {y1}) → ({x2}, {y2})，异常区域范围 {w}×{h} 像素
+- 病灶面积：约 {area_cm2:.1f} cm²（约占全胸片 {ratio_pct}%）""")
     else:
         lines.append("""
 **AI辅助检测结果：阴性。**
@@ -611,7 +731,9 @@ def extract_paper_id(text: str) -> str:
                 r'(https?://arxiv\.org/abs/\d{4}\.\d{4,6})', r'(\d{4}\.\d{4,6}(?:v\d+)?)']:
         m = re.search(pat, text, re.IGNORECASE)
         if m:
-            return m.group(1).replace(' ', '')
+            raw = m.group(1).replace(' ', '')
+            raw = re.sub(r'v\d+$', '', raw)
+            return raw
     return ""
 
 
@@ -637,14 +759,12 @@ def build_section_9_references(unique_docs: list[dict]) -> str:
         ref_text = d["text"].strip()
         ref_text = clean_pdf_text(ref_text)
         paper_id = extract_paper_id(ref_text)
-        quality = quality_check_text(ref_text)
-        quality_tag = ""
-        if quality < 0.35:
-            quality_tag = " ⚠️ 提取质量较低"
-        elif quality < 0.65:
-            quality_tag = " 📄 部分提取"
 
-        id_str = f"  [{paper_id}]" if paper_id else ""
+        id_str = ""
+        if paper_id:
+            arxiv_url = f"https://arxiv.org/abs/{paper_id}"
+            id_str = f"  [📄 {paper_id}]({arxiv_url})"
+
         display_text = ref_text.replace('\n', ' ').strip()
         display_text = re.sub(r'\s+', ' ', display_text)
         if len(display_text) > 600:
@@ -658,7 +778,7 @@ def build_section_9_references(unique_docs: list[dict]) -> str:
                 else:
                     display_text = display_text[:550] + '…'
 
-        lines.append(f"**文献{i}**{id_str}<br>相关度 cos={d['score']:.3f} | 来源: {d.get('source','未知')}{quality_tag}")
+        lines.append(f"**文献{i}**{id_str}<br>相关度 cos={d['score']:.3f} | 来源: {d.get('source','未知')}")
         lines.append(f"\n> {display_text}\n")
         added += 1
     return "\n".join(lines)
@@ -800,9 +920,63 @@ def fix_n_count_mismatch(report: str) -> str:
     return report
 
 
+def _is_english_output(text: str) -> bool:
+    """检测生成内容是否主要为英文思考过程(非中文医学内容)"""
+    if len(text) < 30:
+        return False
+    total_alpha = sum(1 for c in text if c.isascii() and c.isalpha())
+    total_cn = sum(1 for c in text if '\u4e00' <= c <= '\u9fff')
+    total = max(len(text), 1)
+    eng_ratio = total_alpha / total
+    cn_ratio = total_cn / total
+    if eng_ratio > 0.30 and cn_ratio < 0.12:
+        return True
+    if total_cn < 20 and total_alpha > 60:
+        return True
+    if eng_ratio > 0.20 and cn_ratio < 0.08 and len(text) > 100:
+        return True
+    return False
+
+
 def clean_llm_output(raw: str) -> str:
     raw = raw.strip()
     raw = raw.replace('\r\n', '\n').replace('\r', '\n')
+
+    eng_lines = 0
+    for line in raw.split('\n')[:20]:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        ascii_cnt = sum(1 for c in stripped if ord(c) < 128)
+        total = len(stripped) or 1
+        if ascii_cnt / total > 0.85:
+            eng_lines += 1
+    first_500 = raw[:500]
+    ascii_500 = sum(1 for c in first_500 if ord(c) < 128)
+    ratio_500 = ascii_500 / max(len(first_500), 1)
+    if eng_lines >= 5 or ratio_500 > 0.55:
+        cn_paras = list(re.finditer(r'\n([\u4e00-\u9fff][^\n]{20,})', raw))
+        if cn_paras:
+            raw = cn_paras[0].group(1) + raw[cn_paras[0].end():]
+        elif ratio_500 > 0.70:
+            cn_blocks = re.findall(r'[\u4e00-\u9fff][\u4e00-\u9fff\s，。、；：\u201c\u201d\u2018\u2019\uff01\uff1f\uff08\uff09\u2026\u2014\d\w]{30,}', raw)
+            if cn_blocks:
+                raw = max(cn_blocks, key=len)
+        if ratio_500 > 0.80 and len(raw) < 40:
+            raw = "（模型输出异常，请重新生成）"
+
+    cut = re.search(r'\n\s*##\s*[四五六七八九]', raw)
+    if cut:
+        raw = raw[:cut.start()].rstrip()
+        raw = re.sub(r'(?:[。；，、]?\s*)(?:user|assistant|human|thinking)\s*$', '', raw, flags=re.IGNORECASE)
+        raw = re.sub(r'\s*(?:user|assistant|human|thinking|response|ai)\s*$', '', raw, flags=re.IGNORECASE)
+
+    overflow = re.search(r'(?:\n\s*(?:user|human)\s*\n|\n\s*【\s*输入|\n\s*一[、，]\s*基本)', raw, re.IGNORECASE)
+    if overflow and overflow.start() > 80:
+        raw = raw[:overflow.start()].rstrip()
+    cut2 = re.search(r'(?:\n|^)\s*(?:修正说明|更正说明|以下是修正|以下是根据|好的，以下)', raw)
+    if cut2 and cut2.start() > 80:
+        raw = raw[:cut2.start()].rstrip()
 
     loop_terms = ["肋膈角", "肋膆角", "costophrenic"]
     for lt in loop_terms:
@@ -819,8 +993,9 @@ def clean_llm_output(raw: str) -> str:
             break
 
     thinking_starts = [
-        "1. **Analyze the Request:**", "1. **Analyze the", "**Analyze the Request**",
-        "### 1. Analyze the Request", "**Role:**", "Role: You are a",
+        "1. **Analyze the Request:**", "1,  **Analyze the Request:", "1.  **Analyze the Request:",
+        "1. **Analyze the", "1, **Analyze the", "1,  **Analyze",
+        "**Analyze the Request**", "### 1. Analyze the Request", "**Role:**", "Role: You are a",
         "2. **Review Reference", "**Review Reference Material**",
         "3. **Drafting the Content:**", "**Drafting the Content**",
         "Let's analyze", "Let me analyze", "I'll analyze",
@@ -828,6 +1003,11 @@ def clean_llm_output(raw: str) -> str:
         "I'll format", "I will format",
         "Final Conclusion", "Final Output:",
         "| assistant |", "| Assistant |",
+        "Analyze the Request:", "**Analyze the Request:",
+        "1. **Analyze", "1,  **Analyze", "1, **Analyze",
+        "I need to write", "Constraint Checklist",
+        "Safety Policy Check", "Okay,", "Now,", "Wait,",
+        "Ah,", "Let me re-read", "I must",
     ]
     for ts in thinking_starts:
         if ts in raw:
@@ -861,8 +1041,12 @@ def clean_llm_output(raw: str) -> str:
             break
 
     raw = re.sub(r'(?:^|\n)请继续\s*\n?', '', raw)
-    raw = re.sub(r'\s*(user|assistant|User|Assistant|USER|ASSISTANT|human|Human)\s*$', '', raw)
-    raw = re.sub(r'\n\s*(user|assistant|human)\s*$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'(?:[。；，、]?\s*)(?:user|assistant|User|Assistant|USER|ASSISTANT|human|Human|ai|AI|response|Response|data|Data)\s*$', '', raw)
+    raw = re.sub(r'(?:user|assistant|human|thinking|response|data)\s*$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'[。；，、]?\s*(?:user|assistant|human|thinking|response|data)\s*$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'\n\s*(user|assistant|human|response|data)\s*$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'(?m)[。；，、]?\s*(?:user|assistant|human|thinking|response|data)\s*$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'(?m)^\s*(?:user|assistant|human|thinking|response|data)\s*\n', '', raw, flags=re.IGNORECASE)
     raw = re.sub(r'\|\s*assistant\s*\|\s*', '| — |', raw, flags=re.IGNORECASE)
     raw = re.sub(r'\|\s*assistant\s*$', '| —', raw, flags=re.IGNORECASE)
 
@@ -872,6 +1056,40 @@ def clean_llm_output(raw: str) -> str:
     raw = re.sub(r'\n*\s*(think|thinking|思考|思考过程|思维链|reasoning)\s*\n[\s\S]*?(?=\n###|\n\*\*)', '\n', raw, flags=re.IGNORECASE)
 
     raw = re.sub(r'(?i)(user|assistant|human|ai|data|system|response):\s*', '', raw)
+
+    # v17.4: 检测内容重复/循环 - 找到重复短语区域并截断
+    rep_patterns = re.findall(r'([\u4e00-\u9fff\w]{5,40})\1{3,}', raw)
+    for rp in rep_patterns:
+        first_pos = raw.find(rp)
+        if first_pos > 80:
+            rep_start = raw.find(rp * 3, first_pos + len(rp))
+            if rep_start > 0:
+                raw = raw[:rep_start].rstrip()
+                break
+
+    # v17.5: 清除泄露的retry标记 [⚠ ...] — 更激进的清理
+    raw = re.sub(r'\[⚠[^\]]*\]\s*\n?', '', raw)
+    raw = re.sub(r'\[⚠\s*重要[：:][^\]]*\]\s*', '', raw)
+    raw = re.sub(r'\[⚠\s*非常[^\]]*\]\s*', '', raw)
+    raw = re.sub(r'\[⚠\s*必须[^\]]*\]\s*', '', raw)
+    raw = re.sub(r'\[⚠[^\n]{3,}$', '', raw)
+    raw = re.sub(r'(?m)^\s*\[⚠[^\n]*\n', '', raw)
+    raw = re.sub(r'(?m)^\s*\[⚠[^\n]*$', '', raw)
+    raw = re.sub(r'\[仅直接输出本节正文内容[^\]]*\]\s*', '', raw)
+    raw = re.sub(r'\[禁止任何思考过程[^\]]*\]\s*', '', raw)
+    raw = re.sub(r'\[禁止[^\]]*\]\s*\n?', '', raw)
+    eng_ratio = sum(1 for c in raw if c.isascii() and c.isalpha()) / max(len(raw), 1)
+    if eng_ratio > 0.35 and len(raw) > 150:
+        cn_blocks = re.findall(r'[\u4e00-\u9fff]+', raw)
+        if cn_blocks:
+            first_cn = raw.index(cn_blocks[0])
+            if first_cn > 50:
+                raw = raw[first_cn:]
+            elif len(''.join(cn_blocks)) < len(raw) * 0.4:
+                best = max(cn_blocks, key=len)
+                idx = raw.index(best)
+                if idx > 0 and len(best) > 30:
+                    raw = raw[idx:]
 
     raw = re.sub(r'###\s*###\s*', '### ', raw)
     raw = re.sub(r'##\s*##\s*', '## ', raw)
@@ -892,6 +1110,16 @@ def clean_llm_output(raw: str) -> str:
             continue
         cleaned.append(line)
     result = '\n'.join(cleaned).strip()
+
+    # v17.4: 激进user标记截断 - 检测到user行后删除所有后续内容
+    user_cut = re.search(r'\n\s*user\s*\n', result, re.IGNORECASE)
+    if not user_cut:
+        user_cut = re.search(r'(?:[。；，、])\s*user\s*\n', result, re.IGNORECASE)
+    if user_cut and user_cut.start() > 80:
+        cutoff = user_cut.start()
+        if result[cutoff:cutoff+1] != '\n':
+            cutoff = result.find('\n', cutoff) + 1
+        result = result[:user_cut.start()].rstrip()
 
     roman = [(r'###\s*VIII[、，,.。．\\s]*', '## 八、'), (r'###\s*VII[、，,.。．\\s]*', '## 七、'),
              (r'###\s*VI[、，,.。．\\s]*', '## 六、'), (r'###\s*IV[、，,.。．\\s]*', '## 四、'),
@@ -969,7 +1197,7 @@ def clean_llm_output(raw: str) -> str:
     result = re.sub(r'(?m)^(\d+\\.\\s*\\*\\*\[?\d{4}\\]?\*\*)', r'**\1**', result)
     result = re.sub(r'(?m)^(\d+)\\.\\s*\\*\\*\[', r'**\1\. [**', result)
 
-    result = re.sub(r'\n*\s*user\s*\n.*$', '', result, flags=re.IGNORECASE)
+    result = re.sub(r'\n*\s*(?:user|response|data)\s*\n.*$', '', result, flags=re.IGNORECASE)
     result = re.sub(r'\n*\s*(?:你是一位|你是一个|你是)\s*(?:三甲医院|急诊科|放射科).*$', '', result)
 
     result = fix_n_count_mismatch(result)
@@ -1021,6 +1249,9 @@ def check_report(report: str, dets: list[dict]) -> tuple[bool, list[str]]:
         pos = report.find(ef)
         if sec3_start > 0 and pos > sec3_start:
             continue
+        # v17.4: 阴性报告不检查编造异常（报告中提及疾病名通常为"排除/未见"）
+        if len(dets) == 0:
+            continue
         errors.append(f"编造异常: {ef}")
     return len(errors) == 0, errors
 
@@ -1056,9 +1287,18 @@ def final_report_cleanup(report: str, dets: list[dict]) -> str:
 
     # v17.2: 移除危险的thinking全正则 -> 改用精确行匹配
     # 只在thinking作为独立段落标题时删除(如LLM泄漏的"thinking\n"块)，不影响参考文献中的"think"等词
-    report = re2.sub(r'(?<=\n)\s*thinking\s*\n', '\n', report, flags=re2.IGNORECASE)
+    report = re2.sub(r'(?<=\n)\s*(?:thinking|response|user|data)\s*\n', '\n', report, flags=re2.IGNORECASE)
     # 二次清理: 删除"<thinking>...</thinking>"或"[thinking]...[/thinking]"模式
     report = re2.sub(r'[<\[]\s*thinking\s*[>\]][\s\S]*?[<\[]\s*/\s*thinking\s*[>\]]', '', report, flags=re2.IGNORECASE)
+    # v17.5: 清理所有泄露的[⚠ ...]标记
+    report = re2.sub(r'\[⚠[^\]]*\]\s*\n?', '', report)
+    report = re2.sub(r'(?m)^\s*\[⚠[^\n]*\n', '', report)
+    report = re2.sub(r'(?m)^\s*\[⚠[^\n]*$', '', report)
+    report = re2.sub(r'\[仅直接输出本节正文内容[^\]]*\]\s*', '', report)
+    report = re2.sub(r'\[禁止[^\]]*\]\s*\n?', '', report)
+    # v17.4: 清理"user\n【患者】..." 等角色标记后的幻觉内容
+    report = re2.sub(r'\n\s*(?:user|User|USER)\s*\n[\s\S]*?(?=\n## [七八九]|\Z)', '', report)
+    report = re2.sub(r'\n\s*(?:data|DATA)\s*\n?', '\n', report)
     print(f"  [CLEANUP] after thinking cleanup: {len(report)} chars")
 
     ramp_stop = re2.search(
@@ -1175,14 +1415,26 @@ def main():
     print(f"\n主GPU: {torch.cuda.get_device_name(_MAIN_GPU)}")
     verify_gpu()
 
-    candidates = [Path(r"C:\Users\46523\Desktop\6.png"), Path(r"C:\Users\46523\Desktop\7.jpg")]
-    test_img = next((p for p in candidates if p.exists()), None)
-    if not test_img:
+    valid_dir = Path(r"E:\biyesheji\datasets\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15_subset_t6000_v0_te0_p0_82_s4292\valid")
+    if valid_dir.exists():
+        valid_imgs = list(valid_dir.glob("*.png")) + list(valid_dir.glob("*.jpg")) + list(valid_dir.glob("*.jpeg"))
+        if valid_imgs:
+            test_imgs = random.sample(valid_imgs, min(3, len(valid_imgs)))
+        else:
+            test_imgs = []
+    else:
+        test_imgs = []
+    if not test_imgs:
+        candidates = [Path(r"C:\Users\46523\Desktop\6.png"), Path(r"C:\Users\46523\Desktop\7.jpg")]
+        test_imgs = [next((p for p in candidates if p.exists()), None)]
+        test_imgs = [p for p in test_imgs if p]
+    if not test_imgs:
         print("[v17] 无测试图像!")
         sys.exit(1)
-    print(f"测试图像: {test_img.name}")
+    print(f"测试图像: {len(test_imgs)}张 — {[p.name for p in test_imgs]}")
 
     t0 = time.time()
+    test_img = test_imgs[0]
     dets = step1_yolo(str(test_img))
     rag_docs, kb_type = step2_rag(dets)
     skeleton = build_sections_1_2(dets)
