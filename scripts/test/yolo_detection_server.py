@@ -48,6 +48,12 @@ _image_dir = None
 
 def _select_best_device():
     global _device
+    forced = os.environ.get("YOLO_DEVICE", "")
+    if forced:
+        if forced in ("cpu", "cuda:0", "cuda:1"):
+            _device = forced
+            return _device
+        print(f"[SERVER] Unknown YOLO_DEVICE={forced}, auto-selecting")
     if not torch.cuda.is_available():
         _device = "cpu"
         return _device
