@@ -27,9 +27,10 @@ _LLM_PATH = _MODEL_ROOT / "Qwen3.5-4B"
 _EMBEDDING_PATH = _MODEL_ROOT / "Qwen3-Embedding-4B"
 _RERANKER_PATH = _MODEL_ROOT / "qwen3-reranker-4B"
 _KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
+_KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
 _GPU_YOLO = 1
 _GPU_LLM = 0
-_MAX_NEW_TOKENS = 16384
+_MAX_NEW_TOKENS = 32768
 _ENABLE_THINKING = True
 _S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
 _LLM_DISEASE_KB = {
@@ -109,42 +110,81 @@ def _show_vram():
         t = torch.cuda.get_device_properties(g).total_memory / 1e9
         print(f"[VRAM] GPU{g}: {a:.1f}/{t:.1f}GB ({a/t*100:.0f}%)")
 
+def _load_kb(idx_f, chk_f):
+    if not os.path.exists(idx_f) or not os.path.exists(chk_f):
+        return None, None
+    return faiss.read_index(idx_f), pickle.load(open(chk_f, 'rb'))
+
 def _do_rag_retrieval(detections):
     import faiss
-    if not _KB_PATH.exists() or not _saved_emb_model:
+    if not _saved_emb_model:
         return []
-    idx_f, chk_f = str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl")
-    if not os.path.exists(idx_f) or not os.path.exists(chk_f):
-        return []
-    idx = faiss.read_index(idx_f)
-    with open(chk_f, 'rb') as f:
-        chunks = pkl.load(f)
+    kb_sources = [(str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl"))]
+    if _KB_PATH_V2.exists():
+        v2_idx = str(_KB_PATH_V2 / "index.faiss")
+        v2_chk = str(_KB_PATH_V2 / "chunks.pkl")
+        if os.path.exists(v2_idx) and os.path.exists(v2_chk):
+            kb_sources.append((v2_idx, v2_chk))
+    kb_loaded = [(faiss.read_index(idx_f), pickle.load(open(chk_f, 'rb')), src)
+                 for src, (idx_f, chk_f) in enumerate([(idx_f, chk_f) for idx_f, chk_f in kb_sources])
+                 if os.path.exists(idx_f) and os.path.exists(chk_f)]
     det_cns = [d.get("class_cn", "") for d in detections[:5]] or ["正常胸部"]
     queries = [f"胸部X线 {cn} 诊断 影像学特征 临床管理" for cn in det_cns if cn]
     all_docs = []
+    seen_texts = set()
     for q in queries:
+        words = re.findall(r'[\u4e00-\u9fff]+|[a-zA-Z]+', q)
+        keywords = [w for w in words if len(w) >= 2]
         qv = _saved_emb_model.encode([q], normalize_embeddings=True).astype("float32")
-        D, I = idx.search(qv, k=8)
-        for dv, i in zip(D[0], I[0]):
-            if 0 <= i < len(chunks):
-                ch = chunks[i]
-                rt = ch["text"].strip().replace('\n', ' ').replace('\t', ' ')
-                rt = re.sub(r'\s+', ' ', rt)[:1500]
-                if len(rt) < 30:
-                    continue
-                cn_chars = sum(1 for c in rt if '\u4e00' <= c <= '\u9fff')
-                if len(rt) > 50 and cn_chars < 10:
-                    continue
-                all_docs.append({"text": rt, "score": float(dv), "source": ch.get("source", "?")})
+        for idx, chunks, kb_src in kb_loaded:
+            D, I = idx.search(qv, k=10)
+            for dv, i in zip(D[0], I[0]):
+                if 0 <= i < len(chunks):
+                    ch = chunks[i]
+                    rt = ch["text"].strip().replace('\n', ' ').replace('\t', ' ')
+                    rt = re.sub(r'\s+', ' ', rt)[:1500]
+                    if len(rt) < 30:
+                        continue
+                    cn_chars = sum(1 for c in rt if '\u4e00' <= c <= '\u9fff')
+                    if len(rt) > 50 and cn_chars < 10:
+                        continue
+                    tkey = rt[:120]
+                    if tkey in seen_texts:
+                        continue
+                    seen_texts.add(tkey)
+                    kw_hits = sum(1 for kw in keywords if kw.lower() in rt.lower())
+                    hybrid_score = float(dv) * 0.7 + min(kw_hits / max(len(keywords), 1), 1.0) * 0.3
+                    all_docs.append({"text": rt, "score": float(dv), "hybrid_score": hybrid_score,
+                                     "kw_hits": kw_hits, "source": ch.get("source", "?")})
     _load_reranker()
+    if _saved_reranker_model is not None and all_docs:
+        try:
+            pairs = [(f"胸部X线影像学发现 临床诊断 治疗", d["text"]) for d in all_docs]
+            batch_size = 8
+            all_scores = []
+            for bi in range(0, len(pairs), batch_size):
+                batch = pairs[bi:bi + batch_size]
+                inputs = _saved_re_tokenizer(batch, padding=True, truncation=True,
+                    max_length=2048, return_tensors="pt").to(f"cuda:{_GPU_YOLO}")
+                with torch.no_grad():
+                    scores = _saved_reranker_model(**inputs, return_dict=True).logits.view(-1).cpu().tolist()
+                all_scores.extend(scores)
+            for d, s in zip(all_docs, all_scores):
+                d["rerank_score"] = s
+            all_docs.sort(key=lambda x: x.get("rerank_score", 0), reverse=True)
+        except Exception as e:
+            print(f"[RAG] Reranker失败，回退到混合排序: {e}")
+            all_docs.sort(key=lambda x: x.get("hybrid_score", x["score"]), reverse=True)
+    else:
+        all_docs.sort(key=lambda x: x.get("hybrid_score", x["score"]), reverse=True)
     seen = set()
     unique = []
-    for d in sorted(all_docs, key=lambda x: x["score"], reverse=True):
+    for d in all_docs:
         k = d["text"][:80]
         if k not in seen:
             seen.add(k)
             unique.append(d)
-    return unique[:5]
+    return unique[:16]
 
 def _assess_severity(conf, bbox, img_w, img_h):
     bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
@@ -210,9 +250,10 @@ def _build_full_prompt(detections, patient_info, image_shape):
 
     rag_ctx = "（未检索到相关文献）"
     if rag_docs:
-        rag_ctx = "### 检索到的医学文献\n\n"
+        rag_ctx = f"### 检索到的医学文献（共{len(rag_docs)}条，已通过向量+关键词混合检索+Cross-Encoder重排精排）\n\n"
         for i, d in enumerate(rag_docs):
-            rag_ctx += f"{i+1}. 相关度={d['score']:.3f}\n   > {d['text'][:500]}\n\n"
+            rs = d.get('rerank_score', d.get('hybrid_score', d['score']))
+            rag_ctx += f"{i+1}. 精排得分={rs:.4f} | 源={d['source']}\n   > {d['text'][:500]}\n\n"
 
     data_section = "\n".join(data_lines)
 
@@ -308,7 +349,6 @@ def _generate_llm_report(detections, patient_info, image_shape):
     if _saved_llm_model is None:
         _load_llm_models()
     prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
-    _free_reranker()
     torch.cuda.set_device(_GPU_LLM)
     torch.cuda.empty_cache()
     messages = [
@@ -358,7 +398,7 @@ def _generate_llm_report(detections, patient_info, image_shape):
     return cleaned, sorted_dets, rag_docs, thinking, _MAX_NEW_TOKENS
 
 st.set_page_config(
-    page_title="胸部X线十四分类AI辅助诊断系统",
+    page_title="胸部肺炎病灶X线AI辅助诊断系统",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -997,7 +1037,7 @@ def _get_gpu_info():
     return {"available": False, "count": 0, "names": [], "device": "cpu"}
 
 
-def _lung_segmentation_mask(img_bgr, min_body_area_ratio=0.15):
+def _lung_segmentation_mask(img_bgr, min_body_area_ratio=0.10):
     """肺部区域分割：使用Otsu阈值+形态学操作提取身体区域，屏蔽黑色背景
     
     Args:
@@ -1009,31 +1049,48 @@ def _lung_segmentation_mask(img_bgr, min_body_area_ratio=0.15):
     """
     h, w = img_bgr.shape[:2]
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-    blurred = cv2.GaussianBlur(gray, (7, 7), 0)
-    _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
-    closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=2)
-    opened = cv2.morphologyEx(closed, cv2.MORPH_OPEN, kernel, iterations=1)
+    blurred = cv2.GaussianBlur(gray, (11, 11), 0)
+    _, binary_otsu = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    _, binary_fixed = cv2.threshold(blurred, 15, 255, cv2.THRESH_BINARY)
+    otsu_ratio = np.sum(binary_otsu > 0) / (h * w)
+    fixed_ratio = np.sum(binary_fixed > 0) / (h * w)
+    if otsu_ratio > 0.02 and otsu_ratio < 0.95:
+        binary = binary_otsu
+    elif fixed_ratio > 0.02 and fixed_ratio < 0.95:
+        binary = binary_fixed
+    else:
+        binary = cv2.adaptiveThreshold(blurred, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 5)
+    kernel_large = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    kernel_small = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel_large, iterations=3)
+    opened = cv2.morphologyEx(closed, cv2.MORPH_OPEN, kernel_small, iterations=2)
     contours, _ = cv2.findContours(opened, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
         return np.ones((h, w), dtype=np.uint8) * 255
-    largest = max(contours, key=cv2.contourArea)
-    area_ratio = cv2.contourArea(largest) / (h * w)
+    contours_sorted = sorted(contours, key=cv2.contourArea, reverse=True)
+    mask = np.zeros((h, w), dtype=np.uint8)
+    total_area = 0
+    for cnt in contours_sorted:
+        ca = cv2.contourArea(cnt)
+        if ca < (h * w) * 0.005:
+            break
+        cv2.drawContours(mask, [cnt], -1, 255, -1)
+        total_area += ca
+    area_ratio = total_area / (h * w)
     if area_ratio < min_body_area_ratio:
         return np.ones((h, w), dtype=np.uint8) * 255
-    mask = np.zeros((h, w), dtype=np.uint8)
-    cv2.drawContours(mask, [largest], -1, 255, -1)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=3)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel_large, iterations=2)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_DILATE, kernel_small, iterations=1)
     return mask
 
 
-def _filter_detections_outside_body(detections, body_mask, min_overlap_ratio=0.3):
-    """后处理：过滤掉身体区域外的假阳性检测框
+def _filter_detections_outside_body(detections, body_mask, min_overlap_ratio=0.5):
+    """后处理：过滤掉身体区域外的假阳性检测框（严格模式）
     
     Args:
         detections: draw_detections_on_image返回的检测列表
         body_mask: 身体区域掩膜
-        min_overlap_ratio: 检测框与身体区域的最小重叠比
+        min_overlap_ratio: 检测框与身体区域的最小重叠比（默认0.5，即至少50%面积在身体内）
     
     Returns:
         filtered: 过滤后的检测列表
@@ -1044,19 +1101,37 @@ def _filter_detections_outside_body(detections, body_mask, min_overlap_ratio=0.3
     h, w = body_mask.shape
     filtered = []
     removed = 0
+    edge_margin = max(h, w) * 0.03
     for det in detections:
         x1, y1, x2, y2 = det["bbox"]
-        x1 = max(0, int(x1))
-        y1 = max(0, int(y1))
-        x2 = min(w, int(x2))
-        y2 = min(h, int(y2))
-        if x2 <= x1 or y2 <= y1:
+        x1_c = max(0, int(x1))
+        y1_c = max(0, int(y1))
+        x2_c = min(w, int(x2_c))
+        y2_c = min(h, int(y2_c))
+        if x2_c <= x1_c or y2_c <= y1_c:
             removed += 1
             continue
-        box_area = (x2 - x1) * (y2 - y1)
-        overlap = np.sum(body_mask[y1:y2, x1:x2] > 0)
-        overlap_ratio = overlap / box_area if box_area > 0 else 0
-        if overlap_ratio < min_overlap_ratio:
+        cx = (x1 + x2) / 2
+        cy = (y1 + y2) / 2
+        if 0 <= int(cy) < h and 0 <= int(cx) < w:
+            center_val = body_mask[int(cy), int(cx)]
+            if center_val == 0:
+                removed += 1
+                continue
+        box_area = (x2_c - x1_c) * (y2_c - y1_c)
+        if box_area <= 0:
+            removed += 1
+            continue
+        overlap = np.sum(body_mask[y1_c:y2_c, x1_c:x2_c] > 0)
+        overlap_ratio = overlap / box_area
+        near_edge = (x1 < edge_margin or y1 < edge_margin or (w - x2) < edge_margin or (h - y2) < edge_margin)
+        effective_threshold = min_overlap_ratio * (1.5 if near_edge else 1.0)
+        if overlap_ratio < effective_threshold:
+            removed += 1
+            continue
+        det_width = x2 - x1
+        det_height = y2 - y1
+        if det_width > w * 0.8 and overlap_ratio < 0.7:
             removed += 1
             continue
         filtered.append(det)
@@ -1127,9 +1202,11 @@ def _generate_fallback_report(detections, patient_info, image_shape):
     now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     report_id = datetime.now().strftime('%Y%m%d%H%M%S')
     lines = [
-        "# 医学影像AI辅助分析报告",
+        "# ⚠️ 简易模板报告（LLM未成功调用）",
         f"**报告编号：** {report_id}",
         f"**生成时间：** {now_str}",
+        "**⚠️ 注意：由于大语言模型(Qwen3.5-4B)加载或生成失败，本报告由算法模板自动生成，内容仅为检测数据的简单汇总。**",
+        "**请检查：1) GPU显存是否充足 2) 模型文件是否完整 3) 依赖库是否已安装(sentence_transformers, reportlab, faiss)**",
         "", "## 患者基本信息",
         f"- 姓名: {patient_info.get('name', '未填写')}",
         f"- 年龄: {patient_info.get('age', '未填写')} 岁",
@@ -1157,20 +1234,6 @@ def display_medical_report(detections, patient_info, image_shape, medical_report
         st.divider()
     if medical_report:
         st.markdown(medical_report)
-        st.divider()
-        try:
-            re = _get_report_engine()
-            structured = re["build_structured_report"](detections=detections, patient_info=patient_info, image_shape=image_shape)
-            quality = re["score_report_quality"](structured)
-            with st.expander(f"📊 报告质量评估 — {quality['total_score']}/{quality['max_score']}分 ({quality['grade']})", expanded=False):
-                st.progress(quality['total_score'] / quality['max_score'])
-                dim_names = {"completeness":"完整性","professionalism":"专业规范性","clinical_value":"临床价值","structure":"结构规范性","safety":"安全性"}
-                for dim, score in quality['dimension_scores'].items():
-                    dim_max = quality['dimension_max'][dim]
-                    dim_label = dim_names.get(dim, dim)
-                    st.metric(dim_label, f"{score}/{dim_max}")
-        except Exception:
-            pass
         st.divider()
         st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
         return
@@ -1584,7 +1647,7 @@ def main_app():
 
 
 def analysis_page():
-    st.markdown(f'<h2 class="main-header">胸部X线十四分类AI辅助诊断系统</h2>', unsafe_allow_html=True)
+    st.markdown(f'<h2 class="main-header">胸部肺炎病灶X线AI辅助诊断系统</h2>', unsafe_allow_html=True)
     if "current_record_id" not in st.session_state:
         st.session_state.current_record_id = None
     if "batch_results" not in st.session_state:
