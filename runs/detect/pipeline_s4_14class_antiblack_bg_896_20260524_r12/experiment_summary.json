@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260524_110038",
+  "config_hash": "4ab135c633",
+  "run_name": "pipeline_s4_14class_antiblack_bg_896_20260524_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pipeline_s4_14class_antiblack_bg_896_20260524_r12",
+  "iteration_label": "pipeline_s4_14class_antiblack_bg",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "profile": "legacy_default",
+  "model_source": "fallback_model",
+  "resolved_model": "E:\\biyesheji\\models\\yolo26\\yolo26l.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_combined_dataset_v1\\data.yaml",
+  "metric": 0.1419771953022801,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.14309443193033114,
+      "results_dict": {
+        "metrics/precision(B)": 0.36903099653320387,
+        "metrics/recall(B)": 0.3105659153598341,
+        "metrics/mAP50(B)": 0.2979496295535036,
+        "metrics/mAP50-95(B)": 0.14309443193033114,
+        "fitness": 0.14309443193033114
+      }
+    },
+    "test": {
+      "metric": 0.1381083395726492,
+      "results_dict": {
+        "metrics/precision(B)": 0.3566099857796499,
+        "metrics/recall(B)": 0.3187228067616861,
+        "metrics/mAP50(B)": 0.28674433403869853,
+        "metrics/mAP50-95(B)": 0.1381083395726492,
+        "fitness": 0.1381083395726492
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pipeline_s4_14class_antiblack_bg_896_20260524_r12\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pipeline_s4_14class_antiblack_bg_896_20260524_r12\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pipeline_s4_14class_antiblack_bg_896_20260524_r12\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pipeline_s4_14class_antiblack_bg_896_20260524_r12\\results_all_metrics.png"
+  ]
+}
