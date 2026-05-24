@@ -1,0 +1,52 @@
+# 2026-05-25 01:25:00 | S4突破方案+GraphRAG向量化启动+Neo4j启动
+
+## Plan
+- 检查S4 stage1 fixlr训练结果, 诊断mAP停滞根因
+- 设计更激进的突破方案(渐进解冻+高lr+强增强)
+- 修复GraphRAG向量化(CUDA设备错误+Qdrant API兼容+改GPU0)
+- 启动Neo4j Desktop
+- Git备份+推送
+
+## Execution
+
+- 检查S4 stage1 fixlr r12训练结果(15/40 epochs):
+  - epoch1 mAP50-95=0.203, epoch15 mAP50-95=0.205 完全平坦
+  - 恢复到S3水平但无突破: lr=3e-5能驱动head更新, 但freeze=5限制太死
+  - 每个epoch权重均保存(epoch0-14.pt + best.pt + last.pt)
+  - save_period=1生效, 15个epoch全部保存
+  - **诊断: freeze=5 + lr=3e-5只够恢复S3水平, 不够突破**
+
+- 设计S4 breakthrough方案(pipeline_s4_breakthrough_unfreeze_896_20260525_r1):
+  - lr0: 3e-5→1e-4(33倍提升)
+  - freeze: 5→4, progressive_unfreeze: epoch8→freeze=1(释放大部分能力)
+  - cls: 1.0→1.5, focal_gamma: 0→0.6(难例挖掘)
+  - mosaic: 0.3→0.55, copy_paste: 0→0.02, erasing: 0.1→0.15(强增强)
+  - clahe: 0.1→0.15, hsv: 更广色彩抖动(扩大训练分布)
+  - 早停: min_epochs=14, post_unfreeze_grace=10, plateau_window=8(给解冻后更多时间)
+  - cls_per_class_weights 弱类权重: Atelectasis=2.2x, Consolidation=2.0x, Pneumothorax=2.5x
+  - cache: disk→ram(加速数据加载)
+  - 严格早停参数: overfit_patience=9, degrade_patience=6, metric_drop=0.0035
+
+- GraphRAG向量化修复:
+  - 错误1: CUDA_VISIBLE_DEVICES="1"限制后cuda:1不存在→不加环境变量, 直接用device="cuda:0"
+  - 错误2: Qdrant API变更 vectors_count→points_count(新版本属性名变化)
+  - 流式: 每批1000条, embed_batch_size=16
+  - 1,803,600 chunk, 1329MB JSONL, 预计1804批, 约4-6小时
+  - 断点续传支持(skip_batches跳过已入库批次)
+
+- Neo4j:
+  - 找到: C:\Program Files\Neo4j Desktop 2\Neo4j Desktop 2.exe
+  - 已启动DeskTop GUI(后台运行)
+  - 内置: neo4j-enterprise-2026.03.1离线安装包
+  - 用户需在GUI中创建Project→Create DBMS→Start
+
+## Result
+- S4突破方案命令:
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\pipeline_s4_breakthrough_unfreeze_896_20260525_r1.yaml"
+
+- 核心突破点(与stage1对比):
+  lr 3e-5→1e-4, freeze 5→4→1(渐进解冻), cls 1.0→1.5, 增强加强, focal_gamma 0→0.6
+
+- GraphRAG向量化正在后台运行, 可用CheckCommandStatus监控进度
+
+- Neo4j Desktop已启动, 需手动创建数据库
