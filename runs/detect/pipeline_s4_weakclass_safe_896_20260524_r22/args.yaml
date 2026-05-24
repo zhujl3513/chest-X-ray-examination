@@ -1,0 +1,129 @@
+# ============================================================
+# STAGE 4C: 弱类增量 + 显存安全 + 严格早停 (GPU1)
+# 问题: r1 batch=14导致显存11.4G→RTX3080极限→CUDA崩溃
+# 修复: batch=8(安全区间), 更严格早停, 从S3最佳点重新出发
+# 目标: test mAP50 ≥ 0.41, 弱类AP显著提升
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\pipeline_s3_14class_transfer_896_20260522_r12\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: pipeline_s4_weakclass_safe_896_20260524_r2
+iteration_label: pipeline_s4_weakclass_safe
+
+device: "1"
+workers: 4
+cache: disk
+imgsz: 896
+eval_imgsz: 896
+batch: 8
+nbs: 48
+epochs: 60
+patience: 10
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: false
+
+# 优化器: 极低LR精修
+optimizer: AdamW
+cos_lr: true
+lr0: 6.0e-6
+lrf: 0.04
+momentum: 0.937
+weight_decay: 1.2e-3
+warmup_epochs: 2.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.001
+
+# 损失
+box: 7.5
+cls: 0.9
+dfl: 1.5
+
+# 适度freeze, 允许neck适应弱类
+freeze: 4
+
+# 增强: 保守, 不过度扰动
+hsv_h: 0.01
+hsv_s: 0.25
+hsv_v: 0.12
+degrees: 1.5
+translate: 0.04
+scale: 0.25
+shear: 0.3
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.20
+bgr: 0.0
+mosaic: 0.25
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.10
+auto_augment: null
+close_mosaic: 12
+
+# 医学增强
+to_gray_prob: 0.005
+clahe_prob: 0.10
+brightness_contrast_prob: 0.05
+gamma_prob: 0.04
+gauss_noise_prob: 0.02
+image_compression_prob: 0.01
+
+# ROI
+roi_crop: true
+roi_crop_prob: 0.50
+roi_crop_margin: 0.06
+roi_min_area_ratio: 0.15
+
+# Focal Loss: 轻度帮助弱类难例
+focal_gamma: 0.5
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+
+# 弱类加权: 大幅提升类7-13(0-indexed)权重
+# class 0:Aortic 1:Atelectasis 2:Calcification 3:Cardiomegaly 4:Consolidation
+# 5:ILD 6:Infiltration 7:LungOpacity 8:NoduleMass 9:OtherLesion
+# 10:PleuralEffusion 11:PleuralThickening 12:Pneumothorax 13:PulmonaryFibrosis
+cls_per_class_weights: "0.5,1.5,1.0,0.7,1.2,0.8,0.8,2.5,2.8,2.5,2.5,2.5,2.0,2.5"
+
+thin_box_enabled: false
+dice_loss_gain: 0.0
+
+multi_scale: 0.0
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+# ===== 严格综合早停 =====
+smart_early_stop: true
+smart_early_stop_min_epochs: 10
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.0002
+smart_early_stop_val_delta: 0.008
+smart_early_stop_gap_ratio: 1.30
+smart_early_stop_plateau_window: 6
+smart_early_stop_plateau_spread: 0.0010
+smart_early_stop_degrade_patience: 3
+smart_early_stop_metric_drop: 0.0020
+smart_early_stop_post_unfreeze_grace: 4
+smart_early_stop_min_gain_after_unfreeze: 0.0005
+smart_early_stop_precision_delta: 0.015
+smart_early_stop_recall_delta: 0.015
+smart_early_stop_zero_metric_epochs: 2
+smart_early_stop_cls_zero_patience: 3
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 2
+pin_memory: true
