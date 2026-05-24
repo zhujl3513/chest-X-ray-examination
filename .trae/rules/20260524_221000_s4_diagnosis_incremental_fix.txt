@@ -1,0 +1,67 @@
+# 2026-05-24 22:10:00 | S4训练倒退诊断+增量学习修复+GraphRAG流式优化
+
+## Plan
+- 检查S4 weakclass_safe_r2训练结果, 对比S3父模型找到退化根因
+- 全面检查14类数据集标签分布, 识别极端不平衡问题
+- 排查GraphRAG向量化显存瓶颈(2x RTX3080 19GB)
+- 排查Neo4j未安装问题
+- 设计S4逐类增量学习方案: stage1修复lr + stage2逐类聚焦 + stage3均衡
+- 修复qdrant_store.py: 流式加载替代全量内存加载
+- Git备份+白名单提交+推送
+
+## Execution
+
+- 找到S4 weakclass_safe R22完整训练结果:
+  - test mAP50=0.353, mAP50-95=0.172
+  - 对比S3 R12父模型: test mAP50=0.399, mAP50-95=0.200
+  - **S4比S3倒退了!** mAP50下降0.046, mAP50-95下降0.028
+
+- 对比S3 vs S4训练配置, 找到根因:
+  - S3: lr0=5e-4(成功训练到0.399)
+  - S4: lr0=6e-6(比S3小83倍!)
+  - S4 results.csv显示cls_loss始终=8e-05, 分类头完全没学到东西
+  - 10个epoch后综合早停就停止了, 因为没有改善
+  - **根因: lr=6e-6太小, 模型在freeze=4下根本无法更新head权重**
+
+- 全面检查数据集:
+  - 训练集19,413标注文件, 14,837有标注, 4,576空标注(无病灶, 正常)
+  - 24,243张图像, 4,830张无标注文件(需补全)
+  - 总标注框66,495个
+  - 极端类别不平衡: LungOpacity 13,800框(20.75%) vs Pneumothorax 451框(0.68%)
+  - 最弱3类: Pneumothorax(451), Atelectasis(652), Consolidation(901)
+
+- 设计S4增量学习5阶段方案:
+  - Stage1 FixLR: lr=3e-5(5倍于r2), freeze=5, cls=1.2, epochs=40/patience=12
+  - Stage2A Atelectasis: cls_weight=8x, focal_gamma=0.8, epochs=15
+  - Stage2B Consolidation: cls_weight=7x, focal_gamma=0.7, epochs=15
+  - Stage2C Pneumothorax: cls_weight=10x, focal_gamma=1.0, epochs=15
+  - Stage3 Balance: freeze=3释放, 均衡微调, epochs=25
+
+- GraphRAG优化:
+  - 根因: 全量加载chunk到内存 → 数十万条文本+向量化的中间变量撑爆RAM/VRAM
+  - 修复: load_chunks_stream()每次从JSONL读取2000条, 立即GPU编码+写入Qdrant
+  - 新增: gc.collect()+torch.cuda.empty_cache()每批清理
+  - 新增: 进度条+ETA预估
+
+- Neo4j排查:
+  - where neo4j: 未找到
+  - Docker: 未安装
+  - Program Files: 无Neo4j目录
+  - **需要先下载安装Neo4j Community Edition**
+
+- Git:
+  - 标签: backup/20260524_221000_before_s4_incremental_fixes
+  - 提交: 5个新YAML + qdrant_store.py修改
+  - 推送: master -> 910b0bc
+
+## Result
+- S4倒退原因已定位: lr=6e-6太小, cls_loss不下降
+- 5阶段增量学习方案已生成, 推荐按顺序执行:
+  1. GPU1: & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\pipeline_s4_incremental_stage1_fixlr_896_20260524_r1.yaml"
+  2. GPU1: ... s2a_atelectasis ...
+  3. GPU1: ... s2b_consolidation ...
+  4. GPU1: ... s2c_pneumothorax ...
+  5. GPU1: ... s3_balance ...
+  (每步依赖前一步的best.pt, 需按顺序串行)
+- GraphRAG向量化已改为流式: python scripts/graphrag/main_pipeline.py --step vector
+- Neo4j: 需手动下载安装 https://neo4j.com/download/ , 默认密码biyesheji2024
