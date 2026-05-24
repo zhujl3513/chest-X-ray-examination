@@ -1,0 +1,45 @@
+# 2026-05-24 02:00:00 | fix_kb_gpu_incremental_s4
+
+## Plan
+- 修复 build_new_pdf_kb.py: device="cuda:1"硬编码→GPU自动检测
+- 修复 build_new_pdf_kb.py: 只有10个有效chunk→增加页数+降低中文门槛
+- 分析S4 antiblack_bg效果差(0.142): freeze=8太激进+弱类权重失衡
+- 创建S4增量弱类提升配置: freeze=4, 类8-14高权重, 低LR精修
+- Git备份推送
+
+## Execution
+
+### 1. build_new_pdf_kb.py修复
+- 新增 _auto_detect_gpu() 函数: 自动检测可用GPU(>2GB显存则用), 否则回退cpu
+- 移除硬编码 device="cuda:1"
+- PDF_MAX_PAGES: 5→10 (提取更多文本)
+- MIN_CN_CHARS: 5→2 (降低中文门槛, 医学PDF可能混合英文)
+- MIN_TEXT_LEN: 50→40
+- py_compile 验证通过
+
+### 2. 3150个PDF只有10个chunk的原因
+- 只提取前5页 → 改为10页
+- 要求≥5个中文字符 → 改为≥2个
+- 要求chunk≥50字符 → 改为≥40字符
+- 中文医学论文PDF可能用pdfplumber提取失败 → 已有PyPDF2备用
+
+### 3. S4 弱类增量提升方案
+- 放弃antiblack_bg路线(freeze=8太保守, 弱类权重0.5/1.0太低)
+- 新建 pipeline_s4_weakclass_boost_896_20260524_r1.yaml:
+  - 父模型: S3 r12 (mAP50=0.399, 已有14类基础)
+  - freeze: 4 (允许neck+head适应弱类)
+  - lr0: 8e-6 (极低, 小步微调)
+  - batch: 14, epochs: 70
+  - 弱类(7-13)权重大幅提升: 0.5→2.5, 1.0→2.8, 0.7→2.5
+  - focal_gamma: 0.5 (轻度Focal助弱类)
+  - ROI crop: 50%概率帮助病灶区域聚焦
+  - epochs: 70, patience: 18
+
+### 4. 当前S4 antiblack_bg结果
+- r12 metric=0.14197719530228 (仍在低位)
+- 建议: 停止当前训练, 改用weakclass_boost方案
+
+## Result
+- build_new_pdf_kb.py 可重新运行, 预期能提取更多有效chunk
+- S4弱类提升训练命令:
+  GPU1: python .\train_yolo_detection_v1.py --config-yaml configs/train_lines/pipeline_s4_weakclass_boost_896_20260524_r1.yaml
