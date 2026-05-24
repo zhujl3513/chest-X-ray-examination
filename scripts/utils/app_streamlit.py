@@ -34,7 +34,7 @@ _KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
 _GPU_YOLO = 1
 _GPU_LLM = 0
 _MAX_NEW_TOKENS = 2048
-_ENABLE_THINKING = False
+_ENABLE_THINKING = True
 import sys as _sys_module
 import threading as _threading_module
 import concurrent.futures as _futures_module
