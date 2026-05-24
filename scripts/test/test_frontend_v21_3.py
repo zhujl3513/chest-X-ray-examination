@@ -68,14 +68,17 @@ def run_test():
 
         # Wait for main app (model loading happens after login)
         log("\n[2/6] 等待模型加载...")
-        if not wait_for_text(page, "批量上传医学影像", 180, "✅ 模型加载完成"):
-            log("   ⚠️ 模型加载可能未完成")
+        if not wait_for_text(page, "检测模型已就绪", 180, "✅ 模型就绪"):
+            log("   ⚠️ 等待超时，检查页面状态...")
             body = page.locator("body").inner_text()
             if "模型加载失败" in body:
                 log("   ❌ 模型加载失败")
                 page.screenshot(path=os.path.join(REPORT_DIR, "02_model_fail.png"))
                 browser.close()
                 return False
+            if "批量上传医学影像" in body:
+                log("   页面已渲染但模型未就绪，继续等待20秒...")
+                time.sleep(20)
 
         page.screenshot(path=os.path.join(REPORT_DIR, "02_model_ready.png"), full_page=True)
 
@@ -90,11 +93,26 @@ def run_test():
         # Step 3: Upload image
         # ==========================================
         log("\n[3/6] 上传测试图片...")
-        file_input = page.locator('input[type="file"]')
+        file_input = page.locator('[data-testid="stFileUploader"] input[type="file"]')
         if file_input.count() == 0:
-            log("   ❌ 找不到文件上传控件")
-            browser.close()
-            return False
+            file_input = page.locator('input[type="file"]')
+        if file_input.count() == 0:
+            log("   ⚠️ 找不到文件上传控件，等待重试...")
+            for retry in range(30):
+                time.sleep(2)
+                file_input = page.locator('[data-testid="stFileUploader"] input[type="file"]')
+                if file_input.count() == 0:
+                    file_input = page.locator('input[type="file"]')
+                if file_input.count() > 0:
+                    log(f"   ✅ 文件上传控件就绪 (重试{retry+1}次)")
+                    break
+                if retry % 5 == 0:
+                    log(f"   重试({retry+1})... 当前body: {page.locator('body').inner_text()[:80]}")
+            if file_input.count() == 0:
+                log("   ❌ 找不到文件上传控件")
+                page.screenshot(path=os.path.join(REPORT_DIR, "03_no_upload.png"), full_page=True)
+                browser.close()
+                return False
 
         file_input.set_input_files(TEST_IMAGE)
         time.sleep(3)

@@ -81,23 +81,62 @@ def _load_reranker():
     if _saved_reranker_model is not None:
         return
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_YOLO} (用完即释放)")
+    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_LLM} (用完即释放)")
     _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
     _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
         str(_RERANKER_PATH), torch_dtype=torch.float16,
-        device_map={"": _GPU_YOLO}, trust_remote_code=True
+        device_map={"": _GPU_LLM}, trust_remote_code=True
     ).eval()
 
 def _free_reranker():
     global _saved_reranker_model, _saved_re_tokenizer
-    if _saved_reranker_model is not None:
-        del _saved_reranker_model
-        del _saved_re_tokenizer
-        _saved_reranker_model = None
-        _saved_re_tokenizer = None
+    try:
+        if _saved_reranker_model is not None:
+            _saved_reranker_model.cpu()
+            del _saved_reranker_model
+            del _saved_re_tokenizer
+            _saved_reranker_model = None
+            _saved_re_tokenizer = None
+            gc.collect()
+            import time
+            time.sleep(0.3)
+            torch.cuda.empty_cache()
+            gc.collect()
+            print(f"[Rerank] 已释放，GPU{_GPU_LLM} VRAM: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB")
+    except Exception as e:
+        print(f"[Rerank] 释放失败: {e}")
+
+def _free_llm():
+    global _saved_llm_model, _saved_llm_tokenizer, _saved_emb_model
+    freed = 0
+    try:
+        if _saved_llm_model is not None:
+            _saved_llm_model.cpu()
+            del _saved_llm_model
+            del _saved_llm_tokenizer
+            _saved_llm_model = None
+            _saved_llm_tokenizer = None
+            freed += 1
+            gc.collect()
+            print("[LLM] Qwen3.5-4B 已释放")
+    except Exception as e:
+        print(f"[LLM] 释放失败: {e}")
+    try:
+        if _saved_emb_model is not None:
+            _saved_emb_model.cpu()
+            del _saved_emb_model
+            _saved_emb_model = None
+            freed += 1
+            gc.collect()
+            print("[Embed] Qwen3-Embedding-4B 已释放")
+    except Exception as e:
+        print(f"[Embed] 释放失败: {e}")
+    if freed:
+        import time
+        time.sleep(0.5)
         torch.cuda.empty_cache()
         gc.collect()
-        print(f"[Rerank] 已释放，GPU{_GPU_YOLO} VRAM: {torch.cuda.memory_allocated(_GPU_YOLO)/1e9:.1f}GB")
+        _show_vram()
 
 def _show_vram():
     for g in [0, 1]:
@@ -1530,6 +1569,44 @@ def main_app():
         st.session_state.username = None
         st.rerun()
     st.sidebar.divider()
+    st.sidebar.markdown("### ⚙️ 显存管理")
+    if "keep_llm_loaded" not in st.session_state:
+        st.session_state.keep_llm_loaded = True
+    if "keep_reranker_loaded" not in st.session_state:
+        st.session_state.keep_reranker_loaded = True
+    vram_lines = []
+    for g in [0, 1]:
+        try:
+            a = torch.cuda.memory_allocated(g) / 1e9
+            t = torch.cuda.get_device_properties(g).total_memory / 1e9
+            pct = max(min(a / t * 100, 100), 0)
+            bar = "▮" * int(pct / 10) + "▯" * (10 - int(pct / 10))
+            vram_lines.append(f"GPU{g}: [{bar}] {a:.1f}/{t:.1f}GB")
+        except Exception:
+            vram_lines.append(f"GPU{g}: N/A")
+    st.sidebar.caption("\n".join(vram_lines))
+    keep_llm = st.sidebar.checkbox("保持LLM模型加载", value=st.session_state.keep_llm_loaded,
+        help="关闭后，每次分析完成自动释放LLM显存。下次分析需重新加载（约30秒）")
+    st.session_state.keep_llm_loaded = keep_llm
+    keep_reranker = st.sidebar.checkbox("保持Reranker加载", value=st.session_state.keep_reranker_loaded,
+        help="关闭后，每次RAG检索完成自动释放Reranker显存")
+    st.session_state.keep_reranker_loaded = keep_reranker
+    col_r1, col_r2 = st.sidebar.columns(2)
+    with col_r1:
+        if st.button("🗑️ 释放LLM", use_container_width=True):
+            _free_llm()
+            st.rerun()
+    with col_r2:
+        if st.button("🗑️ 释放Reranker", use_container_width=True):
+            _free_reranker()
+            st.rerun()
+    if st.sidebar.button("🗑️ 释放全部显存", use_container_width=True):
+        _free_reranker()
+        _free_llm()
+        torch.cuda.empty_cache()
+        gc.collect()
+        st.rerun()
+    st.sidebar.divider()
     page = st.sidebar.radio("功能导航", ["📤 影像分析", "📋 历史记录", "💬 AI咨询", "ℹ️ 关于系统"])
     if page == "📤 影像分析":
         analysis_page()
@@ -1578,7 +1655,7 @@ def analysis_page():
                     if st.button("🔄 重试加载模型"):
                         st.rerun()
         else:
-            pass
+            st.success("✅ 检测模型已就绪")
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
                                          accept_multiple_files=True, key="file_uploader_widget",
                                          help="请上传清晰的胸部X线正位片，支持Ctrl或Shift多选")
@@ -1724,6 +1801,16 @@ def analysis_page():
                         all_done = all(r.get('medical_report') is not None for r in batch_results)
                         if all_done:
                             st.session_state.reports_pending = False
+                    try:
+                        if not st.session_state.keep_reranker_loaded:
+                            _free_reranker()
+                    except Exception:
+                        pass
+                    try:
+                        if not st.session_state.keep_llm_loaded:
+                            _free_llm()
+                    except Exception:
+                        pass
                     st.rerun()
 
                 display_medical_report(current_result['detection_results'], current_result['patient_info'], img_shape, current_result.get('medical_report'))

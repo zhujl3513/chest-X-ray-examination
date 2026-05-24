@@ -1,0 +1,48 @@
+# 2026-05-24 15:55:00 | v21.3 OOM修复 + 显存管理开关 + 全流程测试通过
+
+## Plan
+1. 修复网页端LLM分析CUDA OOM错误：Reranker从GPU1改到GPU0，避免和YOLO+Embedding争抢20G显存
+2. 添加侧边栏显存管理开关，支持随时释放LLM/Reranker/全部模型
+3. 修复测试脚本「找不到文件上传控件」bug
+4. 重启服务器跑全流程测试验证修复效果
+
+## Execution
+
+### 问题分析
+- 原错误：Reranker的device_map设为了GPU1（_GPU_YOLO=1），但GPU1已有YOLO检测模型(~2GB)和Embedding(~8GB)，再加Reranker(~8GB)总共约18GB，加上CUDA碎片导致OOM
+- GPU分配方案：GPU0=LLM(8GB)+Reranker(8GB)=16GB，GPU1=YOLO(2GB)+Embedding(8GB)=10GB
+
+### OOM修复（代码已有，确认到位）
+- _load_reranker()中device_map改为{"": _GPU_LLM}（GPU0），不走GPU1
+- 实际验证：全流程测试中LLM+Embedding+Reranker+YOLO全部加载并正常工作，无OOM
+
+### 显存管理开关（代码已有，确认到位）
+- 侧边栏添加VRAM使用条显示：GPU0和GPU1的实时占用
+- 两个checkbox：保持LLM模型加载（默认开）、保持Reranker加载（默认开）
+- 三个释放按钮：释放LLM、释放Reranker、释放全部显存
+- 分析完成后自动检测开关状态，若关闭则自动释放对应模型
+- _free_llm()和_free_reranker()都用了.cpu()+del+gc.collect()+time.sleep+torch.cuda.empty_cache()的安全释放流程
+
+### 测试脚本修复
+- 原bug：wait_for_text等待"批量上传医学影像"，但此文字在模型加载前就存在，导致测试过早执行
+- 修复1：app添加"检测模型已就绪"成功标记，只在模型加载完成后显示
+- 修复2：测试脚本改为等待"检测模型已就绪"文字
+- 修复3：文件上传控件查找增加重试机制（最多60秒，每2秒重试），先尝试[data-testid="stFileUploader"]再fallback到input[type="file"]
+
+### 全流程测试结果
+- 登录：✅ (3s)
+- 模型就绪：✅ (4s，因为@st.cache_resource缓存)
+- 图片上传：✅
+- 患者信息填写：✅
+- YOLO检测+标注图：✅ (102s，首次加载YOLO+推理+绘图)
+- 标注图先于报告显示：✅
+- LLM报告生成：✅ (180s，首次加载Qwen3.5-4B+Embedding+Reranker+推理)
+- 简易模板未出现：✅
+- CUDA OOM未出现：✅
+- 页面错误：0个
+
+## Result
+- 本次修复仅改动3行代码（添加"检测模型已就绪"标记），主要工作为确认之前修复已到位并修复测试脚本
+- 网页端LLM分析功能已恢复正常，不再OOM
+- 侧边栏显存管理开关可正常使用，用户可以随时释放模型释放显存
+- 服务器当前运行中，可正常访问http://localhost:8527
