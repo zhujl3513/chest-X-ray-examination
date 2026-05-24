@@ -1,0 +1,115 @@
+# ============================================================
+# STAGE 4 INCREMENTAL 阶段2C: 单类聚焦 - Pneumothorax (class 12)
+# 策略: 从stage2b best.pt出发, 聚焦class12(451框最稀缺)
+# freeze=5保护backbone, cls_per_class_weights给class12=10x
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\pipeline_s4_incremental_s2b_consolidation_896_20260524_r1\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: pipeline_s4_incremental_s2c_pneumothorax_896_20260524_r1
+iteration_label: pipeline_s4_incremental_s2c_pneumothorax
+
+device: "1"
+workers: 4
+cache: disk
+imgsz: 896
+eval_imgsz: 896
+batch: 8
+nbs: 48
+epochs: 15
+patience: 6
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 1.2e-5
+lrf: 0.04
+momentum: 0.937
+weight_decay: 1.2e-3
+warmup_epochs: 2.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.01
+
+box: 7.5
+cls: 1.8
+dfl: 1.5
+
+freeze: 5
+close_mosaic: 8
+
+hsv_h: 0.01
+hsv_s: 0.10
+hsv_v: 0.05
+degrees: 0.5
+translate: 0.02
+scale: 0.10
+shear: 0.15
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.10
+bgr: 0.0
+mosaic: 0.15
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.03
+auto_augment: null
+
+to_gray_prob: 0.003
+clahe_prob: 0.06
+brightness_contrast_prob: 0.03
+gamma_prob: 0.02
+gauss_noise_prob: 0.01
+image_compression_prob: 0.005
+
+roi_crop: true
+roi_crop_prob: 0.60
+roi_crop_margin: 0.10
+roi_min_area_ratio: 0.08
+
+focal_gamma: 1.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+
+cls_per_class_weights: "0.3,1.0,0.8,0.5,1.0,0.6,0.6,1.0,1.0,0.8,0.8,0.8,10.0,0.8"
+
+thin_box_enabled: false
+dice_loss_gain: 0.0
+multi_scale: 0.0
+
+ciou_top_weight: 1.0
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 6
+smart_early_stop_overfit_patience: 5
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.02
+smart_early_stop_gap_ratio: 1.35
+smart_early_stop_plateau_window: 5
+smart_early_stop_plateau_spread: 0.003
+smart_early_stop_degrade_patience: 4
+smart_early_stop_metric_drop: 0.005
+smart_early_stop_post_unfreeze_grace: 4
+smart_early_stop_min_gain_after_unfreeze: 0.001
+smart_early_stop_precision_delta: 0.03
+smart_early_stop_recall_delta: 0.03
+smart_early_stop_zero_metric_epochs: 3
+smart_early_stop_cls_zero_patience: 5
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 2
+pin_memory: true
