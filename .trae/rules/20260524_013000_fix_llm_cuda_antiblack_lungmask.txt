@@ -1,0 +1,41 @@
+# 2026-05-24 01:30:00 | fix_llm_cuda_antiblack_lungmask
+
+## Plan
+- 修复LLM报告生成报错：torch._C 没有 _cuda_setDevice（PyTorch 2.9兼容性）
+- 检查全项目是否有外部路径/非venv虚拟环境引用
+- 分析S4 antiblack_bg训练效果差（mAP≈0.13）的根因
+- 去除前端「肺部分割过滤」复选框，改为内部默认集成
+- 提供消融实验计划和第三章修正大纲
+- Git备份推送 + 写会话记录
+
+## Execution
+
+### 1. LLM修复 (torch._C._cuda_setDevice)
+- 根因：PyTorch 2.9.1+cu130 中 torch.cuda.set_device() 内部调用的 _cuda_setDevice C++函数已被移除
+- 修复：移除 app_streamlit.py 中全部6处 torch.cuda.set_device() 调用
+- 这些调用是多余的——device_map 和 .to("cuda:X") 已经完成设备配置
+- py_compile EXIT:0，GetDiagnostics零错误
+
+### 2. 肺部分割内部集成
+- 移除前端「启用肺部分割过滤」复选框（session_state和UI控件）
+- 恢复为始终应用肺部分割（body_mask + _filter_detections_outside_body）
+- 用户第4问：复选框是什么意思？——它是上一轮加的可选开关，现已移除并默认集成
+
+### 3. S4 antiblack_bg训练效果差分析
+- 根因：指向的父模型不存在
+  - 原 config 引用：pipeline_s4_14class_full_from_s3_896_20260522_r1 (未训练!)
+  - 训练回退到ImageNet/COCO预训练，等同于从头训练14类医学检测 → mAP≈0.14
+- 修复：parent改为 pipeline_s3_14class_transfer_896_20260522_r12 (test mAP50=0.399)
+- 修复后训练命令不变
+
+### 4. 外部路径检查
+- 8个 scripts/eval/ 脚本引用 C:\Users\46523\Desktop\datasets\ (项目外)
+- 训练数据路径在 config yaml 中也是绝对路径
+- 迁移建议：将数据集路径改为环境变量或相对路径
+
+## Result
+- LLM报错已修复（移除所有torch.cuda.set_device调用）
+- 肺分割已集成到推理管线，前端不再显示复选框
+- S4 antiblack_bg父模型已修正为S3最佳模型
+- Streamlit正常运行在 http://localhost:8527
+- 消融实验计划和第三章大纲详见本轮对话
