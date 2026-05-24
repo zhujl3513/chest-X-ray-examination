@@ -1,11 +1,10 @@
 """
-向量化模块: GPU批量Embedding + Qdrant本地存储 (流式加载版)
-调用Qwen3-Embedding-4B, 流式读取JSONL避免内存爆炸, 分批写入Qdrant
+向量化模块: GPU批量Embedding + Qdrant本地存储 (GPU1流式版)
+每批1000条chunk, 使用GPU1, 流式读取JSONL避免内存爆炸
 """
 import json, os, sys, hashlib, time, gc
 from pathlib import Path
-from typing import List, Optional
-from dataclasses import dataclass
+from typing import List
 
 import numpy as np
 import torch
@@ -19,9 +18,9 @@ CHUNKS_FILE = Path(r"E:\biyesheji\knowledge\graphrag_chunks\all_chunks.jsonl")
 QDRANT_PATH = Path(r"E:\biyesheji\knowledge\qdrant_store")
 COLLECTION_NAME = "medical_docs"
 VECTOR_SIZE = 2560
-EMBED_BATCH_SIZE = 32
+EMBED_BATCH_SIZE = 16
 UPLOAD_BATCH_SIZE = 200
-STREAM_CHUNK_COUNT = 2000  # 每次从JSONL加载2000条, 向量化后立即写入Qdrant
+STREAM_CHUNK_COUNT = 1000
 GPU_DEVICE = "cuda:0"
 
 
@@ -34,7 +33,6 @@ def count_lines(file_path: Path) -> int:
 
 
 def load_chunks_stream(file_path: Path, chunk_count: int):
-    """流式加载指定数量的chunk"""
     batch = []
     count = 0
     with open(file_path, "r", encoding="utf-8") as f:
@@ -52,7 +50,7 @@ def load_chunks_stream(file_path: Path, chunk_count: int):
 
 
 def build_embedder(device: str = GPU_DEVICE) -> SentenceTransformer:
-    print(f"[Embedding] 加载模型: {EMBEDDING_MODEL_PATH} -> {device}")
+    print("[Embedding] 加载模型: {} -> {}".format(EMBEDDING_MODEL_PATH, device))
     model = SentenceTransformer(str(EMBEDDING_MODEL_PATH), device=device)
     model.eval()
     return model
@@ -61,7 +59,7 @@ def build_embedder(device: str = GPU_DEVICE) -> SentenceTransformer:
 def batch_encode(model: SentenceTransformer, texts: List[str],
                  batch_size: int = EMBED_BATCH_SIZE) -> np.ndarray:
     all_embs = []
-    for i in tqdm(range(0, len(texts), batch_size), desc="GPU编码", leave=False):
+    for i in range(0, len(texts), batch_size):
         batch = texts[i:i + batch_size]
         with torch.no_grad():
             embs = model.encode(batch, normalize_embeddings=True, show_progress_bar=False)
@@ -81,9 +79,11 @@ def init_qdrant() -> QdrantClient:
             ),
             optimizers_config=qmodels.OptimizersConfigDiff(memmap_threshold=20000),
         )
-        print(f"[Qdrant] 创建集合: {COLLECTION_NAME}")
+        print("[Qdrant] 创建集合: {}".format(COLLECTION_NAME))
     else:
-        print(f"[Qdrant] 集合已存在: {COLLECTION_NAME}")
+        info = client.get_collection(COLLECTION_NAME)
+        count = info.points_count if hasattr(info, 'points_count') else 0
+        print("[Qdrant] 集合已存在, 现有向量: {}".format(count))
     return client
 
 
@@ -121,21 +121,35 @@ def ingest_batch(client: QdrantClient, chunks: List[dict],
 
 def run_embedding_pipeline():
     if not CHUNKS_FILE.exists():
-        print(f"[错误] chunk文件不存在: {CHUNKS_FILE}")
+        print("[错误] chunk文件不存在: {}".format(CHUNKS_FILE))
         return
 
     total_lines = count_lines(CHUNKS_FILE)
-    print(f"[流式加载] {total_lines} 条chunk, 每批 {STREAM_CHUNK_COUNT} 条")
+    print("[流式加载] {} 条chunk, 每批 {} 条, 预计 {} 批".format(
+        total_lines, STREAM_CHUNK_COUNT,
+        (total_lines + STREAM_CHUNK_COUNT - 1) // STREAM_CHUNK_COUNT
+    ))
 
     model = build_embedder()
     client = init_qdrant()
-    total_ingested = 0
-    global_offset = 0
+
+    existing = client.get_collection(COLLECTION_NAME).points_count
+    SKIP_BATCHES = existing // STREAM_CHUNK_COUNT
+    global_offset = SKIP_BATCHES * STREAM_CHUNK_COUNT
+    total_ingested = existing
+
+    if SKIP_BATCHES > 0:
+        print("[断点续传] 跳过前 {} 批(已入库 {} 条)".format(SKIP_BATCHES, existing))
+
     t0 = time.time()
 
     for batch_idx, chunk_batch in enumerate(
         load_chunks_stream(CHUNKS_FILE, STREAM_CHUNK_COUNT)
     ):
+        actual_idx = batch_idx + 1
+        if actual_idx <= SKIP_BATCHES:
+            continue
+
         texts = [c["text"] for c in chunk_batch]
         t1 = time.time()
         embeddings = batch_encode(model, texts)
@@ -149,22 +163,25 @@ def run_embedding_pipeline():
         gc.collect()
         torch.cuda.empty_cache()
 
-        batch_time = time.time() - t1
         elapsed = time.time() - t0
-        eta = (elapsed / max(total_ingested, 1)) * (total_lines - total_ingested)
+        rate = total_ingested / max(elapsed, 1)
+        eta_sec = (total_lines - total_ingested) / max(rate, 0.001)
         print(
-            "[批次 {}] {}条 | 编码{:.1f}s | 总{}/{} | 耗时{:.1f}m | 预估剩余{:.1f}m".format(
-                batch_idx + 1, ingested, encode_time,
+            "[批次 {}/{}] +{}条 | 编码{:.1f}s | 总{}/{} | {:.1f}条/s | 剩余{:.1f}m".format(
+                actual_idx,
+                (total_lines + STREAM_CHUNK_COUNT - 1) // STREAM_CHUNK_COUNT,
+                ingested, encode_time,
                 total_ingested, total_lines,
-                elapsed / 60, eta / 60
+                rate,
+                eta_sec / 60
             )
         )
 
     info = client.get_collection(COLLECTION_NAME)
     elapsed_total = (time.time() - t0) / 60
     print(
-        "[完成] 集合={} 向量数={} 总耗时={:.1f}m 路径={}".format(
-            COLLECTION_NAME, info.vectors_count, elapsed_total, QDRANT_PATH
+        "[完成] {} 向量={} 耗时={:.1f}m".format(
+            COLLECTION_NAME, info.points_count, elapsed_total
         )
     )
 

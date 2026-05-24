@@ -5,14 +5,20 @@ GraphRAG 主调度器: 双流水线编排
 支持分步执行和断点续跑
 """
 import sys, os, argparse, time
+import sys, os, argparse, time
 from pathlib import Path
+import torch
 
 PROJECT_ROOT = Path(r"E:\biyesheji")
 sys.path.insert(0, str(PROJECT_ROOT / "scripts" / "graphrag"))
 
+os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 CHUNKS_DIR = PROJECT_ROOT / "knowledge" / "graphrag_chunks"
 QDRANT_PATH = PROJECT_ROOT / "knowledge" / "qdrant_store"
 EMBEDDING_MODEL_PATH = r"E:\Qwen3-Embedding-4B"
+
+from pathlib import Path
+import torch
 
 
 def step1_parse_pdfs():
@@ -78,8 +84,9 @@ def step5_retrieval_test(query: str = "肺部感染的CT表现有哪些"):
 
     try:
         info = client.get_collection("medical_docs")
-        print(f"[Qdrant] 集合向量数: {info.vectors_count}")
-        if info.vectors_count == 0:
+        count = info.points_count if hasattr(info, 'points_count') else 0
+        print(f"[Qdrant] 集合向量数: {count}")
+        if count == 0:
             print("[跳过] 集合为空, 请先执行 --step vector")
             return
     except Exception as e:
