@@ -1,0 +1,14 @@
+{
+  "mode": "detection_train",
+  "failed_at": "20260524_153916",
+  "config_hash": "a1766f130e",
+  "run_name": "pipeline_s4_weakclass_boost_896_20260524_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pipeline_s4_weakclass_boost_896_20260524_r1",
+  "iteration_label": "pipeline_s4_weakclass_boost",
+  "parent_run_name": null,
+  "parent_checkpoint": null,
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_transfer_896_20260522_r12\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_combined_dataset_v1\\data.yaml",
+  "error": "CUDA error: unknown error\nSearch for `cudaErrorUnknown' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n"
+}
