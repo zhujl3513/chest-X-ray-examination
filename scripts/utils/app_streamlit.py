@@ -108,7 +108,7 @@ def _show_vram():
 def _load_kb(idx_f, chk_f):
     if not os.path.exists(idx_f) or not os.path.exists(chk_f):
         return None, None
-    return faiss.read_index(idx_f), pickle.load(open(chk_f, 'rb'))
+    return faiss.read_index(idx_f), pkl.load(open(chk_f, 'rb'))
 
 def _do_rag_retrieval(detections):
     import faiss
@@ -120,7 +120,7 @@ def _do_rag_retrieval(detections):
         v2_chk = str(_KB_PATH_V2 / "chunks.pkl")
         if os.path.exists(v2_idx) and os.path.exists(v2_chk):
             kb_sources.append((v2_idx, v2_chk))
-    kb_loaded = [(faiss.read_index(idx_f), pickle.load(open(chk_f, 'rb')), src)
+    kb_loaded = [(faiss.read_index(idx_f), pkl.load(open(chk_f, 'rb')), src)
                  for src, (idx_f, chk_f) in enumerate([(idx_f, chk_f) for idx_f, chk_f in kb_sources])
                  if os.path.exists(idx_f) and os.path.exists(chk_f)]
     det_cns = [d.get("class_cn", "") for d in detections[:5]] or ["正常胸部"]
@@ -513,18 +513,6 @@ def _get_db_ops():
     return _lazy_import("scripts.utils.db_operations", [
         "register_user", "login_user", "save_analysis_record",
         "get_user_records", "get_record_detail", "save_chat_history", "get_chat_history"
-    ])
-
-
-def _get_report_engine():
-    return _lazy_import("scripts.report.medical_report_engine", [
-        "generate_full_report", "build_structured_report",
-        "structured_to_markdown", "structured_to_html",
-        "structured_to_json_str", "validate_report", "score_report_quality",
-        "_build_textual_evidence", "_build_imaging_evidence", "_analyze_consistency",
-        "_collect_differential_diagnoses", "_collect_urgent_actions",
-        "_collect_unique_recommendations", "_collect_treatment_pathways",
-        "_build_core_problem", "_build_management_principle",
     ])
 
 
@@ -1180,44 +1168,7 @@ def draw_detections_on_image(image, results, conf_threshold=0.25):
 
 
 def generate_medical_report(detections, patient_info, image_shape):
-    try:
-        report_md, _, _, _, _ = _generate_llm_report(detections, patient_info, image_shape)
-        return report_md
-    except Exception as e:
-        import traceback
-        fallback = _generate_fallback_report(detections, patient_info, image_shape)
-        fallback += f"\n\n---\nLLM生成失败: {e}\n{traceback.format_exc()[:500]}"
-        return fallback
-
-
-def _generate_fallback_report(detections, patient_info, image_shape):
-    img_h, img_w = image_shape[:2]
-    count = len(detections)
-    now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    report_id = datetime.now().strftime('%Y%m%d%H%M%S')
-    lines = [
-        "# ⚠️ 简易模板报告（LLM未成功调用）",
-        f"**报告编号：** {report_id}",
-        f"**生成时间：** {now_str}",
-        "**⚠️ 注意：由于大语言模型(Qwen3.5-4B)加载或生成失败，本报告由算法模板自动生成，内容仅为检测数据的简单汇总。**",
-        "**请检查：1) GPU显存是否充足 2) 模型文件是否完整 3) 依赖库是否已安装(sentence_transformers, reportlab, faiss)**",
-        "", "## 患者基本信息",
-        f"- 姓名: {patient_info.get('name', '未填写')}",
-        f"- 年龄: {patient_info.get('age', '未填写')} 岁",
-        f"- 性别: {patient_info.get('gender', '未填写')}",
-        f"- 主要症状: {patient_info.get('symptoms', '未填写')}",
-        "", "## AI影像学发现",
-    ]
-    if count == 0:
-        lines.append("AI模型未检测到明显病理性改变。")
-    else:
-        lines.append(f"共检测到 {count} 处异常区域：")
-        for d in detections:
-            cls_name = d.get('class_cn', d.get('class', 'Unknown'))
-            conf = d.get('confidence', 0.0)
-            lines.append(f"- {cls_name} (置信度 {conf*100:.1f}%)")
-    lines.extend(["", "## 免责声明", "本报告由AI辅助系统生成，仅供临床参考，不能替代专业医生的诊断。"])
-    return "\n".join(lines)
+    return _generate_llm_report(detections, patient_info, image_shape)[0]
 
 
 def display_medical_report(detections, patient_info, image_shape, medical_report=None):
@@ -1230,33 +1181,8 @@ def display_medical_report(detections, patient_info, image_shape, medical_report
         st.markdown(medical_report)
         st.divider()
         st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
-        return
-    try:
-        structured = None
-        try:
-            re = _get_report_engine()
-            structured = re["build_structured_report"](detections=detections, patient_info=patient_info, image_shape=image_shape)
-        except Exception:
-            pass
-        if structured:
-            meta = structured.get("report_metadata", {})
-            findings = structured.get("findings", [])
-            overall = structured.get("overall_assessment", {})
-            if findings:
-                st.subheader("影像学发现")
-                st.markdown(f"共检测到 **{len(findings)}** 处异常区域")
-                for f in findings:
-                    sev = f.get("severity", "mild")
-                    sev_icon = {"critical":"🛑","severe":"🔴","moderate":"🟡","mild":"🟢"}.get(sev,"⚪")
-                    with st.expander(f"{sev_icon} {f.get('class_name_cn','')}（置信度 {f.get('confidence_str','')}）"):
-                        st.markdown(f"**影像学特征：** {f.get('imaging_terms', f.get('description', ''))}")
-                        st.markdown(f"**位置：** {f.get('location_description', '')}")
-            st.subheader("总结")
-            st.markdown(overall.get("summary","本报告由AI辅助系统生成，请结合临床表现综合判断。"))
-        else:
-            _show_legacy_display(detections, patient_info, image_shape)
-    except Exception:
-        _show_legacy_display(detections, patient_info, image_shape)
+    else:
+        st.error("LLM报告生成失败，请检查GPU资源并重试。")
 
 
 def _show_detection_summary_table(detections):
@@ -1269,32 +1195,7 @@ def _show_detection_summary_table(detections):
     st.dataframe(rows, use_container_width=True, hide_index=True)
 
 
-def _show_legacy_display(detections, patient_info, image_shape):
-    st.header("医学影像AI辅助分析报告")
-    with st.expander("患者基本信息", expanded=True):
-        st.table({"项目":["姓名","年龄","性别","主要症状","既往病史"],"内容":[patient_info.get('name','未填写'),f"{patient_info.get('age','未填写')} 岁",patient_info.get('gender','未填写'),patient_info.get('symptoms','未填写'),patient_info.get('medical_history','未填写')]})
-    st.divider()
-    if not detections:
-        st.info("✅ AI模型未检测到明显的病理性改变，建议结合临床症状综合判断。")
-    else:
-        st.subheader("影像学发现")
-        st.markdown(f"共检测到 **{len(detections)}** 处异常区域：")
-        _show_detection_summary_table(detections)
-        st.divider()
-        st.subheader("各病变详情")
-        for i, d in enumerate(detections):
-            cls_name = d.get('class_cn', d.get('class', 'Unknown'))
-            conf = d.get('confidence', 0.0)
-            with st.expander(f"病变 {i+1}：{cls_name}（置信度 {conf*100:.1f}%）", expanded=(i == 0)):
-                st.markdown(f"- **类别：** {cls_name}")
-                st.markdown(f"- **置信度：** {conf*100:.1f}%")
-                if 'bbox' in d:
-                    x1, y1, x2, y2 = d['bbox']
-                    st.markdown(f"- **位置：** ({x1:.0f}, {y1:.0f}) → ({x2:.0f}, {y2:.0f})")
-                    st.markdown(f"- **大小：** {x2-x1:.0f} × {y2-y1:.0f} px")
-    st.divider()
-    st.subheader("综合建议")
-    st.markdown("建议结合临床症状和其他检查结果进行综合判断，必要时进行CT进一步检查。")
+
 
 
 def generate_report_filename(patient_info):
@@ -1648,10 +1549,6 @@ def analysis_page():
         st.session_state.batch_results = []
     if "saved_uploaded_files" not in st.session_state:
         st.session_state.saved_uploaded_files = []
-    #     if "enable_vlm_analysis" not in st.session_state:
-#         st.session_state.enable_vlm_analysis = False
-#     if "keep_vlm_model_loaded" not in st.session_state:
-#         st.session_state.keep_vlm_model_loaded = True
     if "yolo_model" not in st.session_state:
         st.session_state.yolo_model = None
         st.session_state.yolo_status = "模型未加载"
@@ -1708,33 +1605,6 @@ def analysis_page():
                 if num_files > 9:
                     st.info(f"还有 {num_files-9} 张图片未显示预览")
 
-            #             vlm_available = _check_vlm_available()
-#             if vlm_available:
-#                 st.markdown("---")
-#                 st.markdown("#### 🤖 VLM结构化报告")
-#                 enable_vlm = st.checkbox("启用VLM结构化报告", value=False,
-#                     help="启用后，将优先走新的结构化中文报告链路。注意：该功能会显著增加处理时间。")
-#                 if enable_vlm:
-#                     st.session_state.enable_vlm_analysis = True
-#                     st.info("当前默认链路：MedGemma 看片 + Qwen 中文整理。")
-#                     keep_loaded = st.checkbox("保持模型加载（推荐，下次分析更快）", value=True,
-#                         help="启用后，结构化报告模型会尽量保持加载在GPU上。")
-#                     st.session_state.keep_vlm_model_loaded = keep_loaded
-#                     vlm = _get_vlm()
-#                     if vlm:
-#                         with st.expander("查看GPU状态"):
-#                             vlm["check_gpu_status"]()
-#                         if vlm["is_model_loaded"]():
-#                             st.warning("⚠️ VLM模型当前已加载，会占用显存")
-#                             if st.button("🗑️ 释放VLM显存"):
-#                                 vlm["release_vlm_model"]()
-#                                 st.success("✅ VLM模型显存已释放")
-#                                 st.rerun()
-#                 else:
-#                     st.session_state.enable_vlm_analysis = False
-#             else:
-#                 st.session_state.enable_vlm_analysis = False
-
             st.markdown("### 📝 患者信息（批量共用）")
             with st.form("patient_form"):
                 name_col, age_col = st.columns(2)
@@ -1753,7 +1623,7 @@ def analysis_page():
                         st.error("请先加载检测模型！")
                     else:
                         db = _get_db_ops()
-                        with st.spinner(f"正在分析 {num_files} 张图片..."):
+                        with st.spinner(f"YOLO检测中 {num_files} 张图片..."):
                             results_list = []
                             for idx, uploaded_file in enumerate(uploaded_files):
                                 try:
@@ -1777,14 +1647,13 @@ def analysis_page():
 
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
-                                    report = generate_medical_report(dets, patient_info, img.shape)
-                                    image_path = f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg"
-                                    record_id = db["save_analysis_record"](st.session_state.user_id, current_patient_name, patient_age, gender, symptoms, duration, history, image_path, dets, report)
-                                    results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':report,'vlm_deep_analysis':"",'patient_info':patient_info,'record_id':record_id})
+                                    results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':None,'patient_info':patient_info,'record_id':None,'image_path':f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg"})
                                 except Exception:
                                     continue
                             st.session_state.batch_results = results_list
-                            st.success(f"✅ 成功分析 {len(results_list)} 张图片！")
+                            st.session_state.reports_pending = True
+                            st.session_state.last_patient_info = {'name':patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history,'num_files':num_files}
+                            st.success(f"✅ YOLO检测完成！共分析 {len(results_list)} 张图片")
                             st.rerun()
 
     with col2:
@@ -1822,9 +1691,41 @@ def analysis_page():
                                 st.image(orig_rgb, caption="原始影像", use_container_width=True)
                         with img_col2:
                             st.image(current_result['marked_image'], caption="AI标注影像", use_container_width=True)
+
                 img_shape = (512, 512, 3)
                 if current_result['original_image'] is not None and hasattr(current_result['original_image'], 'shape'):
                     img_shape = current_result['original_image'].shape
+
+                if st.session_state.get('reports_pending') and not current_result.get('medical_report'):
+                    with st.spinner("🧠 正在使用大语言模型(Qwen3.5-4B)生成医学报告..."):
+                        dets = current_result['detection_results']
+                        patient_info = current_result['patient_info']
+                        report = generate_medical_report(dets, patient_info, img_shape)
+                        current_result['medical_report'] = report
+                        db = _get_db_ops()
+                        try:
+                            record_id = db["save_analysis_record"](
+                                st.session_state.user_id,
+                                patient_info.get('name', ''),
+                                patient_info.get('age', ''),
+                                patient_info.get('gender', ''),
+                                patient_info.get('symptoms', ''),
+                                patient_info.get('symptom_duration', ''),
+                                patient_info.get('medical_history', ''),
+                                current_result.get('image_path', ''),
+                                dets, report
+                            )
+                            current_result['record_id'] = record_id
+                        except Exception:
+                            pass
+                    if num_results == 1:
+                        st.session_state.reports_pending = False
+                    else:
+                        all_done = all(r.get('medical_report') is not None for r in batch_results)
+                        if all_done:
+                            st.session_state.reports_pending = False
+                    st.rerun()
+
                 display_medical_report(current_result['detection_results'], current_result['patient_info'], img_shape, current_result.get('medical_report'))
                 patient_info_for_name = {'name': current_result['patient_info'].get('name', '未命名')}
                 st.markdown("### 📥 下载报告")
