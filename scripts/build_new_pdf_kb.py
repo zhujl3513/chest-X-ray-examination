@@ -11,13 +11,16 @@ EMBEDDING_MODEL_PATH = r"E:\Qwen3-Embedding-4B"
 
 CHUNK_SIZE = 800
 CHUNK_OVERLAP = 100
+PDF_MAX_PAGES = 10
+MIN_TEXT_LEN = 40
+MIN_CN_CHARS = 2
 
 def extract_pdf_text(pdf_path):
     try:
         import pdfplumber
         with pdfplumber.open(pdf_path) as pdf:
             texts = []
-            for page in pdf.pages[:5]:
+            for page in pdf.pages[:PDF_MAX_PAGES]:
                 t = page.extract_text()
                 if t: texts.append(t)
             return "\n".join(texts)
@@ -26,7 +29,7 @@ def extract_pdf_text(pdf_path):
             from PyPDF2 import PdfReader
             reader = PdfReader(pdf_path)
             texts = []
-            for page in reader.pages[:5]:
+            for page in reader.pages[:PDF_MAX_PAGES]:
                 t = page.extract_text()
                 if t: texts.append(t)
             return "\n".join(texts)
@@ -35,14 +38,29 @@ def extract_pdf_text(pdf_path):
 
 def chunk_text(text, source_name, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
     text = re.sub(r'\s+', ' ', text).strip()
-    if len(text) < 50: return []
+    if len(text) < MIN_TEXT_LEN: return []
     chunks = []
     for i in range(0, len(text), chunk_size - overlap):
         chunk = text[i:i + chunk_size]
         cn = sum(1 for c in chunk if '\u4e00' <= c <= '\u9fff')
-        if len(chunk) >= 50 and cn >= 5:
+        if len(chunk) >= MIN_TEXT_LEN and cn >= MIN_CN_CHARS:
             chunks.append({"text": chunk, "source": source_name, "char_start": i})
     return chunks
+
+def _auto_detect_gpu():
+    try:
+        import torch
+        if torch.cuda.is_available():
+            nc = torch.cuda.device_count()
+            for i in range(nc):
+                mem_free = torch.cuda.get_device_properties(i).total_mem - torch.cuda.memory_allocated(i)
+                mem_free_gb = mem_free / (1024**3)
+                if mem_free_gb > 2.0:
+                    return f"cuda:{i}"
+            return "cuda:0"
+    except Exception:
+        pass
+    return "cpu"
 
 def build_kb():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -66,7 +84,9 @@ def build_kb():
         pickle.dump(all_chunks, f)
 
     print("加载Embedding模型...")
-    model = SentenceTransformer(str(EMBEDDING_MODEL_PATH), device="cuda:1")
+    device = _auto_detect_gpu()
+    print(f"  使用设备: {device}")
+    model = SentenceTransformer(str(EMBEDDING_MODEL_PATH), device=device)
 
     texts = [c["text"] for c in all_chunks]
     batch_size = 32
