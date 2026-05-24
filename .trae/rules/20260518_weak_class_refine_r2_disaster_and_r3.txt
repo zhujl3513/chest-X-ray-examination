@@ -1,0 +1,29 @@
+# 2026-05-18 | weak_class_refine_r2_disaster_and_r3_plan
+
+## Round2灾难性退化分析
+- YOLO v2 weak_class_refine 完成32 epoch(早停)
+- 整体test: Round1=0.2727 → Round2=0.1656 (-39.3%退化)
+- freeze=5策略完全失败: 模型无法学习, 反向灾难性遗忘
+- Per-class对比(test mAP50-95):
+  Pneumothorax: 0.3725→0.1496(-0.2229) 从OK退化为BELOW
+  Atelectasis: 0.3783→0.1631(-0.2152) 从OK退化为BELOW
+  Nodule/Mass: 0.2231→0.1539(-0.0692)
+  Cardiomegaly: 0.5810→0.4741(-0.1069) 唯一仍≥0.3
+  Consolidation: 0.0891→0.0673(-0.0218)
+  Pleural effusion: 0.1844→0.1035(-0.0809)
+  Pleural thickening: 0.0705→0.0473(-0.0232)
+- 结论: Round2无可用价值, 放弃
+
+## Round3配置
+- 新文件: yolo11l_weak_class_refine_v3_896_20260518_r1.yaml
+- 父权重: Round1 best.pt (test=0.2727)
+- 核心修正: freeze=2(回退到Round1轨道), lr=5e-5(同R1有效值), cls=3.0+pos_wt=12.0(介于R1/R2之间)
+- thin_box_boost=3.0(强化Pneumothorax保护), ROI_crop=true(0.60)
+- epochs=36+patience=10(更短投入, 更快判断无效)
+
+## 训练命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weak_class_refine_v3_896_20260518_r1.yaml"

@@ -481,7 +481,7 @@ def _build_fallback_report(sorted_dets, patient_info, image_shape):
     return "\n".join(lines)
 
 def _generate_llm_report(detections, patient_info, image_shape):
-    _LLM_GEN_TIMEOUT = 600
+    _LLM_GEN_TIMEOUT = 900
     t0 = _time_module.time()
     if _saved_llm_model is None:
         _load_llm_models()
@@ -1716,7 +1716,7 @@ def main_app():
     if "keep_llm_loaded" not in st.session_state:
         st.session_state.keep_llm_loaded = False
     if "keep_reranker_loaded" not in st.session_state:
-        st.session_state.keep_reranker_loaded = False
+        st.session_state.keep_reranker_loaded = True
     vram_lines = []
     for g in [0, 1]:
         try:
@@ -1967,6 +1967,13 @@ def analysis_page():
                     try:
                         if not st.session_state.keep_llm_loaded:
                             _free_llm()
+                    except Exception:
+                        pass
+                    try:
+                        torch.cuda.empty_cache()
+                        gc.collect()
+                        if torch.cuda.is_available():
+                            torch.cuda.synchronize()
                     except Exception:
                         pass
                     st.rerun()

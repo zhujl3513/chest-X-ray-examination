@@ -1,0 +1,20 @@
+2026-05-18 项目代码整理记录
+
+Plan:
+- 扫描根目录所有py文件(86个)，逐个理解功能
+- 按功能分类归档到scripts/子目录
+- 根目录只保留7个核心训练/推理脚本
+- 修复import路径、更新README、Git提交推送
+
+Execution:
+- 根目录86个py文件 → 7个核心脚本 + 79个归入scripts/
+- 创建7个子目录: data_prep(27)/eval(16)/inference(6)/report(9)/test(11)/utils(15)/archive(5)
+- 修复train_rf_detr_detection_v1.py中rf_detr_optimization的import路径
+- 更新README.md项目结构
+- py_compile校验通过
+- Git提交并推送到Gitee
+
+Result:
+- 根目录从86个py精简到7个，结构清晰
+- 核心脚本: train_yolo_detection_v1.py, train_rf_detr_detection_v1.py, train_rtdetr_detection_v1.py, train_image_classification_v1.py, train_hybrid_classification_v1.py, train_qwen_lora.py, rag_inference_qwen.py
+- 辅助脚本全部归入scripts/对应子目录，不影响核心训练流程

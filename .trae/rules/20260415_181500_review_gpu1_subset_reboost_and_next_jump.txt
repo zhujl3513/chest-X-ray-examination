@@ -1,0 +1,6 @@
+时间：2026-04-15 18:15:00
+本轮复核了 `yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r1`。从 `results.csv` 看，它在第 26 个 epoch 达到本轮最佳 `val mAP50-95=0.15769`，后续长期停留在 `0.154~0.158` 区间，没有继续明显抬升。虽然它略强于 `gpu0 reboost`，但相对最强 parent `yolo11s_xray_safe_subset_20260406_r2_continue140_gpu0_20260412_r1` 的 `0.19949` 仍明显偏低，不属于显著提升。
+
+这说明 GPU1 上的 `subset reboost` 也走到了和 GPU0 类似的瓶颈，继续追加第三条同类单阶段 refine，性价比不高。因此本轮没有再新建同类 YAML，而是直接把更高效的替代路线固化下来：复用最强 `subset best.pt` 作为 `Stage1`，复用已经生成好的 `Stage2` 数据集，让 GPU1 直接跑 `Stage2` 级联精检训练。
+
+为了让这条路线可以马上执行，本轮新增了 `scripts\run_gpu1_cascade_stage2_reuse_20260415.ps1`。它默认使用 GPU1、84 个 epoch、640 图像尺寸和更积极的 `stage2_batch=24`，同时直接复用 `E:\biyesheji\runs\cascade\cascade_detection_20260415_160146\stage2_dataset\data_stage2.yaml`，避免再次裁剪 4 万多张图像。这是当前在“最高效、稳步持续提升”目标下，比继续单阶段 refine 更合适的下一步。

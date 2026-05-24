@@ -1,0 +1,46 @@
+# 20260520_173500 | refine3_ceiling_and_refine4_unfreeze
+
+## Plan
+- 检查GPU1 refine3训练结果
+- 判断保守公式是否接近天花板
+- 设计Round4轻解冻方案
+
+## Execution
+
+### Refine3结果(test=0.300)
+★ 连续第三次refine成功, 但增速明显放缓
+序列: parent=0.273→R1=0.286(+4.8%)→R2=0.297(+3.8%)→R3=0.300(+1.0%)
+
+Per-class R3 vs R2变化:
+  Pneumothorax:   0.417 ← 0.402 +0.015 ★
+  Atelectasis:    0.439 ← 0.425 +0.014 ★
+  Nodule/Mass:    0.249 ← 0.250 -0.001 (横盘!)
+  Cardiomegaly:   0.626 ← 0.633 -0.007
+  Consolidation:  0.084 ← 0.078 +0.006
+  Pleural eff:    0.187 ← 0.193 -0.006
+  Pleural thick:  0.075 ← 0.075 0.000
+
+训练曲线: epoch5-6峰值0.319-0.321→后期窄幅震荡→25epoch早停
+
+### 判断: freeze=5保守公式已达天花板
+- 增速从4.8→3.8→1.0%, 边际收益递减
+- Nodule/Mass卡在0.249(3轮内仅+0.025)
+- freeze=5完全冻结backbone→结节/肿块纹理特征无法适应
+
+### Round4设计(freeze=3轻解冻)
+核心变化:
+- freeze: 5→3(释放2层backbone给Nodule纹理)
+- lr0: 5e-6→2.5e-6(低一半,补偿风险)
+- weight_decay: 1.5e-3→2e-3(强正则防退化)
+- 早停收紧: degrade_patience=8
+
+安全网: 如退化, degrade_patience=8内停止, 回退到R3
+
+## Result
+
+### GPU1:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_refine4_896_20260520.yaml"

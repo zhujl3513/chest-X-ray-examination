@@ -1,0 +1,46 @@
+# 2026-05-10 | gpu0_switch_to_rfdetr_weak3_varifocal
+
+## Plan
+- 检查GPU0 YOLO11L全14类训练结果
+- 理解弱3类(Other lesion/Atelectasis/Pleural thickening)当前mAP
+- 设计RF-DETR弱3类算法优化配置: 启用Varifocal Loss + Position-Supervised Loss + 960分辨率 + 多尺度训练
+- 创建GPU0 RF-DETR弱3类训练配置
+
+## Execution
+### 1. GPU0 YOLO11L结果总结
+- 最佳mAP50-95: 0.15167 (epoch 167/350)
+- 总训练: 172 epochs (智能早停触发)
+- 续训后mAP下降(0.15167→0.14741→继续滑落)，说明resume引入的优化器状态偏差导致了性能退化
+- 训练前的上升趋势: epoch 80(0.139)→epoch 160(0.151)，缓慢但持续
+
+### 2. 弱3类分析
+- Other lesion (其他病变): 原14类中的第9类, 样本中等，当前per-class mAP≈0.04-0.10
+- Atelectasis (肺不张): 原14类中的第1类, 样本偏少, 当前per-class mAP≈0.04-0.10
+- Pleural thickening (胸膜增厚): 原14类中的第11类, 样本中等, 当前per-class mAP≈0.04-0.10
+- 三类总基线mAP50-95: ~0.0747 (当前最优)
+- 数据: max 3000 images, patient-fixed split
+
+### 3. 算法优化配置 (gpu0_rfdetr_large_weak3_varifocal_ms960_20260510_r1.yaml)
+核心算法改进:
+  a) Varifocal Loss (use_varifocal_loss: true) - 原来是false
+     IoU感知分类评分, 正样本按IoU加权, 对稀有/小目标更有效
+  b) Position-Supervised Loss (use_position_supervised_loss: true) - 原来是false  
+     位置编码质量辅助监督，改善decoder对小目标的定位能力
+  c) 分辨率提升 896→960 (60 tokens, 更多细节)
+  d) 多尺度训练 (multi_scale: true, expanded_scales: true) - 原来是false
+  e) 更激进的类权重: class_pos_weights [1.22, 1.38, 1.30]
+     Atelectasis(类1)获得最高权重1.38x
+  f) 更强数据增强: 概率0.45, CLAHE 0.18, Gamma 0.14, affine 0.12
+  g) ROI replay增强: 2 variants/image, 更宽松的margin(0.38)
+  h) 更高lr: 4.0e-08 (原1.6-2.0e-08)
+  i) 更长训练: 16 epochs (原12)
+  j) compute_val_loss: true 用于监控训练质量
+  k) class_repeat_factors: {Atelectasis: 3} 重点重复采样肺不张
+  l) small_box_repeat_factor: 4, max: 5 加强小目标采样
+
+## Result
+- GPU0 YOLO11L 已完成，最佳mAP50-95=0.15167
+- 已切换GPU0到RF-DETR弱3类算法增强训练
+- 训练命令:
+  $env:CUDA_VISIBLE_DEVICES='0'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_large_weak3_varifocal_ms960_20260510_r1.yaml"

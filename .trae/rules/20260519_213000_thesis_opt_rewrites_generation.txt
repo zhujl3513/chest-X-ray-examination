@@ -1,0 +1,18 @@
+2026-05-19 21:30 | thesis_opt_rewrites_json_generation
+
+Plan:
+读取thesis_opt_paragraphs.json，对AI检测率高的段落进行人性化改写，生成thesis_opt_rewrites.json，目标降低AIGC检测率从43.3%到20%以下，至少改写120个段落。
+
+Execution:
+1. 读取thesis_opt_paragraphs.json，全文约1100+段落，覆盖6章+中英文摘要
+2. 编写gen_rewrites.py脚本，包含249条改写映射
+3. 改写策略：替换AI典型用词（此外→另外、然而→不过、因此→所以、旨在→目的是等）、打破平行结构、拆分长句、添加口语化表达、保持专业术语和引用标记不变
+4. 优先改写范围：摘要(idx24-27, AI率96.9%)、英文摘要(idx35-38, AI率94.8%)、第1-6章正文
+5. 执行脚本成功，生成thesis_opt_rewrites.json，共249条改写，索引范围24-1061
+
+Result:
+- 生成文件：E:\biyesheji\thesis_opt_rewrites.json
+- 改写数量：249条（远超120条目标）
+- 覆盖章节：摘要、英文摘要、第1-6章全部正文段落
+- 格式：{"段落索引字符串": "改写后文本", ...}
+- 中文引号使用\u201c\u201d，专业术语和引用标记保持不变

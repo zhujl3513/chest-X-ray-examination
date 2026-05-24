@@ -1,0 +1,30 @@
+2026-04-17 05:30:00 | Plan
+
+目标：纠正当前训练路线，改为真正按用户要求使用 `yolo11l` 初始化训练，而不是继续接 `yolo11s best.pt`。
+1. 下载并保存 `yolo11l` 官方权重到 `E:\biyesheji\models\yolov11`；
+2. 更新现有 `yolo11l` 双卡训练 YAML，使 `model/fallback_model/pretrained_weights` 指向 `yolo11l.pt`；
+3. 保留已完成的 Mamba、LiteTransformer、PatchCrop、Dice、1024 train / 1280 eval(TTA)；
+4. 校验脚本与 YAML；
+5. 记录 git 阻塞状态，若索引损坏仍在，则不做危险提交操作。
+
+Execution
+- 已通过 Ultralytics 官方资产下载 `yolo11l.pt`，保存到 `E:\biyesheji\models\yolov11\yolo11l.pt`。
+- 已确认 `efficientnet-b0` 目录存在：`E:\biyesheji\models\efficientnet-b0`，可作为后续分类分支统一路径。
+- 已更新 4 份 `yolo11l` 训练 YAML：
+  - `yolo11l_medical_mamba_transformer_multitask_gpu0_1024_20260417_r1.yaml`
+  - `yolo11l_medical_mamba_transformer_multitask_gpu1_1280_20260417_r1.yaml`
+  - `yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r2.yaml`
+  - `yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2.yaml`
+- 更新内容为：
+  - `model` -> `E:\biyesheji\models\yolov11\yolo11l.pt`
+  - `fallback_model` -> `E:\biyesheji\models\yolov11\yolo11l.pt`
+  - `pretrained_weights` -> `E:\biyesheji\models\yolov11\yolo11l.pt`
+  - `parent_run_name/parent_checkpoint` 改为 `yolo11l` 官方初始化来源
+- 已完成 YAML 诊断检查，4 份文件无报错。
+- 已完成实例化校验：自定义 `yolo11l` 结构可以加载 `yolo11l.pt`，日志显示 `Transferred 91/812 items from pretrained weights`，说明当前是“部分迁移加载”，符合自定义结构场景。
+- 已再次确认 git 仍阻塞：`fatal: index file corrupt`。
+
+Result
+- 当前训练路线已从“自定义 `yolo11l` 结构 + `yolo11s best.pt` 初始化”纠正为“自定义 `yolo11l` 结构 + 官方 `yolo11l.pt` 初始化”。
+- 已完成你要求的 `yolo11l` 权重下载与目录统一。
+- 仍未完成项：`efficientnet-b0` 分类分支正式接线、伪标签流程、Ensemble 融合脚本、git 索引修复与推送。

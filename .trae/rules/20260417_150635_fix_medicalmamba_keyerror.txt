@@ -1,0 +1,27 @@
+2026-04-17 15:06:35 | fix_medicalmamba_keyerror
+
+Plan
+- 复现并定位 `KeyError: 'MedicalMambaBlock'` 的真实触发链路，重点检查 `YOLO(str(prepared["model_cfg"]))` 前是否已完成自定义模块注册。
+- 审查 `train_yolo_detection_v1.py` 中 `_patch_ultralytics_custom_modules()` 与 `run_training_experiment()` 的调用顺序，确认是否存在“仅部分分支注册”或“注册对象未同步到 parse_model 所在模块”的问题。
+- 采用最小改动修复，优先保证 `yolo11l_medical_mamba_transformer_multitask.yaml` 能稳定实例化，不破坏现有训练与 resume 逻辑。
+- 修复后做 `GetDiagnostics`、`py_compile` 和一次模型实例化校验。
+- 完成后补写本文件执行结果与建议。
+
+Execution
+- 已检查 `run_training_experiment()` 调用链，确认函数开头只调用了若干 Ultralytics 补丁，但没有调用 `_patch_ultralytics_custom_modules()`。
+- 这导致在 `YOLO(str(prepared["model_cfg"]))` 触发 `ultralytics.nn.tasks.parse_model()` 前，`MedicalMambaBlock` 等自定义模块尚未注册到 `ultralytics.nn.tasks` 命名空间，因此报出 `KeyError: 'MedicalMambaBlock'`。
+- 已采用最小修复方案：在 `_configure_runtime_feature_flags()` 中新增
+  - `_patch_ultralytics_custom_modules(enable_custom_arch=bool(prepared.get("model_cfg")))`
+- 该位置的优点：
+  - 在真正构建 `YOLO(...)` 之前执行；
+  - 已拿到 `prepared`，能根据是否使用 `model_cfg` 决定是否启用自定义架构补丁；
+  - 不影响普通训练配置，且对后续加载自定义 checkpoint 也更稳妥。
+- 已完成验证：
+  - `GetDiagnostics` 检查 `train_yolo_detection_v1.py` 无报错；
+  - `python -m py_compile E:\biyesheji\train_yolo_detection_v1.py` 通过；
+  - 使用本地 Python 直接实例化 `E:\biyesheji\configs\models\yolo11l_medical_mamba_transformer_multitask.yaml`，输出 `MODEL_OK`，说明 `MedicalMambaBlock` 相关 KeyError 已修复。
+
+Result
+- 本轮根因已经确认并修复：不是你配置写错，也不是模型文件坏了，而是训练脚本漏调了自定义模块注册函数。
+- 现在 `yolo11l_medical_mamba_transformer_multitask.yaml` 可以正常被 Ultralytics 构建，你之前那两条 `r4_detect_focus` 命令可以直接重新启动。
+- 如果后续再报类似 `KeyError: 'MedicalLiteTransformer'`、`MedicalC3k2DCN`、`MedicalDetect`，按当前修复逻辑也一并覆盖了，因为同一个注册入口已经在模型构建前执行。

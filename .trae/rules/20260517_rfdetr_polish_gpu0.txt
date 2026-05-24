@@ -1,0 +1,24 @@
+# 20260517 | GPU0 RF-DETR Mamba polish review + next config
+
+## 当前训练结果 (gpu0_rfdetr_m2detr_weakfocus_boostv2_960_20260515_r2)
+- 60epoch完成(续训), 最佳epoch=54, val mAP50-95=0.190
+- val mAP50=0.360, val P=0.468, val R=0.369
+- EMA best mAP50-95=0.181
+- 严格守卫: tail_drift不通过, 训练已进入高位震荡平台
+- 数据集: 8000源图→25198准备图(含重复增强)
+
+## 核心问题
+- mAP50-95=0.190远低于目标(14类平均至少0.3)
+- 训练收敛极慢(epoch 1=0.124→epoch 54=0.190, 53epoch仅增长0.066)
+- strict_guard判定tail_drift: 后12轮持续震荡无实质突破
+- 弱类(Pneumothorax/Atelectasis/Calcification/ILD/Infiltration/Consolidation)
+  即使有12倍重复增强+6种弱类专门模块, 整体指标仍大幅被强类拉低
+
+## GPU0下一轮: RF-DETR Polish精修
+- 父模型: checkpoint_best_ema.pth (EMA平滑后更稳定)
+- lr0=1e-5(极低), weight_decay=1e-3(更高), 纯精修不漂移
+- freeze=2 BUT NO UNFREEZE, 保护backbone绝对稳定
+- batch=6+grad_accum=10, 等效batch=60, 梯度更稳定
+- epochs=40+patience=20, 允许更慢收敛但有更长时间窗口
+- EMA decay=0.9999(更保守), eql_gamma=0.90
+- 所有boost强度下调(避免精修阶段过度偏向弱类)

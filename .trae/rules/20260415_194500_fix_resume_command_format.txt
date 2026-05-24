@@ -1,0 +1,2 @@
+2026-04-15 19:45:00
+本轮处理续训脚本报错与命令格式问题。用户反馈运行 scripts\resume_gpu0_cascade_stage2_20260415.ps1 时出现 SyntaxError，已确认原因是脚本把 PowerShell 变量直接拼进 Python 原始字符串，展开后变成 rE:\biyesheji 这种非法语法。现已把脚本改成通过 sys.argv 传参，避免路径引号问题，并用 GetDiagnostics 与 PowerShell Parser 校验通过。随后按用户要求整理为可直接复制的 PowerShell 环境变量命令：一条用于 GPU0 从 cascade_detection_20260415_163750 的 last.pt 原地续训，另一条用于 GPU1 以 GPU0 当前 best.pt 为 Stage2 初始权重继续精修，保持复用现成 Stage2 数据集。

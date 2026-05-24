@@ -1,0 +1,47 @@
+# 2026-05-17 | dual_gpu_crash_resume_analysis
+
+## 崩溃原因分析
+- GPU0(RF-DETR) 与 GPU1(YOLO weak_class_refine) 同时运行导致系统自动死机。
+- 根因：双卡同时满载（RF-DETR约11GB + YOLO约14-16GB显存，总共约25-27GB显存 + 双卡功耗叠加），
+  超出系统电源供应或散热能力，触发硬死机。
+- 崩溃时间点：
+  - RF-DETR: epoch 0 warmup阶段 step 249 崩溃（无任何epoch checkpoint保存）
+  - YOLO: epoch 44完成，第45轮验证阶段崩溃（last.pt已保存）
+- heartbeat.json 因崩溃写入中断而损坏（预期行为）。
+
+## 防崩溃措施
+- RF-DETR: batch 6→5, workers 6→4, grad_accum 10→12（降低峰值显存和功耗）
+- 启动策略: GPU1先启动，等待3-5分钟稳定后，再启动GPU0（错峰启动降低瞬时功耗冲击）
+- RF-DETR: resume false→true（支持断点续训）
+
+## 续训验证结果（test_resume_dual_gpu.py 测试通过）
+
+### GPU1 YOLO weak_class_refine
+- 运行目录: yolo11l_weak_class_refine_v1_896_20260517_r12
+- Checkpoint: last.pt → ultralytics_resume=True
+- results.csv offset: 44 → 将从epoch 45续训
+- 剩余: 16/60 epochs
+- 状态: READY ✅
+
+### GPU0 RF-DETR Polish
+- 运行目录: gpu0_rfdetr_m2detr_polish_960_20260517_r1
+- resume=true, 但无epoch checkpoint（崩溃时warmup阶段无保存）
+- metrics.csv: 28条记录（来自parent run）
+- 将使用parent EMA checkpoint从头开始: weakfocus_boostv2 best_ema.pth
+- 状态: epoch 0 重新开始 ✅
+
+## 续训命令
+
+### 步骤1: 先启动GPU1 YOLO（等待3-5分钟稳定后再启动GPU0）
+PowerShell:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weak_class_refine_v1_896_20260517_r1.yaml" --resume
+
+### 步骤2: GPU1稳定后启动GPU0 RF-DETR
+PowerShell:
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_polish_960_20260517_r1.yaml"

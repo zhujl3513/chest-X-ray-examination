@@ -1,0 +1,2 @@
+2026-04-16 01:35:00
+计划：1）读取 `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r7_final_sprint` 与 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r8_final_sprint` 的 `results.csv`、`args.yaml` 和当前 YAML，确认完整训练结果、最佳 epoch、相对历史最优的提升幅度。2）对比 GPU0/GPU1 各自历史关键训练线，判断 final sprint 方案是否已经榨干当前纯训练超参路径的收益，还是仍存在可以快速验证的改进方向。3）如果仍有必要继续优化，则新增更高效的下一轮配置，优先保证短周期可验证、避免无效长跑。4）完成基础校验，并给出最值得执行的下一轮训练建议和命令。

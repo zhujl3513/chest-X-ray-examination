@@ -1,0 +1,25 @@
+# 2026-05-19 | dataset_inventory_full_report
+
+## Plan
+- 遍历 C:\Users\46523\Desktop\datasets\ 下所有 yolo_* 目录，找出包含 data.yaml 的有效数据集。
+- 对每个数据集读取 data.yaml 中的 nc、类别名列表及 images 子目录路径。
+- 统计每个数据集 images/train、images/val、images/test 的实际图片数量。
+- 汇总输出，重点关注 yolo_combined_dataset_v1、yolo_weak_focused_v1、yolo_pneumothorax_single_class_v1/v2 等。
+
+## Result
+共找到 15 个包含 data.yaml 的有效 YOLO 数据集，按 nc 分类如下：
+- nc=1: pneumothorax_single_class_v1(v2)、atelectasis_single_class_v1
+- nc=2: two_class_pneumo_atelec_v1
+- nc=3: three_class_pneumo_atelec_nodule_v1
+- nc=4: four_class_pneumo_atelec_nodule_consol_v1
+- nc=5: five_class_pneumo_atelec_nodule_cardio_consol_v1
+- nc=6: six_class_...+effusion_v1
+- nc=7: seven_class_v1、seven_class_weakboost_v1(弱监督增强版, train多72%)
+- nc=14: detection_v1、combined_v1(train最大24243)、weak_focused_v1、copy_paste_weak_aug_v1、external_v1(未拆分)
+
+关键发现：
+1. pneumothorax v2 仅760张训练图，是v1的约15%
+2. combined_dataset_v1 是训练集最大的14类数据集(24243张)
+3. 3-7类数据集的val/test规模(~100-450)明显小于14类数据集(~1674/1626)
+4. external_dataset_v1 train/val/test全部指向同一images目录(10918张)，不能直接训练
+5. 另有7个 yolo_weak3_*/yolo_weak6_* 目录没有data.yaml，仅含图片和标签

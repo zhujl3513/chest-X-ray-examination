@@ -1,0 +1,2 @@
+2026-04-15 20:25:00
+本轮先核对了用户最新手调后的两份 reboost 配置：GPU0 当前为 batch 20、epochs 100、workers 10；GPU1 当前为 batch 10、epochs 100、workers 8。随后读取 GPU0 的 results.csv，确认这条线到 epoch 16 时 mAP50-95(B) 从 0.14715 升到 0.15217，峰值在 epoch 12 达到 0.15334，说明它在涨但增益仍偏温和，暂时不能算“显著稳步快速提高”。针对 GPU1 共享显存拖慢与爆显存问题，新建了不覆盖原文件的 yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r2.yaml：把 batch 调到 9、cache 改为 ram、workers 提到 10、关闭 multi_scale、把 freeze 调到 3 并延后解冻，同时把 lr0 略降到 1.5e-5，以提高稳定性和真实吞吐，优先把显存压回更合理区间并争取更持续的提升。

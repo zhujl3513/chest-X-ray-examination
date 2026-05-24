@@ -1,0 +1,55 @@
+20260513_m2detr_architecture_implementation.txt
+=================================================
+时间: 2026-05-13
+操作: M²-DETR创新架构实现
+
+1. GPU0 r5诊断
+   - r5在epoch 0 43%处突然中断（约step 3715/8640）
+   - 无任何error traceback → 确认是系统级崩溃（死机/断电）
+   - 显存14GB正常，非OOM
+   - r5没有保存任何checkpoint，无法续训
+
+2. M²-DETR架构设计
+   新增4个创新Mamba+Transformer融合模块：
+
+   a) MambaFeaturePyramidNetwork (MFPN)
+      - 完整的Mamba驱动特征金字塔
+      - Top-down(语义)+Bottom-up(细节)+Global Mamba context
+      - 替代传统FPN，4个金字塔尺度P3-P6
+      - 可学习门控融合
+
+   b) ContentAwareMambaQueryGenerator
+      - 基于Mamba的内容感知查询生成
+      - 替代随机/网格查询初始化
+      - 通过saliency scoring选择top-K区域
+      - 本轮暂不启用（需验证核心模块稳定性）
+
+   c) MambaGuidedCrossAttention
+      - Mamba引导的交叉注意力增强
+      - 在decoder每层前用Mamba增强memory特征
+      - Channel-wise门控+Attention调制
+
+   d) AdaptiveMambaRefinementHead
+      - 自适应Mamba检测头精修
+      - 框偏移预测+分类精修+不确定性估计
+      - 学习精修强度（初始0.15/0.12）
+
+3. 代码修改清单
+   - medical_mamba_modules.py: +501行（4个新模块）
+   - rf_detr_optimization.py: 新增配置参数+初始化+to()
+   - train_rf_detr_detection_v1.py: 4个补丁函数+完备补丁调用链
+
+4. 训练配置
+   - GPU0: gpu0_rfdetr_m2detr_large_960_20260513_r1.yaml
+     * 启用MFPN+MGCA+AdaptiveRefinement
+     * batch=7, lr=3e-5, epoch=80
+     * Mamba d_state=20, 偏稳定路线
+
+   - GPU1: gpu1_rfdetr_m2detr_large_960_20260513_r1.yaml
+     * 启用MFPN+MGCA+AdaptiveRefinement
+     * batch=7, lr=3.5e-5, epoch=80
+     * Mamba d_state=24(3层), 偏激进路线
+
+5. 关键修复
+   - 之前cross_scale_mamba/decoder_mamba等补丁定义但未调用 → 已修复
+   - 所有补丁增加try/except容错，单个模块失败不阻塞其他

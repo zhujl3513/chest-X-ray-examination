@@ -1,0 +1,57 @@
+# 2026-05-24 16:50:00 | v21.3 根治OOM：Reranker移至CPU + 双轮网页全流程测试通过
+
+## Plan
+1. 分析根因：GPU0上Reranker(8GB)+LLM(8GB)超16GB，加上transformers的caching_allocator_warmup尝试预分配7.36GB临时显存→溢出
+2. 根治：Reranker从GPU0移到CPU，GPU0只留LLM(~8GB)，GPU1留YOLO+Embedding
+3. 设置PYTORCH_ALLOC_CONF=expandable_segments:True防CUDA碎片
+4. 完全清除GPU残留显存后重启，从网页前端连续跑2轮全流程测试
+
+## Execution
+
+### 根因分析
+- GPU0(20G): LLM(Qwen3.5-4B, ~8GB) + Reranker(qwen3-reranker-4B, ~8GB) ≈ 16GB
+- transformers loading时caching_allocator_warmup会临时分配额外7.36GB
+- 16 + 7.36 = 23.36 > 20 → OOM
+- 第1次测试成功是因为刚好没触发warmup的峰值，第2次使用GPU已有残留碎片→必然OOM
+
+### 代码修改（3处）
+1. 添加PYTORCH_ALLOC_CONF环境变量(Line 19)：
+   os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
+
+2. Reranker移到CPU(Line 86-91)：
+   device_map={"": "cpu"}, torch_dtype=torch.float32
+   (CPU上fp32更稳定，且只处理少量RAG文档)
+
+3. Reranker推理输入不再发GPU(Line 204)：
+   去掉.to(f"cuda:{_GPU_YOLO}")，输入保持CPU与模型一致
+
+### 最终显存分配
+GPU0: LLM ~8GB (安全，12GB余量)
+GPU1: YOLO ~2GB + Embedding ~8GB = 10GB (安全)
+CPU:  Reranker ~8GB (RAG用，速度足够)
+
+### 第1轮网页前端全流程测试
+- 登录: ✅ (4s)
+- 模型就绪: ✅ (4s)
+- 图片上传: ✅
+- 患者信息: ✅
+- YOLO检测+标注图: ✅ (先于报告!)
+- LLM报告生成: ✅ (261s，首次加载)
+- 简易模板: ❌未出现 ✅
+- CUDA OOM: ❌未出现 ✅
+
+### 第2轮网页前端全流程测试（连续使用）
+- 登录: ✅ (3s)
+- 模型就绪: ✅ (1s，缓存生效)
+- 图片上传: ✅
+- 患者信息: ✅
+- YOLO检测+标注图: ✅
+- LLM报告生成: ✅ (312s)
+- 简易模板: ❌未出现 ✅
+- CUDA OOM: ❌未出现 ✅
+
+## Result
+- 彻底解决CUDA OOM：Reranker永久移到CPU，GPU0只跑LLM一个模型
+- 双轮网页前端全流程测试均通过，连续使用不会OOM
+- 服务器运行中 http://localhost:8527
+- 代码已提交Gitee

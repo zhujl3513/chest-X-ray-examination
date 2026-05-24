@@ -1,0 +1,23 @@
+# 2026-05-12 Mamba+Transformer深度融合架构改进v1
+
+## 数据集调研
+Z:/datasets发现3个高质量检测数据集:
+- RSNA: ~40K DICOM肺炎检测(bbox标签)
+- VinDr: ~15K DICOM 15类胸部异常检测(bbox标签)
+- ChestX-ray14: ~112K PNG 8类疾病检测(bbox标签)
+→ 已创建integrate_external_datasets.py进行DICOM转PNG+标注统一
+
+## 核心架构改进
+1. SS2D四方向选择性状态空间(纯PyTorch,无需mamba_ssm)
+2. MambaTransformerFusionBlock: Mamba+Attention交替混合+可学习门控
+3. MedicalMambaAttention: SS2D通道注意+SimAM空间注意
+4. MedicalMambaFusion: 多层特征对齐+跨尺度Mamba融合
+5. 以上模块已集成到YOLO(MedicalMambaBlock包装器)
+
+## 新增功能
+6. StrictEarlyStoppingV3: 三层严格早停(平台检测+回撤保护+解冻感知+弱类崩溃)
+7. LesionAreaCalculator: 像素/物理/相对面积计算+JSON报告
+8. measure_lesion_areas.py: 单图/批量面积测量推理工具
+
+## 训练命令(gpu0_rfdetr+gpu1_yolo_mamba)
+环境: E:\biyesheji\venv (Python3.12+PyTorch2.9.1+cu130)

@@ -1,0 +1,57 @@
+20260524_195500 | kb_cleanup_hdd_check_test_update
+
+## Plan
+- 任务1: 清理 E:\biyesheji\knowledge 下的废弃文件/目录，释放约1.3GB+空间
+- 任务2: 排查项目中Z:盘等HDD盘符的引用，确认运行时不会加载到机械硬盘
+- 任务3: 更新 test_frontend_v21_3_v6.py 测试脚本5个参数
+
+## 任务1：知识库清理
+删除的根目录文件(19个):
+  extracted_chunks_v3.json, scan_result.json, generate_pneumonia_qa.ps1,
+  papers_list_1000.md, download_arxiv_1000.ps1, download_log.json,
+  papers_list_full.md, nv_reason_cxr_large.jsonl, medical_sft_data_large.jsonl,
+  pneumonia_qa_extra_20260413.jsonl, extra_qa_datasets.md, extra_papers_list.md,
+  pneumonia_qa_20260413.jsonl, query_arxiv2.ps1, papers_list_comprehensive.md,
+  query_arxiv.py, nv_reason_cxr_lora_dataset_nlmcxr_400.jsonl,
+  medical_sft_data.jsonl, README_kb_structure.md
+
+删除的目录(4个):
+  nv_reason_cxr_3b_lora_output_nlmcxr400_gpu10g (~881MB LoRA输出)
+  qwen35_2b_lora_output (~194MB LoRA输出)
+  qwen_lora_output (~199MB LoRA输出)
+  graphrag_chunks (~1.39GB, 含all_chunks.jsonl)
+
+保留: Qwen3-Embedding-4B_combined_v17, 论文
+
+最终状态: knowledge目录仅剩Qwen3-Embedding-4B_combined_v17和论文两个子目录。
+
+## 任务2：Z:盘引用排查结果
+发现6个文件共20处Z:盘引用:
+  - train_yolo_detection_v1.py:L3913 Z:\Program Files\Git\bin\git.exe
+  - scripts/data_prep/build_external_dataset_v2.py 8处 Z:\datasets\...
+  - scripts/data_prep/integrate_external_datasets.py 3处 Z:\datasets\...
+  - scripts/report/prepare_medical_report_sft_dataset.py 2处 Z:\datasets\...
+  - train_qwen_lora.py:L39 Z:\datasets\NLMCXR
+  - scripts/data_prep/prepare_medical_dataset_line_v1.py 5处 Z:\datasets\...
+
+结论: 全部Z:盘引用均集中在离线数据预处理脚本中，为原始数据集来源路径，
+不影响运行时前端/推理/检测流程。
+
+app_streamlit.py检查结果:
+  _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent → 正确解析为 E:\biyesheji
+  _MODEL_ROOT = Path("E:/") → 正确指向E盘
+  所有模型路径(LLM/Embedding/Reranker/KB)均基于以上变量构建，全部在E盘。
+  PYTHONPATH为空，无跨盘问题。无HF_HOME/TORCH_HOME环境变量设置。
+
+## 任务3：更新测试脚本
+文件: E:\biyesheji\scripts\test\test_frontend_v21_3_v6.py
+5处修改:
+  1. L11: LLM_TIMEOUT_DEFAULT 300 → 600
+  2. L200: range(60) → range(90), YOLO等待超时120s→180s
+  3. L210-215: "简易模板报告"出现时同时设置yolo_ok=True+fallback=True
+  4. L276-279: 打印完整绝对路径+datasets来源验证标记
+  5. L239: LLM进度采样从每20周期→每15周期
+py_compile通过，无语法错误。
+
+## Git备份
+执行git add提交本次修改的文件，推送远程仓库。

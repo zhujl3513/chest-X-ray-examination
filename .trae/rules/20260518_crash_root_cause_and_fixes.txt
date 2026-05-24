@@ -1,0 +1,40 @@
+# 2026-05-18 | crash_root_cause_and_fixes
+
+## 崩溃根因修正
+之前误判为"电源供电不足"。实际调查结果:
+- GPU: 2x RTX 3080 20GB, 功耗墙各320W, 双卡满载约640W
+- PSU: 用户2000W, 功率绰绰有余
+- Windows事件ID 41 + BugcheckCode 0x209 = Machine Check Exception (硬件错误,非断电)
+- ACPI温度记录: 358K = 85°C, 已触发热保护
+- GPU0当前仅252W负载已达87°C
+- 真正原因: 双卡同时满载导致机箱积热, CPU/主板VRM过热触发硬件热保护关机
+
+## RF-DETR崩溃无checkpoint根因
+- 配置已设save_period=1(checkpoint_interval=1), 配置无遗漏
+- PyTorch Lightning ModelCheckpoint默认在on_validation_end保存, 不在on_train_epoch_end
+- 崩溃发生在epoch0 warmup训练阶段, validation从未运行, 所以无checkpoint写入
+- 修复: 新增_patch_rfdetr_crash_safe_checkpoint(), 注入on_train_epoch_end回调
+- 每次训练epoch结束后(验证前)自动保存crash_safe_epoch_{N}.pth
+- 编译检查通过, 下次运行RF-DETR时自动生效
+
+## 数据集路径确认
+- yolo_weak_focused_v1: C:\Users\46523\Desktop\datasets\yolo_weak_focused_v1\ ✅
+- rf_detr_weakfocus_boostv2: C:\Users\46523\Desktop\datasets\rf_detr_weakfocus_boostv2\ ✅
+- yolo_seven_class_v1: C:\Users\46523\Desktop\datasets\yolo_seven_class_v1\ ✅
+- E:\biyesheji\datasets为空, 无数据放在训练路径
+
+## 论文创新点体系
+1. M-DETR: 5个Mamba模块集成到DETR(MambaFeatureExtractor/FPN/GuidedCrossAttention/RefinementHead/RareFeatureBank)
+2. 检测头分组: 3组类别特化检测头
+3. 弱类五策略协同增强(class_repeat/weak3_boost/box_weights/positive_replay/small_object_repeat)
+4. 增量类别门控: 4阶段逐步引入全部14类
+5. 增量多类别抗遗忘训练: 2类→7类逐步扩展
+6. ARN-IoU: 宽高比归一化IoU用于狭长病灶
+7. 综合智能早停: 多指标+平台期+解冻感知
+8. EMA最优权重选择
+9. 医学影像增强管线(CLAHE/Gamma/亮度/噪声)
+10. ROI自适应裁剪
+
+## 代码改动
+- train_rf_detr_detection_v1.py: 新增_patch_rfdetr_crash_safe_checkpoint()函数
+- gpu0_rfdetr_m2detr_polish_960_20260517_r1.yaml: resume=true, batch=5, workers=4, grad_accum=12

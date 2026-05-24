@@ -1,0 +1,29 @@
+# 2026-05-09 | improve_weak_classes_per_class_weighted_loss
+
+## Plan
+- 深入分析14类胸部病灶检测中弱类(mAP≈0.0x)的根本原因
+- 实现按类别频率自动加权的分类损失函数，解决类别不平衡导致的弱类被忽视问题
+- 将所有新参数融入配置管线(YAML白名单/CLI参数/默认配置/manifest/运行时env)
+- 验证权重计算正确性，确保弱类(如气胸)得到更高惩罚权重
+
+## Execution
+- 已分析当前项目能力：MedicalSimAM/MedicalCBAM/MedicalMamba/FocalLoss/DiceLoss/方向CIoU均已实现，但缺少per-class weighting
+- 新增_build_per_class_weights函数：扫描训练集标签，支持5种权重模式：
+  - inverse_log: 对数反比(平滑，推荐)
+  - inverse_sqrt: 平方根反比
+  - balanced: 直接反比(激进)
+  - effective_num: 有效样本数加权(Cui et al.)
+  - inverse: 原始反比
+- 在patched_call中注入per-class权重：cls_per_class_weights * raw_bce
+- 在patched_init中读取BIYESHEJI_CLS_PER_CLASS_WEIGHTS环境变量
+- 在_set_runtime_env_vars中集成自动计算逻辑
+- 新增CLI参数：--cls-per-class-weights (手动) 和 --cls-per-class-weights-mode (自动)
+- 新增配置键：cls_per_class_weights、cls_per_class_weights_mode
+- 已测试权重计算：气胸(balanced模式权重4.10x)，肺部阴影(0.07x)，符合预期
+
+## Result
+- 训练命令示例(启用per-class加权):
+  $env:CUDA_VISIBLE_DEVICES='0'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\xxx.yaml" --cls-per-class-weights-mode balanced
+- 推荐使用inverse_log模式作为保守起点，balanced模式用于极度不均衡场景
+- 编译检查和诊断均通过，无任何错误

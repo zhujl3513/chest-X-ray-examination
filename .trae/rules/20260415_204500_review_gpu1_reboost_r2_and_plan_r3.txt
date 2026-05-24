@@ -1,0 +1,2 @@
+2026-04-15 20:45:00
+本轮复核了 runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r2 的完整结果。该线实际记录到 epoch 17，best.pt 与 last.pt 都存在。结果显示 mAP50-95(B) 首个 epoch 就达到 0.15579，峰值在 epoch 9 达到 0.15712，之后 epoch 10-17 基本在 0.15477 到 0.15607 之间高位窄幅震荡，说明这条线整体效果不错、也比此前 GPU0 的 reboost 更强，但它已经明显进入平台期，不适合继续按原参数硬拖。基于这一点，新建了 yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r3.yaml：直接从 r2 的 best.pt 起步，保持 batch=9、cache=ram、multi_scale=0，不再增加显存风险，同时把 freeze 提到 4、学习率降到 1.0e-5、weight_decay 调到 7e-4，并适度收紧增强参数，让下一轮更像纯 refine，目标是在保持稳定和效率的前提下继续争取小幅但真实的提升。

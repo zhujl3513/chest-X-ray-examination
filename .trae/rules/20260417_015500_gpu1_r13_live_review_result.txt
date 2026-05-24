@@ -1,0 +1,49 @@
+2026-04-17 01:55:00 | Result
+
+本轮检查了正在训练的 `yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r13_breakout_fast`。截至当前日志，已跑到第 17 个 epoch，最佳 `mAP50-95(B)=0.15731`，出现在第 10 个 epoch。之后第 11~17 个 epoch 没有继续创新高，指标主要在 `0.1555~0.1566` 区间震荡。
+
+对比历史 GPU1 训练线：
+- `r8_final_sprint` 在第 10 个 epoch 已达到 `0.15746`
+- `r10_rebound_fast` 在第 10 个 epoch 达到 `0.15729`
+- `r11_unlock_step` 在第 10 个 epoch 达到 `0.15717`
+
+结论：
+1) `r13` 当前虽然不算彻底失效，但并没有表现出“明显强于历史最好线”的突破迹象。
+2) 它的前 10 个 epoch 走势几乎复刻历史分支，说明当前这套 `freeze: 4 -> 3` 和 `lr0: 1.15e-5` 只是轻微变体，不足以在有限时间内带来明显增益。
+3) 由于第 10 个 epoch 后已经进入回落/平台，继续把时间耗在 `r13` 上，快速显著提升的概率偏低。
+
+因此，本轮没有继续在 `r13` 思路上小修小补，而是直接新增了更激进的下一轮配置：
+`configs/train_lines/yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r14_aggressive_120.yaml`
+
+新配置的核心调整：
+- 基于历史更优父线 `r8_final_sprint` 的 `best.pt` 开始，而不是延续当前已显平台迹象的 `r13`
+- `epochs: 120`
+- `freeze: 4`
+- `progressive_unfreeze_epoch: 4`
+- `progressive_unfreeze_freeze: 2`
+- `lr0: 1.22e-5`
+- `patience: 18`
+- 保留 `smart_early_stop`，但给解冻后阶段更明确的观察窗口
+- 适度增强 `scale`、`ROI crop`、`focal_gamma` 与轻量医学增强，提升真正突破平台的概率
+
+为什么这样改：
+- `r13` 的问题不是“训练轮数不够”，而是“策略强度不够，只是在老平台附近重复波动”。
+- 想在剩余时间里尽快搏出新高，最值得尝试的是更早、更深的解冻，而不是继续保守精修。
+- 120 个 epoch 只是上限，智能早停仍会阻止无效长跑。
+
+已完成校验：
+- 新 YAML 无诊断报错
+- 使用 Python 成功完成 YAML 解析
+
+建议执行：
+如果你追求“尽快出现更明显的新高”，建议停止当前 `r13`，改跑 `r14_aggressive_120`。
+
+推荐命令：
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r14_aggressive_120.yaml"
+
+注意：
+训练类改动通常只能争取“更高概率突破历史峰值”，不能数学保证一定“显著大涨”。但在当前证据下，`r14` 已经是比继续守着 `r13` 更快、更值得下注的方案。

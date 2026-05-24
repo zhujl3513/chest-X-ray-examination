@@ -1,0 +1,30 @@
+# 2026-04-21 14:25:00 | quantize_qwen2.5-omni-3b_gpu1
+
+## Plan
+- 使用第二张显卡 (GPU1) 对 Qwen2.5-Omni-3B 进行量化
+- 采用最大量化方案 (INT8/FP8)，同时保持模型性能不下降
+- 使用 AWQ 或 GPTQ 量化，优先选择对多模态模型支持更好的方案
+- 验证量化后模型可以正常加载和推理
+
+## Model Analysis
+- Qwen2.5-Omni-3B 是一个多模态模型，包含:
+  - thinker (36层text decoder, hidden_size=2048)
+  - talker (24层, hidden_size=896)
+  - vision encoder (NaViT, 32层)
+  - audio encoder (32层)
+  - token2wav (BigVGAN + DiT)
+- 原始模型约 6GB (FP16/BF16)
+- 量化后目标: 显著降低显存占用
+
+## Execution
+- 检查环境中可用的量化库 (autoawq, gptq, bitsandbytes)
+- 编写量化脚本，优先使用 AWQ (对多模态支持好)
+- 使用 INT8 或 FP8 量化方案
+- 验证量化模型可以正常加载
+
+## GPU Info
+- GPU0: RTX 3080 20GB (当前有其他任务)
+- GPU1: RTX 3080 20GB (空闲，用于量化)
+
+## Result
+(TODO)

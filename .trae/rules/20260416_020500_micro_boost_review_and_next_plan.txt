@@ -1,0 +1,2 @@
+2026-04-16 02:05:00
+计划：1）读取 `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r8_micro_boost` 与 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r9_micro_boost` 的 `results.csv`、`args.yaml`，确认最佳 epoch、最佳 `mAP50-95(B)`、相对上一轮和历史最好结果的提升幅度。2）结合当前 YAML 与最近几轮冲刺结果，判断纯训练超参路线是否仍有可快速验证的剩余收益。3）若仍值得继续冲刺，则新增更短周期、更贴近最新 `best.pt` 的下一轮配置；若收益基本见顶，则明确给出止损建议和更有效的后续方向。4）完成基础校验，并将本轮分析与结论写入结果记录文件。

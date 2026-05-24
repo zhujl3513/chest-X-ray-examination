@@ -1,0 +1,41 @@
+# 2026-05-19 | datasets_audit_v1
+
+## Plan
+- 编写 Python 脚本检查 C:\Users\46523\Desktop\datasets\ 下三个目标:
+  1. yolo_weak_focused_v1: data.yaml、各split图片/标签数、标签覆盖、每类框数
+  2. yolo_weak3_* / yolo_weak6_*: 列出所有目录，检查data.yaml和结构
+  3. rf_detr_weakfocus_boostv2: 列出结构
+
+## Execution
+- 脚本: E:\biyesheji\check_datasets_v1.py
+- 运行成功，详细结果如下。
+
+## Result
+
+### 1. yolo_weak_focused_v1
+- data.yaml: 14类，path指向正确，train/val/test路径正确
+- train: 8000图像, 8000标签, 7043非空, 957空标签(12%), 39979框
+- val: 1674图像, 1674标签, 1088非空, 586空标签(35%), 3555框
+- test: 1626图像, 1626标签, 1081非空, 545空标签(33.5%), 3603框
+- 类别分布极不均衡: class 7(Lung Opacity)和class 11(Pleural effusion)占主导
+- class 1(Atelectasis)仅964/33/44(train/val/test), class 12(Pleural thickening)仅1088/14/19
+- 【问题1】val/images/混入1674个.npy文件（numpy缓存），Ultralytics可能误读
+- 【问题2】空标签比例高：train 12%, val 35%, test 33.5%
+- 【问题3】类别严重不均衡，少数类样本极少
+
+### 2. yolo_weak3_* / yolo_weak6_*
+- 找到6个weak3目录 + 1个weak6目录，全部无data.yaml（中间数据）
+- yolo_weak3_anatomy_roi_20260503 / r2 / r3: 解剖ROI裁剪数据
+- yolo_weak3_fullimg_allpos_20260505: 全图正样本
+- yolo_weak3_posheavy_20260503: 正样本重采样
+- yolo_weak3_selective_replay_20260505: 选择性回放
+- yolo_weak6_detection_20260503_smoke: smoke test
+- 结构均为 images/{train,val,test} + labels/{train,val,test}
+- 【问题4】全部无data.yaml，不能直接用于训练
+
+### 3. rf_detr_weakfocus_boostv2
+- COCO格式，有train/test/valid三split
+- train: 25198图, 144480标注, test: 4231图, 13298标注, valid: 4277图, 13104标注
+- 14类与yolo_weak_focused_v1一致
+- train/含大量copypaste增强图(copypaste_*.png)
+- 【注意】train/中copypaste图与原始图混合，需确认标注一致性

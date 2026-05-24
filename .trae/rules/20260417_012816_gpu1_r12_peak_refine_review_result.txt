@@ -1,0 +1,19 @@
+2026-04-17 01:28:16 | 执行结果
+
+本轮已读取 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r12_peak_refine` 的 `results.csv`、`args.yaml`、`experiment_manifest.json`，并对比 GPU1 历史关键训练线 `r8_final_sprint`、`r10_rebound_fast`、`r11_unlock_step`。结论是：`r12_peak_refine` 没有突破 GPU1 当前平台，最佳 `mAP50-95(B)=0.15701`，出现在第 10 个 epoch，低于 `r8_final_sprint` 的 `0.15746`、低于 `r10_rebound_fast` 的 `0.15729`，也低于 `r11_unlock_step` 的 `0.15717`。按现有排序，它仅排到 GPU1 这组训练线第 5。
+
+从曲线看，`r12` 前半段走势与历史线高度接近，在第 10 个 epoch 到达本轮峰值后快速回落到 `0.1563~0.1566` 区间，说明“纯保守冻结精修”没有把 GPU1 再往上推，反而比 `r8` 原始峰值更弱。因此继续沿 `r12` 这条线往后磨，效率不高，不建议再直接基于它的 `best.pt` 继续叠。
+
+本轮另一个关键发现是：`r12` 的配置文件当前写的是 `epochs: 120`，但运行产物里的 `args.yaml` 与 `experiment_manifest.json` 实际记录成了 `epochs: 4120`。这会导致 `cos_lr` 调度在前十几个 epoch 内几乎不下降，相当于把本该做“短周期收口”的精修，变成了近似常学习率的小幅摆动。该异常只出现在 `r12`，GPU1 其他历史 run 的 `args.yaml` 中 `epochs` 均正常，因此它更像是这次 run 的单次参数异常，而不是所有训练线的普遍问题。
+
+基于以上结论，本轮没有继续做更保守的弱学习率精修，而是新增一份“更快验证是否能破纪录”的 GPU1 下一轮配置：
+- `configs/train_lines/yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r13_breakout_fast.yaml`
+
+新配置的策略是走介于 `r8_final_sprint` 与 `r11_unlock_step` 之间的中间路线，而不是重复失败分支：
+- 仍从 GPU1 当前最优 `r8_final_sprint\weights\best.pt` 出发；
+- 保持起始 `freeze: 4`，但在第 6 个 epoch 只小幅解冻到 `freeze: 3`，避免像 `r11` 那样一次性放开到 `2` 层带来破坏性漂移；
+- `lr0: 1.15e-5`，比 `r12` 更积极，让解冻窗口有足够更新幅度；
+- `epochs: 48`、`patience: 12`、`smart_early_stop_min_epochs: 10`，确保能够在较短周期内验证突破，不做低效长跑；
+- 轻度恢复 `scale=0.04`、`brightness_contrast_prob=0.06`、`roi_crop_prob=0.82`，贴近历史最强线的有效扰动范围。
+
+这份 YAML 已通过 `GetDiagnostics` 和 `venv` Python 解析校验。当前最高效的下一步不是继续跑 `r12`，而是直接验证 `r13_breakout_fast`：若前 10~14 个 epoch 仍不能超过 `0.15746`，则说明 GPU1 这条训练超参路线已接近上限，下一步应转向阈值/IoU 校准、类别级误检漏检分析等更高杠杆优化。

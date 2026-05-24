@@ -1,0 +1,32 @@
+2026-04-17 01:42:00 | 执行结果
+
+目标：评估 GPU0 训练线 `yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r11_peak_refine` 是否有效提升，并按“最高效、稳步、快速提升”的要求给出下一轮方案（且本轮 epochs 暂定提高到 120）。
+
+本轮读取与对比的关键文件：
+- `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r11_peak_refine\results.csv`
+- `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r11_peak_refine\args.yaml`
+- `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r11_peak_refine\experiment_manifest.json`
+- 对比父线：`runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r10_unlock_step\results.csv` 与 `args.yaml`
+- 再对比更早一条：`runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r7_final_sprint\results.csv`
+
+结论（效果层面）：
+1) `r11_peak_refine` 在前 11 个 epoch 内的峰值为 `mAP50-95(B)=0.15771`（epoch=8），见 `r11` 的 `results.csv` 第 8 行。
+2) 但它的父线 `r10_unlock_step` 在同样窗口里已经达到 `mAP50-95(B)=0.15799`（epoch=8），高于 `r11`，说明 `r11` 并没有把性能往上推，反而略有回撤。
+3) `r11` 采用的策略比 `r10` 更保守：`freeze=3` 且不解冻（`progressive_unfreeze_epoch=999`），再叠加更低的 `lr0=7.6e-6` 与更小的 `scale=0.015`。这类“更冷、更稳”的精修在当前阶段更容易表现为：前几轮略抖后进入平台，难以突破上限。
+
+结论（参数层面）：
+- `r11` 的 `epochs=120` 在 `args.yaml` 与 `experiment_manifest.json` 中均一致生效（GPU0 不存在 GPU1 r12 那种 `epochs` 异常漂移问题）。
+- 因此 `r11` 没提升主要不是“跑错参数”，而是“策略太保守 + 解冻收益被关闭”，导致缺乏突破动力。
+
+下一步（最高效做法）：
+- 不建议继续基于 `r11` 的 `best.pt` 叠加更保守的 refine（低收益）。
+- 建议回到 GPU0 真正带来提升的分支 `r10_unlock_step`（它的解冻策略更有突破性），但把解冻目标从 `freeze=2` 收敛到 `freeze=3`，降低破坏性漂移，同时把可用训练长度提高到 `epochs=120`，让“解冻后阶段”有充分空间发挥。
+
+本轮已新增下一轮 GPU0 配置（不覆盖旧配置）：
+- `configs/train_lines/yolo11s_xray_safe_subset_gpu0_reboost_896_20260417_r12_breakout_120.yaml`
+  - `epochs: 120`（按你的要求）
+  - `freeze: 4` + `progressive_unfreeze_epoch: 6` + `progressive_unfreeze_freeze: 3`
+  - `lr0: 8.9e-6`、`lrf: 0.12`、`warmup_epochs: 0.5`
+  - 保持 `smart_early_stop`，若没有收益会自动提前结束，避免 120 全跑浪费时间。
+
+该 YAML 已通过 `GetDiagnostics` 与 `venv` Python 解析校验。

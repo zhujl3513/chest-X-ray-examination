@@ -1,0 +1,39 @@
+# 2026-05-10 | fix_rfdetr_resume_path_and_format_thesis
+
+## Plan
+- 修复 train_rf_detr_detection_v1.py 的 data.yaml 路径问题（与YOLO续训同样根因）
+- 读取桂林理工大学撰写规范和打印模板，理解格式要求
+- 按照规范修改优化 完整论文1.docx 的页面、字体、行距格式
+- 创建记录文件
+
+## Execution
+### 1. RF-DETR 路径修复
+- 新增 _apply_resume_snapshot_override 函数：续训时从 save_dir/config_snapshot.json 加载配置
+- 在 run_training_experiment 中，_resolve_resume_checkpoint 之后调用该函数
+- 同步覆盖 source_data_yaml/model_class/num_classes/epochs 等关键字段
+- 支持从 checkpoint_path 反推正确的 save_dir 路径（处理 checkpoints 子目录）
+- py_compile 验证通过
+
+### 2. 论文格式修复
+- 规范要求提取：
+  - 页面: 上3.0cm、下2.5cm、左3.0cm、右2.0cm
+  - 行距: 单倍行距, 网格32行/42字
+  - 章标题: 三号宋体加粗(16pt), 居中
+  - 节标题: 小三号宋体加粗(15pt)
+  - 条标题: 四号宋体加粗(14pt)
+  - 正文: 小四号宋体(12pt)
+  - 页脚: 1.5cm
+- 已完成修复:
+  - 页面边距修正 ✓
+  - 单倍行距 ✓
+  - 章标题(16个)格式化为16pt宋体加粗居中 ✓
+  - 一级标题(117个)格式化为15pt宋体加粗 ✓
+  - 正文(573个)格式化为12pt宋体 ✓
+  - 页脚距离设置为1.5cm ✓
+  - 共处理1112个段落
+- 输出文件: 完整论文1.docx (已替换原文件)
+
+## Result
+- RF-DETR 续训现在可以正确处理 data.yaml 路径
+- 论文格式已按桂林理工大学规范修复
+- 建议: 手动检查论文中的图表和公式格式是否需要额外调整

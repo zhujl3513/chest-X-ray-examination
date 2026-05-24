@@ -1,0 +1,2 @@
+2026-04-15 20:01:00
+本轮分析了 GPU1 训练时“进度条约 7G 却 OOM”的原因。通过 nvidia-smi 确认 GPU1 实际只剩约 12834MB 可用，并非整张 20G 都空闲；同时报错发生在 optimizer_step 和 clip_grad_norm 阶段，这本来就是单次迭代的显存峰值位置，因此进度条里的 GPU_mem 不能代表真正峰值。再检查 train_cascade_detection.py 后确认 Stage2 仍写死 workers=8 和 cache=disk，说明之前的 batch 26 方案只是把显存打高了，但 dataloader 吞吐没有同步优化。新的建议是改用 best.pt 重新开一条 GPU1 精修命令，并显式设置 cache=ram、workers=10、deterministic=False；若 GPU1 独占可试 batch 24 逼近 16G，若卡上仍有其他进程则先用 batch 20 稳定启动。

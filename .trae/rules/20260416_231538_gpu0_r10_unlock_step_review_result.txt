@@ -1,0 +1,10 @@
+2026-04-16 23:15:38 | 执行结果
+
+本轮先读取 `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r10_unlock_step` 的 `results.csv` 与 `args.yaml`，并对比 `r7_final_sprint`、`r9_rebound_fast`。结果确认：这条 `r10_unlock_step` 已经成为当前 GPU0 `safe_subset reboost 896` 最优训练线，最佳 `mAP50-95(B)=0.15799`，出现在第 8 个 epoch；相对 `r7_final_sprint` 的 `0.15786` 提升了 `0.00013`，相对 `r9_rebound_fast` 的 `0.15724` 提升了 `0.00075`。说明“前段冻结 + 中途小幅解冻”的方向是有效的。
+
+但本轮曲线也显示，最佳点仍集中在解冻后很短窗口，后续第 9~12 个 epoch 很快回落到 `0.1565~0.1569` 区间，说明这次解冻主要负责“顶出新高”，但没有把新高稳定固化。当前更可能的瓶颈不是方向错误，而是解冻后仍稍偏激进，导致刚出现收益就被继续更新抹平。
+
+因此本轮新增了更高效的下一轮 GPU0 精修配置：
+- `configs/train_lines/yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r11_peak_refine.yaml`
+
+新配置的思路是：不再回到旧权重重跑，而是直接从本轮最新 `best.pt` 出发，做一轮更短、更稳的收口精修：`freeze=3`、不再继续解冻、`lr0=7.6e-6`、`epochs=40`、`patience=8`，同时轻微收紧 `scale`、`brightness_contrast_prob`、`roi_crop_prob`，尽量把已经拿到的 `0.15799` 再往上推一点，而不是重新制造大的波动。已完成 `GetDiagnostics` 检查，且用 `venv` Python 成功解析 YAML。按当前工作区状态，本轮仍只做分析与配置落地，不做 git 提交。

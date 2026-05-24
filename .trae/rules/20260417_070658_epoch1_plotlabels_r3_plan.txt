@@ -1,0 +1,24 @@
+2026-04-17 07:06:58 | epoch1_plotlabels_r3_plan
+
+Plan
+- 确认当前 yolo11l 两份 r2 是否每个 epoch 保存 checkpoint，并核对实际保存逻辑。
+- 修改训练/验证可视化绘图逻辑，把类别名称改成数字编号，尽量减少标签遮挡图片内容。
+- 检查 `runs\detect\yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r2` 与 `runs\detect\yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2` 第 1 个 epoch 指标偏低的直接原因。
+- 在不覆盖现有 r2 的前提下，新建两份更适合 `custom yolo11l + scratch` 快速起势的 r3 配置，优先改善前几轮学习速度与稳定性。
+- 完成后执行诊断和基础语法校验，并把本轮结论补写到本文件。
+
+Result
+- 已确认两份 r2 都是 `save: true + save_period: 1`，且 Ultralytics 训练器会每轮刷新 `last.pt`，并按 `save_period` 额外写出 `epochN.pt`。
+- 已修改 `train_yolo_detection_v1.py` 的绘图补丁：训练图、验证标签图、验证预测图统一支持 `plot_label_mode`，默认改为 `index`，即类别显示为 `0..13` 的数字编号，不再显示长英文病种名。
+- 已新增两份更适合 scratch 快速起势的配置：
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r3_faststart.yaml`
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r3_faststart.yaml`
+- 本轮优化重点：
+  - 把 `freeze` 从 `7/8` 降到 `0`，避免 scratch 前几轮大半 backbone 不学习。
+  - 把 `nbs` 从 `150` 降到 `64`，减少梯度累积，增加每个 epoch 的真实优化步数。
+  - 把主学习率从 `1.7e-5 ~ 1.8e-5` 提高到 `2.2e-4 / 2.4e-4`，并延长 warmup。
+  - 降低 `roi_crop / patch_crop / focal / dice / multitask_cls_gain` 的早期扰动，让检测主干先站稳。
+- 结果判断：
+  - GPU1 r2 不是完全没学到，第 2 个 epoch 已从 `mAP50=0.00018` 跳到 `0.02969`，说明主流程可学；第 1 轮差主要是 scratch 冷启动慢。
+  - GPU0 r2 前 2 轮仍偏慢，说明其当前参数更像“过稳的 refine 配置”，不适合 scratch 起步。
+- 已完成 `GetDiagnostics` 检查与 `python -m py_compile E:\biyesheji\train_yolo_detection_v1.py`，均通过。

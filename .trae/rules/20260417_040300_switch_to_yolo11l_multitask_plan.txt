@@ -1,0 +1,29 @@
+2026-04-17 04:03:00 | Plan
+
+目标：放弃所有 `yolo26` 训练线，改为 `YOLO11l` 双卡主线，按你的要求加入 `轻量 Mamba + 少量 Transformer + 解耦头 + 多任务分类分支`，并使用 `1024 / 1280` 两个分辨率。
+
+计划：
+1. 检查现有 `train_yolo_detection_v1.py` 对自定义模块、解耦头、增广和 loss 的支持边界。
+2. 在不重写 Ultralytics 主框架的前提下，补充 `Mamba` 风格块、轻量 Transformer 块、多任务检测头和辅助分类 loss。
+3. 新建 `YOLO11l` 医学自定义模型 YAML，保留 PAN/FPN，Backbone 做中后层增强，Head 使用解耦头并附加全局分类分支。
+4. 新建两条训练配置：GPU0 跑 1024 主稳线，GPU1 跑 1280 高分辨率冲线，并强制启用医学增强：CLAHE、Gamma、对比度增强、灰度化。
+5. 完成后做实例化校验、YAML 解析和诊断检查，最后补全本记录。
+
+2026-04-17 04:48:00 | Execution
+
+已完成：
+1. 在 `train_yolo_detection_v1.py` 中把 `MedicalDetect/MedicalMultiTaskDetect` 改成兼容当前环境 `ultralytics` 新版 `Detect` 协议，训练态输出 `boxes/scores/feats` 字典，不再沿用旧版 list 返回。
+2. 修正自定义模块注册逻辑，启用多任务时会把 `Detect` 正确切到 `MedicalMultiTaskDetect`，保证模型 YAML 里的检测头能被真实实例化。
+3. 新增模型文件 `configs/models/yolo11l_medical_mamba_transformer_multitask.yaml`，结构为：前半段保留 CNN，P4/P5 插入 `MedicalMambaBlock`，高层加入 `MedicalLiteTransformer`，Neck 继续 `FPN + PAN`，Head 保持解耦检测头并挂辅助分类分支。
+4. 新增两条训练线：
+   - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu0_1024_20260417_r1.yaml`
+   - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu1_1280_20260417_r1.yaml`
+   两条线都显式开启 `CLAHE / 对比度增强 / 灰度化 / Gamma / Lung ROI Crop / Focal Loss / Smart Early Stop / Progressive Unfreeze / Multi-task cls`。
+5. 校验结果：
+   - `GetDiagnostics` 检查脚本与三份 YAML 无报错；
+   - `python -m py_compile E:\biyesheji\train_yolo_detection_v1.py` 通过；
+   - 直接实例化两份 YAML 成功，检测头均为 `MedicalMultiTaskDetect`，`nc=14`，stride 为 `(8, 16, 32)`。
+
+2026-04-17 04:48:00 | Result
+
+本轮已把主线正式切到 `YOLO11l` 双卡医学多任务方案，且不是停留在配置层面，已经验证到“补丁生效 -> YAML 可解析 -> 模型可实例化”这一步。下一步可以直接按两份新 YAML 启动 GPU0 1024 和 GPU1 1280 训练。

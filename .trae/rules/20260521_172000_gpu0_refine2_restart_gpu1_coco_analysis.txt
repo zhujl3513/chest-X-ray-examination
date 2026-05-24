@@ -1,0 +1,39 @@
+# 2026-05-21 17:20 | gpu0_refine2_restart_gpu1_coco_analysis
+
+## Plan
+- 检查GPU0和GPU1当前训练状态，回答用户三个问题：GPU0为什么没提升、RT-DETR怎么样、双卡能否冲高
+- 更新GPU0 refine2配置，给出新训练命令
+- git备份
+
+## Execution
+
+### GPU0检查
+- yolo11x refine R1完成: val=0.18228, test=0.17207 (当前最强)
+- yolo12x breakthrough_r1: 只有manifest，没开始训练就崩溃
+- yolo12x breakthrough_r12: 只生成了labels.jpg和train_batch图，无results.csv，epoch1崩溃
+- yolo11x refine2_r12: epoch 1 mAP50-95=0.17853（比parent test=0.17207更高！），但被中断
+- GPU0当前空闲（0% utilization, 0 MiB）
+
+结论：GPU0不是「没提升」，而是breakthrough根本没跑起来，refine2已验证有效但被中断
+
+### GPU1检查
+- RT-DETR-X 5次尝试(r1/v2/v22/v23/v24)全部失败，从lr崩溃到连一个epoch都跑不完
+- 当前GPU1 100% utilization, 10756 MiB，正在跑yolo11x COCO pretrain r13
+- COCO pretrain epoch 1: mAP50-95=0.03693, 每epoch约5.3分钟，100epoch约9小时
+
+结论：RT-DETR-X不适合当前数据/脚本；COCO pretrain是新方向，让它继续跑
+
+### 双卡方案
+- GPU0: 重启yolo11x refine2（已验证epoch1=0.17853能涨），目标test 0.172→0.180+
+  - config: gpu0_yolo11x_4weak_focus_1024_refine2_20260521.yaml
+  - 更新: name→r2, exist_ok→true, 冻结4层, lr=1e-6, 零增强
+- GPU1: 继续跑yolo11x COCO pretrain（不要停）
+
+### 命令
+GPU0: $env:CUDA_VISIBLE_DEVICES='0'; python train_yolo_detection_v1.py --config-yaml gpu0_yolo11x_4weak_focus_1024_refine2_20260521.yaml
+GPU1: 已经在跑，不需要操作
+
+## Result
+- 配置已更新，YAML校验通过
+- GPU0立刻可以启动refine2
+- GPU1 COCO pretrain继续运行中

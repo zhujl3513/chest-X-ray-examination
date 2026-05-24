@@ -1,0 +1,29 @@
+# 20260517 | 5class review + Consolidation refine
+
+## 5-class r12 训练结果
+- 26/50 epoch完成(早停), 最佳epoch=18, mAP50-95峰值=0.360
+- Val mAP50-95=0.360, Test mAP50-95=0.316
+- 损失: box_loss 0.645→0.496, cls_loss 0.301→0.105
+
+## 防遗忘验证(Test mAP50-95逐类):
+| 类别 | 4class | 5class | 变化 |
+|------|:---:|:---:|:---:|
+| Pneumothorax | 0.402 | 0.361 | -0.041 |
+| Atelectasis | 0.385 | 0.360 | -0.025 |
+| Nodule/Mass | 0.197 | 0.205 | +0.008 |
+| Cardiomegaly | 0.608 | 0.596 | -0.012 |
+| Consolidation | — | 0.057 | 严重欠拟合 |
+
+## 关键问题
+Consolidation(实变,仅901框) test mAP50-95=0.057, 几乎没学到。
+前三类轻微退化。原因: freeze=3过度保护+lr过低(3.5e-5),
+小样本新类无法学到backbone特征。
+
+## Refine策略(参考NoduleMass成功经验)
+- freeze: 3→2, 解冻epoch: 8→6, 解冻到: 1→0(全解冻)
+- lr0: 3.5e-5→5e-5, cls: 2.0→2.4, cls_pos_weight: 4.0→8.0
+- epochs: 50→40, patience: 15→12
+- clahe: 0.14→0.16, gamma: 0.08→0.10
+
+## 下一步
+refine完成后如果Consolidation>0.15, 可进第6类(Pleural effusion胸腔积液, ID=10, 4132框)

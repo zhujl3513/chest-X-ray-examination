@@ -1,0 +1,13 @@
+2026-04-17 05:22:00 | Plan
+
+目标：核对当前 `yolo11l` 训练配置、脚本启动逻辑与 git 状态，直接回答用户关于：
+1. 为什么配置里仍引用 `yolo11s best.pt`；
+2. `yolo11l` 相关改动是否已经全部落地；
+3. git 本地备份、提交与远程推送是否已经完成。
+
+Result
+- 已核对 `train_yolo_detection_v1.py` 中 `model_cfg` 与 `pretrained_weights` 逻辑。
+- 已确认当前配置是“用 `yolo11l` 自定义结构实例化，再尝试加载 `yolo11s best.pt` 作为初始化权重”，不是严格意义上的“纯 `yolo11l` 从零或 `yolo11l` 官方权重起训”。
+- 已确认当前已完成：Mamba、LiteTransformer、CBAM、多任务、PatchCrop、Dice、1024 训练 / 1280 TTA 评估。
+- 已确认当前未单独落地：伪标签流程、Ensemble 推理脚本，以及更明确的 `yolo11l` 专属预训练初始化方案。
+- 已确认 git 仍然阻塞：`fatal: index file corrupt`，因此尚未完成可靠的本地提交与远程推送。

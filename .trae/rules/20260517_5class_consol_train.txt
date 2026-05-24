@@ -1,0 +1,32 @@
+# 20260517 | 4class review + fix Cardiomegaly naming + 5class Consolidation
+
+## 4-class r12 训练结果
+- 47/50 epoch完成, 最佳epoch=39, mAP50-95峰值=0.4359
+- Val mAP50-95=0.4254, Test mAP50-95=0.4009
+- 损失: box_loss 1.25→0.49, cls_loss 0.44→0.14
+
+## 防遗忘验证(Test mAP50-95逐类对比):
+| 类别 | 3class_refine | 4class_r12 | 趋势 |
+|------|:---:|:---:|:---:|
+| Pneumothorax | 0.387 | 0.402 | +3.9% |
+| Atelectasis | 0.329 | 0.385 | +17.0% |
+| Nodule/Mass | 0.182 | 0.197 | +8.2% |
+| Cardiomegaly(第4类) | — | 0.608 | NEW |
+防遗忘完全成功, 前三类全部优于3-class refine
+
+## 命名错误修正
+上轮SRC_CLASS_IDS={12:0,1:1,8:2,3:3}中ID=3是Cardiomegaly(心脏肥大),
+不是Consolidation(实变)。数据本身100%真实, 仅类别名标错。
+本轮修正: 第4类改名为Cardiomegaly, 第5类才是真Consolidation(ID=4)。
+
+## 5-class数据集
+- 输出: yolo_five_class_pneumo_atelec_nodule_cardio_consol_v1
+- train=6275, val=330, test=361
+- Pneumo=451, Atelec=652, Nodule=4294, Cardio=7609, Consol=901
+- Consolidation仅901框(小样本), 已用较低lr+温和增强应对
+
+## 5-class配置
+- 父模型: 4-class r12 best.pt (test mAP50-95=0.401)
+- freeze=3→epoch8解冻到1, lr0=3.5e-5
+- cls=2.0, sqrt_norm_bce+cls_pos_weight=4.0
+- epochs=50, patience=15, batch=8, imgsz=896

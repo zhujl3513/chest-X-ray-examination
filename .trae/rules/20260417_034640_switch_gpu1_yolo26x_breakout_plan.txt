@@ -1,0 +1,41 @@
+2026-04-17 03:46:40 | Plan
+
+目标：因 `runs\detect\yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r1` 效果差，切换到更大参数量的 `yolo26x`，同时尽量保留现有胸片检测中的有利逻辑，不改训练主脚本。
+
+计划：
+1. 复核 `yolo26x` 历史训练结果、权重和模型结构资源，确认是否可直接复用。
+2. 优先保留 `CBAM/SimAM` 医疗增强结构，并继续启用当前成熟的 `ROI crop + focal loss + smart early stop + progressive unfreeze + final eval` 逻辑。
+3. 新增一份 GPU1 的 `896 / 120 epochs` 训练配置，避免继续使用旧 `yolo26x` 线里 `SGD + batch=2 + workers=0 + 强通用增广` 的低效组合。
+4. 完成后做 YAML 解析与诊断检查，再把本轮结论回写到本文件。
+
+执行结果：
+1. 已确认以下资源可直接复用：
+- `E:\biyesheji\models\yolo26\yolo26x.pt`
+- `E:\biyesheji\yolo26x_cbam_medical.yaml`
+- `runs\detect\yolo26x_decoupled_cbam_high_precision_20260410_r1` 的历史记录与旧权重
+
+2. 已定位旧 `yolo26x` 线效果差的主要原因不是“x 模型不行”，而是旧配置明显不合理：
+- `optimizer: SGD`
+- `batch: 2`
+- `workers: 0`
+- `mosaic: 1.0 / mixup: 0.1 / copy_paste: 0.3 / scale: 0.45`
+- 历史 `results.csv` 只看到第 5-6 epoch，`mAP50-95` 仅 `0.02185 -> 0.02646`
+
+3. 已新增配置：
+- `E:\biyesheji\configs\train_lines\yolo26x_xray_safe_subset_gpu1_breakout_896_20260417_r1.yaml`
+
+4. 新配置策略：
+- 保留 `yolo26x_cbam_medical.yaml` 的医疗增强结构；
+- 使用 `yolo26x.pt + model_cfg + pretrained_weights` 健康启动，而不是继续吃旧弱 `best.pt`；
+- 切换为 `AdamW`；
+- 继续启用 `ROI crop / focal / smart early stop / progressive unfreeze / final eval`；
+- 将 `batch` 调整为 `6`，保留 `896` 分辨率，同时用 `cache=disk + workers=4 + prefetch_factor=2` 控制风险；
+- 将增广收敛到更适合胸片子集精修的区间，不再沿用旧线的过强通用增广。
+
+5. 已完成校验：
+- 新 YAML 已通过 `yaml.safe_load`
+- 编辑器诊断无报错
+
+结论：
+- 这次切到 `yolo26x` 是合理的，但不能照搬旧 `x` 线参数。
+- 当前更推荐直接启动新 YAML，再观察前 8-15 个 epoch 的 `mAP50-95 / recall / val loss`，如果起跑明显优于旧 `yolo26x`，再决定是否继续放大 batch 或继续做 r2。

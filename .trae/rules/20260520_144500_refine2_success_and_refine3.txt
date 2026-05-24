@@ -1,0 +1,50 @@
+# 20260520_144500 | refine2_297_success_and_refine3
+
+## Plan
+- 检查GPU1 refine2训练结果(yolo11l_7class_weakboost_refine2)
+- 评估per-class效果并设计Round3
+- 给出新训练命令
+
+## Execution
+
+### Round2结果(test=0.297, +3.8% vs R1, 累计+8.8% vs parent)
+★ 连续第二次refine成功! 保守公式完全验证
+Per-class对比(R2 vs R1 vs parent):
+  Cardiomegaly:      0.633 vs 0.627 vs 0.582
+  Atelectasis:       0.425 vs 0.403 vs 0.379
+  Pneumothorax:      0.402 vs 0.393 vs 0.371
+  Nodule/Mass:       0.250 vs 0.228 vs 0.224 ★+9.6% 本轮关键收获
+  Pleural effusion:  0.193 vs 0.197 vs 0.183
+  Consolidation:     0.078 vs 0.081 vs 0.094
+  Pleural thickening:0.075 vs 0.076 vs 0.069
+
+3类≥0.3: Pneumothorax/Atelectasis/Cardiomegaly
+Nodule/Mass距0.3仅差0.05(最有希望的下一个突破)
+3个最弱类横盘(数据天花板)
+
+### Round2训练曲线
+- epoch14 val峰值mAP50-95=0.316
+- epoch22早停, 后期在0.303-0.315窄幅震荡
+- 22epoch总耗时约6520秒
+
+### Round3配置(yolo11l_7class_weakboost_refine3_896_20260520_r1)
+- 父模型: R2 best.pt(test=0.297)
+- lr0: 8e-6→5e-6(极低,纯微调)
+- freeze: 5(维持)
+- 增强近乎关停: CLAHE=0.04, gamma=0.02, gauss_noise=0
+- 几何扰动进一步降低: translate=0.01, scale=0.05, fliplr=0.02
+- epochs=140, patience=35(长窗口)
+- 综合早停更宽容: overfit_patience=14, plateau_window=14
+
+## Result
+
+### GPU1训练命令:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_refine3_896_20260520.yaml"
+
+### 保守公式总结:
+freeze=4~5 + lr=1.2e-5→8e-6→5e-6 + 零per_class_weights + 零focal + 零ROI + 零mosaic
+= 唯一有效且持续提升的GPU1 refine策略

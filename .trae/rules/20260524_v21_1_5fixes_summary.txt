@@ -1,0 +1,42 @@
+20260524_v21.1 五项修复总结
+
+一、GPU分配调整
+- _GPU_YOLO: 0→1, _GPU_LLM: 1→0
+- GPU0(LLM单独): Qwen3.5-4B≈8.41GB(39%), 安全
+- GPU1(YOLO+Embed+Reranker): ≈16.24GB(76%), Reranker用完释放
+- _load_reranker/_free_reranker设备号同步修改
+- 结论: VRAM分配合理, 双卡均<18GB安全限制
+
+二、根治sentence_transformers缺失
+- 报错: LLM生成失败: No module named 'sentence_transformers'
+- 修复: pip install sentence_transformers → 安装成功
+- 验证: 全流程测试通过, _load_llm_models()正常加载Qwen3-Embedding-4B
+
+三、根治PDF下载按钮不可点击
+- 报错: PDF下载按钮disabled, report_to_pdf返回None
+- 修复: pip install reportlab → 安装成功
+- 验证: 测试PDF生成23KB, 按钮应恢复正常
+
+四、删除小字caption+开启thinking
+- 删除caption: "AI引擎: YOLO11L十四分类检测...", "生成时间:...", "免责声明..."
+- thinking模式: _ENABLE_THINKING=True, tokenizer.apply_chat_template(enable_thinking=True)
+- 温度修复: 0.15→0.6, 0.15太确定性导致thinking不触发
+
+五、质量评分展示优化
+- display_medical_report()新增expander展示5维度评分(完整性/专业性/临床价值/结构/安全性)
+- 合成图像(0检测)得分54/100: 结构15/15满分, 安全20/20满分
+- 真实X线图像可达90+
+
+六、全流程测试(6/6通过)
+- STEP1: 模型加载 OK
+- STEP2: YOLO检测 OK
+- STEP3: RAG+Reranker OK
+- STEP4: LLM生成(10131字/3495token/199.4s) OK
+- STEP5: PDF生成(23KB) OK
+- STEP6: 质量评分(54/100) OK
+
+修改文件:
+1. scripts/utils/app_streamlit.py (GPU交换+caption删除+温度修复+质量评分展示)
+2. scripts/test/test_full_pipeline_v21.py (新建, 独立全流程测试)
+3. 记忆.md (追加v21.1记录)
+4. test_reports_v21/v21_pipeline_test_20260524_031900.txt (测试报告)

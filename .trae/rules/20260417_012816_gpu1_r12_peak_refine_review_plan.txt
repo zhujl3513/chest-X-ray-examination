@@ -1,0 +1,10 @@
+2026-04-17 01:28:16 | Plan
+
+目标：检查 GPU1 训练线 `yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r12_peak_refine` 的效果是否突破历史最优，并用最高效的方法给出下一轮可快速验证的提升方案。
+
+计划步骤：
+1) 读取 `results.csv`，找出本轮峰值 mAP50-95 与峰值 epoch，并与 `r8_final_sprint`、`r10_rebound_fast`、`r11_unlock_step` 的同指标对比。
+2) 读取 `args.yaml` 与 `experiment_manifest.json`，核对关键超参（尤其 `epochs`、`lr0`、`freeze`、`cos_lr`）是否按配置生效，排查是否存在异常透传/覆盖。
+3) 若确认本轮未突破且存在高杠杆异常（如 `epochs` 极端值导致调度失效），优先给出“更快验证突破空间”的下一轮配置，而不是继续在低收益方向上叠加精修。
+4) 新增一份 GPU1 下一轮 YAML（不覆盖旧配置），并做 YAML 解析校验和静态诊断。
+5) 生成本轮结果记录 txt，总结本轮结论与可直接复制的训练命令。

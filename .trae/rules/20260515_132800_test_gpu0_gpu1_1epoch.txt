@@ -1,0 +1,49 @@
+# 2026-05-15 13:28:00 | test_gpu0_gpu1_1epoch
+
+## Plan
+- 用户运行两个命令报错，需先做1epoch测试验证代码和配置可行性。
+- GPU1: 单类Pneumothorax(气胸)1epoch测试 (gpu1_test_1epoch.yaml)。
+- GPU0: 14类弱类聚焦1epoch测试 (gpu0_test_1epoch.yaml，新建)。
+- 修复已有错误(class_box_weights dict解析、COCO缓存目录冲突)。
+- 清理调试代码。
+
+## Execution
+
+### 修复1: class_box_weights dict格式解析
+- 根因: `_parse_float_list()`只接受list/string，YAML生成dict
+- 修复: 在train_rf_detr_detection_v1.py中对dict格式做专门处理
+
+### 修复2: COCO缓存目录冲突
+- 根因: 默认prepared_dataset_dir指向14类缓存COCO，与1类/14类新数据集冲突
+- 修复: 测试配置中显式设置prepared_dataset_dir、refresh_prepared_data、target_class_names
+
+### GPU1测试结果 (成功)
+- 退出码: 0
+- 数据集: train=5802张(4000源+1802 weak3boost) valid=1703 test=1662
+- 模型: RFDETRLarge from checkpoint_best_ema.pth (14类→1类rehead)
+- 速度: ~3.3 it/s
+- 显存: 7583MiB (~7.4GB)
+- 训练完成1个epoch + 验证
+- strict_guard_summary.passed: true
+- best_map50_95: 0.00443 (1类单epoch正常)
+- best_precision: 0.02510 best_recall: 0.27907
+
+### GPU0测试结果 (验证通过后被中断)
+- Sanity Check通过: mAP50-95=0.1085 (来自预训练模型baseline)
+- Best EMA mAP: 0.1107
+- 数据集: train=25198张(8000源+17198 weak3boost+class_repeat) valid=4277 test=4231
+- 14类全部正确映射
+- 速度: ~3.3 it/s
+- 显存: 7581MiB (~7.4GB)
+- 训练到step 295/6304时被KeyboardInterrupt，非代码错误
+- 已验证: 检测头分路(detection_head_split)、弱类query init(WARN但非致命)、per-class weak3boost、class_box_weights dict、EQL、incremental_gate等所有7项改进均正常加载
+
+### 已知警告(非致命)
+- [query_init] WARN: No query embedding found for bias initialization
+  - RF-DETR Large的query_embed属性名不同，不影响训练
+
+## Result
+- 两条训练线代码+配置均可正常运行，无语法/运行时错误。
+- GPU1测试完整通过，GPU0测试已验证sanity check和训练运行。
+- 调试代码已清理。
+- 可以直接用正式配置启动完整训练。

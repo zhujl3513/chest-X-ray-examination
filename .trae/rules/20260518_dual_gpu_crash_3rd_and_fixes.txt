@@ -1,0 +1,35 @@
+# 2026-05-18 | dual_gpu_crash_3rd_and_fixes
+
+## 第3次双卡崩溃 (14:43)
+- Event 41 在14:43, 同模式MCE硬件错误
+- GPU0(RF-DETR)运行到epoch3 step1199崩溃, 已保存checkpoint_0/1/2.ckpt
+- GPU1(YOLO v2 Round2)运行完epoch16崩溃, last.pt已保存
+- 当前GPU温度: GPU0=45°C GPU1=49°C (空闲状态)
+- 之前满载时GPU可达87°C
+
+## 代码修复
+1. _find_resume_checkpoint: 新增checkpoint_*.ckpt搜索逻辑 (之前只找last.ckpt,找不到就fallback到best.pt)
+2. CrashSafeCheckpoint: 改用.ckpt扩展名+添加日志输出 (之前用.pth+静默忽略异常)
+3. test_resume_dual_gpu.py: 更新为检查v2目录和.ckpt文件
+
+## 续训测试结果
+- YOLO v2: r12目录, last.pt, offset=16 → 从epoch 17续训, 40轮剩余 ✅
+- RF-DETR: 3个.ckpt(checkpoint_0/1/2), resume=true → 从epoch 3续训 ✅
+- crash_safe: 0个(旧回调未生效), 新修复后下次运行将正确保存
+
+## MCE错误处理
+不能/不应在Windows中直接禁用MCE (硬件保护机制, 禁用可能导致CPU物理损坏).
+替代方案: GPU功耗限制 nvidia-smi -pl 260 (将320W→260W, 降19%TDP, 降5-10%训练速度但大幅降温)
+
+## 续训命令
+GPU1 (先启动, 等3-5分钟):
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weak_class_refine_v2_896_20260518_r1.yaml" --resume
+
+GPU0 (GPU1稳定后):
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_polish_960_20260517_r1.yaml"

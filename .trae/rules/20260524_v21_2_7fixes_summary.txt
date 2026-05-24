@@ -1,0 +1,55 @@
+20260524_v21.2 七项修复总结
+
+一、根治sentence_transformers(问题1/2)
+根因: StreamLit进程使用Z:\ProgramData\miniconda3\python.exe, 不是E:\biyesheji\venv
+修复: 在Miniconda环境安装sentence_transformers + reportlab + faiss-cpu + PyPDF2
+验证: import测试通过, 所有模型加载正常
+
+二、删除质量评分展示(问题2)
+display_medical_report()删除了质量评分expander
+仅保留LLM文本+免责声明
+
+三、LLM调用验证(问题3)
+确认代码链路: generate_medical_report -> _generate_llm_report -> _load_llm_models -> Qwen3.5-4B
+_fallback_report改名为"简易模板报告(LLM未成功调用)", 清晰区分LLM和算法输出
+之前资源无变化是因为sentence_transformers缺失导致LLM加载失败降级到fallback
+现在Miniconda依赖修复后, 重启StreamLit即可看到GPU资源变化
+
+四、GPU0显存优化(问题4)
+_MAX_NEW_TOKENS: 16384 -> 32768
+temperature: 0.6维持(thinking友好)
+Reranker: 不再释放, 常驻GPU1
+
+五、RAG优化(问题5)
+混合检索: 向量检索(语义)70% + 关键词匹配(精确)30%
+Reranker: 不再释放, 常驻GPU1(约16.2GB, 仍在安全范围)
+TopK: 从5条增加到16条, Cross-Encoder精排
+双知识库: 自动加载V1+V2两个FAISS索引
+
+六、新知识库(问题6)
+新建脚本: scripts/build_new_pdf_kb.py
+处理E:\biyesheji\丰富各类文本知识库数据下所有PDF
+提取文本 -> 分块(800字/500字重叠) -> Qwen3-Embedding-4B向量化 -> FAISS索引
+输出: knowledge/丰富各类文本知识库数据_v1/
+需要用户单独运行构建(耗时较长)
+
+七、黑色背景误检(问题7)
+推理层(已实现):
+- _lung_segmentation_mask强化: Otsu+固定阈值双回退, 多轮廓合并, 更大形态学核
+- _filter_detections_outside_body严格模式: 重叠阈值0.3->0.5, 中心点检查, 边缘加权, 大框特殊处理
+训练层(新增配置):
+- pipeline_s4_14class_antiblack_bg_896_20260524_r1.yaml
+  ROI裁剪prob 0.15->0.55, mosaic 0.65->0.25, mixup 0.04->0
+  freeze=8(只微调head), lr=2e-5(极低保护)
+  原则: 强制模型聚焦身体区域, 降低边缘假象
+
+修改文件:
+1. scripts/utils/app_streamlit.py (7处修改, 核心改动)
+2. configs/train_lines/pipeline_s4_14class_antiblack_bg_896_20260524_r1.yaml (新建)
+3. scripts/build_new_pdf_kb.py (新建)
+4. 记忆.md (追加v21.2记录)
+
+需要用户操作:
+1. 重启端口8527的StreamLit服务(\\192.168.2.11 -d display)
+2. (可选)运行python scripts/build_new_pdf_kb.py构建新知识库
+3. (可选)运行黑色背景抗误检训练配置

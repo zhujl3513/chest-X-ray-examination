@@ -1,0 +1,23 @@
+# 20260517 | 3class refine review + 4class Consolidation
+
+## 3-class refine (yolo11l_three_class_nodule_refine_896_20260516_r12)
+- 30 epoch完成, 最佳epoch=29, 训练metric=0.3655
+- Val mAP50-95=0.3564, Test mAP50-95=0.2994
+- train/box_loss: 1.39→0.80, train/cls_loss: 0.88→0.51
+- 逐类test: Pneumothorax=0.387, Atelectasis=0.329, Nodule/Mass=0.182
+- vs r1: Pneumo +0.020, Atelec +0.090, Nodule +0.096
+- 防遗忘成功: 前三类全部优于r1, 两类优于2-class基线
+
+## 4-class dataset (Consolidation/实变)
+- 已构建: C:\Users\46523\Desktop\datasets\yolo_four_class_pneumo_atelec_nodule_consol_v1\
+- train=6063, val=319, test=344
+- 类别: Pneumo(451boxes), Atelec(652), Nodule(4294), Consol(7609)
+- 严重不均衡: Consol占58.5%, Pneumo仅3.5%
+
+## 4-class config (yolo11l_four_class_consol_896_20260517_r1)
+- 父模型: 3-class refine best.pt (test mAP50-95=0.299)
+- freeze=3→epoch8解冻到1
+- lr0=4e-5, cls=2.2, cls_pos_weight=5.0
+- epochs=50, patience=15, batch=8, imgsz=896
+- sqrt_norm_bce + ARN-IoU保留
+- 综合早停min=12, 保证解冻后有观察窗口

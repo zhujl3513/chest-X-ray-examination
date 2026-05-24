@@ -1,0 +1,41 @@
+# 20260520_130000 | refine1_success_and_refine2
+
+## Plan
+- 检查GPU1 refine1训练结果(yolo11l_7class_weakboost_from_refine)
+- 评估per-class效果并设计下一轮改进
+- 给出新训练命令
+
+## Execution
+
+### Round1结果(test=0.286, +4.8% vs parent 0.273)
+★ 本会话首次refine成功! 之前10+次全部退化
+Per-class对比(新vs父):
+  Pneumothorax:      0.393 vs 0.371 +0.022
+  Atelectasis:       0.403 vs 0.379 +0.024
+  Nodule/Mass:       0.228 vs 0.224 +0.004
+  Cardiomegaly:      0.627 vs 0.582 +0.045
+  Consolidation:     0.081 vs 0.094 -0.013(唯一下降)
+  Pleural effusion:  0.197 vs 0.183 +0.014
+  Pleural thickening:0.076 vs 0.069 +0.007
+
+3类≥0.3: Pneumothorax/Atelectasis/Cardiomegaly
+4类<0.3: Nodule(0.228)/Pleural effusion(0.197)/Consolidation(0.081)/Pleural thickening(0.076)
+Consolidation下降原因: weakboost 3x oversample致train/test分布偏移
+
+### Round2配置(yolo11l_7class_weakboost_refine2_896_20260520_r1)
+- 父模型: r1 best.pt(test=0.286)
+- lr0: 1.2e-5→8e-6(更低微调)
+- freeze: 4→5(更紧,只微调head顶层)
+- mosaic: 0(完全关闭,无分布扰动)
+- 增强缩减: clahe=0.06, gamma=0.03, noise=0.01
+- epochs=120, patience=30(更长慢提升)
+- 综合早停收紧: plateau_spread=0.0018, metric_drop=0.0025
+
+## Result
+
+### GPU1训练命令:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_refine2_896_20260520.yaml"

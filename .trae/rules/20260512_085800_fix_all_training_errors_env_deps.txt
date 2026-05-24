@@ -1,0 +1,25 @@
+# 2026-05-12 08:58:00 | fix_all_training_errors_env_deps
+
+## Plan
+- 用户反馈命令运行全部报错，系统排查所有可能原因。
+- 检查训练脚本语法、优化模块导入、配置文件有效性。
+- 确认所有依赖完整可用。
+
+## Execution
+- 试跑控制组配置发现三层连锁报错：
+  1. ModuleNotFoundError: No module named 'scipy'
+     → pip install scipy 修复
+  2. ModuleNotFoundError: No module named 'pytorch_lightning' 以及 matplotlib/opencv-python 缺失
+     → pip install "rfdetr[train,loggers]" 一次性安装所有训练依赖
+  3. 训练启动后显示 GPU available: False
+     → 检查发现当前 base 环境 PyTorch 是 2.10.0+cpu (CPU-only版本)
+     → 排查所有 conda 环境，确认 biyesheji312 环境一切正常:
+       PyTorch 2.9.1+cu130, CUDA=True, GPU=NVIDIA GeForce RTX 3080
+       rfdetr/scipy/pytorch_lightning/matplotlib/opencv 全部可用
+       rf_detr_optimization 模块也可正常导入
+
+## Result
+- 根本原因: 当前终端使用的是 base conda 环境(CPU-only PyTorch)，不是 biyesheji312 环境(GPU PyTorch)。
+- 修复方案: 训练命令必须使用 biyesheji312 的 Python 解释器。
+- 所有代码和配置文件均无问题，无需修改。
+- base 环境已安装 scipy/matplotlib/opencv 等依赖作为兜底。

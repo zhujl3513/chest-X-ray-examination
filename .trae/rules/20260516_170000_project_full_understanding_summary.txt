@@ -1,0 +1,65 @@
+2026-05-16 项目全貌理解总结
+
+一、项目定位
+毕业设计项目：基于深度学习的胸部X光智能检测与诊断系统
+目标：实现X光胸片多类病灶检测 + LLM医学报告生成 + RAG知识增强
+
+二、核心代码文件
+1. train_yolo_detection_v1.py - YOLO检测训练主脚本(支持freeze/渐进解冻/综合早停/ARN-IoU/sqrt_norm_bce等)
+2. train_rf_detr_detection_v1.py - RF-DETR检测训练脚本(Mamba/Transformer融合/M2-DETR架构)
+3. train_rtdetr_detection_v1.py - RT-DETR检测训练脚本
+4. train_image_classification_v1.py - 图像分类训练(正常/异常二分类,准确率99.4%)
+5. train_hybrid_classification_v1.py - 混合分类训练
+6. train_qwen_lora.py - Qwen/NV-Reason-CXR-3B LoRA微调(支持多模态)
+7. rag_inference_qwen.py - RAG推理脚本(BGE向量库+LLM)
+8. prepare_medical_dataset_line_v1.py - 数据集准备
+9. medical_mamba_modules.py - Mamba+Transformer创新模块(MFPN/ContentQuery/MambaCrossAttn/AdaptiveHead)
+10. rf_detr_optimization.py - RF-DETR优化模块(GHM/DynamicWeight/IoUAware/HardMining)
+11. medical_yolo_modules.py - YOLO医学模块(MedicalSimAM/MedicalMambaBlock)
+
+三、数据集
+- 主数据集: yolo_combined_dataset_v1 (27,543张, 24243训练+1674验证+1626测试)
+- 外部数据: RSNA(6012)+VinDr(4394)+CXR14(512)已整合
+- 单类气胸: yolo_pneumothorax_single_class_v1 (4000训练,1100正+2900负)
+- 单类肺不张: yolo_atelectasis_single_class_v1
+- 弱类增强: yolo_copy_paste_weak_aug_v1 (21563训练)
+- 弱类聚焦: yolo_weak_focused_v1 (8000训练)
+- 14类: Pneumothorax/Atelectasis/Consolidation/ILD/Calcification/Infiltration/Other lesion/Pleural thickening/Nodule mass/Pleural effusion/Pulmonary fibrosis/Cardiomegaly/Aortic enlargement/Lung Opacity
+
+四、架构演进路线
+阶段1(4月初): YOLO11s基础训练 → best mAP50-95≈0.199
+阶段2(4月中): YOLO11s精修refine(r2-r8) → 横盘无法突破0.199
+阶段3(4月下): RF-DETR-Large引入 → 弱类突破, best mAP50-95≈0.445(单类气胸)
+阶段4(5月初): M2-DETR创新架构(Mamba+Transformer融合) → 全弱类强化系统
+阶段5(5月中): YOLO11-L单类增量学习路线(替代RF-DETR不可扩展问题)
+阶段6(5/16当前): YOLO v5气胸896分辨率训练中
+
+五、当前进度(2026-05-16)
+1. GPU0: RF-DETR弱类聚焦r2(weakfocus_boostv2) - epoch14时CUDA崩溃,已从epoch13续训
+2. GPU1: YOLO11-L气胸单类训练 - v4(ARN-IoU)18epoch早停, val mAP50-95=0.184, test=0.085; v5(896分辨率)已配置待训练
+3. RF-DETR气胸单类: 已完成50epoch, best mAP50-95=0.445(最佳单类结果)
+4. RF-DETR肺不张单类: 数据已准备,训练待启动
+5. LLM: Qwen3.5-2B LoRA微调完成; NV-Reason-CXR-3B多模态LoRA候选集400条已生成
+
+六、关键创新点
+1. ARN-IoU: 宽高比归一化IoU,针对线状气胸病灶增加box loss权重
+2. sqrt_norm_bce: 平方根归一化BCE损失,解决anchor级正负样本极端失衡
+3. M2-DETR: Mamba+Transformer双路融合检测架构(MFPN/ContentQuery/AdaptiveHead)
+4. 全弱类强化: RareClassMambaFeatureBank + AllClassAdaptiveBalancer
+5. 渐进解冻+综合早停: 阶段感知训练策略
+6. Copy-Paste弱类增强: 定向增强6个真正弱类样本
+
+七、待做事项
+1. YOLO v5气胸896分辨率训练(预计40-60epoch收敛)
+2. YOLO增量学习路线: 气胸best→加肺不张(nc=2)→逐步扩展到14类
+3. RF-DETR肺不张单类训练启动
+4. 整合检测结果+LLM推理→封装最终医疗智能问答系统
+5. NV-Reason-CXR-3B正式LoRA微调
+6. 论文撰写与实验结果整理
+
+八、项目硬约定
+- 禁止删除任何文件
+- 只做增量修改,不覆盖历史best.pt
+- 每次训练前先读记忆.md
+- 每次运行后写记录到.trae/rules/目录(txt格式)
+- Git本地备份+远端同步(不传venv/dataset/models等大文件)

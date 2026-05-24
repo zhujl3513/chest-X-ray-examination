@@ -1,0 +1,35 @@
+20260513 GPU0 RF-DETR Mamba强化训练 r4 & GPU1续训
+
+一、GPU0 r2训练结果诊断（mAP50-95=0.1400）：
+- 最佳epoch: 14, mAP50-95=0.1411；最终epoch 17, mAP50-95=0.1400
+- mAP50=0.2930, mAP75=0.1191, F1=0.3330, Prec=0.3614, Recall=0.3308
+- EMA best(0.1387)反而低于regular best(0.1411)，说明训练末期存在过拟合
+
+二、发现的3个关键bug（已在本次修复）：
+1. rf_detr_optimization.py中RFDETROptimizationConfig缺少summary()方法
+   → 调用summary()时报错，导致所有优化模块(GHM/Mamba/DynamicWeight等)全部静默失效
+   → 修复：添加了summary()方法到类中
+2. OptimizationModules缺少__getitem__和__contains__方法
+   → 训练脚本通过dict方式访问modules["ghm_loss"]时报KeyError
+   → 修复：添加了__getitem__和__contains__
+3. GHM loss返回标量但训练脚本试图调用.mean(1)导致崩溃
+   → 修复：添加ndim==0的判断
+
+三、架构改进——Mamba Backbone注入：
+- 新建_patch_rfdetr_inject_mamba_backbone()函数
+- 注入点：Joiner.forward中，Backbone出特征后→SS2D Mamba增强→PosEmbedding
+- SS2D四方向选择状态空间作用于每个金字塔层(P3-P6)的2D特征图(B,C,H,W)
+- mamba_extractor注册为model._mamba_extractor，确保checkpoint可保存/恢复
+
+四、GPU0新训练配置r4关键参数：
+- 数据：切换到统一合并数据集(27,543张，14类)，准备目录prepared_combined_v1
+- 父模型：stage2 EMA best(0.1785 mAP50-95)
+- lr=5e-5, lr_encoder=8e-6, batch=8, grad_accum=8(有效batch=64)
+- epochs=80, warmup=3, patience=14
+- 全部优化模块开启：GHM+SS2D Mamba+DynamicWeight+IoUAware+HardMining+Weak3+Laplace
+- strict_guard: min_epochs=10, overfit_patience=5, degrade_patience=4
+- save_period=1, exist_ok=true → 每个epoch保存，中断后可续训
+
+五、训练命令：
+GPU0: $env:CUDA_VISIBLE_DEVICES='0'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_full14_mamba_boost_960_20260513_r4.yaml"
+GPU1: $env:CUDA_VISIBLE_DEVICES='1'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo11l_medical_continue_896_20260512_r2.yaml"

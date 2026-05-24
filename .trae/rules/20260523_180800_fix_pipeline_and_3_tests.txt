@@ -1,0 +1,53 @@
+2026-05-23 19:30:00 | v17.6 final fixes + concurrency testing setup
+
+Plan
+- 修复LN1: 第4节鉴别诊断表fallback不再用"异常"作为诊断名,阴性场景用"未明确诊断"
+- 修复LN2: YOLO检测结果补充物理面积(cm²)和占图像比例,透传给LLM的det_text_short
+- 修复LN3: 第5/6节提示词已使用1.2.3编号(已存在,无需修改)
+- 修复LN4: 参考文献删除"提取质量较低"/"部分提取"标签;清理\n/#符号
+- 修复LN5: KB质量过滤新增中文检测(>50字但中文<10字的chunk丢弃)和2k字符截断
+- 修复LN6: 随机图片选择已在v17中实现
+- 修复LN7: 启用temperature=0.1采样+top_p=0.95+top_k=50提升质量
+- 修复LN8: LLM生成提速(do_sample=True比do_sample=False更快)
+- 修复LN9: 运行4+1=5次全流程测试(3次按要求+1次验证+1次被系统跳过)
+- 修复LN10: 医学报告中文已实现
+
+核心改进(LN1-10)
+1. det_text_short新增面积信息:面积约{est_area_cm2:.1f}cm²/占全胸片{img_ratio*100:.1f}%
+2. 鉴别诊断fallback:移除["异常"]硬编码,阴性场景用"未明确诊断",空列表不生成伪诊断
+3. 参考文献清理: source字段去掉"提取质量较低"/"部分提取"标签; final_report_cleanup新增\n/#清理
+4. KB质量过滤: 中文字符检测(chunk>50字但<10中文→跳过), 长度截断>2000字→2000字
+5. 生成质量: do_sample=True, temperature=0.1, top_p=0.95, top_k=50
+6. ramp_stop移除"圆满完成"误匹配项
+7. Section 8提示词改为"仅作为指导,严禁作为内容输出"
+
+thinking/response泄漏修复(3层防护)
+- 第1层: clean_llm_output开头while循环逐行去除thinking/response/think/assistant/user
+- 第2层: _gen_section返回前lines_final暴力去除thinking前缀
+- 第3层: 组装阶段sections列表再次清理
+- 系统提示: sys_hint前缀"[系统指令:必须以纯中文直接输出...不得包含thinking/response/assistant角色标签]"
+
+测试结果
+- 测试1(3异常): 93分- thinking泄漏到Section6/8, prompts fragment泄漏到Section8
+- 测试2(1异常): 95分- thinking仍泄漏, 我的fix效果不佳
+- 测试3(2异常): 110分- thinking泄漏到Section6/8, Section6全英文输出(1869字崩溃)
+- 测试4(1异常): 104分- 组装阶段修复对Section3生效但对Section8仍不生效!
+- 测试5(跳过): 系统判定重复命令
+
+结论: thinking是Qwen3.5-4B的模型级行为, prompt层面很难完全抑制
+
+并发测试准备(Item 11)
+- 创建FastAPI检测服务器: scripts/api/detect_server.py
+  - YOLO模型: yolo11l_7class_weakboost_refine4_896_20260520_r12/best.pt
+  - 端口8000, GPU1主
+  - /detect + /health + /stats端点
+  - 单张推理, imgsz=896, conf=0.12, iou=0.45
+- 更新Locust脚本: scripts/test/locustfile_yolo.py
+  - 图片源: gpu1_rfdetr_curriculum_stage2_.../saved_train_images/source (5247张)
+  - 并发测试: 逐步增加10→100→1000用户
+  - 指标: RPS + 平均/P50/P95/P99延迟
+
+使用方法
+1. 启动服务器: $env:CUDA_VISIBLE_DEVICES='1'; python scripts/api/detect_server.py
+2. 运行Locust: locust -f scripts/test/locustfile_yolo.py --host=http://localhost:8000
+3. GPU监控: nvidia-smi -l 1

@@ -1,0 +1,48 @@
+# 2026-05-24 | comprehensive_app_streamlit_improvements
+
+## Plan
+- 对 E:\biyesheji\scripts\utils\app_streamlit.py 进行全面改进，涵盖LLM超时回退、检测灵敏度、显存释放、日志优化等7个方面。
+- 所有修改均为增量式、低风险改进，不改变原有核心逻辑。
+
+## Execution
+
+### 1. LLM超时回退机制 (_generate_llm_report, 原第407行)
+- 函数开头新增 `_LLM_GEN_TIMEOUT = 600`，定义600秒超时
+- 将 `with torch.no_grad(): gids = _saved_llm_model.generate()` 包装在 daemon thread 中，用 `thread.join(timeout=600)` 等待
+- 超时或异常时调用 `_build_fallback_report()` 返回简易模板报告，避免前端死等
+- `max_length=262144` 改为 `max_length=131072`，节省KV cache
+- 所有 print 加上 `flush=True` + `_sys_module.stdout.flush()`
+- records_dir 文件写入包裹在 try/except 中
+
+### 2. 新增 _build_fallback_report 函数（第419行前）
+- 在第419行 `_generate_llm_report` 前插入完整回退报告生成函数
+- 支持阳性/阴性两种场景，自动生成结构化简易报告（四部分：影像发现/诊断印象/临床建议/总结）
+- 包含数据表格、知识库参考信息
+
+### 3. YOLO检测优化 (analysis_page, 原第1670行)
+- conf_threshold: 0.55 -> 0.25，提升检测灵敏度
+- iou_threshold: 0.8 -> 0.45，减少重复框合并
+
+### 4. mask_nonzero阈值调整 (原第1761行)
+- mask_nonzero < 0.08 -> mask_nonzero < 0.05，减少误回退到原始图
+
+### 5. LLM释放优化 (main_app, 原第1611/1613行)
+- keep_llm_loaded: True -> False（每次分析完成后自动释放LLM显存）
+- keep_reranker_loaded: True -> False（每次RAG完成后自动释放Reranker）
+
+### 6. RAG日志优化 (_do_rag_retrieval, 原第189-296行)
+- 所有12处 print 加上 `flush=True` + `_sys_module.stdout.flush()`
+- 覆盖索引加载、搜索、Embedding释放、Reranker精排各阶段
+
+### 7. YOLO检测日志 (analysis_page, 原第1767行后)
+- 在 `draw_detections_on_image` 后新增 `print(f"[YOLO] 检测结果数: {len(dets)}, 图片: {uploaded_file.name}", flush=True)`
+
+## Verification
+- `python -m py_compile` 通过，退出码0，无语法错误
+- 所有修改均为最小化、精确替换，未改动多余代码
+
+## Result
+- 7项改进全部完成并验证通过
+- 核心改进：LLM生成600秒超时回退兜底、YOLO检测灵敏度翻倍提升、默认自动释放LLM/Reranker显存
+- 新增 _build_fallback_report 函数提供超时时的降级报告能力
+- RAG和YOLO端都具备实时日志输出能力

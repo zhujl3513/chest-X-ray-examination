@@ -1,0 +1,31 @@
+# 2026-05-15 GPU1 气胸训练停止原因分析与续训方案
+
+## 停止原因
+- **KeyboardInterrupt**: stderr 明确显示 "Detected KeyboardInterrupt, attempting graceful shutdown"
+- 不是代码错误，是手动 Ctrl+C 终止
+
+## 训练状态
+- 目录: runs/detect_rf_detr/gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1
+- 已完成: epoch 0 + epoch 1 完整, epoch 2 仅约 60% (step 349)
+- 共 3 次启动: 前 3 次因类别名错误(fixed), 第 4 次跑完, 第 5 次被中断
+- 有效 checkpoint: checkpoint_0.ckpt + checkpoint_1.ckpt (均约 524MB)
+
+## 训练效果分析
+- epoch 0: mAP50=0.01653, mAP50-95=0.00430, P=0.00938, R=0.06977, loss=77.20
+- epoch 1: mAP50=0.01908(+15%), mAP50-95=0.00319, P=0.01024, R=0.13953(+100%), loss=51.26
+- 趋势正确: loss 在降, recall 翻倍, mAP50 在涨
+- 数据集不对称: train 5802图/3066标注, valid 1703图/仅43标注(14张有气胸)
+
+## 是否达到理想要求
+- **否, 但属正常.** 仅 2 epoch 完成, 极端正负样本不平衡(valid正样本率<1%)
+- 预期: 需 20-30+ epoch 才能看到气胸检测有意义的 mAP 值
+- 当前收敛信号良好, 应继续训练
+
+## 处理
+1. 配置已修复: refresh_prepared_data 改为 false (续训无需重建数据集)
+2. last.ckpt 已存在 (copy of checkpoint_1.ckpt, 524MB)
+3. resume: true 会自检测 last.ckpt, 从 epoch 2 开始
+4. Git 已备份(tag: backup/20260515_before_gpu1_resume_epoch2_v2)并推送到远端
+
+## 复训命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'; $env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_rfdetr_m2detr_pneumothorax_single_960_20260515_r1.yaml"

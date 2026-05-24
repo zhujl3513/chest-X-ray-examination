@@ -1,0 +1,25 @@
+# 20260517 | 5class refine review + 6class Pleural effusion
+
+## 5class refine r12 结果(失败)
+- Test mAP50-95=0.285, Parent=0.316, 全面退化
+- 逐类test对比(父 vs refine):
+  Pneumo 0.361→0.336, Atelec 0.360→0.333, Nodule 0.205→0.159
+  Cardio 0.596→0.569, Consol 0.057→0.031
+- 全部退化, Consolidation不升反降!
+- 根因: freeze=2→0全解冻太激进, lr=5e-5+cls_pos_weight=8.0导致灾难性遗忘
+
+## 教训
+NoduleMass refine成功是因为freeze=3→1(保留1层冻结)。
+5类场景下freeze=2→0过于激进, 结论: 放弃refine, 回退父模型进第6类。
+
+## 6class数据集(+Pleural effusion胸腔积液)
+- 输出: yolo_six_class_pneumo_atelec_nodule_cardio_consol_effusion_v1
+- train=7064, val=384, test=404
+- 各类框数: Pneumo=451, Atelec=652, Nodule=4294, Cardio=7609, Consol=901, Effusion=4132
+
+## 6class配置
+- 父模型: 5class_r12 best.pt (test=0.316, 不是失败的refine)
+- freeze=3→epoch8解冻到1(恢复已验证策略)
+- lr0=4e-5, cls=2.2, cls_pos_weight=5.0
+- epochs=50, patience=15
+- Consolidation仍弱(0.057), 留待后续统一修复

@@ -1,0 +1,32 @@
+# 2026-05-22 10:15:00 | thesis_revision_plan
+
+## Plan
+理解完整个项目代码、记忆.md和毕业设计论文next_v3全文，对比差异制定详细改进方案。
+
+## Current State (论文状态)
+- 论文以RF-DETR为主线，YOLO为对比探索线
+- RF-DETR stable: mAP50-95=0.1818(14类,验证集)
+- YOLO精修Round1: test mAP50-95=0.2727(7类)
+- 14类检测为主，7类为辅助实验
+- M²-DETR架构详细描述但RF-DETR最优结果仍为0.1818
+- 独立测试集评估尚未完成
+
+## Project Current State (项目现状)
+- YOLO11l headonly refine: metric=0.3121(7类)
+- Pipeline S1: metric=0.3143(7类)
+- YOLO11x 1152 from_cocobest: metric=0.2252(7类,最高)
+- 新6阶段管线设计(7类→14类渐进式)
+- 完整KB/RAG系统: 14,052篇文档
+- Qwen3.5-4B报告生成，含CoT推理
+- 级联推理: 分类(99.4%准确率)→检测双线→报告生成
+- 知识库: 8537篇ArXiv + 肺炎专题 + 中文报告语料
+
+## Key Changes Needed
+1. 论文主线应改为YOLO渐进式管线(7类→14类)，RF-DETR调整为探索线
+2. 实验章节需全部更新: 7类最高metric从0.27→0.31+
+3. 第五章系统部分需补充级联推理和RAG知识库
+4. 第三章架构描述需要调整主次关系
+5. 摘要、结论等需要反映最新成果
+
+## Result
+已生成完整改进方案，详见下方逐章节分析。

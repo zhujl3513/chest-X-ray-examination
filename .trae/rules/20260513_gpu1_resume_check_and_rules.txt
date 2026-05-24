@@ -1,0 +1,35 @@
+20260513 GPU1 YOLO续训验证与规则
+
+一、GPU1当前训练状态检查：
+- 运行目录：runs\detect\gpu1_yolo11l_medical_continue_896_20260512_r2
+- results.csv：已记录13个epoch（epoch 1-13）
+- 最后一次完整保存：epoch 12（epoch12.pt + last.pt + best.pt）
+- epoch 13：验证完成并写入了results.csv，但中断前未保存epoch13.pt
+- 当前最优：epoch 12, mAP50-95=0.07137
+- 父模型：r1 best.pt (0.076 mAP50-95)
+
+二、续训机制验证结论：
+- last.pt 保存于 epoch 12 完成时
+- resume=true 时，Ultralytics加载last.pt获取epoch=12
+- 训练从 epoch 12+1=13 开始继续，不会从0开始
+- results.csv已含epoch 13行，续训后epoch 13会重复一行（不影响训练正确性）
+- optimizer state和EMA state完整保存在last.pt中
+
+三、续训参数确认：
+- resume: true ✔
+- exist_ok: true ✔
+- save_period: 1（每轮保存） ✔
+- last.pt: 存在且包含optimizer state ✔
+- freeze=4, progressive_unfreeze_epoch=12, progressive_unfreeze_freeze=2
+  → 已到epoch 13，根据配置epoch 12时应该已解冻到freeze=2
+
+四、训练命令（从epoch 13继续，不是从0）：
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu1_yolo11l_medical_continue_896_20260512_r2.yaml"
+
+五、YOLO续训规范（写入规则）：
+1. 每次训练前确保 save_period=1 + exist_ok=true
+2. 中断后确认 last.pt 存在，不要删除weights目录
+3. resume=true 即从last.pt的epoch+1继续，不是从0
+4. resume_checkpoint: null 表示自动找last.pt
+5. 续训命令与原训练命令完全一样（配置中已含resume=true）
+6. results.csv可能有少量重复行，属于正常现象

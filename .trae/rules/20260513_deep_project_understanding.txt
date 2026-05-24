@@ -1,0 +1,71 @@
+# 2026-05-13 深入理解整个项目代码文件
+
+## 一、项目概览
+本项目是一个医学胸片X光多标签检测诊断系统，涉及YOLO/RF-DETR检测、图像分类、大模型LoRA微调、RAG推理等完整流程。项目根目录e:\biyesheji，包含8个核心Python脚本、数百个训练配置文件、一个Ultralytics fork和记忆日志体系。
+
+## 二、核心训练脚本体系
+
+### 1. train_yolo_detection_v1.py（~237KB，主检测脚本）
+内置完整的自定义医学检测体系：
+- **自定义增强变换**：LungROIAutoCrop（肺部ROI自动裁剪，基于OTSU二值化）、LungPatchCrop（病灶区域局部裁剪，聚焦小目标）
+- **模型增强模块**：MedicalSimAM（3D无参注意力机制）、MedicalCBAM、MedicalDeformConv（可选DCNv2）、MedicalMambaBlock（状态空间序列建模）、MedicalLiteTransformer（池化多头注意力）、MedicalDetect（自定义检测头，含box/cls双路精修分支）、MedicalEfficientNetAuxClassifier（辅助多标签分类器）、MedicalMultiTaskDetect（多任务检测头）
+- **损失函数增强**：MedicalBboxLoss（方向加权CIoU，上下左右四个方向独立权重）、MedicalMultiTaskDetectionLoss（支持Focal Loss、分类质量加权、多任务辅助分类损失融合）
+- **综合早停系统**：SmartEarlyStopping类，综合分析mAP50-95、train/val loss、precision/recall、平台期检测、解冻后增益、连续回撤等十余个信号
+- **渐进解冻**：训练中期自动从高冻结切换到低冻结，释放backbone微调能力
+- **配置文件体系**：支持YAML配置+CLI参数+环境变量+Profile预设四层叠加
+
+### 2. train_rf_detr_detection_v1.py（~237KB，RF-DETR检测脚本）
+Transformer-based检测器，当前主攻方向：
+- **数据集准备**：完整的COCO格式数据集构建流水线，支持医学增强（CLAHE/Gamma/Noise/Brightness）和离线样本扩充
+- **Mamba+Transformer融合**：通过补丁函数注入MambaFeaturePyramidNetwork（MFPN替代传统FPN）、MambaGuidedCrossAttention、AdaptiveMambaRefinementHead等模块
+- **弱类强化系统**：RareClassMambaFeatureBank（弱类特征原型库+跨类关系建模）、AllClassAdaptiveBalancer（频率反比+指标驱动双重动态权重）
+- **优化模块**：GHM梯度均衡、DynamicWeight动态权重、LaplaceWeight拉普拉斯平滑、IoUAware IoU感知损失、HardExampleMining难例挖掘
+- **类别均衡**：EQL/Seesaw损失、类重复因子采样、Varifocal Loss
+- **真弱6类识别**：Pneumothorax(0.60%)/Atelectasis(0.89%)/Consolidation(1.22%)/ILD(2.19%)/Calcification(2.31%)/Infiltration(2.90%)
+
+### 3. train_image_classification_v1.py（图像分类）
+基于ResNet50的二分类/多分类训练，使用独立torchvision训练循环，支持AMP混合精度和余弦退火调度。from common.device_utils import resolve_device。
+
+### 4. train_hybrid_classification_v1.py（混合分类）
+ResNet50+ECA+ViT-B/16+RandomForest/ExtraTrees的混合分类器，sklearn传统ML+深度学习融合方案。
+
+### 5. train_qwen_lora.py（大模型LoRA微调）
+NV-Reason-CXR-3B多模态模型的LoRA微调，支持图像+文本联合输入，4bit量化+梯度检查点低显存方案，带NLMCXR自举样本构建能力。
+
+### 6. rag_inference_qwen.py（RAG推理）
+YOLO检测+LLM推理+RAG检索的完整诊断流程，集成BGE中文嵌入+FAISS向量库，支持胸片图像输入+多模态chat template。
+
+### 7. train_rtdetr_detection_v1.py（RT-DETR检测）
+基于Ultralytics RTDETR的检测训练，轻量级替代方案。
+
+### 8. prepare_medical_dataset_line_v1.py（数据集准备）
+数据集目录结构构建工具，支持分类/检测数据集自动识别和分割。
+
+## 三、数据集
+- 统一数据集：yolo_combined_dataset_v1，27,543张胸片
+- 外部来源：RSNA(6,012)+VinDr(4,394)+ChestX-ray14(512)
+- 14类疾病检测标签，严重的类别不均衡（最强类26.11% vs 最弱类0.60%）
+- 训练24,243 + 验证1,674 + 测试1,626
+
+## 四、Ultralytics自定义修改
+项目内嵌Ultralytics fork（e:\biyesheji\ultralytics），通过sys.path.insert优先生效。关键修改：
+- block.py：原生52个基础模块类（C2f/C3k2/SPPF/PSA/Attention等）
+- tasks.py：DetectionModel/SegmentationModel/PoseModel等模型解析逻辑
+- loss.py：v8DetectionLoss等损失函数
+- 自定义模块（MedicalSimAM等）全部在train_yolo_detection_v1.py中定义并通过运行时补丁注入
+
+## 五、不存在但计划中的文件
+记忆.md中提到的以下文件当前磁盘上不存在：
+- medical_mamba_modules.py、rf_detr_optimization.py、medical_yolo_modules.py
+- cascade_triage_inference_v1.py、common/device_utils.py
+- train_rf_detr_detection_v1.py中的from rf_detr_optimization import被try/except包裹，失败时优雅降级
+
+## 六、项目约定与记录体系
+- 禁止删除任何文件，只做增量修改
+- 记忆.md为主训练日志（2MB+历史记录）
+- .trae/rules/存储每次操作的txt总结记录
+- 训练前先读记忆.md，事后写回
+- Git本地+远程（gitee.com/junlin3513/biyesheji）双备份，不追踪大型文件
+
+## 七、当前方向
+YOLO线已废弃，全面转向RF-DETR+Mamba/Transformer融合架构，从算法和模型架构层面突破性能瓶颈。

@@ -1,0 +1,70 @@
+# 20260519_221500_honest_diagnosis_and_new_fromscratch_strategy
+
+## Plan
+- 诚实分析GPU1为什么一直不能提高
+- 判断GPU0是否有必要继续训练
+- 发现并修正14class config的致命错误
+- 创建修正后的双卡从零训练配置
+- 给出新训练命令
+
+## 诚实诊断
+
+### GPU1为什么一直不能提高
+三个硬性原因叠加:
+1. **数据天花板**: Consolidation仅628张真实训练图、Pleural thickening也少。弱类从0.069/0.094到0.3需要3-4倍提升,纯调参做不到
+2. **refine-from-good死循环**(已验证10+次): 从已优化checkpoint出发,任何扰动都会导致退化
+3. **历史配置致命错误**: warmup_bias_lr=5e-7(差80000倍)、to_gray_prob=1.0(强制灰度化)、cls_loss_mode=sqrt_norm_bce等
+
+### GPU0是否继续
+RF-DETR polish_r1达到val=0.196后横盘12轮,不建议继续polish_r2
+GPU0的14class combined r1也存在同样的warmup_bias_lr和to_gray_prob致命错误
+
+## Execution
+
+### 1. 修正GPU0 14class配置
+创建 yolo11l_14class_combined_scratch_896_20260519_r2.yaml:
+- warmup_bias_lr: 5e-7→0.04(关键修正)
+- to_gray_prob: 1.0→0.0(关键修正)
+- 新增focal_gamma=0.3(14类极度不平衡需要)
+- 新增ROI crop=0.55(小病灶增强)
+- freeze=2→epoch30全解冻
+- epochs=200, patience=35(长周期)
+
+### 2. 创建GPU1 7class weakboost从零训练配置
+创建 yolo11l_7class_weakboost_scratch_896_20260519_r3.yaml:
+- 修正所有6个致命错误:
+  warmup_bias_lr→0.04, to_gray_prob→0.0, cls_loss_mode→standard BCE
+  min_epochs→30, cls→0.85, thin_box→false
+- focal_gamma=0.5(中度,适合弱类)
+- freeze=3→epoch50解冻到1
+- ROI crop=0.60, 轻度医学增强
+- epochs=200, patience=35
+
+### 3. 两个配置均通过GetDiagnostics验证
+
+## Result
+
+### GPU0训练命令:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_14class_combined_scratch_896_20260519_r2.yaml"
+
+### GPU1训练命令:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_scratch_896_20260519_r3.yaml"
+
+### 诚实预期:
+- GPU0(14类combined): 合理预期test mAP50-95=0.15~0.20
+- GPU1(7类weakboost): 合理预期test mAP50-95=0.15~0.25
+- ALL 7 classes≥0.3在当前数据量下可能无法通过单一模型达成
+- 如仍需追求此目标,建议: 获取更多外部数据(CheXpert/MIMIC-CXR)或使用两阶段(分类预筛+检测)策略
+
+### 废弃的训练线:
+- RF-DETR polish_r2: 横盘,不继续
+- yolo11l 14class r1: 致命错误,废弃
+- 所有refine-from-good路线: 已证伪,全部废弃

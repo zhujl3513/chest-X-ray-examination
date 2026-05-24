@@ -1,0 +1,64 @@
+# 2026-05-23 16:45:00 | fix_model_emoji_nav_and_concurrency_test
+
+## Plan
+- Fix 1: 修复 No module named 'ultralytics.nn'，找best yolo11l模型放根目录
+- Fix 2: 修复PDF emoji乱码
+- Fix 3: 修复导航状态丢失（影像分析→其他页面→回影像分析upload丢失）
+- Fix 4: 全部测试验证
+- Fix 5: Locust并发压力测试+Prometheus监控
+
+## Execution
+
+### Fix 1 - 模型加载错误
+- 根因: ultralytics安装在E:\biyesheji\ultralytics，但Python环境未设置PYTHONPATH到该目录
+- _patch_ultralytics_custom_modules添加: sys.path.insert(0, ultralytics_src)
+- _load_yolo_model_cached同样添加路径修复
+- 从runs/detect选best模型: yolo11l_7class_weakboost_refine4_896_20260520_r12 (test mAP=0.30, 7class)
+- 复制best.pt到E:\biyesheji\best_yolo11l.pt
+- 修改_YOLO_MODEL_PATH默认值指向根目录模型
+
+### Fix 2 - PDF emoji乱码
+- 根因: 中文字体(msyh.ttc/simsun.ttc)不支持emoji字符(🚀⚠❤等)
+- 新增_strip_emoji_for_pdf(): 用正则过滤U+1F300-1F9FF等所有emoji Unicode范围
+- 额外去除U+FE0F(Variation Selector-16)、U+FE0E、U+200D(ZWJ)等组合字符
+- report_to_pdf中先调_strip_markdown_for_pdf再调_strip_emoji_for_pdf
+
+### Fix 3 - 导航状态丢失
+- 根因: st.file_uploader在页面切换后丢失已上传文件
+- 修复: 新增saved_uploaded_files到session_state
+- 上传时保存: uploaded_files保存到st.session_state.saved_uploaded_files
+- 页面恢复时: 如果file_uploader无值但saved_uploaded_files有值，恢复上传列表+显示提示信息
+- file_uploader添加key="file_uploader_widget"保证稳定的widget状态
+
+### Fix 4 - 测试验证
+- py_compile: 零错误通过
+- VS Code Diagnostics: 零诊断问题
+- 模型成功加载: best_yolo11l.pt on CPU
+- emoji过滤测试: 🚀⚠❤✓全部清除，中文保留完整
+- 路径修复测试: ultralytics.nn.tasks导入正常
+
+### Fix 5 - 并发压力测试
+- 创建YOLO检测API服务器: scripts/test/yolo_detection_server.py
+  - FastAPI + uvicorn
+  - Prometheus metrics: 请求数/延迟/GPU/CPU/内存
+  - /detect /health /metrics /benchmark端点
+  - 自动选最小VRAM GPU
+- 创建Locust测试: scripts/test/locustfile_yolo.py
+  - 8000张真实图片随机选用
+  - 检测为主(权重20:1健康检查)
+  - 内置on_test_stop统计: RPS/P50/P95/P99
+- Phase 1 单模型推理基准(CPU):
+  Batch 1: avg=231ms, P99=309ms, 4.3img/s
+  Batch 4: avg=862ms, P99=888ms, 4.6img/s
+- Phase 2 并发测试(CPU):
+  10用户: 2.58req/s, P50=2900ms, P95=8000ms, P99=12000ms, 失败0%
+  50用户: 2.64req/s, P50=7900ms, P95=24000ms, P99=27000ms, 失败0%
+  100用户: 2.73req/s, P50=5900ms, P95=23000ms, P99=27000ms, 失败6.33%
+- 瓶颈: CPU推理成为瓶颈，吞吐量~2.6req/s不随并发增长
+- Prometheus指标收集: yolo_requests_total=342, yolo_inference_latency_seconds, yolo_cpu_usage_percent=8.2%
+
+## Result
+- 3个bug全部修复，编译和功能测试通过
+- 并发测试完成：在CPU环境下极限吞吐约2.7 req/s
+- YOLO检测服务、Locust测试脚本、Prometheus监控均可用
+- 根目录有best_yolo11l.pt模型文件

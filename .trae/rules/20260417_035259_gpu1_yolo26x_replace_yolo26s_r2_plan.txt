@@ -1,0 +1,32 @@
+2026-04-17 03:52:59 | Plan
+
+目标：`runs\detect\yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r2` 效果极差且已停止，改用更大模型 `yolo26x` 作为 GPU1 的新主方案，并尽量把显存占用推近 16G。
+
+计划：
+1. 保留当前已确认有效的医疗结构逻辑：`yolo26x_cbam_medical.yaml`、ROI 裁剪、Focal Loss、综合早停、渐进解冻、final eval。
+2. 不覆盖用户刚调过的 `yolo26x_xray_safe_subset_gpu1_breakout_896_20260417_r1.yaml`，新建一份 `r2` 作为更明确的替代方案。
+3. 以 `896 + batch 12` 为核心，继续使用 `AdamW`，并把增广/解冻节奏调成更适合大模型精修而不是通用强增广的风格。
+4. 完成后做 YAML 解析和诊断校验，并把本轮结论写回本文件。
+
+执行结果：
+1. 已确认停止的 `runs\detect\yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r2` 不再继续作为推荐路线。
+2. 已保留用户刚调整过的 `yolo26x_xray_safe_subset_gpu1_breakout_896_20260417_r1.yaml`，未覆盖。
+3. 已新增替代配置：
+- `E:\biyesheji\configs\train_lines\yolo26x_xray_safe_subset_gpu1_breakout_896_20260417_r2.yaml`
+
+4. `r2` 的核心思路：
+- 继续使用 `yolo26x.pt + yolo26x_cbam_medical.yaml`
+- 保留 `batch: 12`、`workers: 10`、`imgsz: 896`
+- 目标是更贴近 16G 显存利用，而不是回退到旧 `x` 线的低吞吐设置
+- `freeze: 2`、`progressive_unfreeze_epoch: 6`，让大模型更早进入全网有效微调
+- `lr0: 7e-05`，比通用强训更稳，适合当前胸片精修场景
+- 收敛增广到更稳的区间：`scale 0.12 / mosaic 0.08 / mixup 0.02`
+- 保留 `ROI crop / focal / smart early stop / final eval`
+
+5. 已完成校验：
+- 新 YAML 已通过 `yaml.safe_load`
+- 编辑器诊断无报错
+
+结论：
+- 对当前需求，更推荐直接启动 `yolo26x ... r2`，而不是再回头修补已停掉的 `yolo26s_r2`
+- 如果这条线起跑后显存仍明显低于 15G，可在下一轮把 `batch` 继续从 `12` 小幅抬到 `14`

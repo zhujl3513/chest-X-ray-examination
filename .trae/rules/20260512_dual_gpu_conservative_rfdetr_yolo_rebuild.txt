@@ -1,0 +1,20 @@
+# 2026-05-12 双卡并行突破0.15瓶颈方案
+
+## 诊断结论
+- RF-DETR EMA曾达0.1785但常规训练漂移至0.151
+- 所有优化模块(GHM/attention/augmentation)只跑了2个epoch就早停
+- 历史YOLO模型(0.1994)已被清理，当前YOLO均在0.02-0.03区间
+- 项目venv(E:\biyesheji\venv)确认可用：PyTorch 2.9.1+cu130 CUDA
+
+## 双线策略
+GPU0: RF-DETR超保守精修（保住EMA优势）
+- 父模型：stage2 EMA checkpoint (0.1785)
+- lr0从5e-5砍到5e-6(10x)，所有优化模块关闭
+- epochs=18 patience=5，strict_guard drift=0.002
+- 目标：守住0.17推上0.18
+
+GPU1: YOLO11L医学模块重建（新强基线）
+- 预训练yolo11l.pt + Medical模型yaml
+- 数据：patientfix_recallclean_u7k (7000张)
+- 200epochs/lr0=8e-5/freeze5→epoch20解冻到3
+- 目标：首轮0.15争取0.18+

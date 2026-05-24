@@ -1,0 +1,18 @@
+2026-04-17 07:25:00 | Plan
+
+目标：回答并处理 3 个问题：
+1. 确认当前 `r2` 训练是否为每个 epoch 保存 checkpoint。
+2. 把训练结果图片中的肺炎类别显示从类别名改为数字，尽量减少彩色框和文字对图像的遮挡。
+3. 检查 `runs\detect\yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r2` 与 `runs\detect\yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2` 的第 1 个 epoch 指标为何偏低，并评估是否能通过低风险改动实现明显更快提升。
+
+执行计划：
+1. 读取两份 `r2` YAML 与对应 `results.csv`，确认保存策略、首轮指标和训练配置。
+2. 检查 `train_yolo_detection_v1.py` 中训练图标签与绘图补丁逻辑，决定是显示纯数字还是直接隐藏标签。
+3. 如能低风险修复，则直接修改代码；如需要更优配置，则新增优化版 YAML，不覆盖原 `r2`。
+4. 做静态检查，写回本轮记录，并给出建议命令。
+
+Execution
+- 进行中。
+
+Result
+- 待补充。

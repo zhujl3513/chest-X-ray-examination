@@ -1,0 +1,8 @@
+2026-04-17 00:45:09 | gpu1_r11_unlock_step_review_plan
+
+Plan
+- 读取 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r11_unlock_step` 的 `results.csv`、`args.yaml`，确认最佳 epoch、最佳 `mAP50-95(B)`、解冻后是否带来有效提升，以及停止位置。
+- 对比 GPU1 历史关键训练线，重点包括 `r8_final_sprint`、`r10_rebound_fast`，必要时补充更早的有效训练线，判断本轮是否已经突破原平台。
+- 如果本轮仍未突破，则定位是“解冻后学习率不够”“解冻幅度不够”还是“早停窗口仍偏紧”导致，并优先选择最短周期、最低风险的修正方案。
+- 如确有剩余收益空间，则新增一份更高效的 GPU1 下一轮 YAML，并完成基础校验。
+- 最后写入本轮结果记录，便于后续继续追踪与选择是否开跑下一轮。

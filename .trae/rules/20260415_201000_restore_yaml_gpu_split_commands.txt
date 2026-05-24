@@ -1,0 +1,2 @@
+2026-04-15 20:10:00
+本轮按用户要求恢复为基于 YAML 配置文件的训练命令，不再使用内联 python -c 形式。已核对两份现有 reboost 配置：GPU0 对应 yolo11s_xray_safe_subset_gpu0_reboost_896_20260415_r1.yaml，其中 device=0、batch=16；GPU1 对应 yolo11s_xray_safe_subset_gpu1_reboost_896_20260415_r1.yaml，其中 device=1、batch=18。为避免显卡编号混乱，本轮命令不再额外设置 CUDA_VISIBLE_DEVICES，而是显式清理该环境变量，把显卡选择完全交给 YAML 中的 device 字段。若 GPU1 后续仍 OOM，应先检查卡上是否有其他进程占用，再考虑把 YAML 中 batch 从 18 下调到 16。

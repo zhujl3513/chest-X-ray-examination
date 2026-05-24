@@ -1,0 +1,9 @@
+2026-04-16 22:02:36 | 执行结果
+
+本轮先写了 plan，再检查 GPU0 `r9_rebound_fast` 与 GPU1 `r10_rebound_fast` 的 `results.csv`、`args.yaml`，并对比 `final_sprint`、`micro_boost`。结论：`micro_boost` 已证明无效；`rebound_fast` 成功把效果拉回到接近 `final_sprint`，但两条线都没有创新高。GPU0 最佳 `mAP50-95(B)=0.15724`，仍低于 `r7_final_sprint` 的 `0.15786`；GPU1 最佳 `0.15729`，仍低于 `r8_final_sprint` 的 `0.15746`。主要原因不是方向错误，而是固定 `freeze=4` 下在第 8~10 个 epoch 左右再次进入平台，后续只有抖动，没有新增有效学习。
+
+因此本轮没有沿 `rebound_fast` 权重继续训练，而是新增两份更高效的短周期二段解冻配置：
+- `configs/train_lines/yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r10_unlock_step.yaml`
+- `configs/train_lines/yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r11_unlock_step.yaml`
+
+做法：回到各自 `final_sprint` 最优权重，前 6~7 个 epoch 保持 `freeze=4`，随后只解冻到 `freeze=2`，并给解冻后 4 个 epoch 宽限，争取用最少训练时间突破当前平台。已完成编辑器诊断检查，且用 `venv` Python 成功解析两份 YAML。因工作区有大量无关改动，本轮按你的选择仅分析不提交 git。

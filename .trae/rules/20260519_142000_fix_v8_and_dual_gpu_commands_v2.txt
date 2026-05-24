@@ -1,0 +1,31 @@
+2026-05-19 14:20:00 | fix_v8_failure_and_dual_gpu_commands_v2
+
+Plan:
+- 响应: GitHub main分支、一键复制粘贴命令、GPU1 v8退化+严格早停、GPU0严格早停+代码优化+saved_train_images
+- 增强SmartEarlyStopping加入早期退化快速检测
+- 修改RF-DETR默认不保存训练图片
+- 更新双卡配置文件并给出可一键复制的训练命令
+
+Execution:
+已分析GPU1 v8(r12)失败: epoch1 mAP50-95=0.216→epoch2=0.196,跌0.020!原早停min_epochs=16无法干预
+已分析GPU0 polish_r1: epoch12最佳0.196后12轮高位横盘,平台期无突破
+已确认saved_train_images: RF-DETR通过硬链接复制全部训练图片到运行目录(源8000+预处理25198张),仅作复现记录,默认改为False
+
+代码修改:
+1. train_yolo_detection_v1.py: SmartEarlyStopping新增early_gap_window(默认5)+early_gap_drop检测,前N轮内峰值后显著退化(>0.012)立即停
+2. train_rf_detr_detection_v1.py: save_train_images默认True→False
+
+配置修改:
+3. GPU0 polish_r2: min_epochs12→8,plateau_window8→6,degrade_patience5→4,新增early_gap窗口5/阈值0.012,新增save_train_images=false
+4. GPU1 v9(替代v8): min_epochs16→8,patience22→16,lr0=3.5e-5,degrade_patience4,early_gap6/0.012,更多收紧
+
+Result:
+Git: Gitee推送成功;GitHub推送改为master:main,当前网络不通,后续用: git push github master:main
+
+一键复制粘贴命令:
+
+GPU0:
+$env:CUDA_VISIBLE_DEVICES='0'; $env:PYTHONPATH='E:\biyesheji'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_rf_detr_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\gpu0_rfdetr_m2detr_polish_960_20260519_r2.yaml"
+
+GPU1:
+$env:CUDA_VISIBLE_DEVICES='1'; $env:PYTHONPATH='E:\biyesheji\ultralytics'; & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_pw_focal_v9_896_20260519_r1.yaml"

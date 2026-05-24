@@ -1,0 +1,11 @@
+2026-04-17 01:42:00 | Plan
+
+目标：检查 GPU0 训练线 `yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r11_peak_refine` 的效果，并按“最高效、稳步、快速提升”的要求给出下一轮优化方案；本轮新方案需将 `epochs` 提高到 120。
+
+计划步骤：
+1) 读取 `results.csv`，找出 `r11_peak_refine` 的峰值 mAP50-95 与峰值 epoch。
+2) 对比 GPU0 历史关键训练线，至少包含 `r10_unlock_step` 与 `r7_final_sprint`，确认 `r11` 是突破、持平还是回退。
+3) 读取 `args.yaml` 与 `experiment_manifest.json`，核对 `epochs`、`lr0`、`freeze`、`progressive_unfreeze` 等关键超参是否按配置真实生效。
+4) 若 `r11` 未突破，则优先回到“已验证能提升”的父分支思路，设计一份更高效的下一轮 YAML，而不是继续叠加更保守 refine。
+5) 新增一份 GPU0 下一轮 `epochs=120` 的配置文件，做 YAML 解析校验与静态诊断。
+6) 将本轮结论、原因与推荐命令写入 `.trae\rules` 的 txt 记录文件。

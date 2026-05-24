@@ -1,0 +1,25 @@
+# 2026-05-15 14:10:00 | gpu1_pneumothorax_r1_stop_analysis_and_resume
+
+## 停止原因
+- `Detected KeyboardInterrupt` — 手动中断(Ctrl+C)或终端关闭，非代码错误
+- 中断时: Epoch 2, step 349/972 (35%), GPU显存11121MiB, 速度2.45it/s
+
+## 训练效果分析
+- 已完成: 2个完整epoch + 第3个epoch进行到35%
+- 训练Loss: 77.2 → 51.2 (明显下降, 学习正在收敛)
+- Epoch 0: mAP50=0.01653, mAP50-95=0.00179, P=0.0094, R=0.0698
+- Epoch 1: mAP50=0.01908, mAP50-95=0.00182, P=0.0102, R=0.1395
+- mAP50提升+15%, Recall翻倍(+100%)
+- 【未达理想】仅2个epoch, 指标仍很低, 但趋势正确(损失下降+指标上升)
+- 主要原因: 单类检测从14类backbone切头, 验证集极度稀疏(valid仅43个正例标注/1703图, 14张阳性图)
+
+## 数据集信息
+- train: 5802图, 3066标注, 827张阳性图
+- valid: 1703图, 43标注, 14张阳性图(极稀疏)
+- test: 1662图, 61标注
+- 1类: Pneumothorax(气胸)
+
+## 续训方案
+- 基于checkpoint_1.ckpt(完整epoch 1的检查点,含优化器状态)续训
+- 已创建last.ckpt(复制checkpoint_1.ckpt), resume机制可自动识别
+- 预计还需30-50个epoch才能达到有意义的mAP水平

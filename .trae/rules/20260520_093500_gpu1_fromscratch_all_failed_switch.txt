@@ -1,0 +1,60 @@
+# 20260520_093500_gpu1_fromscratch_all_failed_switch_to_refine_transfer
+
+## Plan
+- 检查GPU1两路从零训练结果(7class weakboost r32 + 14class combined r23)
+- 判断效果并决定是否换方案
+
+## Execution
+
+### 7class weakboost从零训练 r32 (已完成30 epoch)
+- test mAP50-95 = 0.000054 (完全失败!)
+- val mAP50-95 = 0.00011
+- val cls_loss = 0.00019 (close to 0, head从未激活)
+- precision=0.006, recall=0.01
+- 结论: 完全失效, 模型从未学会检测
+
+### 14class combined从零训练 r23 (仅5 epoch就停了)
+- mAP50-95 = 0.00008 (同样接近0)
+- val cls_loss = 0.00022 (head从未激活)
+- 结论: 完全失效, 与7class同样的失败模式
+
+### 根因分析
+从零训练的yolo11l.pt→head随机初始化→在这类医学数据上head永远无法在合理时间内收敛
+已验证3次完全相同的失败:
+- r1: test=0.002 (2 epoch)
+- r3: test=0.00005 (30 epoch)
+- 14class: test=0.00008 (5 epoch)
+
+from-scratch路线已证实绝对不可行。
+
+### 新方案: 从7类refine best.pt做轻量transfer
+- 父模型: yolo11l_weak_class_refine_v1 best.pt (test=0.273, 7类head已完善)
+- 数据: weakboost (弱类已oversampled, 13326张)
+- freeze=4完全冻结backbone, 无渐进解冻
+- focal_gamma=0, 无per_class_weights, 无ROI crop
+- lr0=1.2e-5极低学习率
+- mosaic=0.03极小概率
+- 核心思路: 让已学好的head在更多弱类数据上微调, 不做任何激进操作
+
+### 与之前失败的perclass_refine的区别
+- perclass_refine用了18x cls_per_class_weights导致退化
+- 本轮完全不用per_class_weights
+- 本轮不用focal gamma
+- 本轮不冻结backbone更紧(freeze=4 vs freeze=2)
+- 本轮学习率更低(1.2e-5 vs 4e-5)
+
+## Result
+
+### GPU1新训练命令:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_7class_weakboost_from_refine_896_20260520.yaml"
+
+### GPU0(如有):
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_14class_combined_scratch_896_20260519_r2.yaml"

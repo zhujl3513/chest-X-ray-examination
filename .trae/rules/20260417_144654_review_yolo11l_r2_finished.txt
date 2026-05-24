@@ -1,0 +1,35 @@
+2026-04-17 14:46:54 | review_yolo11l_r2_finished
+
+Plan
+- 读取 `runs\detect\yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r2` 与 `runs\detect\yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2` 的完整结果与配置。
+- 确认两条线的最佳 epoch、最终 epoch、是否后期仍在提升，以及是否存在明显的过拟合或平台期。
+- 解释 `results.csv` 中出现 `0` 的原因，区分正常初始化现象、统计口径问题和需要优化的配置原因。
+- 基于现有结果给出最高效的下一轮改进方向，优先选择低风险、能较快提升前中期性能的参数方案。
+- 完成后补写本文件执行结论。
+
+Execution
+- 已读取两条 `r2` 的 `results.csv` 与 `args.yaml`。
+- GPU0 `r2` 共训练 30 个 epoch，最佳在 epoch 24：`mAP50=0.08581`、`mAP50-95=0.04202`；最终 epoch 30 回落到 `0.05953 / 0.02890`，说明中后期抖动明显且收益不稳。
+- GPU1 `r2` 共训练 26 个 epoch，最佳在 epoch 20：`mAP50=0.10250`、`mAP50-95=0.05366`；最终 epoch 26 仍保持 `0.09867 / 0.05234`，整体明显优于 GPU0，且收敛更平稳。
+- 两条线都不是“完全没学到”；GPU1 从 epoch 1 到 epoch 2 已明显起势，GPU0 主要问题是 scratch 冷启动阶段参数过稳且增强/损失组合偏重。
+- `0` 值来源已确认：
+  - GPU0 在 epoch 11、12、14、21 的 `precision/mAP` 为 `0`，但 `recall` 仍有极小非零值，属于该轮验证阶段几乎没有有效 TP 命中，结果被统计为 0，不是文件损坏。
+  - GPU1 不存在整轮 `precision/mAP` 为 0 的情况，说明其训练稳定性更好。
+- 已复核 `train_yolo_detection_v1.py` 的多任务 loss 接线：`aux_cls_loss` 在两条 `r2` 中全程为 `0`，说明当前辅助分类分支没有形成有效训练收益；继续保留会增加复杂度，但短期内不利于“快速提分”。
+- 已新增两份更高效的下一轮检测优先配置：
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_gpu0_1024_eval1280_20260417_r4_detect_focus.yaml`
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_gpu1_1024_eval1280_20260417_r4_detect_focus.yaml`
+- 新配置核心调整：
+  - 保持 `yolo11l` 自定义模型、`save_period: 1`、`plot_label_mode: index`。
+  - `freeze: 0`，避免 scratch 前期被高冻结拖慢。
+  - `nbs: 48`，让有效参数更新更频繁。
+  - 关闭 `multitask_cls`，先聚焦检测主任务。
+  - 关闭 `dice_loss_gain`，并下调 `roi_crop/patch_crop/focal` 强度，减少 early epoch 抖动。
+- 已用 `GetDiagnostics` 检查两份新 YAML，均无报错。
+
+Result
+- 当前已完成对两条 `r2` 训练线的完整复盘，并确认：
+  - GPU1 `r2` 可作为当前更优基线；
+  - GPU0 `r2` 有学习，但波动大，不适合作为继续硬磨的主线。
+- 对“为什么数值有 0”：这是验证阶段该轮几乎没有有效命中导致的统计结果，主要出现在 GPU0，根因是 scratch 前期参数与增强组合不匹配，不是训练文件损坏。
+- 对“怎么快速提升”：最高效方案不是继续沿用 `r2`，而是直接切换到新建的 `r4_detect_focus`，先把检测主任务稳定拉起来，再决定是否二阶段重新接回多任务分类分支。

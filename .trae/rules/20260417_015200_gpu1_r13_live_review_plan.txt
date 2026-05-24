@@ -1,0 +1,11 @@
+2026-04-17 01:52:00 | Plan
+
+目标：检查正在训练的 GPU1 训练线 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r13_breakout_fast` 是否仍有快速突破希望；若提升不明显，则按“训练时间有限、需要尽快显著提升”的要求，直接设计一份更激进且 `epochs=120` 的下一轮配置。
+
+计划步骤：
+1) 读取 `r13_breakout_fast` 的 `results.csv`、`args.yaml`、`experiment_manifest.json`，确认当前训练进度、最佳指标、学习率曲线以及解冻是否按预期生效。
+2) 与 GPU1 历史关键训练线 `r8_final_sprint`、`r10_rebound_fast`、`r11_unlock_step` 对比，判断 `r13` 当前是否具备继续跑出新高的高概率。
+3) 若 `r13` 已明显落后历史最佳且解冻后无新增收益，则不继续在该分支消耗时间，直接回到历史最优父线权重设计更激进的下一轮。
+4) 新增一份 GPU1 `epochs=120` 的高效 YAML，优先尝试“更早更深解冻 + 稍强学习率 + 保守约束”的组合。
+5) 对新 YAML 做静态诊断与 YAML 解析校验。
+6) 将本轮判断、原因与推荐命令写入 `.trae\rules` 的 txt 记录文件。

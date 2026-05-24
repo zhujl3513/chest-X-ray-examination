@@ -1,0 +1,33 @@
+# 20260517 | Weak Class Refine Plan (NoduleMass+Consolidation+PleuralEffusion to 0.3)
+
+## 弱类状态(6-class test mAP50-95)
+- Nodule/Mass: 0.172 (4294框, 圆形病灶, 形态差异大)
+- Consolidation: 0.041 (901框, 弥漫斑片, 边界模糊, 严重欠拟合)
+- Pleural effusion: 0.063 (4132框, R=0.12, 高精度低召回, 极度保守)
+
+## 需要达到目标
+全部3类 test mAP50-95 >= 0.3, 且强类不退化为前提.
+
+## 核心策略对比(失败vs新方案)
+
+失败(5class refine r12):
+- freeze=2→epoch6→freeze=0, lr=5e-5, cls_pos_weight=8.0
+- 结果: 全部退化, Consolidation 0.057→0.031
+
+新方案 Round1:
+- freeze=2→epoch10→freeze=1 (保留1层防遗忘)
+- lr=5e-5, cls=2.8, cls_pos_weight=10.0
+- epochs=60, patience=18, min_epochs=16
+- clahe=0.20, gamma=0.14, noise=0.06(强调弥漫病灶)
+- 关键改动: 解冻延后(epoch10 vs 6), 解冻不彻底(1 vs 0)
+
+备选 Round2:
+- freeze=3→epoch8→freeze=1 (更保守)
+- lr=3e-5, cls=2.4
+
+## 使用流程
+1. 等7-class训练完成
+2. 运行 setup_weak_class_refine.py 自动更新配置路径
+3. 运行 eval_7class_per_class.py 检查基线
+4. 运行 Round1 训练命令
+5. 逐类评估验证, 不达标则Round2

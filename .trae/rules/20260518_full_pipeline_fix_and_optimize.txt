@@ -1,0 +1,51 @@
+# 2026-05-18 | full_pipeline_fix_and_optimize
+
+## Plan
+- 检查app_streamlit.py当前状态，确认懒加载和路径修复是否完整
+- 修复vlm_reasoning.py硬编码模型路径和import
+- 修复generate_chest_xray_zh_report.py硬编码路径
+- 修复yolo_medgemma_zh_report_pipeline.py硬编码路径
+- 检查全链路import和路径，确保YOLO→报告→VLM全通
+- GPU显存约束：YOLO GPU0≤6G, VLM GPU1≤8G
+- 启动Streamlit测试全链路功能
+- 优化前端页面体验和后端服务
+- Git提交推送+写会话记录文件
+
+## Execution
+- 已检查app_streamlit.py，确认懒加载机制完整：只有streamlit+PIL在启动时导入，所有重型模块通过_lazy_import()按需加载
+- 已修复vlm_reasoning.py：
+  - import路径从`from generate_chest_xray_zh_report`改为`from scripts.report.generate_chest_xray_zh_report`
+  - 新增_PROJECT_ROOT变量
+  - 所有硬编码路径改为环境变量+项目相对路径：MODEL_PATH、PROMPT_PATH、DEFAULT_MEDGEMMA_DIR、DEFAULT_STAGE2_MODEL_CANDIDATES、DEFAULT_REPORT_QWEN_DIR、DEFAULT_REPORT_QWEN_VL_DIR、DEFAULT_REPORT_OUTPUT_ROOT
+  - 修复load_pneumonia_prompt()函数适配新的Path对象
+- 已修复generate_chest_xray_zh_report.py：
+  - PROJECT_ROOT改为_PROJECT_ROOT（parent.parent.parent）
+  - 所有硬编码路径改为环境变量：DEFAULT_MEDGEMMA_DIR、DEFAULT_QWEN_CANDIDATES、DEFAULT_QWEN_VL_DIR、DEFAULT_OUTPUT_ROOT、DEFAULT_EMBEDDING_MODEL_DIR
+  - REPORT_STYLE_PROMPT_PATH改为_PROJECT_ROOT / "docs" / "prompts" / ...
+  - DEFAULT_RAG_DB_PATH改为项目相对路径
+  - 日志中的硬编码路径替换为通用文本
+- 已修复yolo_medgemma_zh_report_pipeline.py：
+  - PROJECT_ROOT改为_PROJECT_ROOT（parent.parent.parent）
+  - DEFAULT_YOLO_WEIGHTS改为环境变量可配置
+  - DEFAULT_MEDGEMMA_DIR、DEFAULT_TEXT_MODEL_CANDIDATES、DEFAULT_OUTPUT_ROOT改为环境变量
+  - REPORT_STYLE_PROMPT_PATH改为_PROJECT_ROOT / "docs" / "prompts" / ...
+- 已在app_streamlit.py中新增GPU显存约束：
+  - _YOLO_MAX_VRAM_MB=6144（6GB），_VLM_MAX_VRAM_MB=8192（8GB）
+  - 新增_check_gpu_vram()函数
+  - VLM调用时显式传递device=_VLM_DEVICE
+- 已优化app_streamlit.py前端体验：
+  - YOLO模型不再自动加载，改为用户点击"加载模型"按钮才加载
+  - 页面秒开，模型按需加载
+  - 新增模型路径自动搜索：如果默认路径不存在，自动搜索runs/detect下最新的best.pt或epoch*.pt
+  - YOLO_MODEL_PATH环境变量支持自定义模型路径
+  - CSS优化：隐藏顶部header、侧边栏最小宽度
+- 已创建scripts/及子目录的__init__.py文件，确保包导入正常
+- 全链路import测试通过：db_operations、medical_report_engine、yolo_medgemma_zh_report_pipeline、vlm_reasoning、generate_chest_xray_zh_report
+- Streamlit启动测试通过，无报错
+
+## Result
+- 页面打开速度：秒开，不再自动加载重型模块
+- 全链路功能：YOLO检测→报告生成→VLM推理，所有import路径已修复
+- GPU显存约束：YOLO在GPU0（≤6GB），VLM在GPU1（≤8GB），通过环境变量可配置
+- 模型路径：全部改为环境变量+项目相对路径，方便迁移
+- 启动命令：`$env:PYTHONPATH='E:\biyesheji'; $env:YOLO_DEVICE='cuda:0'; $env:VLM_DEVICE='cuda:1'; E:\biyesheji\venv\Scripts\streamlit.exe run E:\biyesheji\scripts\utils\app_streamlit.py --server.port 8503 --server.headless true`

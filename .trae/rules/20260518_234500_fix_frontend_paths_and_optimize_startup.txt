@@ -1,0 +1,30 @@
+2026-05-18 修复前端启动路径+优化启动速度
+
+Plan:
+- 修复app_streamlit.py所有import路径(从硬编码模块名改为scripts.xxx)
+- 修复所有E:/biyesheji硬编码绝对路径，改用_PROJECT_ROOT变量
+- 修复database_init.py和db_operations.py的硬编码路径
+- YOLO模型从启动时加载改为懒加载(@st.cache_resource)
+- 编译校验+启动测试
+
+Execution:
+- app_streamlit.py: 新增_PROJECT_ROOT变量，所有import改为scripts.xxx路径
+- 修复6处from medical_report_engine → from scripts.report.medical_report_engine
+- 修复from vlm_reasoning → from scripts.inference.vlm_reasoning
+- 修复import database_init → from scripts.utils.database_init
+- 修复from db_operations → from scripts.utils.db_operations
+- 修复from yolo_medgemma_zh_report_pipeline → from scripts.report.yolo_medgemma_zh_report_pipeline
+- 修复load_pneumonia_prompt路径: E:/biyesheji/ → _PROJECT_ROOT/docs/prompts/
+- 修复load_reference_reports路径: E:/biyesheji/ → _PROJECT_ROOT/docs/misc/
+- 修复init_app路径: E:/biyesheji/sqlite/ → _PROJECT_ROOT/sqlite/
+- 修复load_yolo_model路径: E:\biyesheji\runs\ → _PROJECT_ROOT/runs/
+- database_init.py: DB路径改为_PROJECT_ROOT/sqlite/
+- db_operations.py: DB_PATH改为_PROJECT_ROOT/sqlite/，import改为scripts.utils.database_init
+- 启动速度优化: YOLO模型改为@st.cache_resource懒加载，首次访问分析页才加载
+- py_compile三个文件全部通过
+- Streamlit启动测试成功(http://localhost:8502)
+
+Result:
+- 前端可正常启动，所有import路径和文件路径均使用项目相对路径
+- 启动速度优化：YOLO模型不再在启动时加载，而是首次访问分析页时才加载
+- 迁移友好：整个项目可随意移动目录，只需PYTHONPATH指向项目根目录即可

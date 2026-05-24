@@ -1,0 +1,39 @@
+# 2026-05-23 07:02:00 | fix_html_regex_root_cause_v17
+
+## Plan
+- 继续上一会话未完成的v17调试，根据summary定位根因：HTML清理正则`<[^>]+>`在第1025行匹配了医疗文本`<10ml`，误删第7-9节。
+- 将危险的通配正则替换为白名单安全正则，只匹配已知的HTML/LLM标签。
+- 重新运行完整pipeline验证修复效果。
+- 创建会话记录+Git备份推送。
+
+## Execution
+- 读取`final_report_cleanup`函数，确认根因在1025-1026行：
+  - `report = re2.sub(r'<[^>]+>', '', report)` —— DANGEROUS
+  - 匹配逻辑：`<10ml`匹配`<`，然后`[^>]+`贪婪匹配到参考文献引用块`>`作为闭合
+  - 吞掉747字符（第7-9节完整内容）
+- 替换为白名单安全正则：
+  - 只匹配明确的HTML/LLM标签：br,p,b,i,div,span,h[1-6],table,tr,td,th,response,thinking,answer,assistant,reasoning,im_start,im_end,system,user,role,content
+  - 不再匹配医疗文本中的`<`（如`<10ml`、`<0.05`等）
+- 编译检查通过（py_compile）
+- 完整pipeline运行验证（GPU1，RTX 3080，21.5GB）：
+  - YOLO检测：检出1处异常（胸腔积液94.2%）
+  - RAG检索：11篇文献（Qwen3-Embedding-4B + qwen3-reranker-4B）
+  - LLM逐节生成：8节共2561字
+  - 质量评估：9/9节，评分115/100
+- 验证结果：
+  - PRE-CLEANUP：7122字符，9节完整（一至九）
+  - CLEANUP后：7070字符（-52字符为正常thinking清理）
+  - POST-CLEANUP：7070字符，9节完整
+  - `<10ml`文本完整保留在第六节中
+  - 无重复参考文献（restore机制未触发）
+  - pre_cleanup_report.txt和pre_cleanup_backup.txt均包含完整9节
+
+## Result
+- 根因已彻底修复：`<[^>]+>`通配正则替换为白名单正则
+- 所有9节正常生成，不需要restore兜底
+- 医疗文本`<10ml`等不再被误删
+- 修复仅改动2行，风险极低
+
+## Remaining Issues（非本次范围）
+- 第4节仍有繁体中文重复表格残留（LLM生成双版本，dedup未完全清除）
+- `| assistant |`和`thinking`泄漏（clean_llm_output未完全处理表格内泄漏）

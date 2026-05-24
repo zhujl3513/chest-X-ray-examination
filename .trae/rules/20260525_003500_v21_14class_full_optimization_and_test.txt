@@ -1,0 +1,72 @@
+V21 全流程优化与测试 — 14类升级 + 提示词重构 + 双GPU + 并发测试
+========================================================================
+
+[时间] 2026-05-24 ~ 2026-05-25
+
+[1] 14类检测模型升级
+- DISEASE_CLASSES 修复为与 data.yaml 完全一致的14类英文名
+  Aortic enlargement, Atelectasis, Calcification, Cardiomegaly, Consolidation,
+  ILD, Infiltration, Lung Opacity, Nodule/Mass, Other lesion, Pleural effusion,
+  Pleural thickening, Pneumothorax, Pulmonary fibrosis
+- DISEASE_CN 中英文映射全部修正（原"Pneumonia"→"肺纤维化"错误已修复）
+- YOLO模型路径切换到: pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt
+  (test mAP50=0.399, mAP50-95=0.200, 36epochs)
+- _LLM_DISEASE_KB 从7类扩展到14类，新增主动脉增宽、钙化、ILD、浸润、肺阴影、其他病变、肺纤维化知识库
+- 所有"七分类"标识更新为"十四分类"
+
+[2] 提示词重构（纯提示词控制输出）
+- 保留九章节结构化格式（表格、严重度分级、数字编号）
+- 删除算法代码控制内容输出，全部改为提示词控制
+- 算法仅提供预计算数据（检测结果、KB参考、RAG文献）
+- 新增检测范围说明、阴性结果四系统描述要求（肺部/心脏/胸膜/骨骼）
+- 提示词增强：鉴别诊断扩展、治疗指南、临床推理闭环要求
+
+[3] 模型优化
+- Qwen3.5-4B 主LLM
+- max_new_tokens: 16384（最大安全值，GPU1 ≤18GB）
+- enable_thinking: True（通过 chat_template 实现）
+- LLM generation: ~5000+ tokens/report, ~17 tok/s, 质量评分92-97/100
+- 思考后内容保存至 runs/llm_thinking_records/（智能体记忆）
+- 双GPU分布策略: GPU0(YOLO+Embedding)≈8.2GB, GPU1(LLM+Reranker临时)≈16.5GB
+  Reranker用完即释放，LLM生成时GPU1≈8.5-12GB
+
+[4] 并发性能测试
+- 端口8527（固定，已由用户启动）
+- 测试结果: 8/9通过（仅Edge浏览器未安装）
+- 健康检查: HTTP200, 响应正常
+- 响应时间: 10次平均37ms
+- 并发测试-轻度(4线程×40): QPS=59.5, 平均34ms
+- 并发测试-中度(8线程×80): QPS=125.4, 平均31ms  
+- 压力测试(16线程×80): 零失败, QPS=327.9
+- 报告已保存: test_reports_v21/
+
+[5] 全流程链路验证
+- 检测: S3_r12 14类模型正常检测（识别出心脏增大/胸腔积液/浸润）
+- RAG: FAISS IVFPQ + Qwen3-reranker-4B重排序
+- LLM: Qwen3.5-4B thinking模式生成9章完整报告
+- 质量: 报告评分92-97/100, 格式完整, 医学专业
+- VRAM: GPU0=8.2GB(38%), GPU1=16.5GB(77%), 均在18GB安全线内
+
+[6] 向日葵
+- 域名 http://lp756ik4435.vicp.fun:45619 由用户自行配置(natapp)
+- 未做任何改动
+
+[7] S4_full 14类训练配置审查
+- pipeline_s4_14class_full_from_s3_896_20260522.yaml 配置审查结论:
+  父模型: S3_r12 (mAP50=0.399, mAP50-95=0.200)
+  策略: freeze=0全量微调, 60epochs, cls_per_class_weights弱类加权
+  可行性: 配置合理, 预计可提升mAP50到0.42-0.44, mAP50-95到0.21-0.23
+  改进建议: 增加到80-100epochs, lr0降到3e-5, 加强CLAHE/ROI增强,
+          TTA评估, 弱类定向增强, 训练结束后做IoU/置信度校准
+  尚未训练, 建议GPU0启动训练
+
+[修改文件清单]
+- scripts/utils/app_streamlit.py: 14类升级+提示词重构+thinking+双GPU优化
+- scripts/test/test_full_pipeline_v20.py: 14类升级+chat_template thinking
+- scripts/test/concurrency_perf_test_v21.py: 全新并发/压力测试脚本
+- test_reports_v21/: 测试报告目录（新建）
+
+[下一步]
+1. 启动S4_full训练（建议延长到80-100epochs）
+2. StreamLit 8527端口已可用, 可通过natapp域名访问测试
+3. 若需更高检测精度, 考虑yolo26l→yolo26x或ensemble

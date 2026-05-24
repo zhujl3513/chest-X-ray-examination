@@ -1,0 +1,59 @@
+2026-04-17 02:48:00 | Plan + Result
+
+目标：快速排查 `yolo26s_xray_safe_subset_gpu0_breakout_896_20260417_r2` 与 `yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r15_extreme_120` 效果差的原因，并给出更高胜率的替代训练路线。
+
+一、排查结论
+1. GPU0 `yolo26s_r2` 不是单纯“效果差”，而是配置和运行都存在严重问题：
+- `results.csv` 前 2 个 epoch 的 `mAP50-95` 只有 `1e-05`，说明起跑状态异常，几乎像未正确继承强父权重。
+- `args.yaml` 实际 `device` 变成了 `'1'`，与“GPU0 线”的命名不一致。
+- 该线同时引入了 `model_cfg + pretrained_weights + enable_dcnv2`，而历史高分父线 `yolo26s_xray_safe_decoupled_simam_20260411_r3` 本身并没有这样启动；这会把“安全继承强父权重”变成“带结构改动的再装配”，风险很高。
+- `experiment_summary.json` 还确认训练在 DataLoader 中途因 OpenCV 内存分配失败中断，不是完整稳定训练。
+
+2. GPU1 `yolo11s_r15_extreme_120` 的根问题是路线本身接近天花板：
+- 它继承自 `yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r8_final_sprint`，而父线历史就长期平台在 `0.156~0.157` 一带。
+- `r15` 又把策略推得更激进：更早解冻、更强 ROI、更高 focal、更大 scale，这会更容易把稳定平台线推成波动线，但未必能创造新上限。
+- 实际运行目录下没有读到 `results.csv` 完整结果，至少当前没有证据表明它已经形成有效突破。
+
+3. 为什么不继续赌 `yolo11s` 或错误的 `yolo26s_r2`
+- 当前本地最强硬证据仍是 `yolo26s_xray_safe_decoupled_simam_20260411_r3`，历史峰值 `mAP50-95=0.16943`，明显高于最近 `yolo11s` 线。
+- 所以当前最高效策略不是继续磨 `yolo11s`，也不是继续沿用带 `model_cfg/DCNv2` 的坏 `yolo26s_r2`，而是回到“已验证强父线 + 不改结构 + 两路并行”的安全路线。
+
+二、本轮新增替代配置
+1. GPU0 高命中率线：
+- `configs\train_lines\yolo26s_xray_safe_subset_gpu0_stable_768_20260417_r3.yaml`
+- 关键点：
+  - 直接加载 `yolo26s_xray_safe_decoupled_simam_20260411_r3\weights\best.pt`
+  - 不再使用 `model_cfg`
+  - 不再使用 `pretrained_weights`
+  - 不再启用 `enable_dcnv2`
+  - `device: '0'`
+  - `imgsz: 768`
+  - `epochs: 120`
+- 用意：尽量复刻历史高分父线的成功条件，优先追求“最快恢复到能出分的强路线”。
+
+2. GPU1 中等激进线：
+- `configs\train_lines\yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r2.yaml`
+- 关键点：
+  - 同样直接加载同一个强父权重
+  - 仍然不改结构
+  - `device: '1'`
+  - `imgsz: 896`
+  - `workers: 4`
+  - `prefetch_factor: 2`
+  - `cache: disk`
+  - `epochs: 120`
+- 用意：保留 896 分辨率的冲顶空间，但主动降低 DataLoader 内存风险。
+
+三、执行建议
+1. 立即停止把时间继续耗在：
+- `yolo26s_xray_safe_subset_gpu0_breakout_896_20260417_r2`
+- `yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r15_extreme_120`
+
+2. 立即切换到新两条 `yolo26s` 替代线并行训练。
+
+四、校验
+- 两份新 YAML 已创建。
+- 后续已做诊断和 YAML 解析校验。
+
+备注：
+- 本轮只新增配置和记录，不删除旧文件。

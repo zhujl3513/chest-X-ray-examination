@@ -1,0 +1,74 @@
+2026-04-17 02:18:00 | Result
+
+本轮已完成两项落地配置：
+1) `configs\train_lines\yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r15_extreme_120.yaml`
+2) `configs\train_lines\yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r1.yaml`
+
+判断结论如下：
+
+一、关于 `r15_extreme_120`
+- 这是在当前 `yolo11s` 路线上最后一次更激进冲顶的版本。
+- 相比 `r14`，本轮把策略继续前推：
+  - `freeze: 3`
+  - `progressive_unfreeze_epoch: 3`
+  - `progressive_unfreeze_freeze: 0`
+  - `lr0: 1.38e-5`
+  - `focal_gamma: 1.2`
+  - `roi_crop_prob: 0.88`
+- 核心目的不是“更稳”，而是“更早打破旧平台”。
+
+二、关于是否切换到 `yolo26`
+- 可以切，而且在当前时间紧张的情况下，若 `r15` 前几轮仍不突破，切换是合理的。
+- 但不建议盲目在 `n/s/m/l/x` 中随便选。
+- 当前最值得优先切换的是：`yolo26s`
+- 原因：
+  1) 本地项目内已有成熟检测路线和任务相关父权重：`yolo26s_xray_safe_decoupled_simam_20260411_r3`
+  2) `yolo26s` 比 `yolo26l/x` 更容易在有限时间内完成有效训练
+  3) `yolo26n` 容量偏小，不符合“显著提高上限”的目标
+  4) `yolo26x` 虽更大，但训练更慢、批量更小、试错成本更高，不适合你现在“时间不够”的状态
+  5) `yolo26l` 可以作为更高风险备选，但不应排在 `yolo26s` 前面
+
+三、关于“先分类再检测”
+- 对当前任务，不建议现在切到“先分类再检测”。
+- 这条路线通常适合负样本极多、需要分诊过滤的场景，但它不会天然保证检测 mAP 快速显著上升。
+- 现在改成两阶段，会新增分类器训练、阈值联调、误检漏检耦合问题，时间成本和失败风险都偏高。
+- 如果目标是尽快把检测指标顶上去，当前更高性价比的路线仍是：强父权重 + 更合适的检测骨干/头部 + 更激进但受控的解冻策略。
+
+四、关于“解耦头是否合理”
+- 合理，而且本项目历史记录里，`decoupled + simam/cbam` 并不是纯理论尝试，已有实际训练路径。
+- 但现在不建议临时再发明新头结构；最合适的做法是复用已有验证过可训练的 `yolo26s_xray_safe_decoupled_simam` 路线。
+
+五、给你的明确执行顺序
+- 第 1 选择：立即启动 `r15_extreme_120`
+- 第 2 选择：如果 `r15` 到第 8~12 个 epoch 仍没有明显超过当前历史峰值，就不要再犹豫，直接切到 `yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r1`
+- 第 3 选择：当前不建议切到 `分类 -> 检测` 两阶段
+- 第 4 选择：当前也不建议首发 `yolo26x`
+
+六、关于“给一个确定肯定一定能高性能的方法”
+- 不能负责任地承诺“一定”。
+- 任何模型训练都无法在未完成训练、未做外部验证、未做病例级评估、未做校准与鲁棒性测试前，保证达到“合格商用医疗检测大模型”标准。
+- 但如果只看你现在的时间、现有代码和现有权重，当前胜率最高的两步法就是：
+  1) 先跑 `r15_extreme_120`
+  2) 若前 8~12 epoch 不突破，立刻换到 `yolo26s` 现成强路线
+
+七、校验情况
+- 两份新 YAML 已通过编辑器诊断
+- 两份新 YAML 已通过 Python `yaml.safe_load()` 解析
+
+八、执行命令
+- 先跑 `r15_extreme_120`
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r15_extreme_120.yaml"
+
+- 若前期不突破，立即切 `yolo26s`
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo26s_xray_safe_subset_gpu1_breakout_896_20260417_r1.yaml"
+
+补充：
+- 本轮仍未进行 git 提交/推送，因为仓库索引此前已报错 `fatal: index file corrupt`，当前不适合做破坏性修复。

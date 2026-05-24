@@ -1,0 +1,8 @@
+2026-04-16 22:02:36 | rebound_fast_review_and_optimization_plan
+
+Plan
+- 检查 GPU0 `yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r9_rebound_fast` 与 GPU1 `yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r10_rebound_fast` 的 `results.csv`、`args.yaml` 与权重结果，确认最佳 epoch、早停位置、波动幅度和是否真正恢复到历史高点。
+- 对比本轮与 `final_sprint`、`micro_boost` 等关键历史训练线，定位当前未突破的主因，优先判断是学习率过小、冻结过多，还是增强/正则导致提升被压住。
+- 如果确认还有明确可挖收益，则新增更高效的下一轮 YAML，原则是短周期、低风险、尽量基于历史最优权重做有效微调，不做长时间无效试错。
+- 完成基础校验，整理出可直接执行的下一轮训练命令。
+- 最后把本轮执行结果写成新的 txt 记录，便于追踪和后续 git 备份。

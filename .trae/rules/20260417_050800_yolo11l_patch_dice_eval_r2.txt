@@ -1,0 +1,23 @@
+2026-04-17 05:08:00 | Plan
+
+目标：在现有 `YOLO11l + Mamba + LiteTransformer + Decoupled Head + Multi-task` 基础上继续优化，优先落地对医学检测最直接有效的增强项：
+1. 增加 `patch-based` 肺部切块训练增强，放大小病灶；
+2. 增加 `Dice` 辅助定位 loss，与现有 `CIoU/Focal` 组合；
+3. 支持 `train imgsz=1024` 与 `eval imgsz=1280 + TTA` 分离配置；
+4. 新建两条更进阶的 `r2` 双卡训练 YAML；
+5. 完成后做诊断、编译和实例化校验，并补全本记录。
+
+Execution
+- 已在 `train_yolo_detection_v1.py` 新增 `LungPatchCrop`，按小框优先策略做局部切块并自动同步 bbox。
+- 已把 `patch_crop_*`、`dice_loss_gain`、`eval_imgsz` 接入 YAML 透传、运行时环境变量与后处理评估。
+- 已在 `MedicalBboxLoss` 中加入 Dice 辅助项，和现有定向 CIoU 共用正样本权重。
+- 已新增两份配置：
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu0_1024_eval1280_20260417_r2.yaml`
+  - `configs/train_lines/yolo11l_medical_mamba_transformer_multitask_gpu1_1024_eval1280_20260417_r2.yaml`
+- 两条线均改为训练 `1024`，最终验证/推理 `1280`，并开启 `eval_tta: true`。
+- 已完成 `GetDiagnostics`、`py_compile`、模型实例化、YAML 读取校验，均通过。
+- `git status -sb` 仍失败：`fatal: index file corrupt`，本轮无法安全做 git 备份/推送，只记录阻塞，不做破坏性修复。
+
+Result
+- 本轮把你要求里最能直接转化为训练收益的三项先落地了：`Patch-based训练`、`Dice Loss`、`1024 train / 1280 eval(TTA)`。
+- 伪标签和多模型融合仍建议作为下一轮单独流程实现，因为它们需要额外的推理产物、标签过滤和融合脚本，不适合混进本轮训练脚本热改。

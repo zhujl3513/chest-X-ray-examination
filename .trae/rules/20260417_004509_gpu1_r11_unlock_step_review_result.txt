@@ -1,0 +1,12 @@
+2026-04-17 00:45:09 | 执行结果
+
+本轮已读取 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r11_unlock_step` 的 `results.csv`、`args.yaml`，并对比 GPU1 历史关键训练线 `r8_final_sprint`、`r10_rebound_fast`。结论是：`r11_unlock_step` 已训练完成，但没有像 GPU0 那样取得突破。其最佳 `mAP50-95(B)=0.15717`，出现在第 10 个 epoch；而 GPU1 当前历史最优仍然是 `r8_final_sprint` 的 `0.15746`，`r10_rebound_fast` 为 `0.15729`。因此 `r11_unlock_step` 目前排在 GPU1 这组训练线第 3 名。
+
+从曲线看，`r11_unlock_step` 前 1~8 个 epoch 基本围绕 `0.1560~0.1566` 小幅波动，解冻后在第 9~10 个 epoch 只带来了有限抬升，峰值也仅到 `0.15699`、`0.15717`，之后很快回落，说明“冻结 4 层并在第 7 个 epoch 解冻到 2 层”对 GPU1 这条线的收益不如 GPU0 明显。更直接地说，GPU1 当前最佳权重更适合做保守精修，而不适合继续沿解冻路线反复试错。
+
+因此本轮没有继续基于 `r11_unlock_step` 的 `best.pt` 往下叠，而是采用更高效、更稳妥的方案：直接从 GPU1 当前最优的 `r8_final_sprint\weights\best.pt` 出发，新建短周期收口配置：
+- `configs/train_lines/yolo11s_xray_safe_subset_gpu1_reboost_896_20260417_r12_peak_refine.yaml`
+
+这份新配置的核心思路是：保留已经验证过最有效的 `freeze=4` 主体结构，取消继续解冻，把训练变成“稳住峰值”的精修，而不是“再去冲一轮结构性变化”。具体做法包括：`epochs=40`、`patience=8`、`lr0=9.6e-6`、`scale=0.03`、`brightness_contrast_prob=0.05`、`roi_crop_prob=0.80`，并收紧智能早停窗口，尽量在前几个有效 epoch 内判断是否有超过 `0.15746` 的新高。该 YAML 已通过 `GetDiagnostics` 与 `venv` Python 解析校验。
+
+结论上，GPU1 当前最高效的下一步不是继续追 `unlock_step`，而是直接跑 `r12_peak_refine`，用更短周期验证是否还能把 `0.15746` 再向上推一点；如果这轮仍然无法超过，则说明单靠当前训练超参细调已经接近上限，下一步应转向误检漏检和阈值校准层面的提升。

@@ -1,0 +1,40 @@
+2026-04-17 16:54:46 | stable_r2_fastrecover_review
+
+Plan
+- 读取 `runs\detect\train_gpu0_yolo11l_medical_stable_r2_20260417` 和 `runs\detect\train_gpu1_yolo11l_medical_stable_r2_20260417` 的 `results.csv` 与 `args.yaml`，判断是“训练时间不够”还是“配置本身起势失败”。
+- 对比本项目同日相对正常起势的 `yolo11l_medical_mamba_transformer_multitask` 历史训练线，定位导致当前两条 stable_r2 前期全零/近零的关键参数差异。
+- 在不改用户原始配置与现有 stable_r2 配置文件的前提下，新增两份更适合当前自定义 `yolo11l_medical_stable_r2` 的 GPU0/GPU1 快速恢复训练 YAML。
+- 重点优化前 5 到 15 个 epoch 的起势速度，而不是单纯把总 epoch 拉长：降低不合适的高学习率，收紧几何扰动，提升 ROI/patch 聚焦和病灶友好增强，重设冻结/解冻节奏。
+- 完成后校验新 YAML 可被 `train_yolo_detection_v1.py` 正常读取，并整理可直接执行的训练命令与结论。
+
+Execution
+- 已读取两条 stable_r2 训练线结果：
+  - GPU0 仅跑到第 3 个 epoch，`mAP50-95` 仍为 0；
+  - GPU1 跑到第 2 个 epoch，`mAP50-95` 仍为 0。
+- 这说明当前问题不是“120 epoch 还没跑完”，而是“前 2 到 3 个 epoch 完全没有有效起势”；如果继续原样硬跑，效率很低。
+- 已对比同项目中相对正常起势的 `yolo11l_medical_mamba_transformer_multitask` 历史线，发现当前 stable_r2 的几个核心问题：
+  - 使用 `yolo11l.pt` 迁移到自定义结构时，初始 `lr0=1.8e-4/2.2e-4` 偏高；
+  - `freeze=3/2` 过浅，前期容易把刚迁移过来的主干和随机初始化部分一起扰乱；
+  - ROI/patch/focal/dice 强度明显弱于历史上更容易起势的线；
+  - 几何增强如 `translate`、`fliplr` 对当前医学检测主线不一定提供正收益，反而拖慢前期对位。
+- 已确认 `results.csv` 中出现 0 的原因主要是验证时几乎没有形成有效真阳性匹配，因此 `precision`、`mAP50`、`mAP50-95` 会直接为 0；这不是单独的日志 bug，而是模型当前轮次几乎没学到可用检测结果。
+- 已决定不建议继续当前两条 r2 线，而是直接新开更高效的 `r3_fastrecover` 双配置。
+
+Result
+- 结论：当前 `train_gpu0_yolo11l_medical_stable_r2_20260417` 与 `train_gpu1_yolo11l_medical_stable_r2_20260417` 不值得按原参数继续长跑，最多只适合作为失败对照。
+- 已新增两份派生 YAML：
+  - `E:\biyesheji\configs\train_lines\train_gpu0_stable_r3_fastrecover_20260417.yaml`
+  - `E:\biyesheji\configs\train_lines\train_gpu1_stable_r3_fastrecover_20260417.yaml`
+- 新配置核心调整：
+  - 把初始学习率降到 `3.0e-5 / 3.6e-5`，避免官方权重迁移到自定义结构时前期被过强更新破坏；
+  - 把冻结提升到 `6 / 5`，并延后解冻到第 `10 / 8` 个 epoch，先让检测头与后段特征稳定对位；
+  - 提高 ROI、patch、focal、dice 与医学增强强度，优先解决“小病灶前期看不见、定位对不上”的问题；
+  - 收紧 `translate`、`fliplr`、`mosaic`，减少对医学结构不友好的扰动；
+  - 关闭训练期 `eval_tta` 与 `save_json`，把时间优先留给更高频的有效迭代。
+- 已完成校验：
+  - 两份新 YAML 均可被 `train_yolo_detection_v1.py` 的 `_load_training_args_yaml()` 正常读取；
+  - 编辑器诊断无报错。
+- 判断标准改为：
+  - 第 3 到 5 个 epoch 必须离开全零区；
+  - 第 8 到 12 个 epoch 必须明显超过当前 r2；
+  - 若第 8 个 epoch 仍接近 0，则应立刻停线而不是继续浪费整轮训练。

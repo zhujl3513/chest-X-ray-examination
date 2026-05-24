@@ -1,0 +1,43 @@
+# 2026-05-18 | weak_class_refine_r1_eval_and_r2_plan
+
+## Round1训练结果评估
+- 父模型: yolo11l_seven_class_thickening_896_20260517_r12 (test mAP50-95=0.2398)
+- Round1: yolo11l_weak_class_refine_v1_896_20260517_r12 (test mAP50-95=0.2727)
+- 总体提升: +0.0329 (+13.7%)
+
+### Per-class对比(test mAP50-95, 目标>=0.3):
+| Class | Parent | Round1 | delta | Status |
+|-------|--------|--------|-------|--------|
+| Pneumothorax | 0.3849 | 0.3725 | -0.0124 | OK但退化 |
+| Atelectasis | 0.3598 | 0.3783 | +0.0185 | OK |
+| Nodule/Mass | 0.1838 | 0.2231 | +0.0393 | BELOW 0.3 |
+| Cardiomegaly | 0.5556 | 0.5810 | +0.0254 | OK |
+| Consolidation | 0.0572 | 0.0891 | +0.0319 | BELOW 0.3 |
+| Pleural effusion | 0.0992 | 0.1844 | +0.0852 | BELOW 0.3 |
+| Pleural thickening | 0.0381 | 0.0705 | +0.0324 | BELOW 0.3 |
+
+结论: 6/7类有提升, 但Pneumothorax轻微退化+4类仍未达标
+
+## Round2配置
+- 新配置: yolo11l_weak_class_refine_v2_896_20260518_r1.yaml
+- 核心改进: freeze=5→14→freeze=3, lr=2e-5, cls=3.2, cls_pos_weight=14.0
+- ROI_enabled, CLAHE=0.22, gamma=0.16, noise=0.06
+
+## 论文可加内容
+1. 渐进式多类别增量训练(2→3→...→7类)抗灾难性遗忘
+2. 弱类精修策略(cls_pos_weight/sqrt_norm_bce/freeze解冻/ROI)
+3. 薄框增强(ARN-IoU/方向加权)针对Pneumothorax
+4. 医学影像增强管线(灰度直方图均衡CLAHE/伽马校正/亮度对比度/高斯噪声)
+5. 综合智能早停(多指标+平台检测+解冻感知+退化感知)
+6. 类别级自适应分类损失(sqrt_norm_bce+cls_pos_weight)
+
+## 训练命令
+GPU1 Round2:
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_weak_class_refine_v2_896_20260518_r1.yaml"
+
+## 代码改动
+- 新文件: configs/train_lines/yolo11l_weak_class_refine_v2_896_20260518_r1.yaml

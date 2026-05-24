@@ -1,0 +1,31 @@
+# 20260517 | 6class review + 7class Pleural thickening
+
+## 6-class r12 训练结果
+- 12/50 epoch完成(综合早停), 最佳epoch=2, mAP50-95=0.296
+- Val mAP50-95=0.295, Test mAP50-95=0.263
+- 父模型(5class) test=0.316, 下降-0.053
+
+## 防遗忘验证(Test mAP50-95逐类):
+| 类别 | 5class | 6class | 变化 |
+|------|:---:|:---:|:---:|
+| Pneumothorax | 0.361 | 0.347 | -0.014 |
+| Atelectasis | 0.360 | 0.363 | +0.003 |
+| Nodule/Mass | 0.205 | 0.172 | -0.033 |
+| Cardiomegaly | 0.596 | 0.591 | -0.005 |
+| Consolidation | 0.057 | 0.041 | -0.016 |
+| Pleural effusion | — | 0.063 | NEW |
+
+防遗忘基本守住, 强类(Cardio/Atelec)稳定, 弱类(Nodule/Consol)微降。
+Pleural effusion val R=0.112, 高精度低召回模式(保守检测)。
+
+## 7class数据集(+Pleural thickening胸膜增厚)
+- 输出: yolo_seven_class_v1
+- train=7724, val=419, test=447
+- Pleural thickening: 8177框(最大类), 样本充足
+
+## 7class配置
+- 父模型: 6class r12 best.pt
+- freeze=3→epoch7解冻到1(比之前早1轮)
+- lr0=4e-5, cls=2.2, cls_pos_weight=5.0
+- epochs=50, patience=15
+- 保留ARN-IoU+sqrt_norm_bce

@@ -1,0 +1,40 @@
+2026-04-17 16:05:00 | optimize_stable_derived_configs
+
+Plan
+- 读取用户重写的 `train_gpu0.yaml`、`train_gpu1.yaml`、`yolo11l_medical_stable.yaml`，检查是否存在占位路径、相对路径和当前训练脚本不兼容的字段。
+- 结合项目中已验证可用的 `yolo11l` 训练线格式，新增一份不改源文件的派生模型 YAML。
+- 基于真实数据路径和现有脚本支持键名，新增 GPU0/GPU1 两份派生训练 YAML，分别走“更稳”和“稍激进”两条线。
+- 完成后做诊断与模型实例化校验，并整理可直接运行的训练命令。
+
+Execution
+- 已读取 `train_gpu0.yaml`、`train_gpu1.yaml`、`yolo11l_medical_stable.yaml`，确认原文件主要问题是：
+  - `data: your_dataset.yaml` 仍是占位路径；
+  - `model: yolo11l_medical_stable.yaml` 是相对路径，不适合当前脚本直接稳定复用；
+  - 训练 YAML 还是偏 Ultralytics 原生最小写法，缺少项目内已验证有效的 `model_cfg`、`eval_imgsz`、`smart_early_stop`、`plot_label_mode`、`prefetch_factor` 等键；
+  - 模型 YAML 末尾挂了独立分类尾巴，但当前目标是检测训练，保留会增加结构和兼容风险。
+- 已新建派生模型文件：
+  - `E:\biyesheji\configs\models\yolo11l_medical_stable_r2.yaml`
+- 改动思路：
+  - 保留“单 Mamba + 单轻量 Transformer + 单注意力”的稳定路线；
+  - 改为纯检测头，移除悬空分类尾支；
+  - 追加 `SPPF` 和 `MedicalCBAM`，提升高层语义聚合且不明显增重；
+  - 对 `C3k2` 参数改成与你当前 Ultralytics 分支兼容的安全写法。
+- 已新建派生训练文件：
+  - `E:\biyesheji\configs\train_lines\train_gpu0_stable_r2_20260417.yaml`
+  - `E:\biyesheji\configs\train_lines\train_gpu1_stable_r2_20260417.yaml`
+- 主要优化：
+  - 补全真实数据路径：`C:\Users\46523\Desktop\datasets\yolo_detection_dataset_v1\data_rebalanced_t700_r3_bg60.yaml`
+  - 使用真实模型绝对路径和官方 `yolo11l.pt` 预训练初始化，而不是占位相对路径；
+  - GPU0 走更稳：`freeze=3`、`progressive_unfreeze_epoch=8`、更低 `lr0`
+  - GPU1 稍激进：`freeze=2`、`progressive_unfreeze_epoch=6`、稍高 `lr0`
+  - 启用综合早停、`eval_imgsz=1280`、磁盘缓存、prefetch 和 persistent workers
+  - 保持胸片任务友好的小扰动增强，降低过强增强导致的前期抖动。
+- 已完成验证：
+  - 3 个新 YAML 的 `GetDiagnostics` 均无报错；
+  - 直接实例化 `yolo11l_medical_stable_r2.yaml` 输出 `STABLE_R2_MODEL_OK`；
+  - 主脚本成功读取两份训练 YAML，输出 `CFG_OK`。
+
+Result
+- 本轮没有改动你原来的 3 个源配置，而是新增了一套可直接使用的稳定派生版。
+- 推荐优先使用新双卡训练 YAML 作为下一轮正式入口。
+- 若后续还想继续往上冲，可以下一轮只在派生 YAML 上继续做小步搜索，不要再回到占位路径版本直接开训。

@@ -1,0 +1,79 @@
+# 2026-04-20 15:30:00 | create_streamlit_dependencies
+
+## Plan
+- 分析app_streamlit.py的依赖结构，确认缺失的模块
+- 创建utils.py - 工具函数模块
+- 创建predict_model.py - 模型预测模块
+- 创建explainer.py - SHAP/LIME解释器模块
+- 创建fairness_check.py - 公平性检测模块
+- 创建experiment.py - 实验管理模块
+- 创建pneumonia_expert_system.py - 肺炎专家系统
+- 创建image_recognition_server.py - 图像识别服务器
+- 验证所有依赖文件是否完整
+- 尝试运行streamlit应用
+
+## Execution
+- 已分析app_streamlit.py的import语句，确认需要以下模块：
+  - utils.py
+  - predict_model.py
+  - explainer.py
+  - fairness_check.py
+  - experiment.py
+  - pneumonia_expert_system.py
+  - image_recognition_server.py
+- 已创建utils.py，包含：
+  - FieldMapping、ModelConfig数据类
+  - CSV/JSON工具函数
+  - 字段映射和转换函数
+  - 二分类评估指标计算
+  - 公平性相关函数
+  - 医疗报告格式化函数
+  - 诊断报告创建函数
+- 已创建predict_model.py，包含：
+  - 模型和分词器加载函数
+  - 文本预测函数（支持HuggingFace模型和规则回退）
+  - 批量预测函数
+  - 模型信息获取函数
+- 已创建explainer.py，包含：
+  - SHAP解释器构建
+  - LIME解释器构建
+  - 推理流程图生成
+  - 双重解释获取函数
+  - LIME解释可视化
+- 已创建fairness_check.py，包含：
+  - 公平性检查函数
+  - 公平性指标计算
+  - 偏差缓解方法（阈值优化、拒绝选项、指数梯度）
+  - 分组统计
+  - 公平性报告生成
+- 已创建experiment.py，包含：
+  - 实验结果汇总表构建
+  - 实验运行函数
+  - 实验结果保存和加载
+  - 实验对比函数
+  - 实验报告生成
+- 已创建pneumonia_expert_system.py，包含：
+  - PneumoniaExpertSystem类
+  - 症状问答
+  - 诊断问答
+  - 治疗问答
+  - 预防问答
+  - 类型区别问答
+  - 病因问答
+  - 危险因素问答
+- 已创建image_recognition_server.py，包含：
+  - RecognitionResult数据类
+  - ImageRecognitionServer类
+  - 模型加载
+  - 图像预处理
+  - 单张识别
+  - 批量识别
+  - 目录批量识别
+  - 检测可视化保存
+
+## Result
+- 所有7个依赖模块已创建完成
+- app_streamlit.py现在应该可以正常导入所有依赖
+- image_recognition_server.py集成了ultralytics YOLO模型进行图像识别
+- pneumonia_expert_system.py提供了完整的肺炎知识库问答系统
+- 可以通过运行"streamlit run app_streamlit.py"启动应用

@@ -1,0 +1,2 @@
+2026-04-16 02:45:00
+计划：1）读取 `runs\detect\yolo11s_xray_safe_subset_gpu0_reboost_896_20260416_r9_rebound_fast` 与 `runs\detect\yolo11s_xray_safe_subset_gpu1_reboost_896_20260416_r10_rebound_fast` 的 `results.csv`、`args.yaml`，确认最佳 epoch、最佳 `mAP50-95(B)` 与相对 `final_sprint`、`micro_boost` 的变化。2）判断本轮回退修正是否恢复了有效提升通道，还是已经证明当前纯训练超参路线基本见顶。3）若仍有最后一跳空间，则新增更高效、更短周期的下一轮配置；若没有，则明确给出止损与后续最高收益方向。4）完成基础校验，并写入本轮结果记录。

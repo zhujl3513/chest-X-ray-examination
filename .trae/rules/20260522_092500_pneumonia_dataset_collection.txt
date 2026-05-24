@@ -1,0 +1,40 @@
+# 2026-05-22 09:25:00 | pneumonia_dataset_collection_plan
+
+## Plan
+- 整理肺炎相关医学影像数据集的完整资源清单
+- 按高/中/低优先级分类，提供下载链接和访问方式说明
+- 对可直接下载的公开数据集，尝试下载到桌面目录
+- 对需要认证的大型数据集，提供申请指南和访问路径
+- 创建本地资源索引文件，方便后续使用
+- 完成记录并 git 备份
+
+## Execution
+- 已完成网络搜索，确认当前可用的肺炎/胸部影像数据集资源
+- 已整理完整资源清单，保存到 E:\biyesheji\肺炎医学影像数据集资源清单.md
+- 已创建自动化下载脚本 E:\biyesheji\scripts\download_pneumonia_datasets.py
+- 已尝试自动下载 Kaggle 数据集，但需要 API 认证（403 错误）
+
+## Result
+- 已整理完成 13 个肺炎相关数据集，包含：
+  - 高优先级：5 个数据集（约 450,000+ 张图像，约 50GB）
+  - 中优先级：5 个数据集（约 500,000+ 张图像，约 200GB）
+  - 低优先级：3 个数据集（约 25,000+ 张图像，约 10GB）
+- Kaggle 数据集需要 API 认证才能下载，详见下方认证指南
+- 所有下载链接和访问方式已记录在资源清单文件中
+
+## Kaggle API 认证指南
+1. 注册 Kaggle 账号：https://www.kaggle.com/account/login
+2. 生成 API Token：
+   - 访问 https://www.kaggle.com/settings
+   - 点击 "Create New Token"
+   - 下载 kaggle.json 文件
+3. 配置 API Token：
+   - 将 kaggle.json 放置到 C:\Users\46523\.kaggle\kaggle.json
+   - 或设置环境变量 KAGGLE_USERNAME 和 KAGGLE_KEY
+4. 重新运行下载脚本：E:\biyesheji\venv\Scripts\python.exe E:\biyesheji\scripts\download_pneumonia_datasets.py
+
+## 需要手动下载的数据集
+- MIMIC-CXR：需完成 PhysioNet 认证（CITI 培训），周期 1-2 周
+- CheXpert：需签署数据使用协议
+- NIH Chest X-ray14：可通过百度 AI Studio 镜像下载（免认证）
+- RSNA Pneumonia Detection：需接受竞赛规则后下载

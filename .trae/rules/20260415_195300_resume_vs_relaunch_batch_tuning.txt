@@ -1,0 +1,2 @@
+2026-04-15 19:53:00
+本轮确认了 GPU0 这条 cascade stage2 训练如果继续使用严格的 resume=True，就会沿用原始 args.yaml 里的 batch=18、workers=8、cache=disk，更适合保留优化器状态和原训练上下文，不适合显著提高显存占用和 it/s。若目标是尽量贴近 16G 显存并提升吞吐，推荐改为从当前 last.pt 新开一条 continuation run，显式把 batch 提到 24、workers 提到 10，并把 cache 改为 ram，保持 imgsz=640 与 amp=True。这样不是严格原地续训，但更适合“接着当前权重继续挖性能”。如果 batch 24 仍偏低可试 26；若 OOM 则回退 22。

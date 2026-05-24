@@ -1,0 +1,71 @@
+2026-04-17 02:38:00 | Result
+
+本轮已检查 `yolo11s_xray_safe_subset_gpu0_reboost_896_20260417_r12_breakout_120` 的训练结果，并新增下一轮配置：
+`configs\train_lines\yolo26s_xray_safe_subset_gpu0_breakout_896_20260417_r2.yaml`
+
+一、`r12_breakout_120` 的实际效果
+- `r12` 当前记录到第 12 个 epoch，最佳 `mAP50-95(B)=0.15813`，出现在第 8 个 epoch。
+- 对比 GPU0 历史相关线：
+  - `r10_unlock_step` 最佳为 `0.15799`
+  - `r11_peak_refine` 最佳为 `0.15771`
+  - `r7_final_sprint` 最佳为 `0.15786`
+- 结论：`r12` 确实是 GPU0 这组 reboost 线里的新高，但只比 `r10` 高 `0.00014`，属于“微破前高”，不是用户需要的“明显显著提升”。
+
+二、为什么 `r12` 没有拉开差距
+- 这条线本质上还是在 `yolo11s + r10 best.pt` 的小步精修框架内做优化。
+- 当前配置虽然比 `r11` 更有效，但仍偏向低风险细调：
+  - `freeze: 4 -> 3`
+  - `lr0: 8.9e-6`
+  - `scale: 0.02`
+- 这能稳住指标，但不容易形成大幅突破。
+- 从走势看，第 8 个 epoch 达到峰值后，第 9~12 个 epoch 未继续抬高，说明这条线更像“局部平台已接近上限”。
+
+三、要不要换 `yolo26x`
+- 当前不建议优先换 `yolo26x`。
+- 原因不是 `yolo26x` 理论上不强，而是它在你当前项目里的已知证据并不支持“现在切它最划算”。
+- 现有 `yolo26x_decoupled_cbam_high_precision_20260410_r1` 日志里，前几轮 `mAP50-95` 只有 `0.02185 -> 0.02646`，至少从当前本地记录看，没有表现出“能在有限时间里快速稳定超过当前路线”的证据。
+- 同时，`yolo26x` 更重、更慢、批量更小，时间成本明显更高。
+
+四、为什么推荐切到 `yolo26s`
+- 现有本地强证据显示：`yolo26s_xray_safe_decoupled_simam_20260411_r3` 的历史峰值达到 `0.16943`，显著高于当前 `r12` 的 `0.15813`。
+- 这说明：
+  1) `yolo26s` 在你这套项目和数据上是已经被证明过的强路线；
+  2) 它的容量、训练速度、显存压力，比 `yolo26x` 更适合当前“时间不够但又要明显提上限”的情况；
+  3) 与其赌一个又慢又重、当前证据不足的 `yolo26x`，不如直接复用本地已经跑出更高峰值的 `yolo26s` 父权重。
+
+五、这次给你的明确建议
+- 不建议继续在 `r12` 这条 `yolo11s` 小修小补线上反复磨。
+- 不建议当前首选 `yolo26x`。
+- 当前最优先的下一步应是：直接切到新建的 `yolo26s_xray_safe_subset_gpu0_breakout_896_20260417_r2`。
+
+六、新配置说明
+- 新配置文件：
+  `configs\train_lines\yolo26s_xray_safe_subset_gpu0_breakout_896_20260417_r2.yaml`
+- 关键设置：
+  - `device: '0'`
+  - `epochs: 120`
+  - `batch: 10`
+  - `freeze: 2`
+  - `progressive_unfreeze_epoch: 8`
+  - `progressive_unfreeze_freeze: 0`
+  - `lr0: 1.52e-5`
+  - `enable_dcnv2: true`
+- 核心思路：
+  - 直接继承本地最强 `yolo26s` 医疗检测父权重；
+  - 先轻冻结稳定头部，再逐步完全解冻；
+  - 保留 ROI、轻量医学增强和智能早停；
+  - 给足 `120` epoch 上限，但避免无效长跑。
+
+七、校验情况
+- 新 YAML 已通过诊断检查
+- 已通过 Python `yaml.safe_load()` 解析
+
+八、推荐命令
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='0'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo26s_xray_safe_subset_gpu0_breakout_896_20260417_r2.yaml"
+
+补充：
+- 本轮仍未执行 git 提交/推送，因为此前仓库索引报错 `fatal: index file corrupt`，当前不宜做破坏性修复。

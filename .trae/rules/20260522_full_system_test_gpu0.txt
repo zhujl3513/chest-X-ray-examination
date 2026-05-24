@@ -1,0 +1,28 @@
+# 2026-05-22 | 全系统架构集成测试 GPU0
+
+## Plan
+- 用yolo11l最强best.pt + Qwen3.5-4B + RAG知识库，在GPU0完成端到端肺炎胸片检测→医学报告生成全流程测试
+- 患者：朱晓，43岁，无既往病史。目标质量：优秀医疗报告1/2.txt标准
+- 整理E:\biyesheji\knowledge知识库结构
+- 全程GPU0，每阶段验证GPU设备
+
+## Execution
+1. 确认最佳权重yolo11l_7class_weakboost_refine2_896_20260520_r12 (test mAP50-95=0.29708)
+2. 修复旧pipeline中的类别映射错误(7class数据集0=气胸非肺炎)
+3. 创建test_full_pipeline_gpu0.py：YOLO检测→结构化文本→RAG检索→Qwen3.5-4B报告生成
+4. 首次运行：检出心脏增大95.6%，但Qwen输出包含10,297字思考链，报告被截断
+5. 修复：新增_strip_thinking_process()过滤函数 + max_tokens 4096→8192 + 强化Anti-Think系统指令(CRITICAL级)
+6. 二次运行：思考链被成功过滤，报告3333字医学术语，8章节完整
+   - 检测: GPU0 NVIDIA RTX 3080, VRAM峰值9699MiB
+   - RAG: BGE-base-zh-v1.5 + FAISS IndexFlatIP, 13篇文献
+   - Qwen3.5-4B: 加载17711MiB, 生成4417 tokens/250s
+7. 质量对照优秀医疗报告：8章节全部完成，含鉴别诊断表格、文献证据交叉验证
+   - 缺少'肺叶'/'磨玻璃'因该例仅心脏增大无肺实质病变，非质量缺陷
+8. 知识库整理：创建README_kb_structure.md，核心RAG索引2517文档已就绪
+
+## Result
+- 全系统架构集成测试通过，全程GPU0
+- YOLO检测→RAG检索→Qwen3.5-4B报告生成链完整可用
+- 报告达优秀医疗报告标准：8章节完整、鉴别诊断5项、文献交叉验证
+- 测试脚本: scripts/test/test_full_pipeline_gpu0.py
+- 报告输出: pipeline_test_gpu0/medical_report_朱晓_20260522_032939.md

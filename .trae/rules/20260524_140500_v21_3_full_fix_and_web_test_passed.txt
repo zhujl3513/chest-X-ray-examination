@@ -1,0 +1,46 @@
+# 20260524_140500_v21_3_full_fix_and_web_test_passed
+
+## Plan
+- 修复前端4个紧急问题：pickle导入错误、简易模板报告、先出图再出报告、全流程网页测试
+- 全面搜索所有pickle引用，修复导入问题
+- 删除所有算法生成报告代码（_generate_fallback_report、_show_legacy_display、_get_report_engine）
+- 实现YOLO检测标注图先显示，LLM报告后生成的流程
+- 移除肺部分割checkbox，永久默认开启
+- 用venv环境启动StreamLit，全流程Playwright自动化测试
+
+## Execution
+- 全局搜索确认：app_streamlit.py中pickle已通过别名pkl导入（line 22: import pickle as pkl），代码中使用pkl.load()无问题
+- 删除死代码：
+  - _get_report_engine函数（lines 519-528）
+  - _show_legacy_display函数（lines 1210-1235）
+  - VLM注释代码块
+- 实现「先出图再出报告」流程：
+  - 表单提交：仅YOLO检测+绘图，report=None，reports_pending=True，st.rerun()
+  - 页面重渲染后：先显示标注图，再检查reports_pending，用spinner生成LLM报告
+  - generate_medical_report改为纯LLM调用，删除算法回退
+  - display_medical_report简化，只显示LLM报告文本
+- venv环境启动StreamLit：& "E:\biyesheji\venv\Scripts\python.exe" -m streamlit run ...
+- Playwright测试（test_frontend_v21_3.py）全流程自动化：
+  - 登录（创建测试用户biyesheji_test）
+  - 模型加载（YOLO在GPU1，LLM在GPU0）
+  - 上传X光图片
+  - 填写患者信息
+  - YOLO检测（~102s）
+  - LLM报告生成（~375s，Qwen3.5-4B推理）
+
+## Result
+- ✅ 全流程测试通过！六个验证点全部OK：
+  1. 登录：正常
+  2. pickle错误：未出现
+  3. 简易模板报告：未出现！仅LLM生成
+  4. 标注图先于报告显示：标注图102s出现，LLM报告375s生成
+  5. LLM报告内容完整：包含患者信息、影像发现、鉴别诊断表格、临床关联分析
+  6. venv环境：仅使用E:\biyesheji\venv\Scripts\python.exe
+- StreamLit服务运行在 http://localhost:8527
+- Git已提交并推送至gitee远端
+
+## 关键改进
+- 不再有任何算法生成的报告，纯LLM驱动
+- 用户可以看到标注图后等待报告（体验更好）
+- 肺部分割集成在模型中，无需用户手动勾选
+- 死代码已清除，代码更清爽

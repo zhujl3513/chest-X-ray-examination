@@ -1,0 +1,29 @@
+2026-05-18 全量文件整理记录
+
+Plan:
+- 扫描根目录所有非py文件(pt/doc/docx/pdf/pptx/md/txt/json/yaml/bat/bin/zip等)
+- 按类型和功能分类归档到docs/和models/子目录
+- 根目录只保留7个核心py脚本+README+AGENTS+记忆.md+requirements.txt+.gitignore
+- 更新.gitignore和README，Git提交推送
+
+Execution:
+- 根目录从86py+60+其他文件 → 7py+5核心文件 = 12个文件
+- 新建models/目录: 3个模型权重(rtdetr-l.pt, rf-detr-base.pth, rf-detr-large-2026.pth)
+- 新建docs/目录7个子目录:
+  - 论文/(13个docx/doc): 毕业论文各版本+撰写规范+打印模板
+  - 开题/(3个): 开题报告docx+md
+  - ppt/(4个pptx): 答辩PPT
+  - pdf/(2个): PDF版论文
+  - architecture/(9个): 系统架构图md/mmd/tsx
+  - prompts/(6个): 肺炎诊断提示词
+  - misc/(17个): 其他文档(改进/要求/优秀报告/Code_Wiki等)
+- eval输出txt/json → scripts/eval/
+- 临时文件(bat/bin/zip) → scripts/archive/
+- 更新.gitignore: 新增docs/和models/白名单
+- 更新README.md: 项目结构反映新目录
+- Git提交176个文件变更，推送到Gitee
+
+Result:
+- 根目录干净整洁，只有12个文件
+- 所有文档、模型、辅助脚本按功能分类存放
+- .gitignore确保大文件(pt/pth)不传远端，但目录结构保留
