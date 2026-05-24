@@ -1,0 +1,139 @@
+# ============================================================
+# PIPELINE S5 备选方案: 纯Focal+弱类增强精修 (GPU1)
+# 
+# 策略: 最强父模型 + Focal Loss(gamma=1.5) + 弱类增强
+# 不使用multitask_cls，更简单、更稳定、更低风险
+# 
+# 父模型: pipeline_s4_14class_antiblack_bg (test mAP50-95=0.2016)
+# 目标: test mAP50-95 > 0.21, test mAP50 > 0.41
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\pipeline_s4_14class_antiblack_bg_896_20260524_r13\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: pipeline_s5_focal_boost_896_20260525_r1
+iteration_label: pipeline_s5_focal_boost
+
+device: "1"
+workers: 6
+cache: ram
+imgsz: 896
+eval_imgsz: 896
+batch: 10
+nbs: 64
+epochs: 60
+patience: 18
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 1.5e-5
+lrf: 0.06
+momentum: 0.937
+weight_decay: 1.0e-3
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.01
+
+box: 7.5
+cls: 1.8
+dfl: 1.5
+
+freeze: 5
+progressive_unfreeze_epoch: 14
+progressive_unfreeze_freeze: 0
+close_mosaic: 18
+
+# ===== Focal Loss: 0 → 1.5 =====
+focal_gamma: 1.5
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+
+# ===== 弱类增强 =====
+cls_per_class_weights: "0.5,2.2,1.2,0.8,2.0,1.0,1.0,0.9,1.8,1.3,1.3,1.2,2.5,1.3"
+
+# ===== ROI精修 =====
+roi_crop: true
+roi_crop_prob: 0.50
+roi_crop_margin: 0.06
+roi_min_area_ratio: 0.10
+
+# ===== 增强 =====
+hsv_h: 0.012
+hsv_s: 0.38
+hsv_v: 0.24
+degrees: 3.0
+translate: 0.07
+scale: 0.32
+shear: 0.4
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.28
+mosaic: 0.50
+mixup: 0.03
+copy_paste: 0.01
+erasing: 0.14
+
+to_gray_prob: 0.007
+clahe_prob: 0.14
+brightness_contrast_prob: 0.07
+gamma_prob: 0.05
+gauss_noise_prob: 0.02
+image_compression_prob: 0.01
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+dice_loss_gain: 0.03
+thin_box_enabled: false
+multi_scale: 0.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 14
+smart_early_stop_overfit_patience: 9
+smart_early_stop_metric_delta: 0.0004
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.30
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0020
+smart_early_stop_degrade_patience: 6
+smart_early_stop_metric_drop: 0.0035
+smart_early_stop_post_unfreeze_grace: 10
+smart_early_stop_min_gain_after_unfreeze: 0.0015
+smart_early_stop_precision_delta: 0.015
+smart_early_stop_recall_delta: 0.015
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 6
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 2
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  S5备选方案 — 纯Focal+弱类增强，不使用multitask_cls:
+  1) Focal Loss gamma=1.5: 聚焦难例，减少简单负样本主导
+  2) 弱类增强: ILD=2.2, 纤维化=2.5, 结节=1.8等加权
+  3) 从最强父模型出发做精修
+  优点: 简单稳定，不需要model_cfg，权重完全继承父模型

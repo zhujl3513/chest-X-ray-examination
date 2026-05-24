@@ -1,0 +1,54 @@
+# 2026-05-25 | pipeline_s5_multitask_breakthrough_config_creation
+
+## Plan
+- 检查pipeline_s4_breakthrough_unfreeze当前训练状态
+- 确认最佳14类父模型(pipeline_s4_14class_antiblack_bg, test mAP50-95=0.2016)架构
+- 创建YOLO11l标准模型架构YAML，用于multitask_cls head swap
+- 创建核心训练YAML(三项改进全部集成到一个命令训练)
+- 创建备选方案YAML(纯focal+弱类增强，不用multitask_cls)
+- Git备份+记忆记录
+
+## Execution
+
+### 突破训练状态
+- pipeline_s4_breakthrough_unfreeze_896_20260525_r1目录为空，训练可能刚开始
+- 第一个epoch性能下降是fine-tune的正常现象，建议至少等到epoch 8-12(progressive_unfreeze触发)
+- 如果mAP50-95从0.20跌到0.05以下才需要担心；在0.18-0.20附近抖动是正常的
+
+### 父模型确认
+- 最佳14类模型: pipeline_s4_14class_antiblack_bg_896_20260524_r13
+  - val mAP50-95=0.2103, test mAP50-95=0.2016
+  - test mAP50=0.4006
+- 架构: YOLO11l (scale=l, 标准Conv/C3k2/SPPF/C2PSA/Detect)
+- 该模型从pipeline_s3_14class_transfer best.pt出发训练
+
+### 创建文件
+1. configs/models/yolo11l_14class_standard.yaml
+   - YOLO11l标准架构，nc=14，与父模型checkpoint完全匹配
+   - 用于multitask_cls时head swap (Detect->MedicalMultiTaskDetect)
+
+2. configs/train_lines/pipeline_s5_multitask_breakthrough_896_20260525_r1.yaml
+   - 三项改进全部集成:
+     a) 14类分类先验: multitask_cls=true, aux_classifier多标签分类头
+     b) 弱类增强: cls_per_class_weights (ILD=2.2, Fibrosis=2.5, etc.)
+     c) Focal Loss: focal_gamma=1.5 (从0.6提升)
+   - 父模型: pipeline_s4_14class_antiblack_bg best.pt
+   - 渐进解冻: freeze=5 -> epoch16 全解冻
+   - lr0=3e-5, epochs=80, patience=24
+
+3. configs/train_lines/pipeline_s5_focal_boost_896_20260525_r1.yaml (备选)
+   - 简化版: 纯focal_gamma=1.5 + cls_per_class_weights
+   - 不需要model_cfg，直接用父模型checkpoint
+   - lr0=1.5e-5, epochs=60, patience=18
+
+### 静态校验
+- py_compile: train_yolo_detection_v1.py 通过
+- YAML验证: 三个文件全部解析通过
+- 父模型路径确认: best.pt存在
+
+## Result
+- 已回答三个问题的核心内容
+- 训练代码本身已支持所有需要的功能(multitask_cls, focal_gamma, cls_per_class_weights)
+- 关键发现: 不需要修改训练代码，只需正确配置YAML即可
+- 推荐优先尝试pipeline_s5_multitask_breakthrough (三项改进全部集成)
+- 如果multitask_cls不稳定，可回退到pipeline_s5_focal_boost (纯focal方案)
