@@ -16,6 +16,9 @@ _SCRIPTS_DIR = _PROJECT_ROOT / "scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
+
 import streamlit as st
 import numpy as np
 import cv2
@@ -30,8 +33,11 @@ _KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
 _KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
 _GPU_YOLO = 1
 _GPU_LLM = 0
-_MAX_NEW_TOKENS = 32768
-_ENABLE_THINKING = True
+_MAX_NEW_TOKENS = 2048
+_ENABLE_THINKING = False
+import sys as _sys_module
+import threading as _threading_module
+import concurrent.futures as _futures_module
 _S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
 _LLM_DISEASE_KB = {
     "气胸": {"category":"胸膜病变","imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命","common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],"differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],"recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],"treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
@@ -55,13 +61,20 @@ _saved_llm_tokenizer = None
 _saved_emb_model = None
 _saved_reranker_model = None
 _saved_re_tokenizer = None
+_saved_kb_cache = None
+import time as _time_module
 
 def _load_llm_models():
-    global _saved_llm_model, _saved_llm_tokenizer, _saved_emb_model, _saved_reranker_model, _saved_re_tokenizer
+    global _saved_llm_model, _saved_llm_tokenizer, _saved_reranker_model, _saved_re_tokenizer
     if _saved_llm_model is not None:
         return True
     from transformers import AutoModelForCausalLM, AutoTokenizer, AutoModelForSequenceClassification
-    from sentence_transformers import SentenceTransformer
+    gc.collect()
+    torch.cuda.empty_cache()
+    try:
+        torch.cuda.synchronize(_GPU_LLM)
+    except Exception:
+        pass
     print(f"[LLM] 加载 Qwen3.5-4B → GPU{_GPU_LLM} (max_new_tokens={_MAX_NEW_TOKENS}, thinking={_ENABLE_THINKING})")
     _saved_llm_tokenizer = AutoTokenizer.from_pretrained(str(_LLM_PATH), trust_remote_code=True)
     if _saved_llm_tokenizer.pad_token is None:
@@ -70,22 +83,46 @@ def _load_llm_models():
         str(_LLM_PATH), torch_dtype=torch.float16,
         device_map={"": _GPU_LLM}, trust_remote_code=True
     ).eval()
-    print(f"[Embed] 加载 Qwen3-Embedding-4B → GPU{_GPU_YOLO}")
-    _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_YOLO}")
     _load_reranker()
     _show_vram()
     return True
+
+def _load_embedding_only():
+    global _saved_emb_model
+    if _saved_emb_model is not None:
+        return
+    from sentence_transformers import SentenceTransformer
+    print(f"[Embed] 按需加载 Qwen3-Embedding-4B → GPU{_GPU_YOLO}")
+    _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_YOLO}")
+    _show_vram()
+
+def _free_embedding():
+    global _saved_emb_model
+    try:
+        if _saved_emb_model is not None:
+            _saved_emb_model.cpu()
+            del _saved_emb_model
+            _saved_emb_model = None
+            gc.collect()
+            import time
+            time.sleep(0.3)
+            torch.cuda.empty_cache()
+            gc.collect()
+            print("[Embed] 已释放")
+            _show_vram()
+    except Exception as e:
+        print(f"[Embed] 释放失败: {e}")
 
 def _load_reranker():
     global _saved_reranker_model, _saved_re_tokenizer
     if _saved_reranker_model is not None:
         return
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_LLM} (用完即释放)")
+    print(f"[Rerank] 加载 qwen3-reranker-4B → CPU (避免GPU0 OOM)")
     _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
     _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
-        str(_RERANKER_PATH), torch_dtype=torch.float16,
-        device_map={"": _GPU_LLM}, trust_remote_code=True
+        str(_RERANKER_PATH), torch_dtype=torch.float32,
+        device_map={"": "cpu"}, trust_remote_code=True
     ).eval()
 
 def _free_reranker():
@@ -151,17 +188,49 @@ def _load_kb(idx_f, chk_f):
 
 def _do_rag_retrieval(detections):
     import faiss
+    t0 = _time_module.time()
+    print(f"[RAG] 开始检索 (检测到{len(detections)}处异常)", flush=True)
+    _sys_module.stdout.flush()
+    _load_embedding_only()
     if not _saved_emb_model:
+        print("[RAG] Embedding模型不可用，跳过RAG", flush=True)
+        _sys_module.stdout.flush()
         return []
+    t1 = _time_module.time()
+    print(f"[RAG] Embedding加载耗时: {t1-t0:.1f}s", flush=True)
+    _sys_module.stdout.flush()
+
+    global _saved_kb_cache
+    if _saved_kb_cache is None:
+        _saved_kb_cache = {}
     kb_sources = [(str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl"))]
     if _KB_PATH_V2.exists():
         v2_idx = str(_KB_PATH_V2 / "index.faiss")
         v2_chk = str(_KB_PATH_V2 / "chunks.pkl")
         if os.path.exists(v2_idx) and os.path.exists(v2_chk):
             kb_sources.append((v2_idx, v2_chk))
-    kb_loaded = [(faiss.read_index(idx_f), pkl.load(open(chk_f, 'rb')), src)
-                 for src, (idx_f, chk_f) in enumerate([(idx_f, chk_f) for idx_f, chk_f in kb_sources])
-                 if os.path.exists(idx_f) and os.path.exists(chk_f)]
+    kb_loaded = []
+    for src, (idx_f, chk_f) in enumerate(kb_sources):
+        if not os.path.exists(idx_f) or not os.path.exists(chk_f):
+            continue
+        cache_key = f"{idx_f}|{chk_f}"
+        if cache_key in _saved_kb_cache:
+            kb_loaded.append(_saved_kb_cache[cache_key] + (src,))
+        else:
+            print(f"[RAG] 加载知识库索引: {idx_f}", flush=True)
+            _sys_module.stdout.flush()
+            t_load = _time_module.time()
+            loaded_idx = faiss.read_index(idx_f)
+            loaded_chunks = pkl.load(open(chk_f, 'rb'))
+            entry = (loaded_idx, loaded_chunks)
+            _saved_kb_cache[cache_key] = entry
+            kb_loaded.append(entry + (src,))
+            print(f"[RAG] 索引加载耗时: {_time_module.time()-t_load:.1f}s", flush=True)
+            _sys_module.stdout.flush()
+    t2 = _time_module.time()
+    print(f"[RAG] 知识库加载总耗时: {t2-t1:.1f}s", flush=True)
+    _sys_module.stdout.flush()
+
     det_cns = [d.get("class_cn", "") for d in detections[:5]] or ["正常胸部"]
     queries = [f"胸部X线 {cn} 诊断 影像学特征 临床管理" for cn in det_cns if cn]
     all_docs = []
@@ -190,24 +259,39 @@ def _do_rag_retrieval(detections):
                     hybrid_score = float(dv) * 0.7 + min(kw_hits / max(len(keywords), 1), 1.0) * 0.3
                     all_docs.append({"text": rt, "score": float(dv), "hybrid_score": hybrid_score,
                                      "kw_hits": kw_hits, "source": ch.get("source", "?")})
+    t3 = _time_module.time()
+    print(f"[RAG] Embedding搜索耗时: {t3-t2:.1f}s, 候选文档数: {len(all_docs)}", flush=True)
+    _sys_module.stdout.flush()
+    _free_embedding()
+    t4 = _time_module.time()
+    print(f"[RAG] Embedding释放耗时: {t4-t3:.1f}s", flush=True)
+    _sys_module.stdout.flush()
+
     _load_reranker()
+    t5 = _time_module.time()
+    print(f"[RAG] Reranker加载耗时: {t5-t4:.1f}s", flush=True)
+    _sys_module.stdout.flush()
     if _saved_reranker_model is not None and all_docs:
         try:
             pairs = [(f"胸部X线影像学发现 临床诊断 治疗", d["text"]) for d in all_docs]
-            batch_size = 8
+            batch_size = 6
             all_scores = []
             for bi in range(0, len(pairs), batch_size):
                 batch = pairs[bi:bi + batch_size]
                 inputs = _saved_re_tokenizer(batch, padding=True, truncation=True,
-                    max_length=2048, return_tensors="pt").to(f"cuda:{_GPU_YOLO}")
+                    max_length=2048, return_tensors="pt")
                 with torch.no_grad():
                     scores = _saved_reranker_model(**inputs, return_dict=True).logits.view(-1).cpu().tolist()
                 all_scores.extend(scores)
             for d, s in zip(all_docs, all_scores):
                 d["rerank_score"] = s
             all_docs.sort(key=lambda x: x.get("rerank_score", 0), reverse=True)
+            t6 = _time_module.time()
+            print(f"[RAG] Reranker精排耗时: {t6-t5:.1f}s", flush=True)
+            _sys_module.stdout.flush()
         except Exception as e:
-            print(f"[RAG] Reranker失败，回退到混合排序: {e}")
+            print(f"[RAG] Reranker失败，回退到混合排序: {e}", flush=True)
+            _sys_module.stdout.flush()
             all_docs.sort(key=lambda x: x.get("hybrid_score", x["score"]), reverse=True)
     else:
         all_docs.sort(key=lambda x: x.get("hybrid_score", x["score"]), reverse=True)
@@ -218,7 +302,10 @@ def _do_rag_retrieval(detections):
         if k not in seen:
             seen.add(k)
             unique.append(d)
-    return unique[:16]
+    result = unique[:6]
+    print(f"[RAG] 检索完成, 总耗时: {_time_module.time()-t0:.1f}s, 最终文档数: {len(result)}", flush=True)
+    _sys_module.stdout.flush()
+    return result
 
 def _assess_severity(conf, bbox, img_w, img_h):
     bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
@@ -264,141 +351,190 @@ def _build_full_prompt(detections, patient_info, image_shape):
             loc = _desc_location(bb[0], bb[1], bb[2], bb[3], img_w, img_h)
             sev = _assess_severity(cf, bb, img_w, img_h)
             data_lines.append(f"| {i+1} | {cn} | {en} | {cf*100:.1f}% | {sev} | {loc} | {int(pa)} | ({bb[0]},{bb[1]},{bb[2]},{bb[3]}) |")
-        data_lines.append("\n### 知识库参考")
-        for i, d in enumerate(sorted_dets):
+        data_lines.append("\n### 知识库参考（精简版）")
+        for i, d in enumerate(sorted_dets[:3]):
             cn = d.get("class_cn", "")
             kb = _LLM_DISEASE_KB.get(cn, {})
             if kb:
-                data_lines.append(f"\n**病变{i+1}: {cn}**")
-                data_lines.append(f"- 影像学特征: {kb.get('imaging_terms','')}")
-                data_lines.append(f"- 临床意义: {kb.get('clinical_significance','')}")
-                data_lines.append(f"- 常见病因: {'; '.join(kb.get('common_causes',[]))}")
-                data_lines.append(f"- 红旗警示: {'; '.join(kb.get('red_flags',[]))}")
-                ddx_parts = []
-                for dd in kb.get('differential_diagnoses', []):
-                    ddx_parts.append(dd['condition'] + '(' + dd['probability'] + '可能):' + dd['rationale'])
-                ddx_str = '; '.join(ddx_parts)
-                data_lines.append(f"- 鉴别诊断: {ddx_str}")
-                data_lines.append(f"- 建议检查: {'; '.join(kb.get('recommendations',[]))}")
-                data_lines.append(f"- 治疗指南: {'; '.join(kb.get('treatment_guidelines',[]))}")
+                lines = [f"**{cn}**: {kb.get('imaging_terms','')} | {kb.get('clinical_significance','')} | 病因: {'; '.join(kb.get('common_causes',[])[:2])}"]
+                ddx = kb.get('differential_diagnoses', [])
+                if ddx:
+                    lines.append(f"  鉴别: {'; '.join(dd['condition'] for dd in ddx[:2])}")
+                lines.append(f"  建议: {'; '.join(kb.get('recommendations',[])[:3])}")
+                data_lines.append("\n".join(lines))
 
     rag_ctx = "（未检索到相关文献）"
     if rag_docs:
-        rag_ctx = f"### 检索到的医学文献（共{len(rag_docs)}条，已通过向量+关键词混合检索+Cross-Encoder重排精排）\n\n"
-        for i, d in enumerate(rag_docs):
+        rag_ctx = f"### 检索文献（共{len(rag_docs)}条）\n\n"
+        for i, d in enumerate(rag_docs[:3]):
             rs = d.get('rerank_score', d.get('hybrid_score', d['score']))
-            rag_ctx += f"{i+1}. 精排得分={rs:.4f} | 源={d['source']}\n   > {d['text'][:500]}\n\n"
+            rag_ctx += f"{i+1}. [得分={rs:.3f}] {d['text'][:300]}\n\n"
 
     data_section = "\n".join(data_lines)
 
-    prompt = f"""你是一位拥有30年临床经验的三甲医院放射科主任医师。请基于以下AI辅助系统提供的检测数据，撰写一份完整、专业、高水平的胸部X线医学影像AI辅助分析报告。
+    prompt = f"""你是一位拥有30年临床经验的放射科主任医师。请基于以下AI检测数据撰写完整的胸部X线医学影像报告。
 
 [核心原则]
-1. 全部使用中文撰写正文，参考文献可用英文
-2. 必须严格基于下方提供的检测数据、知识库数据、文献数据来撰写，严禁凭空编造
-3. 对阴性结果也必须撰写详细描述，不得留空章节
-4. 使用正式、客观、专业的医学语言风格
-5. 直接输出完整报告，严禁输出"好的"、"以下是报告"等开场白及任何前缀话语
-6. 严禁输出任何政治内容
-
-[检测范围说明]
-本系统使用YOLO11L胸部X线十四分类检测模型，覆盖以下14类胸部病变：
-主动脉增宽、肺不张、钙化、心脏增大、肺实变、间质性肺病(ILD)、浸润、肺阴影、结节/肿块、其他病变、胸腔积液、胸膜增厚、气胸、肺纤维化
+1. 全部中文撰写，严格基于下方数据，严禁凭空编造
+2. 阴性结果也必须详细描述，不得留空章节
+3. 使用正式、客观的医学语言风格
+4. 直接输出完整报告，严禁输出"好的"、"以下是报告"等开场白
+5. 本模型覆盖14类病变：主动脉增宽、肺不张、钙化、心脏增大、肺实变、间质性肺病、浸润、肺阴影、结节/肿块、其他病变、胸腔积液、胸膜增厚、气胸、肺纤维化
 
 [患者信息]
-- 姓名: {patient_info.get('name','朱晓')}
-- 年龄: {patient_info.get('age',43)} 岁
-- 性别: {patient_info.get('gender','男')}
-- 主要症状: {patient_info.get('symptoms','无明显不适，健康体检')}
-- 症状持续时间: {patient_info.get('symptom_duration','无')}
-- 既往病史: {patient_info.get('medical_history','无')}
-- 检查类型: 胸部X线正位片（数字化摄影）
+姓名: {patient_info.get('name','朱晓')} | 年龄: {patient_info.get('age',43)}岁 | 性别: {patient_info.get('gender','男')}
+症状: {patient_info.get('symptoms','无明显不适')} | 持续: {patient_info.get('symptom_duration','无')} | 病史: {patient_info.get('medical_history','无')}
 
-[输出格式要求 — 生成完整的Markdown医学报告]
-请严格按照以下九章节结构生成报告，每个章节都必须完整充实，不得敷衍了事：
+[输出格式 — 严格按以下五部分输出Markdown报告]
 
 # 医学影像AI辅助分析报告
+**报告时间：** {now_str} | **分辨率：** {img_w}×{img_h} | **模型：** YOLO11L胸部X线十四分类检测
 
-**报告生成时间：** {now_str}
-**AI检测模型：** YOLO11L 胸部X线十四分类检测模型
-**图像分辨率：** {img_w}×{img_h}
+## 一、影像学发现
+先写总体概述（2-3句）。如有异常发现列表逐项描述。如阴性，按以下四系统各写2-3句：肺部气道、心脏纵隔、胸膜胸壁、骨骼软组织。
 
-## 一、患者基本信息
+## 二、影像诊断印象
+1. 2. 3. 编号，至少4条，覆盖四个系统。阳性写特征+位置+严重程度，阴性写正常表现。
 
-以Markdown表格输出姓名、年龄、性别、检查类型、症状、既往病史。
+## 三、鉴别诊断与临床关联
+结合年龄/症状/病史分析AI发现与临床表现的关联（2-3条），列出2-3项鉴别诊断（含可能性+支持证据+不支持因素）。
 
-## 二、影像学发现
+## 四、检查局限性与建议
+分析X线局限（2条），给出具体可执行的进一步检查建议（3-4条，含紧急处理、检查、随访、生活方式）。
 
-先写一段总体概述（2-3句），总结本次检查的核心发现或阴性结果。如有异常发现，以Markdown表格逐一列出（序号、名称、置信度、严重程度、位置、面积）。然后逐项详细描述每处异常：(A)影像学特征描述 (B)位置与范围 (C)知识库关联分析（病因、临床意义）。如果是阴性结果，按以下四个系统分别描述，每个系统必须写完整的阴性描述（2-3句），不得只写"未见异常"四个字：
-1. 肺部及气道：描述肺野透亮度、肺纹理分布、气道形态
-2. 心脏及纵隔：描述心影大小形态、纵隔宽度、大血管轮廓
-3. 胸膜及胸壁：描述肋膈角形态、胸膜线光滑度、胸壁软组织
-4. 骨骼及软组织：描述肋骨、锁骨、胸椎及周围软组织结构
-
-## 三、影像诊断印象
-
-使用"1. " "2. " 数字编号列出诊断印象，覆盖上述四个系统。阳性发现需详细描述影像学特征并注明位置和严重程度，阴性发现需明确说明"未见明确异常征象"并给出正常影像学表现的描述。至少列出4条。
-
-## 四、鉴别诊断分析
-
-### A. 多模态证据交叉验证
-分析文本证据（患者症状/病史）与影像证据之间的一致性，指出哪些发现与临床表现高度吻合，哪些需要进一步确认。
-
-### B. 鉴别诊断列表
-以Markdown表格形式列出：疾病名称 | 可能性 | 影像学支持证据 | 不支持因素 | 进一步检查建议。至少列出2-4项鉴别，涵盖可能性高、中、低三个层级。
-
-## 五、临床关联分析
-
-1. 2. 3. 编号，结合患者的年龄、性别、症状、病史，分析AI发现与临床表现的关联。每条需包含具体推理逻辑，指明检测发现如何解释或排除相关临床症状。共3-4条。
-
-## 六、检查局限性
-
-1. 2. 3. 编号，分析本次X线检查的局限性：二维投影对重叠结构的局限、AI模型对罕见或微小病变的检测边界、图像质量因素（投照条件/体位/呼吸配合）、需补充检查（CT/MRI/超声/实验室）等。共3-4条。
-
-## 七、临床建议
-
-1. 2. 3. 编号，分为以下四个类别，共4-6条具体可执行的建议：
-(A) 紧急处理事项（需要立即或24小时内处理的问题）
-(B) 建议进一步检查（明确的检查项目及优先級）
-(C) 随访计划（时间节点和复查内容）
-(D) 生活方式建议（饮食/运动/戒烟等）
-
-## 八、总结
-
-3-5句概括核心发现、主要诊断方向、后续步骤和管理原则。总结需呼应前文所有关键发现，形成完整的临床推理闭环。
+## 五、总结
+3-5句概括核心发现、主要诊断方向、后续步骤。
 
 ---
-## 九、参考文献
+## 六、参考文献
 {rag_ctx}
 
 ---
-
 {data_section}
 
 [输出完毕]"""
 
     return prompt, sorted_dets, rag_docs
 
+def _build_fallback_report(sorted_dets, patient_info, image_shape):
+    img_w, img_h = image_shape[:2] if image_shape else (0, 0)
+    now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    lines = ["# 医学影像AI辅助分析报告", ""]
+    lines.append(f"**报告时间：** {now_str} | **分辨率：** {img_w}×{img_h}")
+    lines.append("**⚠️ LLM超时/异常，以下为系统自动生成的简易模板报告**")
+    lines.append("")
+    lines.append("## 一、影像学发现")
+    if sorted_dets:
+        lines.append(f"AI检测系统共检出 **{len(sorted_dets)}** 处异常发现：")
+        lines.append("")
+        lines.append("| 序号 | 病变类型 | 置信度 | 严重程度 |")
+        lines.append("|------|----------|--------|----------|")
+        for i, d in enumerate(sorted_dets):
+            cn = d.get("class_cn", d.get("class", "未知"))
+            cf = d.get("confidence", 0)
+            bb = d.get("bbox", [0,0,0,0])
+            sev = _assess_severity(cf, bb, img_w, img_h)
+            lines.append(f"| {i+1} | {cn} | {cf*100:.1f}% | {sev} |")
+        lines.append("")
+        for i, d in enumerate(sorted_dets):
+            cn = d.get("class_cn", "")
+            kb = _LLM_DISEASE_KB.get(cn, {})
+            if kb:
+                lines.append(f"**{i+1}. {cn}**")
+                lines.append(f"- 影像特征: {kb.get('imaging_terms','')}")
+                lines.append(f"- 临床意义: {kb.get('clinical_significance','')}")
+                lines.append(f"- 建议: {'; '.join(kb.get('recommendations',[])[:3])}")
+                lines.append("")
+    else:
+        lines.append("本次胸部X线检查 **未检出明显异常病变**。")
+        lines.append("")
+        lines.append("### 阴性所见：")
+        lines.append("1. 肺野透亮度正常，肺纹理分布未见异常，未见明确实变或结节")
+        lines.append("2. 心影大小形态在正常范围，纵隔宽度正常")
+        lines.append("3. 双侧肋膈角锐利，胸膜线光滑，未见胸腔积液")
+        lines.append("4. 骨骼结构完整，未见明确骨质破坏或骨折")
+        lines.append("")
+    lines.append("## 二、影像诊断印象")
+    if sorted_dets:
+        for i, d in enumerate(sorted_dets):
+            cn = d.get("class_cn", "未知")
+            lines.append(f"{i+1}. {cn}（详见上述描述）")
+    else:
+        lines.append("1. 胸部X线正位片未见明确活动性病变")
+        lines.append("2. 建议结合临床症状及实验室检查综合判断")
+    lines.append("")
+    lines.append("## 三、临床建议")
+    lines.append("1. 请结合临床症状及实验室检查进一步评估")
+    lines.append("2. 如有持续症状，建议胸部CT进一步明确")
+    lines.append("3. 建议定期随访观察")
+    lines.append("")
+    lines.append("## 四、总结")
+    name = patient_info.get('name', '患者')
+    if sorted_dets:
+        cn_list = '、'.join([d.get('class_cn','') for d in sorted_dets[:3]])
+        lines.append(f"{name}胸部X线检查检出{cn_list}等异常。建议结合临床进一步评估，必要时行胸部CT检查。")
+    else:
+        lines.append(f"{name}的胸部X线正位片未见明确活动性异常表现，建议结合临床症状综合判断，如有持续不适建议随访复查。")
+    lines.append("")
+    lines.append("---")
+    lines.append("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。")
+    return "\n".join(lines)
+
 def _generate_llm_report(detections, patient_info, image_shape):
+    _LLM_GEN_TIMEOUT = 600
+    t0 = _time_module.time()
     if _saved_llm_model is None:
         _load_llm_models()
     prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
     torch.cuda.empty_cache()
+    gc.collect()
+    torch.cuda.synchronize(_GPU_LLM)
     messages = [
-        {"role": "system", "content": "你是一位拥有30年临床经验的放射科主任医师。请严格按照用户指令中的格式要求撰写完整医学报告。先进行深度思考分析（包括鉴别诊断推理、证据一致性评估、临床关联分析），然后输出最终报告。"},
+        {"role": "system", "content": "你是一位拥有30年临床经验的放射科主任医师。请严格按照用户指令中的格式要求撰写完整医学报告。直接输出报告内容。"},
         {"role": "user", "content": prompt}
     ]
     text = _saved_llm_tokenizer.apply_chat_template(
         messages, tokenize=False, add_generation_prompt=True, enable_thinking=_ENABLE_THINKING
     )
-    inputs = _saved_llm_tokenizer(text, return_tensors="pt", truncation=True, max_length=262144).to(f"cuda:{_GPU_LLM}")
-    gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.6, top_p=0.95, top_k=50,
-              repetition_penalty=1.03, eos_token_id=_saved_llm_tokenizer.eos_token_id,
+    inputs = _saved_llm_tokenizer(text, return_tensors="pt", truncation=True, max_length=131072).to(f"cuda:{_GPU_LLM}")
+    input_len = inputs["input_ids"].shape[1]
+    print(f"[LLM] 输入tokens: {input_len}, max_new: {_MAX_NEW_TOKENS}, thinking: {_ENABLE_THINKING}", flush=True)
+    _sys_module.stdout.flush()
+    gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.5, top_p=0.92, top_k=40,
+              repetition_penalty=1.02, eos_token_id=_saved_llm_tokenizer.eos_token_id,
               pad_token_id=_saved_llm_tokenizer.pad_token_id or _saved_llm_tokenizer.eos_token_id)
-    with torch.no_grad():
-        gids = _saved_llm_model.generate(**inputs, **gk)
+    t_gen_start = _time_module.time()
+    print(f"[LLM] 开始生成 (GPU{_GPU_LLM} VRAM: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB)", flush=True)
+    _sys_module.stdout.flush()
+
+    gen_result = {"gids": None, "exception": None}
+    def _gen_worker():
+        try:
+            with torch.no_grad():
+                gen_result["gids"] = _saved_llm_model.generate(**inputs, **gk)
+        except Exception as e:
+            gen_result["exception"] = e
+
+    gen_thread = _threading_module.Thread(target=_gen_worker, daemon=True)
+    gen_thread.start()
+    gen_thread.join(timeout=_LLM_GEN_TIMEOUT)
+
+    if gen_thread.is_alive() or gen_result["exception"] is not None:
+        print(f"[LLM] 生成超时/异常，使用回退报告 (timeout={_LLM_GEN_TIMEOUT}s, exception={gen_result['exception']})", flush=True)
+        _sys_module.stdout.flush()
+        fallback = _build_fallback_report(sorted_dets, patient_info, image_shape)
+        torch.cuda.empty_cache()
+        del inputs
+        gc.collect()
+        return fallback, sorted_dets, rag_docs, "", _MAX_NEW_TOKENS
+
+    gids = gen_result["gids"]
+    gen_time = _time_module.time() - t_gen_start
     raw_out = _saved_llm_tokenizer.decode(gids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
     out_tokens = int(gids.shape[1] - inputs["input_ids"].shape[1])
+    tok_per_sec = out_tokens / max(gen_time, 0.1)
+    print(f"[LLM] 生成完成: {out_tokens}tok/{gen_time:.1f}s={tok_per_sec:.1f}tok/s", flush=True)
+    _sys_module.stdout.flush()
     thinking = ""
     rr = raw_out
     tp = rr.find("</think>")
@@ -418,15 +554,22 @@ def _generate_llm_report(detections, patient_info, image_shape):
     del inputs, gids
     gc.collect()
 
-    records_dir = _PROJECT_ROOT / "runs" / "llm_thinking_records"
-    os.makedirs(str(records_dir), exist_ok=True)
-    tsp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    with open(str(records_dir / f"thinking_{tsp}.txt"), "w", encoding="utf-8") as f:
-        f.write(f"=== Qwen3.5-4B 思考记录 ({tsp}) ===\n")
-        f.write(f"max_tokens:{_MAX_NEW_TOKENS} | enable_thinking:{_ENABLE_THINKING} | output_tokens:{out_tokens}\n")
-        f.write(f"GPU{_GPU_LLM}_VRAM_after_gen: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB\n")
-        f.write(f"{'='*60}\n{thinking if thinking else '(模型未输出思考过程)'}")
-        f.write(f"\n{'='*60}\n=== 完整报告（前2000字）===\n{cleaned[:2000]}")
+    try:
+        records_dir = _PROJECT_ROOT / "runs" / "llm_thinking_records"
+        os.makedirs(str(records_dir), exist_ok=True)
+        tsp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        with open(str(records_dir / f"thinking_{tsp}.txt"), "w", encoding="utf-8") as f:
+            f.write(f"=== Qwen3.5-4B 生成记录 ({tsp}) ===\n")
+            f.write(f"max_tokens:{_MAX_NEW_TOKENS} | enable_thinking:{_ENABLE_THINKING} | output_tokens:{out_tokens} | gen_time:{gen_time:.0f}s | tok/s:{tok_per_sec:.1f}\n")
+            f.write(f"GPU{_GPU_LLM}_VRAM_after_gen: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB\n")
+            f.write(f"input_tokens:{input_len}\n")
+            f.write(f"{'='*60}\n{thinking if thinking else '(模型未输出思考过程)'}")
+            f.write(f"\n{'='*60}\n=== 完整报告（前2000字）===\n{cleaned[:2000]}")
+    except Exception as e:
+        print(f"[LLM] 写入记录文件失败: {e}", flush=True)
+        _sys_module.stdout.flush()
+    print(f"[LLM] 总耗时: {_time_module.time()-t0:.1f}s", flush=True)
+    _sys_module.stdout.flush()
 
     return cleaned, sorted_dets, rag_docs, thinking, _MAX_NEW_TOKENS
 
@@ -1571,9 +1714,9 @@ def main_app():
     st.sidebar.divider()
     st.sidebar.markdown("### ⚙️ 显存管理")
     if "keep_llm_loaded" not in st.session_state:
-        st.session_state.keep_llm_loaded = True
+        st.session_state.keep_llm_loaded = False
     if "keep_reranker_loaded" not in st.session_state:
-        st.session_state.keep_reranker_loaded = True
+        st.session_state.keep_reranker_loaded = False
     vram_lines = []
     for g in [0, 1]:
         try:
@@ -1630,9 +1773,15 @@ def analysis_page():
         st.session_state.yolo_model = None
         st.session_state.yolo_status = "模型未加载"
     if "conf_threshold" not in st.session_state:
-        st.session_state.conf_threshold = 0.55
+        st.session_state.conf_threshold = 0.25
     if "iou_threshold" not in st.session_state:
-        st.session_state.iou_threshold = 0.8
+        st.session_state.iou_threshold = 0.45
+
+    def _save_uploaded_to_session():
+        uf = st.session_state.get("file_uploader_widget", None)
+        if uf:
+            st.session_state.saved_uploaded_files = list(uf)
+            print(f"[Upload] 缓存{len(uf)}文件到session", flush=True)
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -1658,6 +1807,7 @@ def analysis_page():
             st.success("✅ 检测模型已就绪")
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
                                          accept_multiple_files=True, key="file_uploader_widget",
+                                         on_change=_save_uploaded_to_session,
                                          help="请上传清晰的胸部X线正位片，支持Ctrl或Shift多选")
         if uploaded_files:
             st.session_state.saved_uploaded_files = uploaded_files
@@ -1695,6 +1845,7 @@ def analysis_page():
                 history = st.text_area("既往病史", placeholder="如：糖尿病等", height=60)
                 submit = st.form_submit_button("🔬 开始批量AI分析", width='stretch')
                 if submit:
+                    print(f"[Form] 提交触发, uploaded_files数量: {len(uploaded_files) if uploaded_files else 0}, saved: {len(st.session_state.saved_uploaded_files)}", flush=True)
                     model = st.session_state.get("yolo_model")
                     if model is None:
                         st.error("请先加载检测模型！")
@@ -1712,10 +1863,16 @@ def analysis_page():
                                     body_mask = _lung_segmentation_mask(img)
                                     img_masked = img.copy()
                                     img_masked[body_mask == 0] = 0
-                                    img_for_detect = img_masked
+                                    mask_nonzero = np.count_nonzero(img_masked) / img_masked.size
+                                    if mask_nonzero < 0.05:
+                                        img_for_detect = img
+                                    else:
+                                        img_for_detect = img_masked
 
                                     results = model(img_for_detect, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
                                     marked_img, dets = draw_detections_on_image(img_rgb, results)
+
+                                    print(f"[YOLO] 检测结果数: {len(dets)}, 图片: {uploaded_file.name}", flush=True)
 
                                     if body_mask is not None:
                                         dets, removed = _filter_detections_outside_body(dets, body_mask)
@@ -1725,7 +1882,8 @@ def analysis_page():
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
                                     results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':None,'patient_info':patient_info,'record_id':None,'image_path':f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg"})
-                                except Exception:
+                                except Exception as e2:
+                                    print(f"[Form] 图片处理失败: {e2}", flush=True)
                                     continue
                             st.session_state.batch_results = results_list
                             st.session_state.reports_pending = True
