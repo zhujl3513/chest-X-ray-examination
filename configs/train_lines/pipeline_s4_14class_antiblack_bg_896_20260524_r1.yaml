@@ -20,7 +20,7 @@ project: E:\biyesheji\runs\detect
 name: pipeline_s4_14class_antiblack_bg_896_20260524_r1
 iteration_label: pipeline_s4_14class_antiblack_bg
 
-device: "1"
+device: "0"
 workers: 6
 cache: disk
 imgsz: 896
@@ -30,7 +30,7 @@ nbs: 48
 epochs: 45
 patience: 14
 save: true
-save_period: 5
+save_period: 1
 plots: true
 save_json: true
 exist_ok: false
