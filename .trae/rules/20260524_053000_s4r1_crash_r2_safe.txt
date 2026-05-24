@@ -1,0 +1,29 @@
+# 2026-05-24 05:30:00 | S4 r1 CUDA crash → r2 safe resume
+
+## Plan
+- 分析 weakclass_boost r1 CUDA崩溃: 显存11.4G接近RTX3080极限
+- r1无last.pt保存 → 无法续训, 需从S3重新出发
+- 创建r2: batch=8(显存安全≤9G), 严格早停, 更低LR
+- Git备份
+
+## Execution
+
+### r1 崩溃分析
+- Epoch 1: 完成训练(mAP50=0.331,mAP50-95=0.176), 验证完成
+- Epoch 2: 训练完成, 验证至2%时CUDA error: unknown error
+- 显存: 11.4G→11G, RTX3080(10-12GB)已到极限
+- crash时weights目录不存在 → 无last.pt可续训, epoch1的best也未写入
+
+### r2 改进
+- batch: 14→8 (显存10G→预计≤9G, 安全区间)
+- workers: 6→4 (减少CPU→GPU传输压力)
+- epochs: 70→60, patience: 18→10
+- lr0: 8e-6→6e-6 (更保守, 从S3最佳点微调)
+- warmup_epochs: 3→2
+- Close mosaic: 18→12
+- 严格早停: 平台窗口6epoch+回撤容忍3epoch+解冻后必须增益
+
+### 训练命令
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\pipeline_s4_weakclass_safe_896_20260524_r2.yaml"
