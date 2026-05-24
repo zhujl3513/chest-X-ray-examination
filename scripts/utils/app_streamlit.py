@@ -62,7 +62,6 @@ def _load_llm_models():
         return True
     from transformers import AutoModelForCausalLM, AutoTokenizer, AutoModelForSequenceClassification
     from sentence_transformers import SentenceTransformer
-    torch.cuda.set_device(_GPU_LLM)
     print(f"[LLM] 加载 Qwen3.5-4B → GPU{_GPU_LLM} (max_new_tokens={_MAX_NEW_TOKENS}, thinking={_ENABLE_THINKING})")
     _saved_llm_tokenizer = AutoTokenizer.from_pretrained(str(_LLM_PATH), trust_remote_code=True)
     if _saved_llm_tokenizer.pad_token is None:
@@ -71,11 +70,9 @@ def _load_llm_models():
         str(_LLM_PATH), torch_dtype=torch.float16,
         device_map={"": _GPU_LLM}, trust_remote_code=True
     ).eval()
-    torch.cuda.set_device(_GPU_YOLO)
     print(f"[Embed] 加载 Qwen3-Embedding-4B → GPU{_GPU_YOLO}")
     _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_YOLO}")
     _load_reranker()
-    torch.cuda.set_device(_GPU_YOLO)
     _show_vram()
     return True
 
@@ -84,7 +81,6 @@ def _load_reranker():
     if _saved_reranker_model is not None:
         return
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    torch.cuda.set_device(_GPU_YOLO)
     print(f"[Rerank] 加载 qwen3-reranker-4B → GPU{_GPU_YOLO} (用完即释放)")
     _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
     _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
@@ -99,7 +95,6 @@ def _free_reranker():
         del _saved_re_tokenizer
         _saved_reranker_model = None
         _saved_re_tokenizer = None
-        torch.cuda.set_device(_GPU_YOLO)
         torch.cuda.empty_cache()
         gc.collect()
         print(f"[Rerank] 已释放，GPU{_GPU_YOLO} VRAM: {torch.cuda.memory_allocated(_GPU_YOLO)/1e9:.1f}GB")
@@ -349,7 +344,6 @@ def _generate_llm_report(detections, patient_info, image_shape):
     if _saved_llm_model is None:
         _load_llm_models()
     prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
-    torch.cuda.set_device(_GPU_LLM)
     torch.cuda.empty_cache()
     messages = [
         {"role": "system", "content": "你是一位拥有30年临床经验的放射科主任医师。请严格按照用户指令中的格式要求撰写完整医学报告。先进行深度思考分析（包括鉴别诊断推理、证据一致性评估、临床关联分析），然后输出最终报告。"},
@@ -1665,8 +1659,6 @@ def analysis_page():
         st.session_state.conf_threshold = 0.55
     if "iou_threshold" not in st.session_state:
         st.session_state.iou_threshold = 0.8
-    if "enable_lung_mask" not in st.session_state:
-        st.session_state.enable_lung_mask = True
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -1744,11 +1736,6 @@ def analysis_page():
 #                 st.session_state.enable_vlm_analysis = False
 
             st.markdown("### 📝 患者信息（批量共用）")
-            lung_mask_col, _ = st.columns([1, 2])
-            with lung_mask_col:
-                enable_lung_mask = st.checkbox("🫁 启用肺部分割过滤", value=st.session_state.enable_lung_mask,
-                    help="开启后自动过滤肺外区域的假阳性检测框（推荐）。关闭后可查看原始检测结果用于对比调试。")
-                st.session_state.enable_lung_mask = enable_lung_mask
             with st.form("patient_form"):
                 name_col, age_col = st.columns(2)
                 with name_col:
@@ -1775,13 +1762,10 @@ def analysis_page():
                                     img_rgb_np = np.array(img_rgb)
                                     img = cv2.cvtColor(img_rgb_np, cv2.COLOR_RGB2BGR)
 
-                                    body_mask = None
-                                    img_for_detect = img
-                                    if st.session_state.get("enable_lung_mask", True):
-                                        body_mask = _lung_segmentation_mask(img)
-                                        img_masked = img.copy()
-                                        img_masked[body_mask == 0] = 0
-                                        img_for_detect = img_masked
+                                    body_mask = _lung_segmentation_mask(img)
+                                    img_masked = img.copy()
+                                    img_masked[body_mask == 0] = 0
+                                    img_for_detect = img_masked
 
                                     results = model(img_for_detect, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
                                     marked_img, dets = draw_detections_on_image(img_rgb, results)
