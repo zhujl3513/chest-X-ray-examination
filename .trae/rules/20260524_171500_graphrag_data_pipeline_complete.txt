@@ -1,0 +1,71 @@
+# 2026-05-24 17:15:00 | GraphRAG数据底座流水线搭建完成
+
+## Plan
+- 审查之前创建的6个GraphRAG模块文件，识别潜在运行时风险
+- 依次修复 pdf_parser、entity_extractor、neo4j_store、main_pipeline 中的问题
+- 静态编译校验全部文件，确保无语法错误
+- Git本地标签备份 + 白名单提交 + 推送远端
+- 生成会话记录txt文件
+
+## Execution
+- 审查了 scripts/graphrag/ 下的全部6个文件:
+  - pdf_parser.py: 原版按字符滑动切分会拦腰截断句子; 仅处理前30页不够; chunk_idx 语义错误
+  - qdrant_store.py: 逻辑正确, 无需大改
+  - entity_extractor.py: 硬编码 flash_attention_2 会导致未安装的环境崩溃; batch合并逻辑与截断长度不一致; 缺少自引用检测
+  - neo4j_store.py: 导入未使用的 basic_auth; CREATE INDEX 语法在Neo4j 5.x+已变更
+  - main_pipeline.py: 每次检索都重新加载 Embedding 模型, 浪费GPU资源
+  - check_env.py: 简单依赖检测, 可用
+
+- 修复 pdf_parser.py:
+  - 新增 _split_paragraphs(): 按。！？.!?\n等句子边界切分, 避免拦腰截断
+  - 新增 _merge_paragraphs_into_chunks(): 段落合并+重叠窗口策略
+  - 标题栈 doc_title_stack: 跨页累积标题, 每个页面保留最近4层标题
+  - MAX_PAGES_PER_PDF: 从30提升到60
+  - chunk_idx 改为每个页面内段落级编号
+
+- 修复 entity_extractor.py:
+  - 新增 _safe_attn_implementation(): 检测 flash_attn → sdpa → eager 三级回退
+  - CHUNK_TEXT_LIMIT: 每个chunk截取800字, 总prompt上限3500字, 避免输入混乱
+  - 新增自引用检测: h==tl 的三元组直接丢弃
+  - 新增最小实体长度检查: <3字符的实体丢弃
+  - 移除未使用的 ThreadPoolExecutor (保留导入但未激活并行)
+
+- 修复 neo4j_store.py:
+  - 移除 basic_auth 导入
+  - CONSTRAINT/INDEX 语句改为带名称语法, 兼容 Neo4j 4.x 和 5.x
+  - 约束创建失败时打印具体错误信息而非静默跳过
+
+- 修复 main_pipeline.py:
+  - 新增 _retrieval_cache 字典 + _get_retrieval_components(): 跨步骤复用 QdrantClient 和 SentenceTransformer
+  - step5 增加集合存在性检查和空集合保护
+  - step_map: 用字典替换 if-elif, 减少重复代码
+  - 每次检索不重复加载4B Embedding模型
+
+- 静态校验:
+  - py_compile 检查全部6个 .py 文件: EXIT:0, 无语法错误
+
+- Git操作:
+  - 创建标签: backup/20260524_171000_before_graphrag_module_fixes
+  - git add 仅白名单: scripts/graphrag/ 下6个文件
+  - git commit: feat: GraphRAG数据底座模块
+  - git push origin master: 推送成功 (4c25735)
+
+## Result
+- GraphRAG 数据底座的6个模块文件已全部完成:
+  - pdf_parser.py (段落级语义切分, 8进程并行)
+  - qdrant_store.py (GPU批量Embedding, 本地Qdrant)
+  - entity_extractor.py (LLM三元组抽取, 安全attention回退)
+  - neo4j_store.py (Cypher批量图谱构建)
+  - main_pipeline.py (CLI分步编排, 模型复用)
+  - check_env.py (依赖检测)
+
+- 推荐执行命令:
+  第一步(必须): pip install qdrant-client neo4j (已完成)
+  启动Neo4j: neo4j start 或打开 Neo4j Desktop
+  分步测试: python scripts/graphrag/main_pipeline.py --step parse
+  全量执行: python scripts/graphrag/main_pipeline.py --step all --entity-limit 2000
+  (15,641个PDF预计解析需数小时, LLM抽取2000个chunk预计30分钟)
+
+- 两项待完成:
+  1. 运行前需确认Neo4j已在本地启动 (bolt://localhost:7687)
+  2. 全量 entity-limit 可根据需要逐步调大(目前默认2000)
