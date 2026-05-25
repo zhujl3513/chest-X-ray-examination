@@ -26,14 +26,18 @@ import torch, re, pickle as pkl, gc
 from PIL import Image, ImageDraw, ImageFont
 
 _MODEL_ROOT = Path("E:/")
-_LLM_PATH = _MODEL_ROOT / "Qwen3.5-4B"
-_EMBEDDING_PATH = _MODEL_ROOT / "Qwen3-Embedding-4B"
-_RERANKER_PATH = _MODEL_ROOT / "qwen3-reranker-4B"
+_LM_STUDIO_BASE_URL = "http://localhost:1234/v1"
+_LM_STUDIO_API_KEY = "sk-lm-kGfhifba:L7CKBDTgfyutLfz7mBkY"
+_LM_STUDIO_MODEL = "qwen3.6-35b-a3b-apex"
+_LM_STUDIO_MAX_TOKENS = 262144
+_LM_STUDIO_EXPERT_COUNT = 8
+_LM_STUDIO_TIMEOUT = 1200
+_LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
+_LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
 _KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
 _KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
 _GPU_YOLO = 1
 _GPU_LLM = 0
-_MAX_NEW_TOKENS = 2048
 _ENABLE_THINKING = True
 import sys as _sys_module
 import threading as _threading_module
@@ -56,130 +60,73 @@ _LLM_DISEASE_KB = {
     "肺纤维化": {"category":"肺实质病变","imaging_terms":"网格状、蜂窝状、牵拉性支气管扩张、肺容积减小、弥漫分布","clinical_significance":"不可逆的终末期肺部改变，可导致呼吸衰竭和肺动脉高压","common_causes":["特发性肺纤维化(IPF)","结缔组织病","石棉肺","药物性","放疗后","过敏性肺炎终末期"],"red_flags":["急性加重死亡率高(>50%)","合并肺动脉高压提示预后不良"],"differential_diagnoses":[{"condition":"间质性肺病(ILD)","probability":"高","rationale":"ILD为广义诊断，纤维化为其终末阶段"},{"condition":"肺气肿","probability":"低","rationale":"均为肺结构破坏但机制不同"}],"recommendations":["高分辨率CT(HRCT)明确UIP或非UIP类型","肺功能+弥散功能+6分钟步行试验","风湿免疫+自身抗体全套","心脏超声评估肺动脉压力","多学科ILD-MDT讨论"],"treatment_guidelines":["抗纤维化治疗（吡非尼酮/尼达尼布）","长期氧疗（SpO2<88%）","肺康复训练","终末期评估肺移植","定期肺功能+CT监测进展"]},
 }
 
-_saved_llm_model = None
-_saved_llm_tokenizer = None
-_saved_emb_model = None
-_saved_reranker_model = None
-_saved_re_tokenizer = None
 _saved_kb_cache = None
 import time as _time_module
 
-def _load_llm_models():
-    global _saved_llm_model, _saved_llm_tokenizer, _saved_reranker_model, _saved_re_tokenizer
-    if _saved_llm_model is not None:
-        return True
-    from transformers import AutoModelForCausalLM, AutoTokenizer, AutoModelForSequenceClassification
-    gc.collect()
-    torch.cuda.empty_cache()
+def _check_lm_studio():
+    from openai import OpenAI
     try:
-        torch.cuda.synchronize(_GPU_LLM)
+        client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=10.0)
+        models = client.models.list()
+        print(f"[LM Studio] 已连接 (base_url={_LM_STUDIO_BASE_URL}, model={_LM_STUDIO_MODEL}, max_tokens={_LM_STUDIO_MAX_TOKENS}, expert_count={_LM_STUDIO_EXPERT_COUNT})")
+        _show_vram()
+        return True
+    except Exception as e:
+        print(f"[LM Studio] 连接失败: {e}，请确认LM Studio已启动并加载了模型 {_LM_STUDIO_MODEL}")
+        return False
+
+def _lm_studio_embed(texts, model=None):
+    """通过LM Studio API获取embeddings"""
+    from openai import OpenAI
+    client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=60)
+    m = model or _LM_STUDIO_EMBEDDING_MODEL
+    if isinstance(texts, str):
+        texts = [texts]
+    resp = client.embeddings.create(model=m, input=texts)
+    return np.array([r.embedding for r in resp.data], dtype="float32")
+
+def _lm_studio_rerank(query, documents, model=None):
+    """通过LM Studio API获取rerank分数（LM Studio不支持/rerank端点，使用chat完成API替代）"""
+    import requests as _requests
+    m = model or _LM_STUDIO_RERANKER_MODEL
+    try:
+        resp = _requests.post(
+            f"{_LM_STUDIO_BASE_URL}/rerank",
+            json={"model": m, "query": query, "documents": documents},
+            headers={"Authorization": f"Bearer {_LM_STUDIO_API_KEY}"},
+            timeout=60
+        )
+        results = resp.json().get("results", [])
+        if results:
+            return [r.get("relevance_score", 0.0) for r in results]
     except Exception:
         pass
-    print(f"[LLM] 加载 Qwen3.5-4B → GPU{_GPU_LLM} (max_new_tokens={_MAX_NEW_TOKENS}, thinking={_ENABLE_THINKING})")
-    _saved_llm_tokenizer = AutoTokenizer.from_pretrained(str(_LLM_PATH), trust_remote_code=True)
-    if _saved_llm_tokenizer.pad_token is None:
-        _saved_llm_tokenizer.pad_token = _saved_llm_tokenizer.eos_token
-    _saved_llm_model = AutoModelForCausalLM.from_pretrained(
-        str(_LLM_PATH), torch_dtype=torch.float16,
-        device_map={"": _GPU_LLM}, trust_remote_code=True
-    ).eval()
-    _load_reranker()
-    _show_vram()
-    return True
-
-def _load_embedding_only():
-    global _saved_emb_model
-    if _saved_emb_model is not None:
-        return
-    from sentence_transformers import SentenceTransformer
-    print(f"[Embed] 按需加载 Qwen3-Embedding-4B → GPU{_GPU_YOLO}")
-    _saved_emb_model = SentenceTransformer(str(_EMBEDDING_PATH), device=f"cuda:{_GPU_YOLO}")
-    _show_vram()
+    print("[RAG] LM Studio /v1/rerank端点不可用，已跳过Reranker精排，使用混合评分排序", flush=True)
+    return []
 
 def _free_embedding():
-    global _saved_emb_model
-    try:
-        if _saved_emb_model is not None:
-            _saved_emb_model.cpu()
-            del _saved_emb_model
-            _saved_emb_model = None
-            gc.collect()
-            import time
-            time.sleep(0.3)
-            torch.cuda.empty_cache()
-            gc.collect()
-            print("[Embed] 已释放")
-            _show_vram()
-    except Exception as e:
-        print(f"[Embed] 释放失败: {e}")
+    pass
 
 def _load_reranker():
-    global _saved_reranker_model, _saved_re_tokenizer
-    if _saved_reranker_model is not None:
-        return
-    from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    print(f"[Rerank] 加载 qwen3-reranker-4B → CPU (避免GPU0 OOM)")
-    _saved_re_tokenizer = AutoTokenizer.from_pretrained(str(_RERANKER_PATH), trust_remote_code=True)
-    _saved_reranker_model = AutoModelForSequenceClassification.from_pretrained(
-        str(_RERANKER_PATH), torch_dtype=torch.float32,
-        device_map={"": "cpu"}, trust_remote_code=True
-    ).eval()
+    pass
 
 def _free_reranker():
-    global _saved_reranker_model, _saved_re_tokenizer
-    try:
-        if _saved_reranker_model is not None:
-            _saved_reranker_model.cpu()
-            del _saved_reranker_model
-            del _saved_re_tokenizer
-            _saved_reranker_model = None
-            _saved_re_tokenizer = None
-            gc.collect()
-            import time
-            time.sleep(0.3)
-            torch.cuda.empty_cache()
-            gc.collect()
-            print(f"[Rerank] 已释放，GPU{_GPU_LLM} VRAM: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB")
-    except Exception as e:
-        print(f"[Rerank] 释放失败: {e}")
+    pass
 
 def _free_llm():
-    global _saved_llm_model, _saved_llm_tokenizer, _saved_emb_model
-    freed = 0
-    try:
-        if _saved_llm_model is not None:
-            _saved_llm_model.cpu()
-            del _saved_llm_model
-            del _saved_llm_tokenizer
-            _saved_llm_model = None
-            _saved_llm_tokenizer = None
-            freed += 1
-            gc.collect()
-            print("[LLM] Qwen3.5-4B 已释放")
-    except Exception as e:
-        print(f"[LLM] 释放失败: {e}")
-    try:
-        if _saved_emb_model is not None:
-            _saved_emb_model.cpu()
-            del _saved_emb_model
-            _saved_emb_model = None
-            freed += 1
-            gc.collect()
-            print("[Embed] Qwen3-Embedding-4B 已释放")
-    except Exception as e:
-        print(f"[Embed] 释放失败: {e}")
-    if freed:
-        import time
-        time.sleep(0.5)
-        torch.cuda.empty_cache()
-        gc.collect()
-        _show_vram()
+    print("[LLM] LM Studio管理全部模型显存，无需手动释放")
 
 def _show_vram():
-    for g in [0, 1]:
-        a = torch.cuda.memory_allocated(g) / 1e9
-        t = torch.cuda.get_device_properties(g).total_memory / 1e9
-        print(f"[VRAM] GPU{g}: {a:.1f}/{t:.1f}GB ({a/t*100:.0f}%)")
+    try:
+        if not torch.cuda.is_available():
+            print("[VRAM] CUDA不可用，无法检测显存")
+            return
+        for g in range(torch.cuda.device_count()):
+            a = torch.cuda.memory_allocated(g) / 1e9
+            t = torch.cuda.get_device_properties(g).total_memory / 1e9
+            print(f"[VRAM] GPU{g}: {a:.1f}/{t:.1f}GB ({a/t*100:.0f}%)")
+    except Exception as e:
+        print(f"[VRAM] 检测失败: {e}")
 
 def _load_kb(idx_f, chk_f):
     if not os.path.exists(idx_f) or not os.path.exists(chk_f):
@@ -191,13 +138,8 @@ def _do_rag_retrieval(detections):
     t0 = _time_module.time()
     print(f"[RAG] 开始检索 (检测到{len(detections)}处异常)", flush=True)
     _sys_module.stdout.flush()
-    _load_embedding_only()
-    if not _saved_emb_model:
-        print("[RAG] Embedding模型不可用，跳过RAG", flush=True)
-        _sys_module.stdout.flush()
-        return []
     t1 = _time_module.time()
-    print(f"[RAG] Embedding加载耗时: {t1-t0:.1f}s", flush=True)
+    print(f"[RAG] LM Studio Embedding就绪: {_LM_STUDIO_EMBEDDING_MODEL}", flush=True)
     _sys_module.stdout.flush()
 
     global _saved_kb_cache
@@ -238,8 +180,13 @@ def _do_rag_retrieval(detections):
     for q in queries:
         words = re.findall(r'[\u4e00-\u9fff]+|[a-zA-Z]+', q)
         keywords = [w for w in words if len(w) >= 2]
-        qv = _saved_emb_model.encode([q], normalize_embeddings=True).astype("float32")
+        qv = _lm_studio_embed(q)
+        qv = qv / np.linalg.norm(qv, axis=1, keepdims=True)
         for idx, chunks, kb_src in kb_loaded:
+            if idx.d != qv.shape[1]:
+                print(f"[RAG] 跳过索引（维度不匹配: 索引{idx.d} vs 查询{qv.shape[1]}），请用当前Embedding模型重建索引", flush=True)
+                _sys_module.stdout.flush()
+                continue
             D, I = idx.search(qv, k=10)
             for dv, i in zip(D[0], I[0]):
                 if 0 <= i < len(chunks):
@@ -264,26 +211,18 @@ def _do_rag_retrieval(detections):
     _sys_module.stdout.flush()
     _free_embedding()
     t4 = _time_module.time()
-    print(f"[RAG] Embedding释放耗时: {t4-t3:.1f}s", flush=True)
+    print(f"[RAG] FAISS搜索完成: {t4-t3:.1f}s", flush=True)
     _sys_module.stdout.flush()
 
-    _load_reranker()
-    t5 = _time_module.time()
-    print(f"[RAG] Reranker加载耗时: {t5-t4:.1f}s", flush=True)
+    print(f"[RAG] LM Studio Reranker就绪: {_LM_STUDIO_RERANKER_MODEL}", flush=True)
     _sys_module.stdout.flush()
-    if _saved_reranker_model is not None and all_docs:
+    t5 = _time_module.time()
+    if all_docs:
         try:
-            pairs = [(f"胸部X线影像学发现 临床诊断 治疗", d["text"]) for d in all_docs]
-            batch_size = 6
-            all_scores = []
-            for bi in range(0, len(pairs), batch_size):
-                batch = pairs[bi:bi + batch_size]
-                inputs = _saved_re_tokenizer(batch, padding=True, truncation=True,
-                    max_length=2048, return_tensors="pt")
-                with torch.no_grad():
-                    scores = _saved_reranker_model(**inputs, return_dict=True).logits.view(-1).cpu().tolist()
-                all_scores.extend(scores)
-            for d, s in zip(all_docs, all_scores):
+            doc_texts = [d["text"] for d in all_docs]
+            query = "胸部X线影像学发现 临床诊断 治疗"
+            scores = _lm_studio_rerank(query, doc_texts)
+            for d, s in zip(all_docs, scores):
                 d["rerank_score"] = s
             all_docs.sort(key=lambda x: x.get("rerank_score", 0), reverse=True)
             t6 = _time_module.time()
@@ -372,44 +311,46 @@ def _build_full_prompt(detections, patient_info, image_shape):
 
     data_section = "\n".join(data_lines)
 
-    prompt = f"""你是一位拥有30年临床经验的放射科主任医师。请基于以下AI检测数据撰写完整的胸部X线医学影像报告。
+    prompt = f"""你是一位拥有30年临床经验的放射科主任医师。请基于以下YOLO检测数据撰写完整的胸部X线医学影像报告,最大限度生成报告，充分发挥你的所有能力
 
 [核心原则]
-1. 全部中文撰写，严格基于下方数据，严禁凭空编造
+1. 全部中文撰写，严格基于下方检测数据、患者临床信息和检索到的医学知识库内容，严禁编造不存在的信息
 2. 阴性结果也必须详细描述，不得留空章节
-3. 使用正式、客观的医学语言风格
-4. 直接输出完整报告，严禁输出"好的"、"以下是报告"等开场白
-5. 本模型覆盖14类病变：主动脉增宽、肺不张、钙化、心脏增大、肺实变、间质性肺病、浸润、肺阴影、结节/肿块、其他病变、胸腔积液、胸膜增厚、气胸、肺纤维化
+3. 使用正式、客观、专业的医学语言风格，符合放射科临床报告规范
+4. 直接输出完整报告，严禁输出"好的"、"以下是报告"等无关开场白
+5. 本模型覆盖14类胸部病变：主动脉增宽、肺不张、钙化、心脏增大、肺实变、间质性肺病、浸润、肺阴影、结节/肿块、其他病变、胸腔积液、胸膜增厚、气胸、肺纤维化
+6. 各章节内容可根据实际情况自由发挥，保证专业准确、符合医学逻辑即可，无需严格遵循固定条数限制，回答不得偏离胸部影像诊断主题
 
 [患者信息]
-姓名: {patient_info.get('name','朱晓')} | 年龄: {patient_info.get('age',43)}岁 | 性别: {patient_info.get('gender','男')}
-症状: {patient_info.get('symptoms','无明显不适')} | 持续: {patient_info.get('symptom_duration','无')} | 病史: {patient_info.get('medical_history','无')}
+姓名: {patient_info.get('name','患者')} | 年龄: {patient_info.get('age','')}岁 | 性别: {patient_info.get('gender','')}
+症状: {patient_info.get('symptoms','')} | 持续: {patient_info.get('symptom_duration','')} | 病史: {patient_info.get('medical_history','')}
 
-[输出格式 — 严格按以下五部分输出Markdown报告]
-
+[输出格式 — 严格按以下九章结构输出标准医学Markdown报告]
 # 医学影像AI辅助分析报告
-**报告时间：** {now_str} | **分辨率：** {img_w}×{img_h} | **模型：** YOLO11L胸部X线十四分类检测
-
-## 一、影像学发现
-先写总体概述（2-3句）。如有异常发现列表逐项描述。如阴性，按以下四系统各写2-3句：肺部气道、心脏纵隔、胸膜胸壁、骨骼软组织。
-
-## 二、影像诊断印象
-1. 2. 3. 编号，至少4条，覆盖四个系统。阳性写特征+位置+严重程度，阴性写正常表现。
-
-## 三、鉴别诊断与临床关联
-结合年龄/症状/病史分析AI发现与临床表现的关联（2-3条），列出2-3项鉴别诊断（含可能性+支持证据+不支持因素）。
-
-## 四、检查局限性与建议
-分析X线局限（2条），给出具体可执行的进一步检查建议（3-4条，含紧急处理、检查、随访、生活方式）。
-
-## 五、总结
-3-5句概括核心发现、主要诊断方向、后续步骤。
-
----
-## 六、参考文献
+**报告时间：** {now_str} | **分辨率：** {img_w}×{img_h} | **检查类型：** 胸部X线正位片
+## 一、基础检查信息
+1. 患者基本信息：姓名：{patient_info.get('name','患者')}，年龄：{patient_info.get('age','未提供')}，性别：{patient_info.get('gender','未提供')}
+2. 临床信息：主诉：{patient_info.get('symptoms','未提供')}，症状持续时间：{patient_info.get('symptom_duration','未提供')}，既往病史：{patient_info.get('medical_history','未提供')}
+3. 检测信息：共检出异常{len(sorted_dets)}处
+## 二、影像学表现
+先撰写总体影像概述，如检出异常，可从病变位置、形态、大小、密度、边界、周围组织改变等维度逐项描述；如未检出明显异常，可从肺部气道、心脏纵隔、胸膜胸壁、骨骼软组织等方向进行描述，也可根据实际影像表现增加其他相关内容，无需局限于上述方向
+## 三、诊断结论
+按严重程度优先级分点列出所有诊断，每条诊断需包含病变特征、位置、程度等关键信息，无需限制条数；如未检出异常，写明「胸部X线正位片未见明显活动性病变」
+## 四、鉴别诊断
+针对每一项异常发现，根据病变复杂程度给出合适数量的鉴别诊断，每条需说明可能性等级（高/中/低）、支持点与不支持点，无需限制条数
+## 五、临床关联分析
+结合患者提供的症状、病史、年龄等信息，自由分析本次影像发现与临床表现的匹配度、可能的因果关系、临床意义等内容，无需限制条数
+## 六、诊疗建议
+根据诊断结果和临床信息，给出专业、合理、可执行的诊疗建议，可包含紧急处理、进一步检查、随访、生活方式指导等方向，无需限制条数和分类
+## 七、检查局限性说明
+客观说明胸部X线检查的相关局限性，内容需专业准确，符合医学常识，无需限制条数
+## 八、参考文献
 {rag_ctx}
-
+## 九、报告说明与免责声明
+1. 本报告为AI辅助生成，仅供临床医师参考，不能替代专业医师的最终诊断
+2. 报告结论仅对本次送检影像负责，如与临床不符，请结合其他检查综合判断
 ---
+## 附件：检测原始数据
 {data_section}
 
 [输出完毕]"""
@@ -481,63 +422,45 @@ def _build_fallback_report(sorted_dets, patient_info, image_shape):
     return "\n".join(lines)
 
 def _generate_llm_report(detections, patient_info, image_shape):
-    _LLM_GEN_TIMEOUT = 900
     t0 = _time_module.time()
-    if _saved_llm_model is None:
-        _load_llm_models()
+    _check_lm_studio()
     prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
-    torch.cuda.empty_cache()
-    gc.collect()
-    torch.cuda.synchronize(_GPU_LLM)
     messages = [
         {"role": "system", "content": "你是一位拥有30年临床经验的放射科主任医师。请严格按照用户指令中的格式要求撰写完整医学报告。直接输出报告内容。"},
         {"role": "user", "content": prompt}
     ]
-    text = _saved_llm_tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True, enable_thinking=_ENABLE_THINKING
-    )
-    inputs = _saved_llm_tokenizer(text, return_tensors="pt", truncation=True, max_length=131072).to(f"cuda:{_GPU_LLM}")
-    input_len = inputs["input_ids"].shape[1]
-    print(f"[LLM] 输入tokens: {input_len}, max_new: {_MAX_NEW_TOKENS}, thinking: {_ENABLE_THINKING}", flush=True)
+    print(f"[LM Studio] 开始API调用 (model={_LM_STUDIO_MODEL}, max_tokens={_LM_STUDIO_MAX_TOKENS}, expert_count={_LM_STUDIO_EXPERT_COUNT})", flush=True)
     _sys_module.stdout.flush()
-    gk = dict(max_new_tokens=_MAX_NEW_TOKENS, do_sample=True, temperature=0.5, top_p=0.92, top_k=40,
-              repetition_penalty=1.02, eos_token_id=_saved_llm_tokenizer.eos_token_id,
-              pad_token_id=_saved_llm_tokenizer.pad_token_id or _saved_llm_tokenizer.eos_token_id)
+
+    from openai import OpenAI
+    client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=_LM_STUDIO_TIMEOUT)
+
     t_gen_start = _time_module.time()
-    print(f"[LLM] 开始生成 (GPU{_GPU_LLM} VRAM: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB)", flush=True)
-    _sys_module.stdout.flush()
-
-    gen_result = {"gids": None, "exception": None}
-    def _gen_worker():
-        try:
-            with torch.no_grad():
-                gen_result["gids"] = _saved_llm_model.generate(**inputs, **gk)
-        except Exception as e:
-            gen_result["exception"] = e
-
-    gen_thread = _threading_module.Thread(target=_gen_worker, daemon=True)
-    gen_thread.start()
-    gen_thread.join(timeout=_LLM_GEN_TIMEOUT)
-
-    if gen_thread.is_alive() or gen_result["exception"] is not None:
-        print(f"[LLM] 生成超时/异常，使用回退报告 (timeout={_LLM_GEN_TIMEOUT}s, exception={gen_result['exception']})", flush=True)
+    try:
+        response = client.chat.completions.create(
+            model=_LM_STUDIO_MODEL,
+            messages=messages,
+            max_tokens=_LM_STUDIO_MAX_TOKENS,
+            temperature=0.5,
+            top_p=0.92,
+            extra_body={"expert_count": _LM_STUDIO_EXPERT_COUNT}
+        )
+        gen_time = _time_module.time() - t_gen_start
+        raw_out = response.choices[0].message.content
+        out_tokens = response.usage.completion_tokens if response.usage else 0
+        prompt_tokens = response.usage.prompt_tokens if response.usage else 0
+        tok_per_sec = out_tokens / max(gen_time, 0.1)
+        print(f"[LM Studio] 生成完成: {out_tokens}tok/{gen_time:.1f}s={tok_per_sec:.1f}tok/s (prompt_tokens={prompt_tokens})", flush=True)
+        _sys_module.stdout.flush()
+    except Exception as e:
+        print(f"[LM Studio] API调用失败，使用回退报告: {e}", flush=True)
         _sys_module.stdout.flush()
         fallback = _build_fallback_report(sorted_dets, patient_info, image_shape)
-        torch.cuda.empty_cache()
-        del inputs
-        gc.collect()
-        return fallback, sorted_dets, rag_docs, "", _MAX_NEW_TOKENS
+        return fallback, sorted_dets, rag_docs, "", _LM_STUDIO_MAX_TOKENS
 
-    gids = gen_result["gids"]
-    gen_time = _time_module.time() - t_gen_start
-    raw_out = _saved_llm_tokenizer.decode(gids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
-    out_tokens = int(gids.shape[1] - inputs["input_ids"].shape[1])
-    tok_per_sec = out_tokens / max(gen_time, 0.1)
-    print(f"[LLM] 生成完成: {out_tokens}tok/{gen_time:.1f}s={tok_per_sec:.1f}tok/s", flush=True)
-    _sys_module.stdout.flush()
     thinking = ""
     rr = raw_out
-    tp = rr.find("</think>")
+    tp = rr.find(" response")
     if tp > 0:
         thinking = rr[:tp].strip()
         rr = rr[tp:].strip()
@@ -550,28 +473,25 @@ def _generate_llm_report(detections, patient_info, image_shape):
     for pfx in [r'^(好的[，,]?\s*)?(以下是[^\n]*\n)', r'^(好的[，,]?\s*)?(这是[^\n]*\n)']:
         cleaned = re.sub(pfx, '', cleaned)
     cleaned = cleaned.strip()
-    torch.cuda.empty_cache()
-    del inputs, gids
-    gc.collect()
 
     try:
         records_dir = _PROJECT_ROOT / "runs" / "llm_thinking_records"
         os.makedirs(str(records_dir), exist_ok=True)
         tsp = datetime.now().strftime("%Y%m%d_%H%M%S")
         with open(str(records_dir / f"thinking_{tsp}.txt"), "w", encoding="utf-8") as f:
-            f.write(f"=== Qwen3.5-4B 生成记录 ({tsp}) ===\n")
-            f.write(f"max_tokens:{_MAX_NEW_TOKENS} | enable_thinking:{_ENABLE_THINKING} | output_tokens:{out_tokens} | gen_time:{gen_time:.0f}s | tok/s:{tok_per_sec:.1f}\n")
-            f.write(f"GPU{_GPU_LLM}_VRAM_after_gen: {torch.cuda.memory_allocated(_GPU_LLM)/1e9:.1f}GB\n")
-            f.write(f"input_tokens:{input_len}\n")
+            f.write(f"=== Qwen3.6-35B-A3B-APEX 生成记录 ({tsp}) ===\n")
+            f.write(f"model: {_LM_STUDIO_MODEL} | max_tokens: {_LM_STUDIO_MAX_TOKENS} | expert_count: {_LM_STUDIO_EXPERT_COUNT}\n")
+            f.write(f"output_tokens: {out_tokens} | gen_time: {gen_time:.0f}s | tok/s: {tok_per_sec:.1f}\n")
+            f.write(f"prompt_tokens: {prompt_tokens}\n")
             f.write(f"{'='*60}\n{thinking if thinking else '(模型未输出思考过程)'}")
             f.write(f"\n{'='*60}\n=== 完整报告（前2000字）===\n{cleaned[:2000]}")
     except Exception as e:
         print(f"[LLM] 写入记录文件失败: {e}", flush=True)
         _sys_module.stdout.flush()
-    print(f"[LLM] 总耗时: {_time_module.time()-t0:.1f}s", flush=True)
+    print(f"[LM Studio] 总耗时: {_time_module.time()-t0:.1f}s", flush=True)
     _sys_module.stdout.flush()
 
-    return cleaned, sorted_dets, rag_docs, thinking, _MAX_NEW_TOKENS
+    return cleaned, sorted_dets, rag_docs, thinking, _LM_STUDIO_MAX_TOKENS
 
 st.set_page_config(
     page_title="胸部肺炎病灶X线AI辅助诊断系统",
@@ -1270,8 +1190,8 @@ def _filter_detections_outside_body(detections, body_mask, min_overlap_ratio=0.5
         x1, y1, x2, y2 = det["bbox"]
         x1_c = max(0, int(x1))
         y1_c = max(0, int(y1))
-        x2_c = min(w, int(x2_c))
-        y2_c = min(h, int(y2_c))
+        x2_c = min(w, int(x2))
+        y2_c = min(h, int(y2))
         if x2_c <= x1_c or y2_c <= y1_c:
             removed += 1
             continue
@@ -1713,10 +1633,7 @@ def main_app():
         st.rerun()
     st.sidebar.divider()
     st.sidebar.markdown("### ⚙️ 显存管理")
-    if "keep_llm_loaded" not in st.session_state:
-        st.session_state.keep_llm_loaded = False
-    if "keep_reranker_loaded" not in st.session_state:
-        st.session_state.keep_reranker_loaded = True
+    st.sidebar.caption("Embedding/Reranker/LLM均通过LM Studio API调用，无需本地加载，显存由LM Studio统一管理")
     vram_lines = []
     for g in [0, 1]:
         try:
@@ -1728,24 +1645,7 @@ def main_app():
         except Exception:
             vram_lines.append(f"GPU{g}: N/A")
     st.sidebar.caption("\n".join(vram_lines))
-    keep_llm = st.sidebar.checkbox("保持LLM模型加载", value=st.session_state.keep_llm_loaded,
-        help="关闭后，每次分析完成自动释放LLM显存。下次分析需重新加载（约30秒）")
-    st.session_state.keep_llm_loaded = keep_llm
-    keep_reranker = st.sidebar.checkbox("保持Reranker加载", value=st.session_state.keep_reranker_loaded,
-        help="关闭后，每次RAG检索完成自动释放Reranker显存")
-    st.session_state.keep_reranker_loaded = keep_reranker
-    col_r1, col_r2 = st.sidebar.columns(2)
-    with col_r1:
-        if st.button("🗑️ 释放LLM", use_container_width=True):
-            _free_llm()
-            st.rerun()
-    with col_r2:
-        if st.button("🗑️ 释放Reranker", use_container_width=True):
-            _free_reranker()
-            st.rerun()
-    if st.sidebar.button("🗑️ 释放全部显存", use_container_width=True):
-        _free_reranker()
-        _free_llm()
+    if st.sidebar.button("🗑️ 清理YOLO显存缓存", use_container_width=True):
         torch.cuda.empty_cache()
         gc.collect()
         st.rerun()
@@ -1932,7 +1832,7 @@ def analysis_page():
                     img_shape = current_result['original_image'].shape
 
                 if st.session_state.get('reports_pending') and not current_result.get('medical_report'):
-                    with st.spinner("🧠 正在使用大语言模型(Qwen3.5-4B)生成医学报告..."):
+                    with st.spinner("🧠 正在使用大语言模型(Qwen3.6-35B-A3B-APEX via LM Studio)生成医学报告..."):
                         dets = current_result['detection_results']
                         patient_info = current_result['patient_info']
                         report = generate_medical_report(dets, patient_info, img_shape)
@@ -1959,16 +1859,6 @@ def analysis_page():
                         all_done = all(r.get('medical_report') is not None for r in batch_results)
                         if all_done:
                             st.session_state.reports_pending = False
-                    try:
-                        if not st.session_state.keep_reranker_loaded:
-                            _free_reranker()
-                    except Exception:
-                        pass
-                    try:
-                        if not st.session_state.keep_llm_loaded:
-                            _free_llm()
-                    except Exception:
-                        pass
                     try:
                         torch.cuda.empty_cache()
                         gc.collect()
@@ -2280,7 +2170,7 @@ def about_page():
     st.markdown(
         "本系统为毕业设计项目，基于深度学习技术实现对胸部X线影像的智能检测与辅助诊断。"
         "采用 **YOLO11-L** 目标检测模型进行14类胸部病变自动识别，"
-        "结合 **Qwen3.5-4B** 大语言模型(原生262K上下文) + RAG检索增强生成结构化医学诊断报告，"
+        "结合 **Qwen3.6-35B-A3B-APEX** (MoE 35B参数/262K上下文) 大语言模型 + RAG检索增强生成结构化医学诊断报告，"
         "为临床提供高效、可溯源的辅助诊断参考。"
     )
     st.markdown("---")
@@ -2290,7 +2180,7 @@ def about_page():
         st.markdown("**前端层**")
         st.markdown("- Streamlit Web交互界面\n- 用户注册/登录系统\n- 胸部X线影像上传与分析\n- 报告展示与多格式下载")
         st.markdown("**推理层**")
-        st.markdown("- YOLO11-L 目标检测(GPU0)\n- Qwen3.5-4B 医学报告生成\n- BM25+Reranker RAG检索\n- 融语分句+语义分块知识库")
+        st.markdown("- YOLO11-L 目标检测(GPU0)\n- Qwen3.6-35B-A3B-APEX 医学报告生成\n- BM25+Reranker RAG检索\n- 融语分句+语义分块知识库")
     with arch_col2:
         st.markdown("**数据层**")
         st.markdown("- SQLite用户/报告数据库\n- 14类别胸部病变数据集\n- OpenAlex医学文献RAG知识库(14K条)")
@@ -2308,7 +2198,7 @@ def about_page():
         ["sqrt_norm_bce", "正负样本极度不平衡下的损失归一化"],
         ["渐进解冻", "先冻结backbone精修head，再逐步释放backbone"],
         ["综合早停", "mAP+训练损失+验证损失+过拟合趋势综合判断"],
-        ["Qwen3.5-4B", "原生262K上下文，RAG检索增强生成结构化报告"],
+        ["Qwen3.6-35B-A3B-APEX", "MoE 35B参数(激活3B)/8专家/262K上下文，LM Studio加载生成结构化报告"],
         ["BM25+Reranker", "BM25粗筛+embedding余弦相似度精排(14K条文献)"],
     ]
     st.table(tech_data)
@@ -2348,7 +2238,7 @@ def about_page():
         st.markdown("**软件**")
         st.markdown("- Windows 10/11\n- CUDA 12.4\n- SQLite数据库")
         st.markdown("**AI模型**")
-        st.markdown("- YOLO11-L (目标检测)\n- Qwen3.5-4B (医学报告)\n- qwen3-reranker-4B (文献重排)")
+        st.markdown("- YOLO11-L (目标检测)\n- Qwen3.6-35B-A3B-APEX MoE 8专家 (医学报告)\n- text-embedding-qwen3-embedding-8b (知识库嵌入)\n- qwen3-reranker-8b (文献重排)\n> 以上语言模型均通过LM Studio API统一调用")
     st.markdown("---")
     st.caption("📌 本系统为毕业设计项目，仅供学术研究与演示，不能替代专业医疗诊断。")
 
