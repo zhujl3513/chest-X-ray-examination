@@ -1079,6 +1079,8 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_precision_floor",
         "smart_early_stop_recall_floor",
         "smart_early_stop_floor_patience",
+        "smart_early_stop_min_acceptable_metric",
+        "smart_early_stop_catastrophic_epochs",
         "smart_early_stop_map50_delta",
         "smart_early_stop_map50_drop",
         "smart_early_stop_early_gap_window",
@@ -3196,6 +3198,8 @@ def _patch_ultralytics_smart_early_stopping() -> None:
             self.zero_metric_epochs = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS", 2), 0)
             self.cls_zero_patience = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_CLS_ZERO_PATIENCE", 2), 1)
             self.cls_zero_counter = 0
+            self.min_acceptable_metric = _env_float("BIYESHEJI_SMART_EARLY_STOP_MIN_ACCEPTABLE_METRIC", 0.0)
+            self.catastrophic_epochs = max(_env_int("BIYESHEJI_SMART_EARLY_STOP_CATASTROPHIC_EPOCHS", 6), 0)
             self.best_metric = float("-inf")
             self.best_map50 = float("-inf")
             self.best_val_loss = float("inf")
@@ -3467,6 +3471,13 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     if (p is not None and p <= 0.0) or (r is not None and r <= 0.0) or (m50 is not None and m50 <= 0.0):
                         zero_metric = True
             zero_metric_stop = (epoch >= self.zero_metric_epochs and self.zero_metric_epochs > 0) and zero_metric
+            catastrophic_stop = False
+            if self.min_acceptable_metric > 0 and epoch >= self.catastrophic_epochs:
+                if metric_is_finite and metric < self.min_acceptable_metric:
+                    catastrophic_stop = True
+            catastrophic_reason = ""
+            if catastrophic_stop:
+                catastrophic_reason = f"catastrophic: mAP50-95={metric:.5f} < min_acceptable={self.min_acceptable_metric:.5f} (严重退化, 父模型权重可能未加载或配置错误)"
             cls_loss_zero = False
             if self.cls_zero_patience > 0:
                 if val_cls_is_finite and val_cls_loss == 0.0:
@@ -3488,9 +3499,12 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                 or early_gap_stop
                 or zero_metric_stop
                 or cls_zero_stop
+                or catastrophic_stop
             )
             if stop:
-                if zero_metric_stop:
+                if catastrophic_stop:
+                    reason = catastrophic_reason
+                elif zero_metric_stop:
                     reason = "zero-metric: 指标为0"
                 elif cls_zero_stop:
                     reason = f"val_cls_loss=0连续{self.cls_zero_counter}个epoch(分类头崩塌)"
@@ -3776,6 +3790,8 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MAP50_FLOOR", prepared.get("smart_early_stop_map50_floor"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_PRECISION_FLOOR", prepared.get("smart_early_stop_precision_floor"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_RECALL_FLOOR", prepared.get("smart_early_stop_recall_floor"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MIN_ACCEPTABLE_METRIC", prepared.get("smart_early_stop_min_acceptable_metric"))
+    _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_CATASTROPHIC_EPOCHS", prepared.get("smart_early_stop_catastrophic_epochs"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_FLOOR_PATIENCE", prepared.get("smart_early_stop_floor_patience"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MAP50_DELTA", prepared.get("smart_early_stop_map50_delta"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_MAP50_DROP", prepared.get("smart_early_stop_map50_drop"))
@@ -4526,6 +4542,8 @@ def _default_train_config() -> dict[str, Any]:
         "smart_early_stop_precision_floor": float("-inf"),
         "smart_early_stop_recall_floor": float("-inf"),
         "smart_early_stop_floor_patience": 3,
+        "smart_early_stop_min_acceptable_metric": 0.0,
+        "smart_early_stop_catastrophic_epochs": 6,
         "smart_early_stop_map50_delta": 0.0008,
         "smart_early_stop_map50_drop": 0.0015,
         "box": 6.3,
@@ -4799,6 +4817,8 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
                 "smart_early_stop_precision_floor",
                 "smart_early_stop_recall_floor",
                 "smart_early_stop_floor_patience",
+                "smart_early_stop_min_acceptable_metric",
+                "smart_early_stop_catastrophic_epochs",
                 "smart_early_stop_map50_delta",
                 "smart_early_stop_map50_drop",
                 "smart_early_stop_zero_metric_epochs",
@@ -5335,6 +5355,18 @@ def main() -> None:
         dest="smart_early_stop_recall_floor",
         type=float,
         default=defaults["smart_early_stop_recall_floor"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-min-acceptable-metric",
+        dest="smart_early_stop_min_acceptable_metric",
+        type=float,
+        default=defaults["smart_early_stop_min_acceptable_metric"],
+    )
+    parser.add_argument(
+        "--smart-early-stop-catastrophic-epochs",
+        dest="smart_early_stop_catastrophic_epochs",
+        type=int,
+        default=defaults["smart_early_stop_catastrophic_epochs"],
     )
     parser.add_argument(
         "--smart-early-stop-floor-patience",

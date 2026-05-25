@@ -1,0 +1,57 @@
+# 2026-05-25 | pipeline_s6_1280_qboost — 诊断失败根因 + 真正突破方案
+
+## Plan
+- 读取S4 breakthrough和S5 multitask的完整训练结果
+- 横向对比所有历史模型评估指标, 找出14类检测的真实性能天花板
+- 分析cls_loss状态, 理解为什么微调不能突破
+- 修复早停机制: 增加灾难性退化检测
+- 创建S6真正突破方案: 高分辨率 + quality_focal + boosted_cls
+
+## Execution
+
+### S4 breakthrough_unfreeze 结果分析
+- 训练17个epoch, 早停在epoch 17
+- mAP50-95: 窄幅震荡于0.178-0.182之间
+- 最终 test mAP50-95=0.1758 (父模型约0.20, 退化约-0.024)
+- train/cls_loss=0.00014 (极低), raw_bce_cls_loss=8.7→8.68 (几乎不动)
+- cls梯度接近零 → 分类已饱和 → 微调只能震荡不能突破
+
+### S5 multitask_breakthrough 结果分析
+- 训练70个epoch, 跑满但无evaluation_summary
+- mAP50-95: 从接近0爬升到0.168 → 训练中但仍远低于父模型0.2016
+- train/cls_loss=0.00006, raw_bce_cls_loss=148→229 (极高, 接近随机)
+- 根因: model_cfg重建架构 → pretrained_weights未正确加载 → 接近从头训练
+- aux_cls_loss稳定在~0.004, aux_classifier正常工作但主线检测退化了
+
+### 全局最优模型扫描
+- 14类YOLO11l@896天花板: pipeline_s4_14class_antiblack_bg test=0.2016
+- 7类YOLO11l@896天花板: yolo11l_7class_weakboost_refine4 test=0.3009
+- 4类YOLO11l@896天花板: yolo11l_four_class_consol test=0.4009
+- 规律: mAP与类别数呈反比, 14类是当前模型容量的天花板
+- 所有从最优模型出发的refine都退化 → 这是容量天花板的明确信号
+
+### 核心诊断
+1. 14类YOLO11l@896已经达到容量上限 (cls_loss≈0 → 分类饱和)
+2. 任何同条件下的微调都无法突破, 只会退化
+3. 要突破必须改变模型/分辨率/损失, 不能只调参
+
+### 代码修改: 早停灾难性退化检测
+- 新增 smart_early_stop_min_acceptable_metric (默认0.0即禁用)
+- 新增 smart_early_stop_catastrophic_epochs (默认6)
+- 逻辑: epoch≥catastrophic_epochs时, 如果mAP50-95 < min_acceptable_metric → 立即停止
+- 完整接入: YAML白名单 + 默认值 + 环境变量 + CLI参数
+- py_compile 通过
+
+### 创建S6突破方案
+- configs/models/yolo11x_14class_standard.yaml: YOLO11x架构 (可选方案B)
+- configs/train_lines/pipeline_s6_1280_qboost_20260525_r1.yaml: 三项根本性改变:
+  1) 1280分辨率 (2.04x像素, 小病灶信息量翻倍)
+  2) quality_focal_bce (IoU感知分类, Varifocal Loss)
+  3) cls=1.5→3.0 (打破饱和的cls梯度)
+  4) 严格早停 (min_acceptable_metric=0.12 + catastrophic_epochs=6)
+
+## Result
+- 诊断确认: 不是参数不够好, 是YOLO11l@896已达14类天花板
+- 突破需要: 分辨率变化 + 损失函数变化 + 分类权重变化, 三项同时改变
+- 早停已修复, 可防止灾难性退化和无效训练
+- S6直接用父模型checkpoint(不需要model_cfg), 避免了S5的权重加载问题
