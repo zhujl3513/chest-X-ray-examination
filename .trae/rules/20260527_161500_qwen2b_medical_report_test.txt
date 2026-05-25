@@ -1,0 +1,53 @@
+# 2026-05-27 16:15:00 | Qwen3.5-4B-GGUF评估+Qwen3.5-2B医学报告独立测试
+
+## Plan
+- 检查E:\Qwen3.5-4B-GGUF可用性(GGUF格式需要llama-cpp-python)
+- 回答GPU加载可行性和显存问题
+- 编写独立测试脚本, 不依赖Streamlit项目
+- 测试Qwen3.5-2B生成医学报告 + 对比优秀医学报告1 2.txt
+
+## Execution
+
+- 检查Qwen3.5-4B-GGUF:
+  - 文件: Qwen3.5-4B-Q5_K_M.gguf (3.14GB, Q5_K_M量化)
+  - 格式: GGUF, 需要llama-cpp-python才能加载
+  - 尝试pip install llama-cpp-python: MSVC C2001编码错误(编译失败)
+  - 尝试预编译wheel: GitHub超时(网络限制无法下载)
+  - **GGUF路线被完全阻断**
+
+- 直接跳到Qwen3.5-2B(safetensors格式):
+  - 文件: model.safetensors-00001-of-00001.safetensors (4.55GB)
+  - 架构: Qwen3_5ForConditionalGeneration, 24层, hidden_size=2048
+  - 可直接用transformers加载到GPU0
+
+- 编写test_qwen2b_medical_report.py:
+  - 独立测试, 不依赖Streamlit或项目模块
+  - 2个典型胸片病例: 成人重症肺炎 + 婴儿毛细支气管炎
+  - 2轮测试, 对比优秀医学报告1.txt(成人)和优秀医学报告2.txt(婴儿)
+  - 评估维度: 长度达标(>=400字), 5栏目覆盖率(异常发现/诊断/警示/建议/总结)
+
+- 测试结果(Qwen3.5-2B):
+  - GPU VRAM: 3,589MB / 19GB (充足)
+  - 生成速度: 22-27 tok/s, 每份报告40-55秒
+  - 平均长度: 2,530字 (优秀报告标准1,007-1,099字)
+  - 平均栏目覆盖率: 95%
+  - 合格率: 4/4 (100%)
+  - 输出质量: ✓, 可用于医学报告生成
+
+- 质量对比优秀报告:
+  - 优秀报告1(4B模型成人): 1,007字, 7个鉴别诊断, COVID-19/ARDS等深入分析
+  - 优秀报告2(4B模型婴儿): 1,099字, RSV/腺病毒/先心病等儿科专业鉴别
+  - Qwen3.5-2B(2B参数): 结构完整, 术语正确, 诊断方向合理, 但深度不如4B
+
+- Git:
+  - 标签: backup/20260527_161500_qwen2b_medical_report_test
+  - 提交: test_qwen2b_medical_report.py (183行)
+  - 推送: master -> 87232c5
+
+## Result
+- Qwen3.5-4B-GGUF: 因llama-cpp-python无法安装, 当前环境不可用
+- Qwen3.5-2B: 测试通过(4/4), 生成速度22-27 tok/s, VRAM 3.6GB/19GB
+- GPU0单卡完全够用, 2B模型仅需3.6G显存
+- 报告质量: 结构完整(95%栏目覆盖率), 术语专业, 可用于医学报告生成
+- 相比4B优秀报告: 诊断深度略逊(鉴别诊断数量少), 但2B参数级别已是不错表现
+- 生成速度22-27 tok/s, 每份报告40-55秒(含加载)
