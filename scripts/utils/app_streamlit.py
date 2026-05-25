@@ -36,7 +36,7 @@ _LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
 _LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
 _KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
 _KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
-_GPU_YOLO = 1
+_GPU_YOLO = 0
 _GPU_LLM = 0
 _ENABLE_THINKING = True
 import sys as _sys_module
@@ -1040,7 +1040,14 @@ def _load_yolo_model_cached():
                     return None, f"模型文件不存在: {model_path}，请设置 YOLO_MODEL_PATH 环境变量"
         from ultralytics import YOLO
         model = YOLO(str(model_path))
-        device = f"cuda:{_GPU_YOLO}" if torch.cuda.is_available() else "cpu"
+        if torch.cuda.is_available():
+            ngpu = torch.cuda.device_count()
+            gpu_id = _GPU_YOLO if _GPU_YOLO < ngpu else 0
+            device = f"cuda:{gpu_id}"
+            print(f"[Model] 指定GPU{_GPU_YOLO}, 可用{ngpu}个, 实际使用: {device}", flush=True)
+        else:
+            device = "cpu"
+            print(f"[Model] CUDA不可用，使用CPU", flush=True)
         model.to(device)
         return model, None
     except Exception as e:
@@ -1747,10 +1754,14 @@ def analysis_page():
                 if submit:
                     print(f"[Form] 提交触发, uploaded_files数量: {len(uploaded_files) if uploaded_files else 0}, saved: {len(st.session_state.saved_uploaded_files)}", flush=True)
                     model = st.session_state.get("yolo_model")
+                    print(f"[DEBUG] yolo_model is None: {model is None}, saved_uploaded_files: {len(st.session_state.get('saved_uploaded_files', []))}", flush=True)
                     if model is None:
                         st.error("请先加载检测模型！")
+                        print(f"[DEBUG] 模型为None，跳过YOLO检测", flush=True)
                     else:
+                        print(f"[DEBUG] 开始YOLO检测, num_files={num_files}", flush=True)
                         db = _get_db_ops()
+                        print(f"[DEBUG] _get_db_ops完成", flush=True)
                         with st.spinner(f"YOLO检测中 {num_files} 张图片..."):
                             results_list = []
                             for idx, uploaded_file in enumerate(uploaded_files):
@@ -1796,6 +1807,7 @@ def analysis_page():
         if st.session_state.batch_results and len(st.session_state.batch_results) > 0:
             batch_results = st.session_state.batch_results
             num_results = len(batch_results)
+            print(f"[DEBUG] col2: batch_results存在, 共{num_results}条, reports_pending={st.session_state.get('reports_pending')}", flush=True)
             if num_results > 1:
                 result_index = st.selectbox(f"选择查看结果 (共 {num_results} 个)", options=range(num_results),
                     format_func=lambda i: f"{batch_results[i]['patient_info']['name']} - {batch_results[i]['file_name']}")
@@ -1832,10 +1844,13 @@ def analysis_page():
                     img_shape = current_result['original_image'].shape
 
                 if st.session_state.get('reports_pending') and not current_result.get('medical_report'):
+                    print(f"[DEBUG] 进入LLM生成, reports_pending=True, detections={len(current_result.get('detection_results', []))}", flush=True)
                     with st.spinner("🧠 正在使用大语言模型(Qwen3.6-35B-A3B-APEX via LM Studio)生成医学报告..."):
                         dets = current_result['detection_results']
                         patient_info = current_result['patient_info']
+                        print(f"[DEBUG] 调用generate_medical_report...", flush=True)
                         report = generate_medical_report(dets, patient_info, img_shape)
+                        print(f"[DEBUG] generate_medical_report完成, report长度={len(report) if report else 0}", flush=True)
                         current_result['medical_report'] = report
                         db = _get_db_ops()
                         try:
