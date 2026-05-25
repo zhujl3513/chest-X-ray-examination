@@ -1,0 +1,190 @@
+# ============================================================
+# PIPELINE S6: 真正突破方案 — 高分辨率 + 质量感知分类 + 严格早停 (GPU1)
+# 
+# ★ 诊断报告: S4/S5为何不能突破
+#   S4 breakthrough (4-class unet): 从父模型test≈0.20退化为0.1758
+#     根因: 父模型cls梯度已接近零(bbox_cls仅为0.00014)，分类容量饱和
+#           任何微调只能震荡不能突破，最终退化
+#   S5 multitask: 从父模型(0.2016)退化为~0.168(70epoch从零开始爬)
+#     根因: model_cfg重建架构后pretrained_weights加载失败
+#           模型从准零状态训练，70epoch才爬到0.168
+#     
+# ★ 根本瓶颈: 
+#   - 14类YOLO11l@896天花板=0.2016 (全局最优)
+#   - 对比: 7类天花板=0.30, 4类天花板=0.40
+#   - cls_loss≈0 → 分类已饱和，无法通过微调改善
+#   - 所有refine都退化 ← 这是天花板信号
+#
+# ★ 突破策略(三项同时改变):
+#   1) 分辨率: 896→1280 (像素增加2.04x, 小病灶信息量翻倍)
+#   2) 分类损失: standard focal → quality_focal_bce (IoU感知, Varifocal Loss)
+#   3) 分类增益: cls=1.5→3.0 (强制模型重学分类, 打破饱和梯度)
+#   4) 严格早停: 新增灾难性退化检测 + 收紧平台判断
+#
+# 父模型: pipeline_s4_14class_antiblack_bg (test mAP50-95=0.2016)
+# 目标: test mAP50-95 > 0.22 (从0.2016突破天花板)
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\pipeline_s4_14class_antiblack_bg_896_20260524_r13\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: pipeline_s6_1280_qboost_20260525_r1
+iteration_label: pipeline_s6_1280_qboost
+
+device: "1"
+workers: 4
+cache: ram
+imgsz: 1280
+eval_imgsz: 1280
+batch: 4
+nbs: 64
+epochs: 80
+patience: 20
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 2.5e-5
+lrf: 0.06
+momentum: 0.937
+weight_decay: 1.0e-3
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.01
+
+# ★ 突破1: 显著提升分类增益(cls: 1.5→3.0)
+# 父模型cls_loss≈0.00014(极低), 梯度接近零 → 分类饱和
+# cls=3.0将cls_loss放大到~0.00028, 配合quality_focal使梯度重新有效
+box: 7.5
+cls: 3.0
+dfl: 1.5
+
+# ★ 突破2: Quality Focal BCE (IoU感知变体Varifocal Loss)
+# standard focal只按置信度加权; quality_focal额外按IoU质量加权
+# 高IoU正样本获得更高分类权重 → 模型学会区分"定位好"和"定位差"的检测
+# 这是YOLOX/RT-DETR等SOTA方法的标配
+focal_gamma: 2.0
+focal_alpha: 0.25
+cls_loss_mode: "quality_focal_bce"
+cls_pos_weight: 6.0
+cls_neg_weight: 1.0
+cls_quality_min_score: 0.05
+cls_quality_gamma: 2.0
+
+# ★ 弱类增强 (对14类不平衡依然重要)
+cls_per_class_weights: "0.5,2.2,1.2,0.8,2.0,1.0,1.0,0.9,1.8,1.3,1.3,1.2,2.5,1.3"
+
+# ★ 渐进解冻
+freeze: 4
+progressive_unfreeze_epoch: 14
+progressive_unfreeze_freeze: 0
+close_mosaic: 20
+
+# ★ 数据增强
+roi_crop: true
+roi_crop_prob: 0.45
+roi_crop_margin: 0.06
+roi_min_area_ratio: 0.10
+
+hsv_h: 0.010
+hsv_s: 0.35
+hsv_v: 0.22
+degrees: 2.5
+translate: 0.06
+scale: 0.30
+shear: 0.3
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.25
+mosaic: 0.40
+mixup: 0.02
+copy_paste: 0.01
+erasing: 0.10
+
+to_gray_prob: 0.005
+clahe_prob: 0.10
+brightness_contrast_prob: 0.05
+gamma_prob: 0.04
+gauss_noise_prob: 0.02
+image_compression_prob: 0.01
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.03
+thin_box_enabled: false
+multi_scale: 0.0
+
+# ★★★ 突破3: 严格早停 (新增灾难性退化检测) ★★★
+smart_early_stop: true
+
+# 灾难性退化: 如果epoch 6时mAP50-95 < 0.12 → 立即停止
+# 父模型test=0.2016, 正常微调应在0.19+附近, <0.12表示接近随机
+# 这能防止S5式的70epoch无效训练
+smart_early_stop_min_acceptable_metric: 0.12
+smart_early_stop_catastrophic_epochs: 6
+
+# 收紧平台判断: 1280分辨率下指标波动可能更大
+smart_early_stop_min_epochs: 14
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.0004
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.30
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0020
+smart_early_stop_degrade_patience: 6
+smart_early_stop_metric_drop: 0.0035
+smart_early_stop_post_unfreeze_grace: 10
+smart_early_stop_min_gain_after_unfreeze: 0.0015
+smart_early_stop_precision_delta: 0.012
+smart_early_stop_recall_delta: 0.012
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 6
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 2
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  ★ S6真正突破方案 — 三项根本性改变:
+  
+  诊断: 14类YOLO11l@896天花板=0.2016.
+  S4/S5连续失败证明:
+  - 同分辨率微调已无法突破 (cls梯度≈0, 饱和)
+  - multitask_cls权重加载失败 (model_cfg重建导致)
+  
+  突破策略:
+  1) 1280分辨率 (2.04x像素)
+     → 小病灶/薄框细节信息量翻倍
+     → 这是突破天花板的最直接手段
+  2) quality_focal_bce (Varifocal Loss)
+     → IoU质量感知分类: 高IoU正样本权重高
+     → 替代standard focal, SOTA标配
+  3) cls从1.5→3.0 (分类增益翻倍)
+     → 打破父模型0.00014的饱和cls梯度
+     → quality_focal配合使得改善分类有价值
+  
+  严格早停:
+  - min_acceptable_metric=0.12: epoch6时<0.12→立即停止
+  - 防止weight加载失败/灾难退化时浪费GPU
