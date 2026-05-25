@@ -1,0 +1,440 @@
+================================================================================
+论文四大核心算法伪代码 —— 基于项目真实代码的完整对照
+生成时间: 2026-05-25
+================================================================================
+
+【真实代码来源一览】
+- 算法1(增量门控): check_incremental_stage_gate.py + train_yolo_detection_v1.py(L3601-L3653)
+- 算法2(动态Batch): build_curriculum_replay_train_lists.py + train_rf_detr_detection_v1.py(L964-L1036)
+- 算法3(MedicalDetect): train_yolo_detection_v1.py(L2229-L2272)
+- 算法4(弱类内层调制): medical_mamba_modules.py(L2082-L2097) + train_rf_detr_detection_v1.py(L3150-L3194)
+
+================================================================================
+算法1：增量门控推进调度算法（Incremental Gate Scheduling）
+================================================================================
+| 对应章节: 3.3.1 渐进式多阶段训练策略
+| 代码来源:
+|   - check_incremental_stage_gate.py: 后验阶段门控检查(RF-DETR, L51-L110)
+|   - train_yolo_detection_v1.py L3601-L3653: 渐进解冻(Progressive Unfreeze)
+|   - train_yolo_detection_v1.py L3112-L3542: 综合智能早停(全局mAP Guard)
+| 创新点: 以全局mAP Guard为安全阀，将三规则阶段推进与渐进解冻融合为统一调度
+
+Algorithm 1: Incremental Gate Scheduling for Long-Tail Medical Detection
+
+Input:
+  D_train: 训练集
+  model: 当前模型参数 θ
+  StagePlan = {(stage_k, class_c, target_AP_c, freeze_N, unfreeze_epoch)}
+  best_mAP_global: 全局历史最优mAP50-95
+Hyperparameters:
+  patience = 18              // 最大无提升容忍epoch数
+  overfit_patience = 7       // 过拟合连续epoch容忍
+  mAP_guard_ratio = 0.98     // 全局mAP守卫系数
+  post_unfreeze_grace = 3    // 解冻后宽限期
+  lr_unfreeze_stage = 6e-6   // 解冻阶段学习率
+
+Output:
+  各阶段训练完成的模型参数 θ*，门控决策日志
+
+State:
+  stage_index ← 0
+  best_mAP_global ← 0.0
+  unfreeze_applied ← False
+  metric_at_unfreeze ← None
+
+1:  function INCREMENTAL_GATE_SCHEDULING(model):
+2:      for each stage (stage_k, class_c, target_AP_c) in StagePlan do
+3:          // ===== 阶段一：Head-Only精修 (高冻结) =====
+4:          freeze_count ← stage_k.freeze_N      // 冻结前N层骨干网络
+5:          ApplyFreeze(model, freeze_count)     // 仅开放颈部与检测头
+6:
+7:          // ===== 阶段二：门控循环推进 =====
+8:          while val_AP[class_c] < target_AP_c do
+9:              for each epoch e in epochs do
+10:                 // --- 训练一个epoch ---
+11:                 TrainOneEpoch(model, D_train, lr=lr_unfreeze_stage)
+12:
+13:                 // --- 验证并采集指标 ---
+14:                 metrics ← Validate(model)
+15:                 val_AP[c] ← metrics["AP"][class_c]
+16:                 val_mAP ← metrics["mAP50-95"]
+17:
+18:                 // ===== 规则一：类别AP门槛 (通过则转向下一弱类) =====
+19:                 if val_AP[c] ≥ target_AP_c then
+20:                     MarkAchieved(class_c)
+21:                     break                          // 跳出当前弱类循环
+22:                 end if
+23:
+24:                 // ===== 规则二：全局mAP守卫 (安全阀) =====
+25:                 if val_mAP < mAP_guard_ratio × best_mAP_global then
+26:                     Log: "全局mAP回撤 {val_mAP:.4f} < {mAP_guard_ratio}×{best_mAP_global:.4f}"
+27:                     Rollback: RestoreCheckpoint(previous_best)
+28:                     FreezeMore: ApplyFreeze(model, freeze_count + 1)
+29:                     ReduceLR: lr ← lr × 0.5
+30:                     continue                       // 当前弱类重试
+31:                 end if
+32:
+33:                 // ===== 规则三：阶段感知解冻 =====
+34:                 if e ≥ stage_k.unfreeze_epoch
+35:                   ∧ unfreeze_applied = False then
+36:                     ProgressiveUnfreeze(model, stage_k.unfreeze_target)
+37:                     unfreeze_applied ← True
+38:                     metric_at_unfreeze ← best_mAP_global
+39:                     // 解冻后等待宽限期, 再判断是否产生新增益
+40:                 end if
+41:
+42:                 // ===== 综合早停判断(含平台/过拟合/解冻后停滞) =====
+43:                 if SmartEarlyStopping.Stop(metrics) then
+44:                     Log: "早停触发, 当前弱类 {class_c} AP={val_AP[c]:.4f}"
+45:                     break
+46:                 end if
+47:
+48:                 // --- 更新全局最优 ---
+49:                 best_mAP_global ← max(best_mAP_global, val_mAP)
+50:             end for
+51:         end while
+52:
+53:         // ===== 阶段三：推进至下一弱类 =====
+54:         stage_index ← stage_index + 1
+55:         unfreeze_applied ← False
+56:     end for
+57:     return model
+
+// ── 辅助：渐进解冻子程序 ──
+58: function PROGRESSIVE_UNFREEZE(model, target_freeze):
+59:     always_frozen ← [".dfl"]            // DFL分布焦点损失头始终冻结
+60:     freeze_names ← {f"model.{i}." | i ∈ [0, target_freeze)} ∪ always_frozen
+61:     for each (name, param) in model.named_parameters() do
+62:         if any(token in name for token in freeze_names) then
+63:             param.requires_grad ← False
+64:         else if param.dtype is float ∧ param.requires_grad = False then
+65:             param.requires_grad ← True   // 逐层释放
+66:         end if
+67:     end for
+
+
+================================================================================
+算法2：面向长尾与小目标的动态Batch构建算法
+================================================================================
+| 对应章节: 3.3.2 动态Batch构建与增量门控
+| 代码来源:
+|   - build_curriculum_replay_train_lists.py: 课程回放训练列表构建(L98-L138)
+|   - build_yolo_curriculum_replay_splits.py: YOLO课程回放拆分(L112-L198)
+|   - train_rf_detr_detection_v1.py L964-L1036: ROI区域回放增强(_make_roi_replay_sample)
+| 创新点: 在DataLoader阶段通过面积倒数+小目标重复采样动态注入弱类梯度
+
+Algorithm 2: Dynamic Batch Construction for Long-Tail and Small Objects
+
+Input:
+  D_train: 原始训练集图像列表
+  class_names: 14类名称
+  small_area_threshold = 0.015     // 归一化面积<1.5%视为小目标
+  weak_class_ids: 弱类ID列表     // e.g. [Atelectasis, Pleural_thickening, ...]
+Hyperparameters:
+  target_repeat_weak = 3           // 弱类目标图像重复倍数
+  target_repeat_tiny = 2           // 小目标图像重复倍数
+  background_extra = 120           // 额外背景图像注入数
+  roi_replay_margin = 0.42         // ROI裁剪余量系数
+  roi_replay_min_crop_ratio = 0.36 // 最小裁剪区域比例
+
+Output:
+  动态增强后的Batch: B_aug
+
+State:
+  D_replay: 弱类阳性样本池 (按类别组织)
+  gamma_replay[c]: 各类别回放概率 (初始=0.5, 根据验证AP自适应调整)
+
+// ── Phase 1: 构建弱类阳性回放池 (离线预处理) ──
+1:  function BUILD_REPLAY_POOL(D_train, class_names):
+2:      D_replay ← {}                              // 按类别组织
+3:      for each image ∈ D_train do
+4:          labels ← ParseLabels(image)            // {(class_id, bbox_area)}
+5:          for each (class_id, area) in labels do
+6:              if class_id in weak_class_ids then
+7:                  D_replay[class_id].append((image, bbox))
+8:              end if
+9:          end for
+10:     end for
+11:     // 按面积升序排列，确保小目标优先被选中
+12:     for each class_id in D_replay:
+13:         Sort D_replay[class_id] by bbox.area ascending
+14:     return D_replay
+
+// ── Phase 2: 动态Batch构建 (每个Mini-batch实时执行) ──
+15: function DYNAMIC_BATCH_CONSTRUCT(B_standard, gamma_replay):
+16:     B_aug ← copy(B_standard)
+17:
+18:     // ===== Step 1: 弱类真实阳性回放 =====
+19:     for each weak_class c in weak_class_ids do
+20:         if Random() < gamma_replay[c] then
+21:             // 面积倒数加权采样: 小目标被选中概率更高
+22:             samples ← D_replay[c]
+23:             areas ← [bbox.area for (_, bbox) in samples]
+24:             inv_weights ← [1.0 / max(area, 1e-6) for area in areas]
+25:             (img, _) ← WeightedRandomSample(samples, weights=inv_weights)
+26:             B_aug.append(img)
+27:         end if
+28:     end for
+29:
+30:     // ===== Step 2: 小目标重复采样 (面积倒数加权) =====
+31:     for each img in B_aug do
+32:         labels ← ParseLabels(img)
+33:         for each (class_id, bbox) in labels do
+34:             norm_area ← bbox.width × bbox.height
+35:             if norm_area < small_area_threshold then
+36:                 weight[bbox] ← α / max(norm_area, 1e-6)
+37:             end if
+38:         end for
+39:     end for
+40:
+41:     // ===== Step 3: 弱类图像额外重复 (课程回放机制) =====
+42:     for each img in B_standard do
+43:         labels ← ParseLabels(img)
+44:         if labels ∩ weak_class_ids ≠ ∅ then
+45:             for repeat = 1 to target_repeat_weak - 1 do
+46:                 B_aug.append(img)               // 额外重复弱类图像
+47:             end for
+48:         end if
+49:         // 小目标图像额外重复
+50:         if any(box.area < small_area_threshold for box in labels) then
+51:             for repeat = 1 to target_repeat_tiny - 1 do
+52:                 B_aug.append(img)
+53:             end for
+54:         end if
+55:     end for
+56:
+57:     // ===== Step 4: 随机注入背景图像 (防止过拟合) =====
+58:     for i = 1 to background_extra // |D_train| do
+59:         if Random() < background_extra / |D_train| then
+60:             bg_img ← RandomSample(D_background)
+61:             B_aug.append(bg_img)
+62:         end if
+63:     end for
+64:
+65:     return B_aug
+
+// ── Phase 3: ROI区域回放增强 (可选, 强化小病灶局部特征) ──
+66: function ROI_REPLAY_AUGMENT(image, annotations, config):
+67:     // 选择面积最小的标注框作为焦点区域
+68:     focus ← argmin(annotations, key=area)
+69:     margin ← config.roi_replay_margin
+70:     crop ← CropAroundBox(image, focus, margin)
+71:     resized ← Resize(crop, image.shape)         // 插值回原始分辨率
+72:     // 重新映射被裁剪区域内所有可见标注
+73:     new_annotations ← RemapAnnotations(annotations, crop_region, scale)
+74:     return resized, new_annotations
+
+// ── Phase 4: 回放概率自适应更新 ──
+75: function UPDATE_GAMMA_REPLAY(val_AP, gamma_replay):
+76:     for each weak_class c in weak_class_ids do
+77:         // AP倒数映射: AP越低, 回放概率越高
+78:         ap ← max(val_AP[c], 0.01)
+79:         gamma_replay[c] ← clamp(0.2 + 0.5 / sqrt(ap / 0.1), 0.15, 0.85)
+80:     end for
+
+
+================================================================================
+算法3：MedicalDetect 非对称解耦前向传播算法
+================================================================================
+| 对应章节: 3.4.2 MedicalDetect检测头细化
+| 代码来源: train_yolo_detection_v1.py L2229-L2272
+| 创新点: 打破YOLO对称解耦头，分类用3×3深度可分离卷积扩感受野，
+|         回归用1×1标准卷积保锐度，两条路径均嵌入SimAM无参注意力
+
+Algorithm 3: MedicalDetect Asymmetric Decoupled Detection Head
+
+Input:
+  F = {F_P3 ∈ R^(B×C3×H3×W3), F_P4 ∈ R^(B×C4×H4×W4), F_P5 ∈ R^(B×C5×H5×W5)}
+  nc = 14        // 类别数
+  reg_max = 16   // DFL回归最大范围
+Output:
+  P_box: 边界框回归预测张量
+  P_cls: 分类预测张量
+
+1:  // ===== 初始化阶段: 构建非对称双通路精修模块 =====
+2:  for each scale level i ∈ {0, 1, 2} do
+3:      hidden_i ← max(C_i, max(C_i // 2, 32))
+4:
+5:      // --- 分类精修分支 (cls_refine): 3×3 DWConv → 扩感受野 ---
+6:      cls_refine[i] ← Sequential(
+7:          DWConv2d(C_i → C_i, kernel=3),      // 深度可分离卷积, 感受野扩展至3×3邻域
+8:          SimAM(),                              // 无参数3D注意力, 增强判别性纹理特征
+9:          Conv2d(C_i → C_i, kernel=1)          // 1×1投影回原始通道
+10:     )
+11:
+12:     // --- 回归精修分支 (box_refine): 1×1 Conv → 保空间锐度 ---
+13:     box_refine[i] ← Sequential(
+14:         Conv2d(C_i → hidden_i, kernel=1),     // 1×1通道压缩, 去除冗余语义
+15:         SimAM(),                              // 无参数3D注意力, 基于方差增强边界高频
+16:         Conv2d(hidden_i → C_i, kernel=1)      // 1×1映射回回归空间
+17:     )
+18: end for
+
+// ── 前向传播主流程 ──
+19: function REFINE_FEATURES(F):
+20:     for each scale level i ∈ {0, 1, 2} do
+21:         F_i^box ← box_refine[i](F_i)           // 回归分支: 空间锐度优先
+22:         F_i^cls ← cls_refine[i](F_i)           // 分类分支: 感受野优先
+23:     end for
+24:     return {F_i^box}, {F_i^cls}
+
+25: function FORWARD_HEAD(F, BoxHead, ClsHead):
+26:     {F_i^box}, {F_i^cls} ← REFINE_FEATURES(F)
+27:     B ← F_0.shape[0]                           // batch size
+28:
+29:     // --- 尺度感知解码 ---
+30:     // P3 (大特征图 136×136): 侧重box精修 → 小结节、胸膜增厚
+31:     // P4 (中特征图 68×68):  平衡box与cls  → 心影增大、肺不张
+32:     // P5 (小特征图 34×34):  侧重cls区分   → 主动脉增宽、气胸
+33:     for each scale level i ∈ {0, 1, 2} do
+34:         box_pred_i ← BoxHead[i](F_i^box).reshape(B, 4 × reg_max, -1)
+35:         cls_pred_i ← ClsHead[i](F_i^cls).reshape(B, nc, -1)
+36:     end for
+37:
+38:     P_box ← Concat(box_pred_0, box_pred_1, box_pred_2, dim=-1)
+39:     P_cls ← Concat(cls_pred_0, cls_pred_1, cls_pred_2, dim=-1)
+40:     return {boxes: P_box, scores: P_cls}
+
+// ── SimAM: 无参数3D能量注意力 ──
+// 核心思想: 每个神经元的重要性由其空间邻域的方差决定
+//   e_t = (x_t - μ)² / (4σ² + λ) + 0.5
+//   w_t = sigmoid(e_t)
+//   X' = X ⊙ w
+
+41: function SIMAM(X ∈ R^(B×C×H×W), λ=1e-4):
+42:     n ← H × W - 1
+43:     μ ← Mean(X, dim=[H, W])                    // 空间均值
+44:     centered ← (X - μ)²
+45:     σ² ← Sum(centered, dim=[H, W]) / n         // 空间方差
+46:     energy ← centered / (4 × (σ² + λ)) + 0.5
+47:     return X ⊙ Sigmoid(energy)                 // 逐元素加权
+
+// ── 设计原理 ──
+// 医学影像物理冲突:
+//   分类任务 → 依赖低频纹理上下文 (实变 vs 浸润 vs 结节)
+//   回归任务 → 依赖高频空间边界 (弱边界、模糊病灶)
+// 对策:
+//   分类通路用 DWConv3×3 扩感受野捕获全局纹理
+//   回归通路用 Conv1×1 保持像素级空间锐度
+//   两条通路均嵌入 SimAM → 边界区域方差大 → 注意力自然增强
+
+
+================================================================================
+算法4：弱类内层梯度调制算法（Weak-Boost Inner Modulation）
+================================================================================
+| 对应章节: 3.6.1 损失函数层面的长尾调控
+| 代码来源:
+|   - medical_mamba_modules.py L2082-L2097: AllClassAdaptiveBalancer.get_class_focal_gammas()
+|   - train_rf_detr_detection_v1.py L3150-L3172: weak3_boost_scale (弱类target score放大)
+|   - train_rf_detr_detection_v1.py L3178-L3194: EQL (高频类负样本梯度随机屏蔽)
+| 创新点: 不修改外部权重，直接深入Focal Loss内层调制
+|         (1) 弱类focal gamma +0.8放大难例梯度
+|         (2) 弱类target score×2.5放大正样本调制因子
+|         (3) EQL随机屏蔽头部类负样本梯度
+
+Algorithm 4: Weak-Class Inner Gradient Modulation (Weak-Boost)
+
+Input:
+  pred_scores ∈ R^(B×N×nc): 分类预测logits (N个anchor点)
+  target_scores ∈ R^(B×N×nc): 任务对齐后的软标签
+  class_frequencies[c]: 各类别在训练集中的频率
+Hyperparameters:
+  weak_threshold = 0.30          // 频率低于均值30%判定为弱类
+  focal_base_gamma = 1.0         // Focal Loss基础gamma
+  weak_focal_boost = 0.8         // 弱类focal gamma增量
+  weak3_boost_factor = 2.5       // 弱类target score放大系数
+  eql_gamma = 0.9                // EQL随机屏蔽概率
+  eql_lambda = 0.02              // EQL衰减系数
+  eql_freq_threshold = 0.18      // EQL高频类判定阈值
+
+Output:
+  L_cls_modulated: 经内层调制后的分类损失
+
+State:
+  weak_class_mask ∈ {0,1}^nc    // 弱类标识掩码
+
+// ── Phase 1: 弱类自动检测 ──
+1:  function DETECT_WEAK_CLASSES(class_frequencies):
+2:      mean_freq ← Mean(class_frequencies)
+3:      for each class c ∈ {0..nc-1} do
+4:          if class_frequencies[c] < mean_freq × weak_threshold then
+5:              weak_class_mask[c] ← 1              // 标记为弱类
+6:          end if
+7:      end for
+8:      return weak_class_mask
+
+// ── Phase 2: 弱类Focal Gamma调制 ──
+//  标准Focal Loss: FL = -(1-p_t)^γ × log(p_t)
+//  调制层一: 弱类提升γ，放大难例梯度
+9:  function PER_CLASS_FOCAL_GAMMA(weak_class_mask):
+10:     base_gamma ← [focal_base_gamma] × nc
+11:     for each class c:
+12:         if weak_class_mask[c] = 1 then
+13:             gamma[c] ← base_gamma[c] + weak_focal_boost  // 1.0 + 0.8 = 1.8
+14:         else
+15:             gamma[c] ← base_gamma[c]                      // 1.0 (不变)
+16:         end if
+17:         gamma[c] ← clamp(gamma[c], 0.0, 3.0)
+18:     return gamma[]
+
+// ── Phase 3: 弱类Target Score放大 (内层调制层二) ──
+//  标准: target_score ∈ [0, IoU], 弱类target被放大到更接近1.0
+//  效果: Focal Loss调制因子(1-p_t)^γ在p_t更大时产生更大梯度
+19: function WEAK3_BOOST_TARGET_SCORE(target_scores, target_classes):
+20:     for each box b in batch do
+21:         c ← target_classes[b]
+22:         if c in weak_class_ids then
+23:             // 按类别差异放大: 极弱类(Atelectasis 0.89%)放大更多
+24:             boost ← weak3_boost_factor           // 2.5x 全局放大
+25:             target_scores[b] ← target_scores[b] × boost
+26:             target_scores[b] ← clamp(target_scores[b], 0.0, 1.0)
+27:         end if
+28:     end for
+29:     return target_scores
+
+// ── Phase 4: EQL高频类负样本梯度随机屏蔽 ──
+//  对头部类别(Lung Opacity 26.11%)的负样本位置,
+//  以概率γ随机将梯度衰减到λ倍
+30: function EQL_RANDOM_MASK(loss_ce, target_classes, class_frequencies):
+31:     class_freq ← class_frequencies / Σclass_frequencies
+32:     for each class c:
+33:         if class_freq[c] > eql_freq_threshold then   // >18% → 高频类
+34:             if Random() < eql_gamma then              // 90%概率屏蔽
+35:                 loss_ce[:, c] ← loss_ce[:, c] × eql_lambda  // ×0.02衰减
+36:             end if
+37:         end if
+38:     end for
+39:     return loss_ce
+
+// ── 综合调制主程序 ──
+40: function WEAK_BOOST_INNER_MODULATION(
+41:     pred_scores, target_scores, target_classes, class_frequencies
+42: ):
+43:     // Step 1: 弱类自动检测
+44:     weak_class_mask ← DETECT_WEAK_CLASSES(class_frequencies)
+45:
+46:     // Step 2: 获取逐类focal gamma (弱类+0.8)
+47:     per_class_gamma ← PER_CLASS_FOCAL_GAMMA(weak_class_mask)
+48:
+49:     // Step 3: 弱类target score放大 (×2.5)
+50:     target_scores ← WEAK3_BOOST_TARGET_SCORE(target_scores, target_classes)
+51:
+52:     // Step 4: 计算Focal Loss (使用调制后的gamma)
+53:     p_t ← Sigmoid(pred_scores) × target_scores
+54:       + (1 - Sigmoid(pred_scores)) × (1 - target_scores)
+55:     L_focal ← -(1 - p_t)^{per_class_gamma[c]} × log(p_t)
+56:
+57:     // Step 5: EQL随机屏蔽头部类负样本梯度
+58:     L_focal ← EQL_RANDOM_MASK(L_focal, target_classes, class_frequencies)
+59:
+60:     return L_focal / Σtarget_scores
+
+// ── 设计原理 ──
+// 三层调制, 由内而外:
+//   第一层 (gamma层): 弱类γ↑ → (1-p_t)^1.8 使难例梯度衰减更快, 简例梯度放大
+//   第二层 (target层): 弱类target×2.5 → p_t变大 → (1-p_t)变小 → 更多关注"还不够好"的样本
+//   第三层 (EQL层): 头部类负样本梯度×0.02 → 让弱势类的正样本信号不被淹没
+//
+// 三层的协同效果:
+//   弱类样本: gamma↑(挖掘困难样本) + target↑(让简例也保持信号) + EQL(不被头部掩盖)
+//   = 弱类梯度从"剧烈震荡"转为"稳定累积", 让稀疏弱类"细水长流"

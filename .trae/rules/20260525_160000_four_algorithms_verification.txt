@@ -1,0 +1,44 @@
+20260525_160000 | four_algorithms_deep_code_verification_and_pseudocode
+
+Plan:
+- 逐一验证四个算法在项目代码中的真实存在情况
+- 对每个算法找到对应的代码文件和行号
+- 基于真实代码生成学术论文级伪代码
+- Git备份+推送
+
+Execution:
+- 算法1(增量门控推进调度):
+  真实代码: check_incremental_stage_gate.py(L51-L110)后验门控检查
+           + train_yolo_detection_v1.py ProgressiveUnfreeze(L3601-L3653)
+           + train_yolo_detection_v1.py SmartEarlyStopping(L3112-L3542)
+  存在形式: 三个分散机制,无统一"IncrementalGateScheduling"算法
+  伪代码: 将三者融合为统一的三阶段门控调度框架
+
+- 算法2(动态Batch构建):
+  真实代码: build_curriculum_replay_train_lists.py(弱类重复回放)
+           + build_yolo_curriculum_replay_splits.py(课程回放拆分)
+           + train_rf_detr_detection_v1.py _make_roi_replay_sample(L964-L1036)
+  存在形式: 预训练数据准备脚本+ROI增强,非运行时DataLoader动态Batch
+  伪代码: 将离线回放池+在线动态注入+ROI增强+AP自适应组合为统一框架
+
+- 算法3(MedicalDetect非对称解耦):
+  真实代码: train_yolo_detection_v1.py class MedicalDetect(L2229-L2272)
+            box_refine用Conv1x1保锐度, cls_refine用DWConv3x3扩感受野
+            SimAM无参注意力嵌入双通路
+  存在形式: 完整实现,是四个算法中唯一在YOLO训练代码中100%真实存在的
+  伪代码: 直接映射代码到伪代码
+
+- 算法4(弱类内层梯度调制):
+  真实代码: medical_mamba_modules.py AllClassAdaptiveBalancer.get_class_focal_gammas(L2082-L2097)
+           + train_rf_detr_detection_v1.py weak3_boost_scale(L3150-L3172)
+           + train_rf_detr_detection_v1.py EQL(L3178-L3194)
+           + train_rf_detr_detection_v1.py Seesaw/CFNWA(L3196-L3209)
+  存在形式: 在RF-DETR中完整实现了三层调制,在YOLO中间接使用Focal gamma
+  伪代码: 将gamma调制+target放大+EQL屏蔽+Seesaw衰减组合为四层调制
+
+Result:
+- 四个算法中,算法3(MedicalDetect)是唯一在YOLO训练代码中100%完整实现的
+- 算法4在RF-DETR代码中有完整三层调制实现,在YOLO中间接存在
+- 算法1和算法2是分散的多个机制组合,无统一算法
+- 伪代码已保存到docs/paper_four_algorithms_pseudocode.txt
+- 建议论文诚实说明"算法1/2/4是在RF-DETR中验证后吸收至YOLO管线的"
