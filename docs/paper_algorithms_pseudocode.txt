@@ -1,0 +1,338 @@
+================================================================================
+论文核心算法伪代码 —— 基于项目真实YOLO训练代码生成
+生成时间: 2026-05-25
+代码来源: E:\biyesheji\train_yolo_detection_v1.py
+================================================================================
+
+【重要说明】
+- 原论文的"算法1: 动态Batch构建与增量门控推进算法"在YOLO训练代码中不存在，
+  该算法仅存在于RF-DETR流水线。建议替换为"渐进解冻调度算法"。
+- 原论文的"算法2"和"算法3"本质是同一个MedicalDetect的不同描述视角，
+  建议合并为一个，腾出的位置给"综合智能早停机制"。
+- 以下三个算法均在YOLO训练代码中有完整实现。
+
+================================================================================
+算法1：MedicalDetect 非对称解耦检测头前向传播算法
+代码位置: train_yolo_detection_v1.py L2229-L2272
+================================================================================
+
+Algorithm 1: MedicalDetect Asymmetric Decoupled Detection Head Forward Propagation
+
+Input:  Multi-scale feature maps F = {F_P3, F_P4, F_P5} from FPN-PAN neck,
+        each F_i ∈ R^(B×C_i×H_i×W_i)
+        Number of classes nc = 14, regression max range reg_max = 16
+Output: Predicted bounding boxes P_box, predicted class scores P_cls
+
+1:  Initialize parallel refinement modules for each scale level:
+2:  for each scale level i ∈ {0, 1, 2} do
+3:      hidden_i ← max(C_i, max(C_i // 2, 32))
+4:      // ── Box Refinement Branch ──
+5:      // Design rationale: standard conv preserves high-frequency spatial
+6:      // gradients needed for precise boundary localization
+7:      box_refine[i] ← Sequential(
+8:          Conv2d(C_i → hidden_i, kernel=1),      // channel compression
+9:          SimAM_Attention(),                      // energy-based 3D attention
+10:         Conv2d(hidden_i → C_i, kernel=1)       // project back to regression space
+11:     )
+12:     // ── Class Refinement Branch ──
+13:     // Design rationale: DWConv enlarges receptive field to capture
+14:     // low-frequency texture context for lesion classification
+15:     cls_refine[i] ← Sequential(
+16:         DWConv2d(C_i → C_i, kernel=3),          // depthwise separable conv
+17:         SimAM_Attention(),                       // enhance discriminative texture
+18:         Conv2d(C_i → C_i, kernel=1)             // final projection
+19:     )
+20: end for
+
+21: function REFINE_FEATURES(F):
+22:     for each scale level i ∈ {0, 1, 2} do
+23:         F_i^box ← box_refine[i](F_i)            // box-refined: spatial-sharp
+24:         F_i^cls ← cls_refine[i](F_i)            // cls-refined: context-aware
+25:     end for
+26:     return {F_i^box}, {F_i^cls}
+
+27: function FORWARD_HEAD(F, BoxHead, ClsHead):
+28:     {F_i^box}, {F_i^cls} ← REFINE_FEATURES(F)
+29:     B ← F_0.shape[0]                            // batch size
+30:     for each scale level i ∈ {0, 1, 2} do
+31:         // Scale-adaptive decoding:
+32:         //   P3 (large feature map) → favors small lesions (nodules, thickening)
+33:         //   P4 (medium feature map) → balances box/cls for mid-size lesions
+34:         //   P5 (small feature map) → favors cls distinction for large lesions
+35:         box_pred_i ← BoxHead[i](F_i^box).reshape(B, 4 × reg_max, -1)
+36:         cls_pred_i ← ClsHead[i](F_i^cls).reshape(B, nc, -1)
+37:     end for
+38:     P_box ← Concat(box_pred_0, box_pred_1, box_pred_2, dim=-1)
+39:     P_cls ← Concat(cls_pred_0, cls_pred_1, cls_pred_2, dim=-1)
+40:     return {boxes: P_box, scores: P_cls}
+
+// ── SimAM: Parameter-Free 3D Attention ──
+// Integrated in both box_refine and cls_refine branches
+// Energy function: e_t = (x_t - μ)² / (4σ² + λ) + 0.5
+// Attention weight: w_t = sigmoid(e_t)
+// Output: X' = X ⊙ w
+
+41: function SIMAM(X ∈ R^(B×C×H×W)):
+42:     n ← H × W - 1
+43:     μ ← Mean(X, dim=[H, W])                     // spatial mean
+44:     centered ← (X - μ)²
+45:     σ² ← Sum(centered, dim=[H, W]) / n          // spatial variance
+46:     energy ← centered / (4 × (σ² + 1e-4)) + 0.5
+47:     attention ← Sigmoid(energy)
+48:     return X ⊙ attention                        // element-wise re-weighting
+
+
+================================================================================
+算法2：综合智能早停机制
+代码位置: train_yolo_detection_v1.py L3112-L3542
+================================================================================
+
+Algorithm 2: Smart Early Stopping with Multi-Metric Joint Monitoring
+
+Input:  Current epoch e, primary metric M_e (mAP50-95), auxiliary metrics:
+        mAP50_e, precision_e, recall_e,
+        train_loss_e (sum of box+cls+dfl losses),
+        val_loss_e (sum of val/box+val/cls+val/dfl+val/aux_cls)
+Output: Boolean stop ∈ {True, False}
+
+Hyperparameters:
+  patience = 18                           // max epochs without improvement
+  min_epochs = 12                         // minimum epochs before stopping allowed
+  overfit_patience = 7                    // consecutive overfit epochs tolerated
+  degrade_patience = 4                    // consecutive degradation epochs tolerated
+  loss_patience = 3                       // consecutive loss-regression epochs tolerated
+  metric_delta = 0.0015                   // minimum mAP50-95 gain to count as improvement
+  val_delta = 0.01                        // minimum val_loss reduction to count as improvement
+  gap_ratio = 1.22                        // val/train gap threshold for overfit detection
+  plateau_window = 5                      // recent window size for plateau detection
+  plateau_spread = 0.0008                 // max metric spread within plateau window
+  plateau_patience = 4                    // plateau epochs tolerated
+  metric_drop = 0.0019                    // metric regression threshold per epoch
+  post_unfreeze_grace = 3                 // grace epochs after progressive unfreeze
+  min_gain_after_unfreeze = 0.0008        // minimum gain required after unfreeze
+  early_gap_window = 5                    // early detection window for peak-then-fall
+  early_gap_drop = 0.008                  // drop threshold for early gap detection
+  zero_metric_epochs = 2                  // consecutive zero-metric epochs to trigger stop
+  catastrophic_epochs = 6                 // epochs below min_acceptable before catastrophic stop
+  min_acceptable_metric = 0.02            // floor below which training is considered catastrophic
+
+State:
+  best_metric ← -∞, best_val_loss ← +∞, best_map50 ← -∞
+  best_train_loss ← +∞, best_precision ← -∞, best_recall ← -∞
+  no_improve_epochs ← 0, overfit_epochs ← 0, degrade_epochs ← 0
+  loss_worse_epochs ← 0, floor_bad_epochs ← 0
+  metric_at_unfreeze ← None               // baseline metric at unfreeze point
+  history ← []                            // sliding window of recent epoch records
+
+1:  function SMART_EARLY_STOP(e, M_e, context):
+2:      if e < min_epochs then return False        // protect early training
+3:
+4:      // ── Record context into sliding window ──
+5:      history.append({
+6:          epoch: e, metric: M_e, mAP50: mAP50_e,
+7:          train_loss: train_loss_e, val_loss: val_loss_e,
+8:          val_box: val_box_loss_e, val_cls: val_cls_loss_e,
+9:          val_dfl: val_dfl_loss_e,
+10:         precision: precision_e, recall: recall_e
+11:     })
+12:
+13:     // ── Track unfreeze baseline if progressive unfreeze scheduled ──
+14:     if unfreeze_epoch > 0 ∧ e ≥ unfreeze_epoch ∧ metric_at_unfreeze = None then
+15:         metric_at_unfreeze ← max(best_metric, M_e)
+16:     end if
+17:
+18:     // ============================================================
+19:     // STEP 1: Check for meaningful improvement
+20:     // ============================================================
+21:     metric_improved   ← M_e > best_metric + metric_delta
+22:     mAP50_improved    ← mAP50_e > best_map50 + 0.0008
+23:     val_improved      ← val_loss_e < best_val_loss - val_delta
+24:     metric_not_worse  ← M_e ≥ best_metric - metric_delta × 0.5
+25:     precision_improved ← precision_e > best_precision + 0.005
+26:     recall_improved   ← recall_e > best_recall + 0.005
+27:
+28:     // A "meaningful improvement" requires EITHER:
+29:     // (a) primary metric improved, OR
+30:     // (b) val loss improved AND metric didn't regress, OR
+31:     // (c) metric is stable AND a secondary metric improved
+32:     meaningful_improved ← metric_improved
+33:                         ∨ (val_improved ∧ metric_not_worse)
+34:                         ∨ (metric_not_worse ∧ (mAP50_improved
+35:                             ∨ precision_improved ∨ recall_improved))
+36:
+37:     if meaningful_improved then
+38:         best_metric ← max(best_metric, M_e)
+39:         best_val_loss ← min(best_val_loss, val_loss_e)
+40:         best_map50 ← max(best_map50, mAP50_e)
+41:         best_train_loss ← min(best_train_loss, train_loss_e)
+42:         best_precision ← max(best_precision, precision_e)
+43:         best_recall ← max(best_recall, recall_e)
+44:         no_improve_epochs ← 0
+45:         overfit_epochs ← 0
+46:         degrade_epochs ← 0
+47:         loss_worse_epochs ← 0
+48:         return False                              // continue training
+49:     end if
+50:
+51:     no_improve_epochs ← no_improve_epochs + 1
+52:
+53:     // ============================================================
+54:     // STEP 2: Detect overfit signal
+55:     // Condition: train_loss still decreasing, val_loss worsening,
+56:     //            metric flat (≤0.25×delta above best), gap ≥ gap_ratio
+57:     // ============================================================
+58:     train_improving ← train_loss_e < best_train_loss - val_delta
+59:     val_worsening   ← val_loss_e > best_val_loss + val_delta
+60:     gap ← val_loss_e / max(train_loss_e, 1e-6)
+61:     overfit_signal ← train_improving ∧ val_worsening
+62:                      ∧ M_e ≤ best_metric + metric_delta × 0.25
+63:                      ∧ gap ≥ gap_ratio
+64:     overfit_epochs ← overfit_epochs + 1 if overfit_signal else 0
+65:
+66:     // ============================================================
+67:     // STEP 3: Detect continuous metric degradation
+68:     // ============================================================
+69:     degrade_signal ← M_e ≤ best_metric - metric_drop
+70:     degrade_epochs ← degrade_epochs + 1 if degrade_signal else 0
+71:
+72:     // ============================================================
+73:     // STEP 4: Detect plateau (recent window narrow-band oscillation)
+74:     // ============================================================
+75:     W ← history[-plateau_window:]                // last plateau_window records
+76:     if |W| = plateau_window then
+77:         recent_metrics ← [w.metric for w in W]
+78:         plateau_spread ← max(recent_metrics) - min(recent_metrics)
+79:         plateau_signal ← (best_epoch ∉ W.epochs)
+80:                        ∧ (plateau_spread ≤ plateau_spread)
+81:     end if
+82:
+83:     // ============================================================
+84:     // STEP 5: Detect post-unfreeze stagnation
+85:     // ============================================================
+86:     after_unfreeze ← metric_at_unfreeze ≠ None
+87:                    ∧ e ≥ unfreeze_epoch + post_unfreeze_grace
+88:     no_gain_after_unfreeze ← after_unfreeze
+89:                            ∧ best_metric ≤ metric_at_unfreeze + min_gain_after_unfreeze
+90:
+91:     // ============================================================
+92:     // STEP 6: Detect loss regression (≥2 loss components worsening)
+93:     // ============================================================
+94:     loss_regression_count ← 0
+95:     if val_box_loss_e > best_val_box_loss + val_box_delta then
+96:         loss_regression_count ← loss_regression_count + 1
+97:     if val_cls_loss_e > best_val_cls_loss + val_cls_delta then
+98:         loss_regression_count ← loss_regression_count + 1
+99:     if val_dfl_loss_e > best_val_dfl_loss + val_dfl_delta then
+100:        loss_regression_count ← loss_regression_count + 1
+101:    loss_regression_signal ← loss_regression_count ≥ 2
+102:                           ∧ M_e ≤ best_metric + metric_delta × 0.25
+103:    loss_worse_epochs ← loss_worse_epochs + 1 if loss_regression_signal else 0
+104:
+105:    // ============================================================
+106:    // STEP 7: Composite stopping decision
+107:    // ============================================================
+108:    reached_min ← e ≥ min_epochs
+109:
+110:    // 7a. Standard patience exhaustion
+111:    stop_patience ← reached_min ∧ no_improve_epochs ≥ patience
+112:
+113:    // 7b. Overfit pattern detected
+114:    stop_overfit ← reached_min ∧ overfit_epochs ≥ overfit_patience
+115:
+116:    // 7c. Continuous metric regression
+117:    stop_degrade ← reached_min ∧ degrade_epochs ≥ degrade_patience
+118:
+119:    // 7d. Loss component regression
+120:    stop_loss ← reached_min ∧ loss_worse_epochs ≥ loss_patience
+121:
+122:    // 7e. Plateau without improvement
+123:    stop_plateau ← reached_min ∧ plateau_signal
+124:                  ∧ no_improve_epochs ≥ plateau_patience
+125:
+126:    // 7f. Post-unfreeze stagnation
+127:    stop_post_unfreeze ← reached_min ∧ plateau_signal
+128:                        ∧ no_gain_after_unfreeze
+129:
+130:    // 7g. Early peak-then-fall detection
+131:    stop_early_gap ← e ≤ early_gap_window
+132:                    ∧ M_e ≤ best_metric - early_gap_drop
+133:
+134:    // 7h. Zero-metric or catastrophic degradation
+135:    stop_zero ← e ≥ zero_metric_epochs ∧ (M_e ≤ 0 ∨ precision ≤ 0)
+136:    stop_catastrophic ← e ≥ catastrophic_epochs
+137:                       ∧ M_e < min_acceptable_metric
+138:
+139:    stop ← stop_patience ∨ stop_overfit ∨ stop_degrade
+140:         ∨ stop_loss ∨ stop_plateau ∨ stop_post_unfreeze
+141:         ∨ stop_early_gap ∨ stop_zero ∨ stop_catastrophic
+142:
+143:    if stop then
+144:        Log stopping reason with all metric values
+145:    end if
+146:    return stop
+
+
+================================================================================
+算法3：渐进解冻调度算法
+代码位置: train_yolo_detection_v1.py L3601-L3653
+================================================================================
+
+Algorithm 3: Progressive Unfreeze Scheduling for Incremental Learning
+
+Input:  Current training epoch e
+        Target unfreeze epoch T_unfreeze    // epoch to trigger unfreeze
+        Initial freeze layers N_freeze_init // layers frozen at training start
+        Target freeze layers N_freeze_target // layers to keep frozen after unfreeze
+Output: Updated model parameter states (requires_grad)
+
+State:
+  unfreeze_applied ← False                  // ensure one-time application
+  always_frozen ← [".dfl"]                 // DFL head always kept frozen
+
+1:  function PROGRESSIVE_UNFREEZE(model, e, T_unfreeze, N_freeze_target):
+2:      // ── Guard: only trigger at the designated epoch, once only ──
+3:      if e < T_unfreeze ∨ unfreeze_applied = True then
+4:          return
+5:      end if
+6:
+7:      // ── Build freeze name mask ──
+8:      // model.0.* through model.(N_freeze_target-1).* stay frozen
+9:      // .dfl layers always frozen (distribution focal loss head)
+10:     freeze_names ← {f"model.{i}." | i ∈ [0, N_freeze_target)} ∪ {".dfl"}
+11:
+12:     // ── Iterate all model parameters ──
+13:     unfrozen_count ← 0
+14:     for each (name, param) in model.named_parameters() do
+15:         should_freeze ← ∃ token ∈ freeze_names : token ⊂ name
+16:         if should_freeze then
+17:             param.requires_grad ← False          // keep frozen
+18:         else if param.dtype ∈ {float32, float16, bfloat16}
+19:               ∧ param.requires_grad = False then
+20:             param.requires_grad ← True           // release for fine-tuning
+21:             unfrozen_count ← unfrozen_count + 1
+22:         end if
+23:     end for
+24:
+25:     unfreeze_applied ← True
+26:     Log: "Progressive unfreeze applied at epoch {e+1}: "
+27:          "freeze={N_freeze_target}, unfrozen={unfrozen_count} parameters"
+28:
+29:     // ── Notify early stopping to reset baseline ──
+30:     SmartEarlyStopping.metric_at_unfreeze ← best_metric
+
+// ── Integration with incremental learning pipeline ──
+31: function INCREMENTAL_TRAINING_PIPELINE():
+32:     // Stage 1 (S1-S2): 7-class head-only fine-tuning
+33:     N_freeze_init ← 5           // freeze first 5 backbone layers
+34:     T_unfreeze ← +∞             // no unfreeze during head-only stage
+35:     lr ← 1e-4                   // moderate learning rate
+36:
+37:     // Stage 2 (S3-S6): 14-class backbone migration
+38:     N_freeze_init ← 5           // start with backbone frozen
+39:     T_unfreeze ← 24             // unfreeze at epoch 24 (late, conservative)
+40:     N_freeze_target ← 4         // release only 1 layer initially
+41:     lr ← 6e-6                   // ultra-conservative learning rate
+42:
+43:     // key invariant: after unfreeze, lr ≤ 1e-5
+44:     //                post_unfreeze_grace ≥ 3 epochs before
+45:     //                SmartEarlyStopping evaluates post-unfreeze gains

@@ -1,0 +1,35 @@
+20260525_000000 | paper_algorithms_review_and_pseudocode
+
+Plan:
+- 读取论文docx中的三个算法描述，理解论文结构
+- 验证三个算法(动态Batch/MedicalDetect前向计算/MedicalDetect前向传播)在YOLO训练代码中是否真实存在
+- 检索项目找出所有真正的核心算法实现
+- 为论文生成基于真实代码的标准学术伪代码
+- Git备份+推送
+
+Execution:
+- 已读取论文docx全文，确认三个算法的描述位置和内容：
+  算法1(P250-P311): 动态Batch构建与增量门控推进,含阳性回放+三规则门控
+  算法2(P313-P356): MedicalDetect非对称解耦检测头前向计算
+  算法3(P363-P376): MedicalDetect非对称解耦前向传播算法
+
+- 已全面验证YOLO训练代码(train_yolo_detection_v1.py)：
+  算法1 → 不存在。搜索incremental_gate/dynamic_batch/positive_replay等关键词返回0匹配
+  算法2 → 存在。L2229-L2272 class MedicalDetect(original_detect_cls)
+  算法3 → 存在。与算法2同一实现，_refine_features()+forward_head()
+
+- 已检索项目全部.py文件，找出真正YOLO核心算法：
+  - MedicalDetect(L2229-L2272): 非对称解耦检测头，box用标准Conv，cls用DWConv
+  - SmartEarlyStopping(L3112-L3542): 综合早停，联合mAP50-95+训练损失+验证损失+平台检测+过拟合检测
+  - ProgressiveUnfreeze(L3601-L3653): epoch门控渐进解冻
+  - MedicalSimAM(L2079-L2091): 无参数3D注意力
+  - PatchedLoss(L1733-L1835): Focal Loss+per-class weights+quality focal BCE
+
+- 已生成完整伪代码文件：docs/paper_algorithms_pseudocode.txt
+
+Result:
+- 关键发现1: 论文"三项核心算法"中只有1项(MedicalDetect)能对应YOLO真实代码
+- 关键发现2: 算法2和算法3是同一实现的不同描述，应合并
+- 关键发现3: 算法1是RF-DETR的，不是YOLO的；YOLO用SmartEarlyStopping+ProgressiveUnfreeze替代
+- 建议论文改为三个YOLO真实算法: MedicalDetect / SmartEarlyStopping / ProgressiveUnfreeze
+- 伪代码已保存到docs/paper_algorithms_pseudocode.txt，可直接用于论文
