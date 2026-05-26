@@ -34,8 +34,14 @@ _LM_STUDIO_EXPERT_COUNT = 8
 _LM_STUDIO_TIMEOUT = 1200
 _LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
 _LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
-_KB_PATH = _PROJECT_ROOT / "knowledge/lmstudio_pdf_kb_qwen3_8b_20260526_0722"
-_KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
+def _discover_kb_path():
+    kb_dir = _PROJECT_ROOT / "knowledge"
+    if not kb_dir.exists():
+        return None
+    candidates = sorted(kb_dir.glob("medical_papers_kb_qwen3_8b_*"), reverse=True)
+    return candidates[0] if candidates else None
+_KB_PATH = _discover_kb_path()
+_KB_PATH_V2 = None
 _GPU_YOLO = 0
 _GPU_LLM = 0
 _ENABLE_THINKING = True
@@ -145,8 +151,10 @@ def _do_rag_retrieval(detections):
     global _saved_kb_cache
     if _saved_kb_cache is None:
         _saved_kb_cache = {}
-    kb_sources = [(str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl"))]
-    if _KB_PATH_V2.exists():
+    kb_sources = []
+    if _KB_PATH is not None:
+        kb_sources.append((str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl")))
+    if _KB_PATH_V2 is not None and _KB_PATH_V2.exists():
         v2_idx = str(_KB_PATH_V2 / "index.faiss")
         v2_chk = str(_KB_PATH_V2 / "chunks.pkl")
         if os.path.exists(v2_idx) and os.path.exists(v2_chk):
@@ -304,14 +312,26 @@ def _build_full_prompt(detections, patient_info, image_shape):
 
     rag_ctx = "（未检索到相关文献）"
     if rag_docs:
-        rag_ctx = f"### 检索文献（共{len(rag_docs)}条）\n\n"
+        rag_ctx = "### 检索文献\n\n"
         for i, d in enumerate(rag_docs[:3]):
-            rs = d.get('rerank_score', d.get('hybrid_score', d['score']))
+            rs = d.get('rerank_score', d.get('hybrid_score', d.get('score', 0)))
             rag_ctx += f"{i+1}. [得分={rs:.3f}] {d['text'][:300]}\n\n"
+    else:
+        kb_refs = []
+        for i, d in enumerate(sorted_dets[:3]):
+            cn = d.get("class_cn", "")
+            kb = _LLM_DISEASE_KB.get(cn, {})
+            if kb:
+                ref = f"{i+1}. **{cn}**：{kb.get('imaging_terms','')} — {kb.get('clinical_significance','')}"
+                kb_refs.append(ref)
+        if kb_refs:
+            rag_ctx = "### 参考知识库条目\n\n" + "\n\n".join(kb_refs) + "\n\n"
+        if not sorted_dets:
+            rag_ctx = "### 阴性参考\n\n本次检查未检出明显异常，相关文献：胸部X线正常表现包括肺野透亮度正常、心影大小正常、肋膈角锐利、骨骼结构完整等。\n\n"
 
     data_section = "\n".join(data_lines)
 
-    prompt = f"""你是一位拥有30年临床经验的放射科主任医师。请基于以下YOLO检测数据撰写完整的胸部X线医学影像报告,最大限度生成报告，充分发挥你的所有能力
+    prompt = f"""你是一位拥有30年临床经验的放射科主任医师。请基于以下YOLO检测数据撰写完整的胸部X线医学影像报告，最大限度生成报告，充分发挥你的所有能力
 
 [核心原则]
 1. 全部中文撰写，严格基于下方检测数据、患者临床信息和检索到的医学知识库内容，严禁编造不存在的信息
@@ -327,19 +347,42 @@ def _build_full_prompt(detections, patient_info, image_shape):
 
 [输出格式 — 严格按以下九章结构输出标准医学Markdown报告]
 # 医学影像AI辅助分析报告
-**报告时间：** {now_str} | **分辨率：** {img_w}×{img_h} | **检查类型：** 胸部X线正位片
+**报告时间：** {now_str} | **图像分辨率：** {img_w}×{img_h}像素
 ## 一、基础检查信息
-1. 患者基本信息：姓名：{patient_info.get('name','患者')}，年龄：{patient_info.get('age','未提供')}，性别：{patient_info.get('gender','未提供')}
-2. 临床信息：主诉：{patient_info.get('symptoms','未提供')}，症状持续时间：{patient_info.get('symptom_duration','未提供')}，既往病史：{patient_info.get('medical_history','未提供')}
-3. 检测信息：共检出异常{len(sorted_dets)}处
+患者基本信息：姓名：{patient_info.get('name','患者')}，年龄：{patient_info.get('age','未提供')}，性别：{patient_info.get('gender','未提供')}
+临床信息：主诉：{patient_info.get('symptoms','未提供')}，症状持续时间：{patient_info.get('symptom_duration','未提供')}，既往病史：{patient_info.get('medical_history','未提供')}
+检测信息：共检出异常{len(sorted_dets)}处，具体病灶位置与范围见下表：
+
+| 序号 | 病变类型 | 置信度 | 位置(左上→右下) | 像素面积(px²) | 坐标(x1,y1,x2,y2) |
+|------|----------|--------|-----------------|---------------|-------------------|
+""" + "\n".join([f"| {i+1} | {d.get('class_cn','未知')} | {d.get('confidence',0)*100:.1f}% | ({d.get('bbox',[0,0,0,0])[0]},{d.get('bbox',[0,0,0,0])[1]})→({d.get('bbox',[0,0,0,0])[2]},{d.get('bbox',[0,0,0,0])[3]}) | {int((d.get('bbox',[0,0,0,0])[2]-d.get('bbox',[0,0,0,0])[0])*(d.get('bbox',[0,0,0,0])[3]-d.get('bbox',[0,0,0,0])[1]))} | ({d.get('bbox',[0,0,0,0])[0]},{d.get('bbox',[0,0,0,0])[1]},{d.get('bbox',[0,0,0,0])[2]},{d.get('bbox',[0,0,0,0])[3]}) |" for i,d in enumerate(sorted_dets)]) + """
+
 ## 二、影像学表现
 先撰写总体影像概述，如检出异常，可从病变位置、形态、大小、密度、边界、周围组织改变等维度逐项描述；如未检出明显异常，可从肺部气道、心脏纵隔、胸膜胸壁、骨骼软组织等方向进行描述，也可根据实际影像表现增加其他相关内容，无需局限于上述方向
 ## 三、诊断结论
-按严重程度优先级分点列出所有诊断，每条诊断需包含病变特征、位置、程度等关键信息，无需限制条数；如未检出异常，写明「胸部X线正位片未见明显活动性病变」
+按严重程度优先级分点列出所有诊断，每条诊断需包含病变特征、位置、程度等关键信息，无需限制条数；如未检出异常，写明「本次胸部X线检查未见明显活动性病变」
 ## 四、鉴别诊断
-针对每一项异常发现，根据病变复杂程度给出合适数量的鉴别诊断，每条需说明可能性等级（高/中/低）、支持点与不支持点，无需限制条数
+针对每一项异常发现，按以下模板逐一编写：
+
+**异常发现N: [病变名称]**
+- **需要鉴别的疾病及可能性:**
+  - [疾病A]（可能性：高/中/低）—— 支持点：... | 不支持点：...
+  - [疾病B]（可能性：高/中/低）—— 支持点：... | 不支持点：...
+- **鉴别要点小结:** [1-2句话总结关键鉴别要点]
 ## 五、临床关联分析
-结合患者提供的症状、病史、年龄等信息，自由分析本次影像发现与临床表现的匹配度、可能的因果关系、临床意义等内容，无需限制条数
+按以下维度逐项分析：
+
+**症状-影像关联度:**
+- [分析患者主诉与影像发现的匹配程度，说明哪些症状可用本次影像发现解释，哪些可能另有原因]
+
+**危险因素与病因分析:**
+- [结合年龄、性别、既往病史，分析本次影像发现可能的病因和危险因素]
+
+**临床严重度评估:**
+- [根据病变范围、类型、患者整体情况，评估当前病情的紧急程度和严重度]
+
+**预后与随访建议:**
+- [基于影像和临床信息，给出预后判断和随访周期建议]
 ## 六、诊疗建议
 根据诊断结果和临床信息，给出专业、合理、可执行的诊疗建议，可包含紧急处理、进一步检查、随访、生活方式指导等方向，无需限制条数和分类
 ## 七、检查局限性说明
@@ -349,9 +392,6 @@ def _build_full_prompt(detections, patient_info, image_shape):
 ## 九、报告说明与免责声明
 1. 本报告为AI辅助生成，仅供临床医师参考，不能替代专业医师的最终诊断
 2. 报告结论仅对本次送检影像负责，如与临床不符，请结合其他检查综合判断
----
-## 附件：检测原始数据
-{data_section}
 
 [输出完毕]"""
 
@@ -361,21 +401,28 @@ def _build_fallback_report(sorted_dets, patient_info, image_shape):
     img_w, img_h = image_shape[:2] if image_shape else (0, 0)
     now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     lines = ["# 医学影像AI辅助分析报告", ""]
-    lines.append(f"**报告时间：** {now_str} | **分辨率：** {img_w}×{img_h}")
+    lines.append(f"**报告时间：** {now_str} | **图像分辨率：** {img_w}×{img_h}像素")
     lines.append("**⚠️ LLM超时/异常，以下为系统自动生成的简易模板报告**")
     lines.append("")
-    lines.append("## 一、影像学发现")
+    lines.append("## 一、基础检查信息")
+    name = patient_info.get('name', '患者')
+    lines.append(f"患者：{name}，年龄：{patient_info.get('age','未提供')}，性别：{patient_info.get('gender','未提供')}")
+    lines.append(f"主诉：{patient_info.get('symptoms','未提供')}，持续时间：{patient_info.get('symptom_duration','未提供')}，既往病史：{patient_info.get('medical_history','未提供')}")
+    lines.append(f"检测信息：共检出异常{len(sorted_dets)}处")
     if sorted_dets:
-        lines.append(f"AI检测系统共检出 **{len(sorted_dets)}** 处异常发现：")
         lines.append("")
-        lines.append("| 序号 | 病变类型 | 置信度 | 严重程度 |")
-        lines.append("|------|----------|--------|----------|")
+        lines.append("| 序号 | 病变类型 | 置信度 | 位置 | 面积(px²) | 坐标 |")
+        lines.append("|------|----------|--------|------|-----------|------|")
         for i, d in enumerate(sorted_dets):
             cn = d.get("class_cn", d.get("class", "未知"))
             cf = d.get("confidence", 0)
             bb = d.get("bbox", [0,0,0,0])
-            sev = _assess_severity(cf, bb, img_w, img_h)
-            lines.append(f"| {i+1} | {cn} | {cf*100:.1f}% | {sev} |")
+            pa = (bb[2]-bb[0])*(bb[3]-bb[1])
+            lines.append(f"| {i+1} | {cn} | {cf*100:.1f}% | ({bb[0]},{bb[1]})→({bb[2]},{bb[3]}) | {int(pa)} | ({bb[0]},{bb[1]},{bb[2]},{bb[3]}) |")
+        lines.append("")
+    lines.append("## 二、影像学发现")
+    if sorted_dets:
+        lines.append(f"AI检测系统共检出 **{len(sorted_dets)}** 处异常发现：")
         lines.append("")
         for i, d in enumerate(sorted_dets):
             cn = d.get("class_cn", "")
@@ -395,27 +442,26 @@ def _build_fallback_report(sorted_dets, patient_info, image_shape):
         lines.append("3. 双侧肋膈角锐利，胸膜线光滑，未见胸腔积液")
         lines.append("4. 骨骼结构完整，未见明确骨质破坏或骨折")
         lines.append("")
-    lines.append("## 二、影像诊断印象")
+    lines.append("## 三、影像诊断印象")
     if sorted_dets:
         for i, d in enumerate(sorted_dets):
             cn = d.get("class_cn", "未知")
             lines.append(f"{i+1}. {cn}（详见上述描述）")
     else:
-        lines.append("1. 胸部X线正位片未见明确活动性病变")
+        lines.append("1. 本次胸部X线检查未见明确活动性病变")
         lines.append("2. 建议结合临床症状及实验室检查综合判断")
     lines.append("")
-    lines.append("## 三、临床建议")
+    lines.append("## 四、临床建议")
     lines.append("1. 请结合临床症状及实验室检查进一步评估")
     lines.append("2. 如有持续症状，建议胸部CT进一步明确")
     lines.append("3. 建议定期随访观察")
     lines.append("")
-    lines.append("## 四、总结")
-    name = patient_info.get('name', '患者')
+    lines.append("## 五、总结")
     if sorted_dets:
         cn_list = '、'.join([d.get('class_cn','') for d in sorted_dets[:3]])
         lines.append(f"{name}胸部X线检查检出{cn_list}等异常。建议结合临床进一步评估，必要时行胸部CT检查。")
     else:
-        lines.append(f"{name}的胸部X线正位片未见明确活动性异常表现，建议结合临床症状综合判断，如有持续不适建议随访复查。")
+        lines.append(f"{name}的胸部X线检查未见明确活动性异常表现，建议结合临床症状综合判断，如有持续不适建议随访复查。")
     lines.append("")
     lines.append("---")
     lines.append("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。")
@@ -1281,8 +1327,6 @@ def generate_medical_report(detections, patient_info, image_shape):
 
 
 def display_medical_report(detections, patient_info, image_shape, medical_report=None):
-    st.header("医学影像AI辅助分析报告")
-    
     if detections:
         _show_detection_summary_table(detections)
         st.divider()
@@ -1666,7 +1710,7 @@ def analysis_page():
     if "iou_threshold" not in st.session_state:
         st.session_state.iou_threshold = 0.45
     if "cascade_mode" not in st.session_state:
-        st.session_state.cascade_mode = False
+        st.session_state.cascade_mode = True
     if "cascade_gate_info" not in st.session_state:
         st.session_state.cascade_gate_info = None
 
@@ -1701,7 +1745,7 @@ def analysis_page():
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
                                          accept_multiple_files=True, key="file_uploader_widget",
                                          on_change=_save_uploaded_to_session,
-                                         help="请上传清晰的胸部X线正位片，支持Ctrl或Shift多选")
+                                         help="请上传清晰的胸部X线影像，支持Ctrl或Shift多选")
         if uploaded_files:
             st.session_state.saved_uploaded_files = uploaded_files
         if not uploaded_files and st.session_state.saved_uploaded_files:
@@ -1736,10 +1780,6 @@ def analysis_page():
                 symptoms = st.text_area("主要症状", placeholder="如：发热、咳嗽等", height=80)
                 duration = st.text_input("症状持续", placeholder="如：3天")
                 history = st.text_area("既往病史", placeholder="如：糖尿病等", height=60)
-                cascade_mode = st.checkbox("🔗 级联推理模式 (二分类门控→检测)", value=st.session_state.cascade_mode,
-                    help="先通过二分类判断是否异常，异常才触发详细检测。提高效率，减少假阳性。")
-                if cascade_mode != st.session_state.cascade_mode:
-                    st.session_state.cascade_mode = cascade_mode
                 submit = st.form_submit_button("🔬 开始批量AI分析", width='stretch')
                 if submit:
                     print(f"[Form] 提交触发, uploaded_files数量: {len(uploaded_files) if uploaded_files else 0}, saved: {len(st.session_state.saved_uploaded_files)}", flush=True)
@@ -1836,27 +1876,6 @@ def analysis_page():
             else:
                 current_result = batch_results[0]
             if current_result:
-                # ===== 级联推理可视化 =====
-                gate_info = current_result.get('cascade_gate_info')
-                if gate_info is not None:
-                    with st.container(border=True):
-                        st.markdown("#### 🔗 级联推理架构")
-                        g1, g2, g3 = st.columns(3)
-                        with g1:
-                            st.markdown(f"**Stage 1: 二分类门控**")
-                            st.caption(f"置信度阈值: 0.15")
-                            st.caption(f"最大置信度: {gate_info['max_confidence']:.4f}")
-                        with g2:
-                            st.markdown("**→ 门控判断 →**")
-                            st.markdown(f"### {gate_info['decision']}")
-                        with g3:
-                            st.markdown("**Stage 2: 详细检测**")
-                            if gate_info['gate_passed']:
-                                st.success("✅ 已触发检测")
-                            else:
-                                st.warning("⏭️ 已跳过检测")
-                        st.caption("推理流程: X线影像 → 二分类门控(判断正常/异常) → 异常则触发14类详细检测")
-                
                 if current_result['detection_results']:
                     dets = current_result['detection_results']
                     res_col1, res_col2 = st.columns(2)
@@ -2299,7 +2318,7 @@ def about_page():
         st.markdown("**软件**")
         st.markdown("- Windows 10/11\n- CUDA 12.4\n- SQLite数据库")
         st.markdown("**AI模型**")
-        st.markdown("- YOLO11-L (目标检测)\n- Qwen3.6-35B-A3B-APEX MoE 8专家 (医学报告)\n- text-embedding-qwen3-embedding-8b (知识库嵌入)\n- qwen3-reranker-8b (文献重排)\n> 以上语言模型均通过LM Studio API统一调用")
+        st.markdown("- YOLO11-L (目标检测)\n- Qwen3.6-35B-A3B-APEX MoE 8专家 (医学报告)\n- text-embedding-qwen3-embedding-4b (知识库嵌入)\n- qwen3-reranker-8b (文献重排)\n> 以上语言模型均通过LM Studio API统一调用")
     st.markdown("---")
     st.caption("📌 本系统为毕业设计项目，仅供学术研究与演示，不能替代专业医疗诊断。")
 

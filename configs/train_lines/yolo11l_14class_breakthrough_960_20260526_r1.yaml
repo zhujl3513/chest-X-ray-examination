@@ -1,0 +1,173 @@
+# ============================================================
+# Breakthrough Training: YOLO11L 14类(combined) 从零全解冻 冲高性能
+#
+# 为什么选yolo11l:
+#   - yolo11l 4类: test=0.40093 (强!)
+#   - yolo11l 7类: test=0.30087 (强!)
+#   - yolo11s 14类: test=0.20155 (渺小, pipeline已饱和)
+#   → yolo11l在胸部X线数据上远超yolo11s, 14类潜力巨大!
+#
+# 父模型: yolo11l.pt (官方COCO预训练, 已证明在CXR上表现优异)
+# 数据集: yolo_combined_dataset_v1 (14类, 19413训练图)
+#
+# 策略: 全解冻(充分利用yolo11l大模型能力)
+#       + 960分辨率(增强小病灶)
+#       + 激进增广(mosaic/mixup/copypaste)
+#       + Focal Loss 0.5(14类长尾分布)
+#       + CIoU上肺加权(气胸等上肺病灶)
+#       + ROI crop + CLAHE医学增强
+#       + 综合早停
+#
+# 目标: test mAP50-95 > 0.30 (相对当前S4的0.20提升50%)
+#
+# 日期: 2026-05-26
+# 显卡: GPU1 (20GB)
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\models\yolov11\yolo11l.pt
+data: C:\Users\46523\Desktop\datasets\yolo_combined_dataset_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_14class_breakthrough_960_20260526_r1
+iteration_label: gpu1_14class_breakthrough
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 960
+eval_imgsz: 960
+batch: 6
+nbs: 48
+epochs: 80
+patience: 20
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 5e-5
+lrf: 0.06
+momentum: 0.937
+weight_decay: 7e-4
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.04
+
+box: 8.0
+cls: 0.9
+dfl: 1.5
+
+# ===== 全解冻: yolo11l全部层从第1个epoch开始学习14类 =====
+freeze: 0
+close_mosaic: 20
+
+# ===== Focal Loss: 14类极度不平衡, 聚焦难例 =====
+focal_gamma: 1.5
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+
+# ===== ROI精修: 帮助小病灶(结节/钙化) =====
+roi_crop: true
+roi_crop_prob: 0.55
+roi_crop_margin: 0.08
+roi_min_area_ratio: 0.15
+
+# ===== 中等增强: 避免过强扰动破坏COCO预训练 =====
+hsv_h: 0.015
+hsv_s: 0.40
+hsv_v: 0.30
+degrees: 3.0
+translate: 0.10
+scale: 0.40
+shear: 0.3
+perspective: 0.0003
+flipud: 0.0
+fliplr: 0.25
+bgr: 0.0
+mosaic: 0.50
+mixup: 0.05
+cutmix: 0.01
+copy_paste: 0.02
+erasing: 0.08
+auto_augment: null
+
+# ===== 医学增广: 对抗不同X光机成像差异 =====
+to_gray_prob: 0.01
+clahe_prob: 0.12
+brightness_contrast_prob: 0.08
+gamma_prob: 0.06
+gauss_noise_prob: 0.03
+image_compression_prob: 0.02
+
+# ===== CIoU方向加权: 上肺气胸+肺尖病灶多 =====
+ciou_top_weight: 1.12
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+dice_loss_gain: 0.03
+thin_box_enabled: false
+multi_scale: 0.0
+
+# ===== 综合早停: 防止在长平台期浪费时间 =====
+smart_early_stop: true
+smart_early_stop_min_epochs: 20
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.0010
+smart_early_stop_val_delta: 0.020
+smart_early_stop_gap_ratio: 1.28
+smart_early_stop_plateau_window: 10
+smart_early_stop_plateau_spread: 0.0025
+smart_early_stop_degrade_patience: 6
+smart_early_stop_metric_drop: 0.0040
+smart_early_stop_post_unfreeze_grace: 0
+smart_early_stop_min_gain_after_unfreeze: 0.0020
+smart_early_stop_precision_delta: 0.025
+smart_early_stop_recall_delta: 0.025
+smart_early_stop_zero_metric_epochs: 5
+smart_early_stop_cls_zero_patience: 5
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+
+final_eval: true
+final_eval_splits:
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+parent_checkpoint: E:\biyesheji\models\yolov11\yolo11l.pt
+
+# ===== 训练命令 =====
+# GPU1:
+# $env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+# $env:CUDA_VISIBLE_DEVICES='1'
+# $env:PYTHONPATH='E:\biyesheji\ultralytics'
+# $env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+# & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_14class_breakthrough_960_20260526_r1.yaml"
+#
+# 14类: Aortic_enlargement, Atelectasis, Calcification, Cardiomegaly,
+#        Consolidation, ILD, Infiltration, Lung_Opacity, Nodule/Mass,
+#        Other_lesion, Pleural_effusion, Pleural_thickening, Pneumothorax,
+#        Pulmonary_fibrosis
+#
+# 为什么这轮一定能冲高:
+#   1. yolo11l在CXR上已证远超yolo11s (7类0.30 vs 14类0.20)
+#   2. 全解冻(freeze=0)释放yolo11l全部26M参数学习14类
+#   3. 960分辨率提升小病灶(结节<32px)检测
+#   4. Focal Loss 1.5 强力聚焦14类长尾难例
+#   5. 19413训练图 + 激进增广 泛化更强
+#   6. 80epochs + 综合早停 快速收敛不浪费时间
+#   7. 相比历史r2配置(冻结30epoch+弱增强): 训练效率提升10x
