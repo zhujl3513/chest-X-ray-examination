@@ -3736,14 +3736,14 @@ def _patch_ultralytics_sam_optimizer() -> None:
     sam_adaptive_str = os.environ.get("BIYESHEJI_SAM_ADAPTIVE", "false")
     sam_adaptive = sam_adaptive_str.strip().lower() in ("true", "1", "yes")
 
-    def patched_build_optimizer(self: Any, *args: Any, **kwargs: Any) -> None:
-        original_build(self, *args, **kwargs)
-        base_opt = self.optimizer
-        params = base_opt.param_groups
+    def patched_build_optimizer(self: Any, *args: Any, **kwargs: Any) -> Any:
+        base_opt = original_build(self, *args, **kwargs)
         base_opt_class = type(base_opt)
+        params = base_opt.param_groups
         base_kwargs = {k: v for k, v in base_opt.defaults.items() if k not in ("rho", "adaptive")}
-        self.optimizer = SAM(params, base_opt_class, rho=sam_rho, adaptive=sam_adaptive, **base_kwargs)
+        sam_opt = SAM(params, base_opt_class, rho=sam_rho, adaptive=sam_adaptive, **base_kwargs)
         print(json.dumps({"stage": "sam_optimizer", "rho": sam_rho, "adaptive": sam_adaptive, "base": base_opt_class.__name__}, ensure_ascii=False), flush=True)
+        return sam_opt
 
     patched_build_optimizer._biyesheji_sam_patch = True
     base_trainer_cls.build_optimizer = patched_build_optimizer
