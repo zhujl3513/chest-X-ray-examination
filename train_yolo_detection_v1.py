@@ -3740,7 +3740,9 @@ def _patch_ultralytics_sam_optimizer() -> None:
         base_opt = original_build(self, *args, **kwargs)
         base_opt_class = type(base_opt)
         params = base_opt.param_groups
-        base_kwargs = {k: v for k, v in base_opt.defaults.items() if k not in ("rho", "adaptive")}
+        import inspect
+        valid_keys = set(inspect.signature(base_opt_class.__init__).parameters.keys()) - {"self", "params"}
+        base_kwargs = {k: v for k, v in base_opt.defaults.items() if k in valid_keys}
         sam_opt = SAM(params, base_opt_class, rho=sam_rho, adaptive=sam_adaptive, **base_kwargs)
         print(json.dumps({"stage": "sam_optimizer", "rho": sam_rho, "adaptive": sam_adaptive, "base": base_opt_class.__name__}, ensure_ascii=False), flush=True)
         return sam_opt
