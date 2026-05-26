@@ -1087,6 +1087,8 @@ def _get_ultralytics_passthrough_only_keys() -> set[str]:
         "smart_early_stop_early_gap_drop",
         "smart_early_stop_zero_metric_epochs",
         "smart_early_stop_cls_zero_patience",
+        "sam_rho",
+        "sam_adaptive",
     }
 
 
@@ -3077,6 +3079,50 @@ def _patch_ultralytics_training_plot_labels() -> None:
         detect_val_module.DetectionValidator.plot_predictions = patched_plot_predictions
 
 
+def _patch_ultralytics_sam_optimizer() -> None:
+    """将SAM优化器注入Ultralytics训练流程.
+    
+    环境变量:
+      BIHYESHEJI_SAM_RHO: SAM扰动半径 (0禁用, 推荐0.05)
+      BIHYESHEJI_SAM_ADAPTIVE: 是否adaptive SAM (0/1)
+    """
+    sam_rho = float(os.environ.get("BIYESHEJI_SAM_RHO", "0"))
+    if sam_rho <= 0:
+        return
+    sam_adaptive = bool(int(os.environ.get("BIYESHEJI_SAM_ADAPTIVE", "0")))
+    
+    try:
+        from scripts.utils.sam_optimizer import SAM
+    except ImportError:
+        print("[SAM] 无法导入SAM优化器模块,跳过")
+        return
+    
+    trainer_module = importlib.import_module("ultralytics.engine.trainer")
+    base_trainer = trainer_module.BaseTrainer
+    original_setup = getattr(base_trainer, "_setup_train", None)
+    if original_setup is None or getattr(original_setup, "_biyesheji_sam_patch", False):
+        return
+    
+    original_optimizer_build = getattr(base_trainer, "build_optimizer", None)
+    if original_optimizer_build is None:
+        original_optimizer_build = getattr(base_trainer, "_init_optimizer", None)
+    
+    if original_optimizer_build is not None and not getattr(original_optimizer_build, "_biyesheji_sam_patch", False):
+        def patched_build_optimizer(self, *args, **kwargs):
+            optimizer = original_optimizer_build(self, *args, **kwargs)
+            base_opt_class = type(optimizer)
+            params = optimizer.param_groups
+            base_kwargs = {k: v for k, v in optimizer.defaults.items()
+                           if k not in ('rho', 'adaptive')}
+            sam_opt = SAM(params, base_opt_class, rho=sam_rho, adaptive=sam_adaptive, **base_kwargs)
+            self.optimizer = sam_opt
+            print(f"[SAM] 优化器已替换: rho={sam_rho}, adaptive={sam_adaptive}, base={base_opt_class.__name__}")
+            return sam_opt
+        patched_build_optimizer._biyesheji_sam_patch = True
+        setattr(base_trainer, "build_optimizer", patched_build_optimizer)
+        print(f"[SAM] 已注入优化器补丁 (rho={sam_rho})")
+
+
 def _patch_ultralytics_smart_early_stopping() -> None:
     trainer_module = importlib.import_module("ultralytics.engine.trainer")
     torch_utils_module = importlib.import_module("ultralytics.utils.torch_utils")
@@ -3461,16 +3507,19 @@ def _patch_ultralytics_smart_early_stopping() -> None:
                     early_gap_signal = metric <= self.best_metric - self.early_gap_drop
             early_gap_stop = early_gap_signal
             zero_metric = False
-            if self.zero_metric_epochs > 0 and epoch >= self.zero_metric_epochs:
-                if not metric_is_finite or metric <= 0.0:
-                    zero_metric = True
-                if epoch >= self.zero_metric_epochs:
+            if self.zero_metric_epochs > 0:
+                if epoch >= 1:
+                    if (not metric_is_finite) or (metric <= 0.0) or (map50 <= 0.0):
+                        zero_metric = True
                     p = getattr(self, "_last_precision", None)
                     r = getattr(self, "_last_recall", None)
-                    m50 = getattr(self, "_last_map50", None)
-                    if (p is not None and p <= 0.0) or (r is not None and r <= 0.0) or (m50 is not None and m50 <= 0.0):
+                    if (p is not None and p <= 0.0) or (r is not None and r <= 0.0):
                         zero_metric = True
-            zero_metric_stop = (epoch >= self.zero_metric_epochs and self.zero_metric_epochs > 0) and zero_metric
+                elif epoch == 0:
+                    if (not metric_is_finite or metric <= 0.0) and (not map50_is_finite or map50 <= 0.0):
+                        if precision <= 0.0 or recall <= 0.0:
+                            zero_metric = True
+            zero_metric_stop = (self.zero_metric_epochs > 0) and zero_metric
             catastrophic_stop = False
             if self.min_acceptable_metric > 0 and epoch >= self.catastrophic_epochs:
                 if metric_is_finite and metric < self.min_acceptable_metric:
@@ -3801,6 +3850,8 @@ def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dic
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_EARLY_GAP_DROP", prepared.get("smart_early_stop_early_gap_drop"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_ZERO_METRIC_EPOCHS", prepared.get("smart_early_stop_zero_metric_epochs"))
     _set_runtime_env_var("BIYESHEJI_SMART_EARLY_STOP_CLS_ZERO_PATIENCE", prepared.get("smart_early_stop_cls_zero_patience"))
+    _set_runtime_env_var("BIYESHEJI_SAM_RHO", prepared.get("sam_rho"))
+    _set_runtime_env_var("BIYESHEJI_SAM_ADAPTIVE", prepared.get("sam_adaptive"))
     # Register custom blocks before any YOLO/custom checkpoint construction touches parse_model().
     _patch_ultralytics_custom_modules(enable_custom_arch=bool(prepared.get("model_cfg")))
     _patch_ultralytics_amp_check()
@@ -4491,6 +4542,8 @@ def _default_train_config() -> dict[str, Any]:
         "epochs": 36,
         "fraction": 1.0,
         "optimizer": "AdamW",
+        "sam_rho": 0.0,
+        "sam_adaptive": 0,
         "cos_lr": True,
         "close_mosaic": 8,
         "freeze": None,
@@ -4651,6 +4704,7 @@ def run_training_experiment(config: dict[str, Any] | None = None) -> dict[str, A
     _patch_ultralytics_training_plot_labels()
     _patch_ultralytics_results_plotter()
     _patch_ultralytics_smart_early_stopping()
+    _patch_ultralytics_sam_optimizer()
     _patch_ultralytics_windows_multi_gpu_data_parallel()
     _patch_ultralytics_eval_dataloader_limits()
     _patch_ultralytics_numeric_multi_scale()
