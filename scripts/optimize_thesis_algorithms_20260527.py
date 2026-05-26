@@ -172,6 +172,35 @@ def add_algorithm_table_after(
     return anchor
 
 
+def set_code_run_font(run, size: float = 8.6, bold: bool = False) -> None:
+    run.font.name = "Consolas"
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), FONT_CN)
+    run._element.rPr.rFonts.set(qn("w:ascii"), "Consolas")
+    run._element.rPr.rFonts.set(qn("w:hAnsi"), "Consolas")
+    run.font.size = Pt(size)
+    run.bold = bold
+    run.font.color.rgb = RGBColor.from_string(COLOR_INK)
+
+
+def add_algorithm_pseudocode_after(doc: Document, anchor, title: str, code: str):
+    anchor = add_paragraph_after(doc, anchor, title, bold=True, size=11.0)
+    table = doc.add_table(rows=1, cols=1)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.style = "Table Grid"
+    cell = table.rows[0].cells[0]
+    shade_cell(cell, "F7FAFD")
+    set_cell_border(cell, color="B8C6D8", size="5")
+    cell.text = ""
+    for idx, raw_line in enumerate(code.strip("\n").splitlines()):
+        paragraph = cell.paragraphs[0] if idx == 0 else cell.add_paragraph()
+        paragraph.paragraph_format.space_after = Pt(0)
+        paragraph.paragraph_format.line_spacing = 1.05
+        run = paragraph.add_run(raw_line.rstrip())
+        set_code_run_font(run)
+    anchor.addnext(table._tbl)
+    return table._tbl
+
+
 def replace_text_in_paragraphs(doc: Document) -> None:
     replacements = {
         "3.3.3 动态Batch构建与增量门控算法": "3.3.3 小目标聚焦增强与增量门控算法",
@@ -239,61 +268,214 @@ def replace_algorithm_blocks(doc: Document) -> None:
     alg3_start = find_paragraph_index(doc, "算法3：增量门控推进调度算法")
     alg3_end = find_paragraph_index(doc, "3.3.4 骨干特征增强模块", alg3_start)
     anchor = remove_paragraphs(doc, alg3_start, alg3_end)
-    add_algorithm_table_after(
+    add_algorithm_pseudocode_after(
         doc,
         anchor,
-        "算法3 阶段化训练与智能早停门控算法",
-        "目标：在多阶段训练中统一管理冻结层、渐进解冻、验证指标监控和早停决策，优先保留最佳权重而不是盲目延长训练。",
-        [
-            ("输入", "阶段训练配置、初始权重、数据集YAML、freeze、progressive_unfreeze_epoch、patience和SmartEarlyStopping阈值。", "train_yolo_detection_v1.py: 配置解析与训练入口"),
-            ("输出", "best.pt、last.pt、results.csv、experiment_summary.json和阶段训练日志。", "训练结束汇总与_manifest写入"),
-            ("1", "读取YAML与命令行覆盖参数，优先加载项目内置Ultralytics实现，并设置CUDA、显存分配和数据加载运行参数。", "BOOTSTRAP_EMBEDDED_ULTRALYTICS / _configure_torch_runtime"),
-            ("2", "构建YOLO检测模型，按freeze参数冻结指定骨干层，检测头和颈部网络优先参与微调。", "model.train(..., freeze=...)"),
-            ("3", "达到progressive_unfreeze_epoch后进入渐进解冻窗口，释放更多特征层参与训练，同时保留必要的稳定层。", "BIYESHEJI_PROGRESSIVE_UNFREEZE_EPOCH"),
-            ("4", "每个epoch后执行验证，采集mAP50-95、mAP50、Precision、Recall、训练损失和验证损失。", "BaseTrainer.validate回调补丁"),
-            ("5", "SmartEarlyStopping综合判断主指标提升、mAP50回落、过拟合、loss恶化、指标下限和零指标异常；无有效提升或明显退化时停止当前阶段。", "SmartEarlyStopping.__call__"),
-            ("6", "训练完成后读取results.csv中的最佳行，保留best.pt作为下一阶段或系统推理的可靠输入。", "_read_results_best_row / experiment_summary"),
-        ],
+        "算法3：阶段化训练与智能早停门控算法",
+        r"""
+Input:
+    cfg_yaml, data_yaml, init_weights
+    freeze, progressive_unfreeze_epoch, patience
+    metric_delta, map50_drop, recall_delta, loss_delta
+Output:
+    best.pt, last.pt, results.csv, experiment_summary.json
+
+1:  cfg <- load_yaml(cfg_yaml)
+2:  prefer_repo_ultralytics(ROOT / "ultralytics")
+3:  set CUDA_VISIBLE_DEVICES, PYTORCH_CUDA_ALLOC_CONF
+4:  set_env_from_cfg(cfg, prefix="BIYESHEJI_")
+5:  model <- YOLO(init_weights)
+6:  model.detect_head <- MedicalDetect or MedicalMultiTaskDetect
+7:  apply_freeze(model, freeze)
+8:  best_metric <- -inf
+9:  best_map50  <- -inf
+10: no_improve <- 0
+11: degrade_epochs <- 0
+12: loss_worse_epochs <- 0
+
+13: for epoch in 1..cfg.epochs do
+14:     if epoch == progressive_unfreeze_epoch then
+15:         release_backbone_layers(model, cfg.progressive_unfreeze_freeze)
+16:         metric_at_unfreeze <- best_metric
+17:     end if
+
+18:     train_one_epoch(model, data_yaml, cfg)
+19:     metrics <- validate(model)
+20:     metric <- metrics["mAP50-95(B)"]
+21:     map50  <- metrics["mAP50(B)"]
+22:     recall <- metrics["metrics/recall(B)"]
+23:     val_loss <- metrics["val/box_loss"] + metrics["val/cls_loss"] + metrics["val/dfl_loss"]
+
+24:     metric_improved <- metric > best_metric + metric_delta
+25:     map50_improved  <- map50  > best_map50  + cfg.smart_early_stop_map50_delta
+26:     recall_improved <- recall > best_recall + recall_delta
+27:     loss_improved   <- val_loss < best_val_loss - loss_delta
+
+28:     if metric_improved or (loss_improved and metric >= best_metric) or
+29:        (map50_improved or recall_improved) then
+30:         save_checkpoint(model, "best.pt")
+31:         update_best_metrics()
+32:         no_improve <- 0
+33:         degrade_epochs <- 0
+34:         loss_worse_epochs <- 0
+35:         continue
+36:     end if
+
+37:     no_improve <- no_improve + 1
+38:     if metric < best_metric - cfg.smart_early_stop_metric_drop then
+39:         degrade_epochs <- degrade_epochs + 1
+40:     end if
+41:     if map50 < best_map50 - map50_drop then
+42:         map50_degrade_epochs <- map50_degrade_epochs + 1
+43:     end if
+44:     if validation_loss_regresses(metrics) and metric <= best_metric then
+45:         loss_worse_epochs <- loss_worse_epochs + 1
+46:     end if
+
+47:     stop_by_plateau <- no_improve >= patience
+48:     stop_by_degrade <- degrade_epochs >= cfg.smart_early_stop_degrade_patience
+49:     stop_by_loss    <- loss_worse_epochs >= cfg.smart_early_stop_loss_patience
+50:     stop_by_floor   <- below_metric_floor(metrics)
+51:     stop_by_zero    <- zero_metric_detected(metrics)
+
+52:     if epoch >= cfg.smart_early_stop_min_epochs and
+53:        (stop_by_plateau or stop_by_degrade or stop_by_loss or stop_by_floor or stop_by_zero) then
+54:         break
+55:     end if
+56: end for
+
+57: export_summary(best.pt, results.csv, experiment_summary.json)
+58: return best.pt
+""",
     )
 
     alg2_start = find_paragraph_index(doc, "算法2：面向长尾与小目标的动态Batch构建")
-    alg2_end = find_paragraph_index(doc, "算法3 阶段化训练与智能早停门控算法", alg2_start)
+    alg2_end = find_paragraph_index(doc, "算法3：阶段化训练与智能早停门控算法", alg2_start)
     anchor = remove_paragraphs(doc, alg2_start, alg2_end)
-    add_algorithm_table_after(
+    add_algorithm_pseudocode_after(
         doc,
         anchor,
-        "算法2 小目标聚焦增强与长尾类别权重构建算法",
-        "目标：在不复制原始图片的前提下提高弱类、小目标和弱边界病灶的有效曝光，降低跨数据集训练中的类别偏置。",
-        [
-            ("输入", "训练集图像与YOLO标签、数据增强开关、ROI/patch裁剪参数、cls_per_class_weights_mode、batch/workers/cache配置。", "configs/train_lines/*.yaml"),
-            ("输出", "医学增强流水线、长尾类别权重、稳定DataLoader和进入训练循环的增强batch。", "Albumentations补丁与DataLoader补丁"),
-            ("1", "读取训练配置，将医学增强、ROI裁剪、小目标裁剪、类别权重和DataLoader参数写入BIYESHEJI_*运行环境。", "配置准备与_set_runtime_env_var"),
-            ("2", "若启用LungROIAutoCrop，则基于胸片前景区域自适应裁剪肺野，并同步修正YOLO格式边界框。", "LungROIAutoCrop.apply_to_bboxes"),
-            ("3", "若启用LungPatchCrop，则优先围绕面积较小的真实框进行局部裁剪和缩放，提升结节、胸膜增厚等小病灶可见性。", "LungPatchCrop._resolve_crop"),
-            ("4", "叠加CLAHE、亮度对比度、Gamma、轻噪声、灰度化和压缩扰动等医学增强，增强跨设备、跨来源图像鲁棒性。", "_patch_ultralytics_albumentations"),
-            ("5", "扫描训练标签，按inverse_log等模式自动生成每类BCE权重，使长尾弱类获得更高分类梯度贡献。", "_build_per_class_weights"),
-            ("6", "构建InfiniteDataLoader，启用pin_memory、prefetch_factor和persistent_workers，验证集可单独限制batch/workers以减少显存波动。", "_patch_ultralytics_dataloader"),
-        ],
+        "算法2：小目标聚焦增强与长尾类别权重构建算法",
+        r"""
+Input:
+    D_train = {(image_i, label_i)}
+    cfg: roi_crop, patch_crop, medical_enhance
+    cls_per_class_weights_mode, batch, workers, cache
+Output:
+    train_loader, transform_pipeline, class_weights
+
+1:  transform_pipeline <- []
+2:  if cfg.roi_crop.enabled then
+3:      transform_pipeline.append(
+4:          LungROIAutoCrop(
+5:              margin=cfg.roi_crop.margin,
+6:              min_area_ratio=cfg.roi_crop.min_area_ratio,
+7:              p=cfg.roi_crop.p))
+8:  end if
+
+9:  if cfg.patch_crop.enabled then
+10:     transform_pipeline.append(
+11:         LungPatchCrop(
+12:             min_scale=cfg.patch_crop.min_scale,
+13:             max_scale=cfg.patch_crop.max_scale,
+14:             jitter=cfg.patch_crop.jitter,
+15:             focus_small=True,
+16:             p=cfg.patch_crop.p))
+17: end if
+
+18: if cfg.medical_enhance.enabled then
+19:     transform_pipeline.append(CLAHE(p=cfg.clahe_p))
+20:     transform_pipeline.append(RandomBrightnessContrast(p=cfg.brightness_contrast_p))
+21:     transform_pipeline.append(RandomGamma(p=cfg.gamma_p))
+22:     transform_pipeline.append(GaussNoise(p=cfg.gauss_noise_p))
+23:     transform_pipeline.append(ToGray(p=cfg.to_gray_p))
+24: end if
+
+25: class_count[0..nc-1] <- 0
+26: for label_file in D_train.labels do
+27:     for each object in read_yolo_label(label_file) do
+28:         c <- object.class_id
+29:         class_count[c] <- class_count[c] + 1
+30:     end for
+31: end for
+
+32: if cls_per_class_weights_mode == "inverse_log" then
+33:     for c in 0..nc-1 do
+34:         class_weights[c] <- mean(log(1 + class_count)) / log(1 + class_count[c])
+35:     end for
+36:     class_weights <- clip_and_normalize(class_weights)
+37: else
+38:     class_weights <- manual_or_default_weights(cfg)
+39: end if
+
+40: set_env("BIYESHEJI_CLS_PER_CLASS_WEIGHTS", class_weights)
+41: set_env("BIYESHEJI_ROI_CROP", cfg.roi_crop.enabled)
+42: set_env("BIYESHEJI_PATCH_CROP", cfg.patch_crop.enabled)
+43: set_env("BIYESHEJI_MEDICAL_ENHANCE", cfg.medical_enhance.enabled)
+
+44: train_loader <- InfiniteDataLoader(
+45:     dataset=D_train,
+46:     batch_size=min(batch, len(D_train)),
+47:     shuffle=True,
+48:     num_workers=resolve_workers(workers),
+49:     pin_memory=True,
+50:     prefetch_factor=cfg.prefetch_factor,
+51:     persistent_workers=True,
+52:     collate_fn=dataset.collate_fn)
+
+53: return train_loader, transform_pipeline, class_weights
+""",
     )
 
     alg1_start = find_paragraph_index(doc, "算法1：MedicalDetect非对称解耦前向传播")
     alg1_end = find_paragraph_index(doc, "3.3.3 小目标聚焦增强与增量门控算法", alg1_start)
     anchor = remove_paragraphs(doc, alg1_start, alg1_end)
-    add_algorithm_table_after(
+    add_algorithm_pseudocode_after(
         doc,
         anchor,
-        "算法1 MedicalDetect非对称解耦检测头前向传播算法",
-        "目标：将YOLO检测头中的边界框回归与类别判断进一步解耦，使定位分支保留局部边缘梯度，分类分支获得更强纹理和上下文表征。",
-        [
-            ("输入", "PAN-FPN输出的多尺度特征图F3、F4、F5；YOLO原始box head与cls head；类别数nc；reg_max。", "MedicalDetect.forward_head"),
-            ("输出", "边界框分布boxes、类别分数scores、精细化分类特征feats。", "return dict(boxes, scores, feats)"),
-            ("1", "按P3、P4、P5三个尺度接收特征图，并为每个尺度分别建立回归细化分支和分类细化分支。", "MedicalDetect._refine_features"),
-            ("2", "回归分支采用1x1卷积进行通道压缩与恢复，中间接入MedicalSimAM，突出病灶边界和局部灰度变化。", "self.box_refine"),
-            ("3", "分类分支采用3x3深度可分离卷积扩大有效感受野，再接入MedicalSimAM增强纹理响应，最后通过1x1卷积调整通道。", "self.cls_refine"),
-            ("4", "将细化后的回归特征送入原始box head，reshape为batch维度下的4*reg_max边界框分布。", "box_head[i](box_feats[i]).view(...)"),
-            ("5", "将细化后的分类特征送入原始cls head，reshape为batch维度下的nc类别分数。", "cls_head[i](cls_feats[i]).view(...)"),
-            ("6", "沿网格维拼接三个尺度的boxes和scores，并返回分类特征，供推理或多任务辅助分支继续使用。", "torch.cat(..., dim=-1)"),
-        ],
+        "算法1：MedicalDetect非对称解耦检测头前向传播算法",
+        r"""
+Input:
+    X = [F3, F4, F5]              # PAN-FPN多尺度特征
+    box_head, cls_head            # YOLO原始回归头与分类头
+    nc, reg_max
+Output:
+    boxes, scores, feats
+
+1:  box_feats <- []
+2:  cls_feats <- []
+3:  for i in {0, 1, 2} do
+4:      # 回归分支：保留局部边界和灰度梯度
+5:      B <- Conv1x1(X[i])
+6:      B <- MedicalSimAM(B)
+7:      B <- Conv1x1(B)
+8:      box_feats.append(B)
+
+9:      # 分类分支：扩大纹理感受野并增强病灶语义
+10:     C <- DWConv3x3(X[i])
+11:     C <- MedicalSimAM(C)
+12:     C <- Conv1x1(C)
+13:     cls_feats.append(C)
+14: end for
+
+15: batch <- X[0].shape[0]
+16: boxes_list <- []
+17: scores_list <- []
+18: for i in {0, 1, 2} do
+19:     box_i <- box_head[i](box_feats[i])
+20:     box_i <- reshape(box_i, batch, 4 * reg_max, -1)
+21:     boxes_list.append(box_i)
+
+22:     score_i <- cls_head[i](cls_feats[i])
+23:     score_i <- reshape(score_i, batch, nc, -1)
+24:     scores_list.append(score_i)
+25: end for
+
+26: boxes  <- concat(boxes_list, dim=-1)
+27: scores <- concat(scores_list, dim=-1)
+28: feats  <- cls_feats
+29: return boxes, scores, feats
+""",
     )
 
 
