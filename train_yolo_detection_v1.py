@@ -3736,8 +3736,8 @@ def _patch_ultralytics_sam_optimizer() -> None:
     sam_adaptive_str = os.environ.get("BIYESHEJI_SAM_ADAPTIVE", "false")
     sam_adaptive = sam_adaptive_str.strip().lower() in ("true", "1", "yes")
 
-    def patched_build_optimizer(self: Any) -> None:
-        original_build(self)
+    def patched_build_optimizer(self: Any, *args: Any, **kwargs: Any) -> None:
+        original_build(self, *args, **kwargs)
         base_opt = self.optimizer
         params = base_opt.param_groups
         base_opt_class = type(base_opt)
