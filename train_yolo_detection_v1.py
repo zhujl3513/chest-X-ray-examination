@@ -3656,7 +3656,11 @@ def _patch_ultralytics_progressive_unfreeze() -> None:
 
 
 class SAM(torch.optim.Optimizer):
-    """SAM optimizer wrapper - forces model into flat loss minima."""
+    """SAM optimizer wrapper - forces model into flat loss minima.
+
+    Designed for use with Ultralytics training loop: replaces the trainer's
+    optimizer_step method to implement SAM two-step update inline.
+    """
 
     def __init__(self, params, base_optimizer, rho=0.05, adaptive=False, **kwargs):
         assert rho >= 0.0, f"rho must be non-negative, got {rho}"
@@ -3696,12 +3700,14 @@ class SAM(torch.optim.Optimizer):
 
     @torch.no_grad()
     def step(self, closure=None):
-        assert closure is not None, "SAM requires closure for dual forward-backward"
-        closure = torch.enable_grad()(closure)
-        self.first_step(zero_grad=True)
-        with torch.enable_grad():
-            closure()
-        self.second_step()
+        if closure is not None:
+            closure = torch.enable_grad()(closure)
+            self.first_step(zero_grad=True)
+            with torch.enable_grad():
+                closure()
+            self.second_step()
+        else:
+            self.base_optimizer.step()
 
     def _grad_norm(self):
         shared_device = self.param_groups[0]["params"][0].device
@@ -3729,8 +3735,10 @@ def _patch_ultralytics_sam_optimizer() -> None:
 
     trainer_module = importlib.import_module("ultralytics.engine.trainer")
     base_trainer_cls = trainer_module.BaseTrainer
+
+    # Patch build_optimizer to wrap with SAM class
     original_build = base_trainer_cls.build_optimizer
-    if getattr(original_build, "_biyesheji_sam_patch", False):
+    if getattr(original_build, "_biyesheji_sam_build_patch", False):
         return
 
     sam_adaptive_str = os.environ.get("BIYESHEJI_SAM_ADAPTIVE", "false")
@@ -3747,8 +3755,55 @@ def _patch_ultralytics_sam_optimizer() -> None:
         print(json.dumps({"stage": "sam_optimizer", "rho": sam_rho, "adaptive": sam_adaptive, "base": base_opt_class.__name__}, ensure_ascii=False), flush=True)
         return sam_opt
 
-    patched_build_optimizer._biyesheji_sam_patch = True
+    patched_build_optimizer._biyesheji_sam_build_patch = True
     base_trainer_cls.build_optimizer = patched_build_optimizer
+
+    # Patch preprocess_batch to cache the current batch for SAM second forward
+    original_preprocess = base_trainer_cls.preprocess_batch
+    if not getattr(original_preprocess, "_biyesheji_sam_preprocess_patch", False):
+        def patched_preprocess_batch(self: Any, batch: Any) -> Any:
+            result = original_preprocess(self, batch)
+            self._sam_batch = result
+            return result
+        patched_preprocess_batch._biyesheji_sam_preprocess_patch = True
+        base_trainer_cls.preprocess_batch = patched_preprocess_batch
+
+    # Patch optimizer_step to implement SAM two-step
+    original_optimizer_step = base_trainer_cls.optimizer_step
+    if getattr(original_optimizer_step, "_biyesheji_sam_step_patch", False):
+        return
+
+    def sam_optimizer_step(self: Any) -> None:
+        if not hasattr(self, "_sam_batch") or self._sam_batch is None:
+            original_optimizer_step(self)
+            return
+
+        sam_opt: SAM = self.optimizer
+        batch = self._sam_batch
+
+        # Step 1: unscale + clip + SAM first step (perturb weights)
+        self.scaler.unscale_(sam_opt)
+        torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=10.0)
+        sam_opt.first_step(zero_grad=True)
+
+        # Step 2: second forward + backward on perturbed weights
+        with torch.cuda.amp.autocast(self.amp):
+            loss, _ = self.model(batch)
+            sam_loss = loss.sum()
+        self.scaler.scale(sam_loss).backward()
+
+        # Step 3: unscale + SAM second step (restore + base optimizer step)
+        self.scaler.unscale_(sam_opt)
+        sam_opt.second_step()
+
+        # Step 4: finalize
+        self.scaler.update()
+        sam_opt.zero_grad()
+        if self.ema:
+            self.ema.update(self.model)
+
+    sam_optimizer_step._biyesheji_sam_step_patch = True
+    base_trainer_cls.optimizer_step = sam_optimizer_step
 
 
 def _configure_runtime_feature_flags(prepared: dict[str, Any], dataset_meta: dict[str, Any]) -> None:
