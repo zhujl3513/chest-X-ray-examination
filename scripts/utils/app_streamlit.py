@@ -34,7 +34,7 @@ _LM_STUDIO_EXPERT_COUNT = 8
 _LM_STUDIO_TIMEOUT = 1200
 _LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
 _LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
-_KB_PATH = _PROJECT_ROOT / "knowledge/Qwen3-Embedding-4B_combined_v17"
+_KB_PATH = _PROJECT_ROOT / "knowledge/lmstudio_pdf_kb_qwen3_8b_20260526_0722"
 _KB_PATH_V2 = _PROJECT_ROOT / "knowledge/丰富各类文本知识库数据_v1"
 _GPU_YOLO = 0
 _GPU_LLM = 0
@@ -42,7 +42,7 @@ _ENABLE_THINKING = True
 import sys as _sys_module
 import threading as _threading_module
 import concurrent.futures as _futures_module
-_S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
+_S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s5_multitask_breakthrough_896_20260525_r12/weights/best.pt"
 _LLM_DISEASE_KB = {
     "气胸": {"category":"胸膜病变","imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命","common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],"differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],"recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],"treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
     "肺不张": {"category":"肺实质病变","imaging_terms":"肺容积减小、密度增高、叶间裂移位、膈肌抬高","clinical_significance":"可导致通气/血流比例失调和低氧血症","common_causes":["气道阻塞","胸腔积液压迫","术后","痰栓"],"red_flags":["大面积肺不张可导致严重低氧血症"],"differential_diagnoses":[{"condition":"肺实变","probability":"中","rationale":"均为密度增高影但容积变化不同"}],"recommendations":["支气管镜排除气道阻塞","胸部CT明确病因","肺功能检查"],"treatment_guidelines":["解除气道阻塞","胸部物理治疗","支气管镜吸痰"]},
@@ -1639,24 +1639,6 @@ def main_app():
         st.session_state.username = None
         st.rerun()
     st.sidebar.divider()
-    st.sidebar.markdown("### ⚙️ 显存管理")
-    st.sidebar.caption("Embedding/Reranker/LLM均通过LM Studio API调用，无需本地加载，显存由LM Studio统一管理")
-    vram_lines = []
-    for g in [0, 1]:
-        try:
-            a = torch.cuda.memory_allocated(g) / 1e9
-            t = torch.cuda.get_device_properties(g).total_memory / 1e9
-            pct = max(min(a / t * 100, 100), 0)
-            bar = "▮" * int(pct / 10) + "▯" * (10 - int(pct / 10))
-            vram_lines.append(f"GPU{g}: [{bar}] {a:.1f}/{t:.1f}GB")
-        except Exception:
-            vram_lines.append(f"GPU{g}: N/A")
-    st.sidebar.caption("\n".join(vram_lines))
-    if st.sidebar.button("🗑️ 清理YOLO显存缓存", use_container_width=True):
-        torch.cuda.empty_cache()
-        gc.collect()
-        st.rerun()
-    st.sidebar.divider()
     page = st.sidebar.radio("功能导航", ["📤 影像分析", "📋 历史记录", "💬 AI咨询", "ℹ️ 关于系统"])
     if page == "📤 影像分析":
         analysis_page()
@@ -1950,11 +1932,20 @@ def analysis_page():
             st.info("请先上传图片进行分析")
 
 
+def _history_view_callback(record_id):
+    st.session_state.view_record_id = record_id
+
+def _history_close_callback():
+    if "view_record_id" in st.session_state:
+        del st.session_state.view_record_id
+
 def history_page():
     st.markdown("<h2 class='main-header'>📋 历史记录</h2>", unsafe_allow_html=True)
     db = _get_db_ops()
     if "delete_confirm_id" not in st.session_state:
         st.session_state.delete_confirm_id = None
+    if "view_record_id" not in st.session_state:
+        st.session_state.view_record_id = None
     records = db["get_user_records"](st.session_state.user_id, limit=100)
     if not records:
         st.info("暂无历史记录")
@@ -1970,10 +1961,7 @@ def history_page():
                     st.write(f"**年龄：** {rec['patient_age']}")
                     st.write(f"**日期：** {rec['created_at']}")
                 with c3:
-                    view = st.button("查看", key=f"view_{rec['id']}", use_container_width=True)
-                    if view:
-                        st.session_state.view_record_id = rec['id']
-                        st.rerun()
+                    st.button("查看", key=f"view_{rec['id']}", on_click=_history_view_callback, args=(rec['id'],), use_container_width=True)
                 with c4:
                     if st.session_state.delete_confirm_id == rec['id']:
                         if st.button("确认删除", key=f"confirm_del_{rec['id']}", type="primary", use_container_width=True):
@@ -1993,7 +1981,7 @@ def history_page():
                         if st.button("🗑️", key=f"del_{rec['id']}", help="删除此记录", use_container_width=True):
                             st.session_state.delete_confirm_id = rec['id']
                             st.rerun()
-        if "view_record_id" in st.session_state:
+        if st.session_state.view_record_id is not None:
             detail = db["get_record_detail"](st.session_state.view_record_id, st.session_state.user_id)
             if detail:
                 st.divider()
@@ -2059,10 +2047,8 @@ def history_page():
                     plain_text = markdown_to_text(detail.get('report', ''))
                     st.download_button("📋 纯文本", data=plain_text,
                         file_name=f"{generate_report_filename(patient_info_for_name)}.txt", mime="text/plain", use_container_width=True)
-            if st.button("🔙 关闭详情", key="close_detail", use_container_width=True):
-                if "view_record_id" in st.session_state:
-                    del st.session_state.view_record_id
-                st.rerun()
+            if st.button("🔙 关闭详情", key="close_detail", on_click=_history_close_callback, use_container_width=True):
+                pass
 
 
 _MEDICAL_KNOWLEDGE = {

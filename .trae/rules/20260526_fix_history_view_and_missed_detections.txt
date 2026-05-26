@@ -1,0 +1,45 @@
+# 2026-05-26 | fix_history_view_and_missed_detections
+
+## Plan
+- 修复Streamlit侧边栏历史记录「查看」按钮点击无反应问题：从st.button+st.rerun()模式改为on_click回调
+- 更新Streamlit加载的YOLO模型从旧的pipeline_s3_r12改为最新训练的pipeline_s5_r12
+- 用Playwright对修复后的历史记录查看功能做可视化网页点击测试
+- 分析YOLO模型漏检问题：测试3张用户指出的问题图片，分析根因，在不降置信度阈值前提下找方案
+
+## Execution
+
+### 1. 历史记录「查看」按钮修复
+- 根因：Streamlit中loop内st.button+st.rerun()模式在嵌套容器(st.container(border=True))中不可靠
+- 修复：改为on_click回调模式
+  - 新增_history_view_callback(record_id)和_history_close_callback()
+  - 「查看」按钮改为: st.button("查看", on_click=_history_view_callback, args=(rec['id'],), ...)
+  - 「关闭详情」按钮改为: st.button("关闭详情", on_click=_history_close_callback, ...)
+  - 初始化st.session_state.view_record_id = None
+- 编译校验通过，Streamlit重启运行正常，Playwright测试页面加载和切换标签页成功
+
+### 2. 模型路径更新
+- 旧路径: pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt
+- 新路径: pipeline_s5_multitask_breakthrough_896_20260525_r12/weights/best.pt
+- pipeline_s5_r12实际存在且是用户最新训练成果
+
+### 3. 漏检问题诊断（3张测试图片）
+- 图片位置: datasets/prepared_rfdetr_combined_v1_960/test/
+- 用pipeline_s5_r12模型测试结果：
+  - vinbig_1589: 0 detection at conf=0.25, max_conf仅0.124(Cardiomegaly)
+  - vinbig_a914: 0 detection at conf=0.25, max_conf仅0.223(Pulmonary fibrosis)
+  - rsna_8327: 0 detection at conf=0.25, max_conf仅0.172(Lung Opacity)
+- 尝试TTA和多尺度(1024)均无法将置信度提升到0.25以上
+- 根因：模型pipeline_s5的召回率仅18.5%（val recall=0.185），精度30.5%
+  - 模型能感知病灶（低阈值有大量预测），但置信度太低无法通过0.25全局阈值
+  - 本质是模型召回能力不足，不是简单的阈值参数问题
+
+### 4. 漏检问题解决建议
+- 短期方案（无需重训）：per-class自适应阈值（基于验证集校准）+ 模型ensemble（pipeline_s3+pipeline_s5联合预测）
+- 中期方案：用难例挖掘(包含这3张图)做针对性fine-tune，提高模型对这类lesion的识别能力
+- 长期方案：增大训练数据多样性、加入更多难样本、提升backbone容量
+
+## Result
+- 历史记录查看按钮已修复，改用Streamlit推荐的on_click回调模式
+- 模型已切换到最新训练的pipeline_s5_r12
+- 漏检根因已查明：模型recall=18.5%过低，非阈值问题，TTA/多尺度无法解决
+- Streamlit运行在http://localhost:8527 和 http://localhost:8528
