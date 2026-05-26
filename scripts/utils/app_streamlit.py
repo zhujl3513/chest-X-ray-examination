@@ -27,21 +27,49 @@ from PIL import Image, ImageDraw, ImageFont
 
 _MODEL_ROOT = Path("E:/")
 _LM_STUDIO_BASE_URL = "http://localhost:1234/v1"
-_LM_STUDIO_API_KEY = "sk-lm-kGfhifba:L7CKBDTgfyutLfz7mBkY"
+_LM_STUDIO_API_KEY = os.environ.get("LM_STUDIO_API_KEY", "sk-lm-kGfhifba:L7CKBDTgfyutLfz7mBkY")
 _LM_STUDIO_MODEL = "qwen3.6-35b-a3b-apex"
 _LM_STUDIO_MAX_TOKENS = 262144
+_LM_STUDIO_CHAT_MAX_TOKENS = int(os.environ.get("LM_STUDIO_CHAT_MAX_TOKENS", "2048"))
 _LM_STUDIO_EXPERT_COUNT = 8
 _LM_STUDIO_TIMEOUT = 1200
 _LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
 _LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
-def _discover_kb_path():
+
+def _has_faiss_kb(path: Path) -> bool:
+    return (path / "index.faiss").exists() and (path / "chunks.pkl").exists()
+
+def _discover_kb_paths():
     kb_dir = _PROJECT_ROOT / "knowledge"
     if not kb_dir.exists():
-        return None
-    candidates = sorted(kb_dir.glob("medical_papers_kb_qwen3_8b_*"), reverse=True)
-    return candidates[0] if candidates else None
-_KB_PATH = _discover_kb_path()
-_KB_PATH_V2 = None
+        return []
+    env_path = os.environ.get("BIYESHEJI_KB_PATH", "").strip()
+    preferred = []
+    if env_path:
+        preferred.append(Path(env_path))
+    preferred.extend([
+        kb_dir / "pdf_graph_kb_qwen3_8b_full_20260526",
+        kb_dir / "_smoke_pdf_graph_kb_qwen3_8b_v2",
+        kb_dir / "_smoke_pdf_graph_kb_qwen3_8b",
+    ])
+    discovered = []
+    for pattern in ("medical_papers_kb_qwen3_8b_*", "pdf_graph_kb_qwen3_8b_*", "Qwen3-Embedding-4B_combined_*"):
+        discovered.extend(sorted(kb_dir.glob(pattern), reverse=True))
+    seen = set()
+    result = []
+    for path in [*preferred, *discovered]:
+        path = Path(path)
+        key = str(path.resolve()) if path.exists() else str(path)
+        if key in seen:
+            continue
+        seen.add(key)
+        if _has_faiss_kb(path):
+            result.append(path)
+    return result
+
+_KB_PATHS = _discover_kb_paths()
+_KB_PATH = _KB_PATHS[0] if _KB_PATHS else None
+_KB_PATH_V2 = _KB_PATHS[1] if len(_KB_PATHS) > 1 else None
 _GPU_YOLO = 0
 _GPU_LLM = 0
 _ENABLE_THINKING = True
@@ -135,6 +163,7 @@ def _show_vram():
         print(f"[VRAM] 检测失败: {e}")
 
 def _load_kb(idx_f, chk_f):
+    import faiss
     if not os.path.exists(idx_f) or not os.path.exists(chk_f):
         return None, None
     return faiss.read_index(idx_f), pkl.load(open(chk_f, 'rb'))
@@ -152,13 +181,11 @@ def _do_rag_retrieval(detections):
     if _saved_kb_cache is None:
         _saved_kb_cache = {}
     kb_sources = []
-    if _KB_PATH is not None:
-        kb_sources.append((str(_KB_PATH / "index.faiss"), str(_KB_PATH / "chunks.pkl")))
-    if _KB_PATH_V2 is not None and _KB_PATH_V2.exists():
-        v2_idx = str(_KB_PATH_V2 / "index.faiss")
-        v2_chk = str(_KB_PATH_V2 / "chunks.pkl")
-        if os.path.exists(v2_idx) and os.path.exists(v2_chk):
-            kb_sources.append((v2_idx, v2_chk))
+    for kb_path in _KB_PATHS:
+        idx_f = str(kb_path / "index.faiss")
+        chk_f = str(kb_path / "chunks.pkl")
+        if os.path.exists(idx_f) and os.path.exists(chk_f):
+            kb_sources.append((idx_f, chk_f))
     kb_loaded = []
     for src, (idx_f, chk_f) in enumerate(kb_sources):
         if not os.path.exists(idx_f) or not os.path.exists(chk_f):
@@ -539,81 +566,234 @@ def _generate_llm_report(detections, patient_info, image_shape):
 
     return cleaned, sorted_dets, rag_docs, thinking, _LM_STUDIO_MAX_TOKENS
 
+
+def _generate_llm_chat_response(user_input: str, chat_history: list) -> str:
+    """使用同一个LM Studio LLM生成医学咨询回复，失败时回退到本地规则。"""
+    from openai import OpenAI
+    recent_detections = []
+    if st.session_state.get("batch_results"):
+        for result in st.session_state.batch_results:
+            for det in result.get("detection_results", []):
+                cn = det.get("class_cn", det.get("class", ""))
+                if cn and cn not in recent_detections:
+                    recent_detections.append(cn)
+    recent_report = ""
+    if st.session_state.get("batch_results"):
+        for result in reversed(st.session_state.batch_results):
+            report = str(result.get("medical_report") or "").strip()
+            if report:
+                recent_report = report[:2500]
+                break
+
+    history_msgs = []
+    for msg in chat_history[-8:]:
+        role = "assistant" if msg.get("role") == "assistant" else "user"
+        content = str(msg.get("content", "")).strip()
+        if content:
+            history_msgs.append({"role": role, "content": content[:1200]})
+
+    context = [
+        f"最近一次影像检出异常：{'、'.join(recent_detections) if recent_detections else '暂无或未检出明显异常'}",
+    ]
+    if recent_report:
+        context.append(f"最近一次AI报告摘要：\n{recent_report}")
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "你是胸部X线AI辅助诊断系统中的医学咨询助手。"
+                "只能围绕胸部X线、肺部/胸部疾病、影像报告解读、检查建议、随访建议和就医建议回答。"
+                "回答必须使用中文，语气专业、克制、易懂。"
+                "不能给出确定诊断，不能替代医生，不能编造未提供的检查结果。"
+                "涉及急症风险时提醒及时就医。"
+            ),
+        },
+        {"role": "user", "content": "\n\n".join(context)},
+        *history_msgs,
+        {"role": "user", "content": user_input},
+    ]
+    client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=180)
+    resp = client.chat.completions.create(
+        model=_LM_STUDIO_MODEL,
+        messages=messages,
+        max_tokens=_LM_STUDIO_CHAT_MAX_TOKENS,
+        temperature=0.35,
+        top_p=0.9,
+        extra_body={"expert_count": _LM_STUDIO_EXPERT_COUNT},
+    )
+    content = (resp.choices[0].message.content or "").strip()
+    content = re.sub(r"(?is)<think>.*?</think>", "", content).strip()
+    if not content:
+        raise RuntimeError("LLM返回为空")
+    if "免责声明" not in content and "不能替代" not in content:
+        content += "\n\n---\n⚠️ 以上内容仅供健康咨询和报告理解参考，不能替代专业医生诊断。"
+    return content
+
 st.set_page_config(
     page_title="胸部肺炎病灶X线AI辅助诊断系统",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
 st.markdown("""
 <style>
+html, body, [class*="css"] {
+    font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+}
+.stApp {
+    background: #f5f7fb;
+    color: #1d2733;
+}
+.block-container {
+    max-width: 1480px;
+    padding-top: 1.2rem;
+    padding-bottom: 2.2rem;
+}
 .main-header {
-    font-size: 2.5rem;
-    font-weight: bold;
-    color: #2c3e50;
-    text-align: center;
-    padding: 1rem 0;
-    border-bottom: 3px solid #3498db;
-    margin-bottom: 2rem;
+    font-size: 1.62rem;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #172033;
+    letter-spacing: 0;
+    text-align: left;
+    padding: 1.0rem 1.1rem;
+    border: 1px solid #d7e0eb;
+    border-left: 5px solid #2673b8;
+    border-radius: 8px;
+    background: #ffffff;
+    margin: 0 0 1.1rem 0;
+    box-shadow: 0 8px 24px rgba(38, 80, 120, 0.08);
 }
 .sub-header {
-    font-size: 1.2rem;
-    color: #7f8c8d;
-    text-align: center;
-    margin-bottom: 2rem;
+    font-size: 0.96rem;
+    color: #5e6b7a;
+    margin: -0.45rem 0 1rem 0.2rem;
 }
 .chat-message {
-    padding: 1rem;
-    border-radius: 10px;
-    margin: 0.5rem 0;
+    padding: 0.85rem 0.95rem;
+    border-radius: 8px;
+    margin: 0.55rem 0;
+    border: 1px solid #d9e2ec;
+    box-shadow: 0 4px 16px rgba(25, 45, 70, 0.05);
 }
 .user-message {
-    background-color: #e3f2fd;
-    border-left: 4px solid #2196f3;
+    background-color: #eef6ff;
+    border-left: 4px solid #2f80ed;
 }
 .assistant-message {
-    background-color: #f1f8e9;
-    border-left: 4px solid #4caf50;
+    background-color: #f2fbf8;
+    border-left: 4px solid #1fa98b;
 }
 .result-card {
-    background-color: white;
-    border-radius: 10px;
+    background-color: #ffffff;
+    border: 1px solid #d7e0eb;
+    border-radius: 8px;
     padding: 1rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 18px rgba(25, 45, 70, 0.06);
     margin: 0.5rem 0;
 }
 [data-testid="stSidebar"] {
-    min-width: 220px !important;
+    min-width: 250px !important;
+    background: #111827;
+    border-right: 1px solid #1f2937;
 }
-/* 完全隐藏折叠状态的侧边栏 */
-[data-testid="stSidebar"][aria-expanded="false"] {
-    display: none !important;
-    visibility: hidden !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    max-width: 0 !important;
-    overflow: hidden !important;
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span {
+    color: #e5edf6 !important;
 }
-/* 折叠按钮完全推到左边 */
-[data-testid="collapsedControl"] {
-    position: fixed !important;
-    left: 0 !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    margin: 0 !important;
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    border-radius: 8px;
+    padding: 0.45rem 0.55rem;
+    margin: 0.12rem 0;
 }
-/* 侧边栏收起后主内容区占满全宽 */
-[data-testid="stSidebar"][aria-expanded="false"] ~ [data-testid="stAppViewContainer"] {
-    margin-left: 0 !important;
-    padding-left: 0 !important;
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: rgba(255,255,255,0.08);
 }
-/* 隐藏默认的collapse按钮背景 */
 [data-testid="collapsedControl"] button {
-    background: rgba(0,0,0,0.05) !important;
+    background: #ffffff !important;
+    border: 1px solid #d7e0eb !important;
     border-radius: 0 8px 8px 0 !important;
+    box-shadow: 0 4px 12px rgba(25, 45, 70, 0.12);
 }
 .stApp > header {
     display: none !important;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: #d7e0eb !important;
+    border-radius: 8px !important;
+    box-shadow: 0 6px 18px rgba(25, 45, 70, 0.05);
+    background: #ffffff;
+}
+div[data-testid="stMetric"] {
+    background: #ffffff;
+    border: 1px solid #d7e0eb;
+    border-radius: 8px;
+    padding: 0.8rem 0.9rem;
+    box-shadow: 0 5px 14px rgba(25, 45, 70, 0.05);
+}
+div[data-testid="stMetricLabel"] p {
+    color: #5e6b7a;
+    font-size: 0.86rem;
+}
+div[data-testid="stMetricValue"] {
+    color: #172033;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: 8px !important;
+    border: 1px solid #2f80ed !important;
+    background: #2f80ed !important;
+    color: #ffffff !important;
+    font-weight: 650 !important;
+    min-height: 2.45rem;
+    box-shadow: 0 5px 14px rgba(47, 128, 237, 0.18);
+}
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: #1f6fce !important;
+    border-color: #1f6fce !important;
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] {
+    background: #ffffff;
+    border: 1px dashed #9fb5cc;
+    border-radius: 8px;
+    padding: 0.7rem;
+}
+[data-testid="stFileUploader"] section {
+    border: 0 !important;
+    background: #f8fbfe !important;
+}
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] > div,
+.stNumberInput input {
+    border-radius: 8px !important;
+    border-color: #c8d6e5 !important;
+    background: #ffffff !important;
+}
+.stRadio [role="radiogroup"] {
+    gap: 0.5rem;
+}
+.stDataFrame,
+[data-testid="stTable"] {
+    border-radius: 8px;
+    overflow: hidden;
+}
+.stAlert {
+    border-radius: 8px;
+    border: 1px solid #d7e0eb;
+}
+hr {
+    margin: 1rem 0;
+    border-color: #d7e0eb;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -660,7 +840,8 @@ def _lazy_import(module_path: str, names: list[str]):
 def _get_db_ops():
     return _lazy_import("scripts.utils.db_operations", [
         "register_user", "login_user", "save_analysis_record",
-        "get_user_records", "get_record_detail", "save_chat_history", "get_chat_history"
+        "get_user_records", "get_record_detail", "delete_analysis_record",
+        "save_chat_history", "get_chat_history"
     ])
 
 
@@ -1615,7 +1796,8 @@ init_app()
 
 
 def login_page():
-    st.markdown("<h2 class='main-header'>🔐 用户登录</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 class='main-header'>胸部X线AI辅助诊断系统</h2>", unsafe_allow_html=True)
+    st.markdown("<div class='sub-header'>登录后可上传影像、生成结构化报告并查看历史分析记录</div>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         username = st.text_input("用户名", placeholder="请输入用户名", key="login_username")
@@ -1643,7 +1825,8 @@ def login_page():
 
 
 def register_page():
-    st.markdown("<h2 class='main-header'>📝 用户注册</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 class='main-header'>创建系统账号</h2>", unsafe_allow_html=True)
+    st.markdown("<div class='sub-header'>账号用于保存患者分析历史和报告导出记录</div>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         username = st.text_input("用户名", placeholder="请输入用户名", key="reg_username")
@@ -1674,7 +1857,9 @@ def register_page():
 
 
 def main_app():
-    st.sidebar.title(f"👤 {st.session_state.username}")
+    st.sidebar.title("CXR AI")
+    st.sidebar.caption("胸部X线辅助诊断工作台")
+    st.sidebar.markdown(f"当前用户：**{st.session_state.username}**")
     st.sidebar.divider()
     logout_btn = st.sidebar.button("退出登录", use_container_width=True)
     if logout_btn:
@@ -1695,7 +1880,8 @@ def main_app():
 
 
 def analysis_page():
-    st.markdown(f'<h2 class="main-header">胸部肺炎病灶X线AI辅助诊断系统</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="main-header">胸部X线病灶检测与报告生成</h2>', unsafe_allow_html=True)
+    st.markdown("<div class='sub-header'>上传胸片后执行14类病灶检测，并结合本地LLM/RAG生成结构化医学参考报告</div>", unsafe_allow_html=True)
     if "current_record_id" not in st.session_state:
         st.session_state.current_record_id = None
     if "batch_results" not in st.session_state:
@@ -1708,7 +1894,7 @@ def analysis_page():
     if "conf_threshold" not in st.session_state:
         st.session_state.conf_threshold = 0.25
     if "iou_threshold" not in st.session_state:
-        st.session_state.iou_threshold = 0.45
+        st.session_state.iou_threshold = 0.55
     if "cascade_mode" not in st.session_state:
         st.session_state.cascade_mode = True
     if "cascade_gate_info" not in st.session_state:
@@ -2019,7 +2205,8 @@ def _history_close_callback():
         del st.session_state.view_record_id
 
 def history_page():
-    st.markdown("<h2 class='main-header'>📋 历史记录</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 class='main-header'>历史分析记录</h2>", unsafe_allow_html=True)
+    st.markdown("<div class='sub-header'>按时间查看已保存的检测结果、患者信息和导出报告</div>", unsafe_allow_html=True)
     db = _get_db_ops()
     if "delete_confirm_id" not in st.session_state:
         st.session_state.delete_confirm_id = None
@@ -2045,10 +2232,13 @@ def history_page():
                     if st.session_state.delete_confirm_id == rec['id']:
                         if st.button("确认删除", key=f"confirm_del_{rec['id']}", type="primary", use_container_width=True):
                             try:
-                                conn = db["_get_connection"]()
-                                conn.execute("DELETE FROM analysis_records WHERE id = ? AND user_id = ?", (rec['id'], st.session_state.user_id))
-                                conn.commit()
-                                st.success(f"已删除记录 {rec['id']}")
+                                ok, msg = db["delete_analysis_record"](rec['id'], st.session_state.user_id)
+                                if ok:
+                                    st.success(f"已删除记录 {rec['id']}")
+                                    if st.session_state.get("view_record_id") == rec['id']:
+                                        st.session_state.view_record_id = None
+                                else:
+                                    st.error(msg)
                             except Exception:
                                 st.error("删除失败")
                             st.session_state.delete_confirm_id = None
@@ -2201,8 +2391,8 @@ def _generate_medical_chat_response(user_input: str, chat_history: list) -> str:
 
 
 def chat_page():
-    st.markdown("<h2 class='main-header'>💬 AI健康咨询</h2>", unsafe_allow_html=True)
-    st.caption("基于医学知识库的智能问答（关键词匹配模式，非大模型推理）")
+    st.markdown("<h2 class='main-header'>医学知识咨询</h2>", unsafe_allow_html=True)
+    st.caption(f"基于 {_LM_STUDIO_MODEL} 的胸部影像医学咨询（LM Studio 本地调用）")
     if st.session_state.get("batch_results"):
         recent_dets = []
         for r in st.session_state.batch_results:
@@ -2228,7 +2418,12 @@ def chat_page():
         if st.button("发送问题", use_container_width=True):
             if user_input.strip():
                 st.session_state.chat_history.append({'role':'user','content':user_input,'timestamp':datetime.now().isoformat()})
-                resp = _generate_medical_chat_response(user_input, st.session_state.chat_history)
+                try:
+                    with st.spinner("正在调用本地LLM生成回复..."):
+                        resp = _generate_llm_chat_response(user_input, st.session_state.chat_history)
+                except Exception as e:
+                    st.warning(f"LLM咨询暂不可用，已切换到本地医学知识库回复：{e}")
+                    resp = _generate_medical_chat_response(user_input, st.session_state.chat_history)
                 st.session_state.chat_history.append({'role':'assistant','content':resp,'timestamp':datetime.now().isoformat()})
                 if st.session_state.get('logged_in', False):
                     db = _get_db_ops()
@@ -2243,14 +2438,14 @@ def chat_page():
 
 
 def about_page():
-    st.markdown("<h2 class='main-header'>ℹ️ 关于系统</h2>", unsafe_allow_html=True)
-    st.markdown("## 🏥 基于深度学习的胸部X光智能检测与诊断系统")
+    st.markdown("<h2 class='main-header'>系统说明</h2>", unsafe_allow_html=True)
+    st.markdown("<div class='sub-header'>基于YOLO检测、FAISS知识检索和本地大语言模型的胸部X线辅助分析原型系统</div>", unsafe_allow_html=True)
     st.markdown("---")
     st.markdown("### 📌 系统简介")
     st.markdown(
-        "本系统为毕业设计项目，基于深度学习技术实现对胸部X线影像的智能检测与辅助诊断。"
+        "本系统为毕业设计项目，基于深度学习和大语言模型技术实现对胸部X线影像的智能检测与辅助诊断。"
         "采用 **YOLO11-L** 目标检测模型进行14类胸部病变自动识别，"
-        "结合 **Qwen3.6-35B-A3B-APEX** (MoE 35B参数/262K上下文) 大语言模型 + RAG检索增强生成结构化医学诊断报告，"
+        "结合 **Qwen3.6-35B-A3B-APEX** 大语言模型与FAISS医学知识库检索增强，生成结构化中文医学影像报告，"
         "为临床提供高效、可溯源的辅助诊断参考。"
     )
     st.markdown("---")
@@ -2260,12 +2455,13 @@ def about_page():
         st.markdown("**前端层**")
         st.markdown("- Streamlit Web交互界面\n- 用户注册/登录系统\n- 胸部X线影像上传与分析\n- 报告展示与多格式下载")
         st.markdown("**推理层**")
-        st.markdown("- YOLO11-L 目标检测(GPU0)\n- Qwen3.6-35B-A3B-APEX 医学报告生成\n- BM25+Reranker RAG检索\n- 融语分句+语义分块知识库")
+        st.markdown("- YOLO11-L 目标检测(GPU0)\n- Qwen3.6-35B-A3B-APEX 医学报告生成\n- Qwen3-Embedding + FAISS 向量检索\n- qwen3-reranker 精排（可用时启用）")
     with arch_col2:
         st.markdown("**数据层**")
-        st.markdown("- SQLite用户/报告数据库\n- 14类别胸部病变数据集\n- OpenAlex医学文献RAG知识库(14K条)")
+        kb_names = [p.name for p in _KB_PATHS] or ["知识库正在构建/未加载"]
+        st.markdown("- SQLite用户/报告数据库\n- 14类别胸部病变数据集\n- PDF医学文献FAISS知识库\n- 当前知识库：" + "、".join(kb_names[:3]))
         st.markdown("**训练层**")
-        st.markdown("- Ultralytics YOLO训练框架\n- 自定义MedicalSimAM/CBAM/Mamba模块\n- 渐进解冻+综合早停策略")
+        st.markdown("- Ultralytics YOLO训练框架\n- 医学图像增强与弱类优化\n- 渐进解冻+综合早停策略")
     st.markdown("---")
     st.markdown("### 🔬 核心技术")
     tech_data = [
@@ -2273,26 +2469,26 @@ def about_page():
         ["YOLO11-L检测模型", "14类胸部X线病变检测，支持896/1280分辨率"],
         ["MedicalSimAM", "自注意力机制增强模块，提升小病灶检测"],
         ["MedicalCBAM", "通道+空间注意力模块，增强特征表达"],
-        ["MedicalMambaBlock", "Mamba状态空间模型，长距离依赖建模"],
         ["ARN-IoU", "宽高比归一化IoU，优化细长病灶定位"],
         ["sqrt_norm_bce", "正负样本极度不平衡下的损失归一化"],
+        ["级联门控推理", "先进行高准确率粗分类/门控，再触发详细检测，减少不必要误检"],
         ["渐进解冻", "先冻结backbone精修head，再逐步释放backbone"],
         ["综合早停", "mAP+训练损失+验证损失+过拟合趋势综合判断"],
-        ["Qwen3.6-35B-A3B-APEX", "MoE 35B参数(激活3B)/8专家/262K上下文，LM Studio加载生成结构化报告"],
-        ["BM25+Reranker", "BM25粗筛+embedding余弦相似度精排(14K条文献)"],
+        ["Qwen3.6-35B-A3B-APEX", "通过LM Studio本地API生成结构化报告与AI咨询回复"],
+        ["FAISS RAG", "PDF医学文献切块后向量检索，为报告提供参考依据"],
     ]
     st.table(tech_data)
     st.markdown("---")
     st.markdown("### 🎯 支持的14类病变检测")
     class_data = [
         ["编号", "病变名称", "编号", "病变名称"],
-        ["1", "气胸 Pneumothorax", "8", "结节 Nodule"],
-        ["2", "肺不张 Atelectasis", "9", "肿块 Mass"],
-        ["3", "胸腔积液 Pleural Effusion", "10", "纤维化 Fibrosis"],
-        ["4", "肺炎 Pneumonia", "11", "钙化 Calcification"],
-        ["5", "肺结核 Tuberculosis", "12", "胸膜增厚 Pleural Thickening"],
-        ["6", "纵隔增宽 Mediastinal Widening", "13", "心影增大 Cardiomegaly"],
-        ["7", "肋骨骨折 Rib Fracture", "14", "皮下气肿 Subcutaneous Emphysema"],
+        ["0", "主动脉增宽 Aortic enlargement", "7", "肺阴影 Lung Opacity"],
+        ["1", "肺不张 Atelectasis", "8", "结节/肿块 Nodule/Mass"],
+        ["2", "钙化 Calcification", "9", "其他病变 Other lesion"],
+        ["3", "心脏增大 Cardiomegaly", "10", "胸腔积液 Pleural effusion"],
+        ["4", "肺实变 Consolidation", "11", "胸膜增厚 Pleural thickening"],
+        ["5", "间质性肺病 ILD", "12", "气胸 Pneumothorax"],
+        ["6", "浸润 Infiltration", "13", "肺纤维化 Pulmonary fibrosis"],
     ]
     st.table(class_data)
     st.markdown("---")
@@ -2318,7 +2514,7 @@ def about_page():
         st.markdown("**软件**")
         st.markdown("- Windows 10/11\n- CUDA 12.4\n- SQLite数据库")
         st.markdown("**AI模型**")
-        st.markdown("- YOLO11-L (目标检测)\n- Qwen3.6-35B-A3B-APEX MoE 8专家 (医学报告)\n- text-embedding-qwen3-embedding-4b (知识库嵌入)\n- qwen3-reranker-8b (文献重排)\n> 以上语言模型均通过LM Studio API统一调用")
+        st.markdown(f"- YOLO11-L (目标检测)\n- {_LM_STUDIO_MODEL} (医学报告/AI咨询)\n- {_LM_STUDIO_EMBEDDING_MODEL} (知识库嵌入)\n- {_LM_STUDIO_RERANKER_MODEL} (文献重排，可用时启用)\n> 以上语言模型均通过LM Studio API统一调用")
     st.markdown("---")
     st.caption("📌 本系统为毕业设计项目，仅供学术研究与演示，不能替代专业医疗诊断。")
 
