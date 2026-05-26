@@ -1,0 +1,33 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260526_194605",
+  "config_hash": "25702daad1",
+  "run_name": "pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r13",
+  "iteration_label": "s3_unfreeze_breakthrough",
+  "parent_run_name": null,
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_transfer_896_20260522_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_transfer_896_20260522_r12\\weights\\best.pt",
+  "data": "C:\\Users\\46523\\Desktop\\datasets\\yolo_combined_dataset_v1\\data.yaml",
+  "metric": 0.05457971039756205,
+  "evaluation_summary": {
+    "test": {
+      "metric": 0.05047684567688671,
+      "results_dict": {
+        "metrics/precision(B)": 0.131106824146586,
+        "metrics/recall(B)": 0.09680574927562327,
+        "metrics/mAP50(B)": 0.09291292863335222,
+        "metrics/mAP50-95(B)": 0.05047684567688671,
+        "fitness": 0.05047684567688671
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r13\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r13\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r13\\results.png",
+    "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r13\\results_all_metrics.png"
+  ]
+}
