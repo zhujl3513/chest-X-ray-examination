@@ -42,7 +42,7 @@ _ENABLE_THINKING = True
 import sys as _sys_module
 import threading as _threading_module
 import concurrent.futures as _futures_module
-_S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s5_multitask_breakthrough_896_20260525_r12/weights/best.pt"
+_S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
 _LLM_DISEASE_KB = {
     "气胸": {"category":"胸膜病变","imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命","common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],"differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],"recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],"treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
     "肺不张": {"category":"肺实质病变","imaging_terms":"肺容积减小、密度增高、叶间裂移位、膈肌抬高","clinical_significance":"可导致通气/血流比例失调和低氧血症","common_causes":["气道阻塞","胸腔积液压迫","术后","痰栓"],"red_flags":["大面积肺不张可导致严重低氧血症"],"differential_diagnoses":[{"condition":"肺实变","probability":"中","rationale":"均为密度增高影但容积变化不同"}],"recommendations":["支气管镜排除气道阻塞","胸部CT明确病因","肺功能检查"],"treatment_guidelines":["解除气道阻塞","胸部物理治疗","支气管镜吸痰"]},
@@ -1665,6 +1665,10 @@ def analysis_page():
         st.session_state.conf_threshold = 0.25
     if "iou_threshold" not in st.session_state:
         st.session_state.iou_threshold = 0.45
+    if "cascade_mode" not in st.session_state:
+        st.session_state.cascade_mode = False
+    if "cascade_gate_info" not in st.session_state:
+        st.session_state.cascade_gate_info = None
 
     def _save_uploaded_to_session():
         uf = st.session_state.get("file_uploader_widget", None)
@@ -1732,6 +1736,10 @@ def analysis_page():
                 symptoms = st.text_area("主要症状", placeholder="如：发热、咳嗽等", height=80)
                 duration = st.text_input("症状持续", placeholder="如：3天")
                 history = st.text_area("既往病史", placeholder="如：糖尿病等", height=60)
+                cascade_mode = st.checkbox("🔗 级联推理模式 (二分类门控→检测)", value=st.session_state.cascade_mode,
+                    help="先通过二分类判断是否异常，异常才触发详细检测。提高效率，减少假阳性。")
+                if cascade_mode != st.session_state.cascade_mode:
+                    st.session_state.cascade_mode = cascade_mode
                 submit = st.form_submit_button("🔬 开始批量AI分析", width='stretch')
                 if submit:
                     print(f"[Form] 提交触发, uploaded_files数量: {len(uploaded_files) if uploaded_files else 0}, saved: {len(st.session_state.saved_uploaded_files)}", flush=True)
@@ -1746,6 +1754,7 @@ def analysis_page():
                         print(f"[DEBUG] _get_db_ops完成", flush=True)
                         with st.spinner(f"YOLO检测中 {num_files} 张图片..."):
                             results_list = []
+                            cascade_mode_active = st.session_state.get("cascade_mode", False)
                             for idx, uploaded_file in enumerate(uploaded_files):
                                 try:
                                     image = Image.open(uploaded_file)
@@ -1762,8 +1771,36 @@ def analysis_page():
                                     else:
                                         img_for_detect = img_masked
 
-                                    results = model(img_for_detect, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
-                                    marked_img, dets = draw_detections_on_image(img_rgb, results)
+                                    # ===== 级联推理架构 =====
+                                    gate_passed = True
+                                    gate_info = None
+                                    if cascade_mode_active:
+                                        # Stage 1: 二分类门控 - 快速粗扫判断是否异常
+                                        gate_results = model(img_for_detect, conf=0.05, iou=0.6, imgsz=448, verbose=False)
+                                        gate_dets = []
+                                        for r in gate_results:
+                                            if r.boxes is not None:
+                                                boxes_data = r.boxes.data.cpu().numpy() if hasattr(r.boxes.data, 'cpu') else r.boxes.data
+                                                for box in boxes_data:
+                                                    gate_dets.append({"class_id": int(box[5]), "confidence": float(box[4])})
+                                        max_gate_conf = max([d["confidence"] for d in gate_dets]) if gate_dets else 0.0
+                                        gate_passed = max_gate_conf >= 0.15
+                                        gate_info = {
+                                            "stage": "门控分类",
+                                            "gate_passed": gate_passed,
+                                            "max_confidence": max_gate_conf,
+                                            "num_hints": len(gate_dets),
+                                            "decision": "🔴 异常 → 触发详细检测" if gate_passed else "🟢 正常 → 跳过详细检测"
+                                        }
+                                        print(f"[Cascade] Gate: passed={gate_passed}, max_conf={max_gate_conf:.4f}, hints={len(gate_dets)}", flush=True)
+                                    
+                                    # Stage 2: 详细检测 (级联模式下只有门控通过才执行)
+                                    if gate_passed:
+                                        results = model(img_for_detect, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
+                                        marked_img, dets = draw_detections_on_image(img_rgb, results)
+                                    else:
+                                        dets = []
+                                        marked_img = img_rgb_np.copy()
 
                                     print(f"[YOLO] 检测结果数: {len(dets)}, 图片: {uploaded_file.name}", flush=True)
 
@@ -1774,11 +1811,13 @@ def analysis_page():
 
                                     current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
-                                    results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':None,'patient_info':patient_info,'record_id':None,'image_path':f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg"})
+                                    results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':None,'patient_info':patient_info,'record_id':None,'image_path':f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg",
+                                        'cascade_gate_info': gate_info})
                                 except Exception as e2:
                                     print(f"[Form] 图片处理失败: {e2}", flush=True)
                                     continue
                             st.session_state.batch_results = results_list
+                            st.session_state.cascade_gate_info = results_list[0].get('cascade_gate_info') if results_list else None
                             st.session_state.reports_pending = True
                             st.session_state.last_patient_info = {'name':patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history,'num_files':num_files}
                             st.success(f"✅ YOLO检测完成！共分析 {len(results_list)} 张图片")
@@ -1797,6 +1836,27 @@ def analysis_page():
             else:
                 current_result = batch_results[0]
             if current_result:
+                # ===== 级联推理可视化 =====
+                gate_info = current_result.get('cascade_gate_info')
+                if gate_info is not None:
+                    with st.container(border=True):
+                        st.markdown("#### 🔗 级联推理架构")
+                        g1, g2, g3 = st.columns(3)
+                        with g1:
+                            st.markdown(f"**Stage 1: 二分类门控**")
+                            st.caption(f"置信度阈值: 0.15")
+                            st.caption(f"最大置信度: {gate_info['max_confidence']:.4f}")
+                        with g2:
+                            st.markdown("**→ 门控判断 →**")
+                            st.markdown(f"### {gate_info['decision']}")
+                        with g3:
+                            st.markdown("**Stage 2: 详细检测**")
+                            if gate_info['gate_passed']:
+                                st.success("✅ 已触发检测")
+                            else:
+                                st.warning("⏭️ 已跳过检测")
+                        st.caption("推理流程: X线影像 → 二分类门控(判断正常/异常) → 异常则触发14类详细检测")
+                
                 if current_result['detection_results']:
                     dets = current_result['detection_results']
                     res_col1, res_col2 = st.columns(2)

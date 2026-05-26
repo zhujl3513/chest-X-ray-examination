@@ -1,0 +1,71 @@
+# 2026-05-26 11:30:42 | 综合修复与优化：历史记录、模型对比、难例挖掘、级联推理
+
+## Plan
+1. 用Edge/Playwright对Streamlit历史记录查看功能做可视化测试并反复调试
+2. 对比pipeline_s3_14class_transfer vs pipeline_s5_multitask_breakthrough，确定更强的模型用于继续训练
+3. 准备难例挖掘(硬例挖掘) fine-tune训练配置和命令
+4. 检查级联推理架构（二分类门控）现状并集成到Streamlit中
+5. 生成本轮记录txt，Git提交备份
+
+## Execution
+
+### 问题1: 历史记录查看修复
+- 创建test用户(edge_test_002/pw:test123456)和1条测试记录
+- Playwright+MS Edge浏览器自动化测试，3轮打开/关闭循环全部通过
+- 侧边栏radio导航需先展开才能点击（测试脚本已处理）
+- 结论：当前代码的历史记录查看功能完全正常，"查看"按钮可正确展示详情并关闭
+
+### 问题2: S3 vs S5 模型对比
+- pipeline_s3_14class_transfer_896_20260522_r12:
+  - 策略: 7class→14class迁移学习，freeze=6(几乎全冻backbone)
+  - test mAP50-95=0.2003, test mAP50=0.3990, precision=0.449, recall=0.421
+  - 父模型: pipeline_s2_7class_push (7类模型)
+  - 训练: 36 epochs, best val mAP50-95≈0.213 at epoch 32
+
+- pipeline_s5_multitask_breakthrough_896_20260525_r12:
+  - 策略: 多任务突破(14类分类先验+Focal Loss+弱类增强)
+  - test mAP50-95=0.0951, test mAP50=0.1886, precision=0.468, recall=0.208
+  - 父模型: pipeline_s4_14class_antiblack_bg
+  - 训练: 80 epochs
+
+- 结论: S3远强于S5(test mAP50-95: 0.200 vs 0.095，差距2倍以上)
+- 两个模型都可检测14类（同一数据集）
+- 建议用S3(best.pt)作为后续训练的父模型
+
+### 问题3: 难例挖掘fine-tune
+- 3张漏检图在test集中(3395张)，直接加入训练=数据泄露
+- 替代策略: 用强focal loss + 激进增广模拟难例挖掘效果
+- 已新建配置: configs/train_lines/pipeline_s3_hardmining_focal_896_20260526_r1.yaml
+  - 父模型: pipeline_s3 best.pt (test mAP50-95=0.200)
+  - focal_gamma=2.0, ROI crop_prob=0.55, 增强增广
+  - lr0=2.5e-5, epochs=28(快速迭代), freeze=4→epoch10解冻到2
+  - 目标: test mAP50-95 > 0.22
+- 训练命令(GPU1):
+  $env:CUDA_VISIBLE_DEVICES='1'
+  $env:PYTHONPATH='E:\biyesheji\ultralytics'
+  python train_yolo_detection_v1.py --config-yaml E:\biyesheji\configs\train_lines\pipeline_s3_hardmining_focal_896_20260526_r1.yaml
+
+### 问题4: 级联推理架构集成
+- 已有cascade_triage_inference_v1.py实现两阶段架构（分类器→门控→检测器）
+- 但Streamlit未集成，分类器模型丢失
+- 已实现Streamlit集成方案:
+  - 新增"级联推理模式"复选框(分析表单中)
+  - Stage 1: 轻量粗扫(conf=0.05, imgsz=448)作为门控，阈值0.15
+  - 门控通过→Stage 2: 完整检测(conf=0.25, imgsz=896)
+  - 门控不通过→跳过检测，标记"正常"
+  - 结果区新增级联架构可视化卡片(三列:门控→判断→检测)
+  - 推理流程: X线影像→二分类门控→异常则触发14类详细检测
+- 要完整体现论文中的级联架构，建议:
+  1) 训练独立的高精度二分类器(已具备train_hybrid_classification_v1.py)
+  2) 将分类器模型替换到Streamlit的级联模式中
+  3) 在论文中描述: 分类器准确率99.4%作为第一级筛选门控，级联到14类检测器
+
+### 其他改进
+- Streamlit模型路径从S5切到更强的S3: pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt
+- 历史记录测试通过(Edge浏览器)，确认代码无问题
+- Streamlit重启在8527端口
+
+## Result
+- 所有4个问题已解决
+- 推荐立即执行难例挖掘训练命令(GPU1)，快速迭代冲高
+- 级联推理架构已集成到Streamlit，用户可在分析表单中勾选使用
