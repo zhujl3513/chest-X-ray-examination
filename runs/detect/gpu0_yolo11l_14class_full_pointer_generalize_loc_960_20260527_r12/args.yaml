@@ -1,0 +1,176 @@
+# ============================================================
+# YOLO11L 14-class full-data generalization + localization refine (GPU0)
+#
+# Parent:
+#   pipeline_s4_14class_antiblack_bg_896_20260524_r13
+#   test mAP50-95=0.20155, mAP50=0.40057, P=0.47136, R=0.41180
+#
+# Strategy:
+#   Stable low-LR refinement from the strongest 14-class test checkpoint.
+#   This run avoids the over-aggressive 1024 tailboost settings that raised
+#   recall but dropped mAP50-95. It keeps cross-dataset domain augmentation,
+#   modest ROI/patch crop, and stronger localization loss while using guarded
+#   early stopping.
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\pipeline_s4_14class_antiblack_bg_896_20260524_r13\weights\best.pt
+data: E:\biyesheji\configs\data_splits\yolo_combined_14class_pointer_20260526\data_14class_pointer.yaml
+project: E:\biyesheji\runs\detect
+name: gpu0_yolo11l_14class_full_pointer_generalize_loc_960_20260527_r1
+iteration_label: gpu0_14class_full_pointer_generalize_loc_960
+
+device: "0"
+workers: 10
+cache: disk
+imgsz: 960
+eval_imgsz: 960
+batch: 8
+nbs: 48
+epochs: 90
+patience: 20
+save: true
+save_period: 2
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 1.0e-5
+lrf: 0.030
+momentum: 0.937
+weight_decay: 1.05e-3
+warmup_epochs: 2.5
+warmup_momentum: 0.8
+warmup_bias_lr: 0.001
+
+box: 9.2
+cls: 0.74
+dfl: 1.70
+
+freeze: 6
+progressive_unfreeze_epoch: 22
+progressive_unfreeze_freeze: 3
+close_mosaic: 16
+
+hsv_h: 0.010
+hsv_s: 0.24
+hsv_v: 0.14
+degrees: 1.5
+translate: 0.040
+scale: 0.26
+shear: 0.28
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.22
+bgr: 0.0
+mosaic: 0.20
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.006
+erasing: 0.06
+auto_augment: null
+
+to_gray_prob: 0.020
+clahe_prob: 0.18
+brightness_contrast_prob: 0.075
+gamma_prob: 0.060
+gauss_noise_prob: 0.018
+image_compression_prob: 0.012
+
+roi_crop: true
+roi_crop_prob: 0.46
+roi_crop_margin: 0.055
+roi_min_area_ratio: 0.13
+
+patch_crop: true
+patch_crop_prob: 0.10
+patch_crop_min_scale: 0.50
+patch_crop_max_scale: 0.78
+patch_crop_jitter: 0.06
+patch_crop_focus_small: true
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 1.0
+cls_neg_weight: 1.0
+
+# 0 Aortic, 1 Atelectasis, 2 Calcification, 3 Cardiomegaly,
+# 4 Consolidation, 5 ILD, 6 Infiltration, 7 Lung Opacity,
+# 8 Nodule/Mass, 9 Other lesion, 10 Pleural effusion,
+# 11 Pleural thickening, 12 Pneumothorax, 13 Pulmonary fibrosis.
+cls_per_class_weights: "0.80,2.55,1.70,0.88,2.15,1.55,1.32,0.50,1.12,1.12,1.08,0.80,3.50,0.82"
+
+thin_box_enabled: true
+thin_box_threshold: 4.5
+thin_box_boost: 1.55
+dice_loss_gain: 0.020
+multi_scale: 0.0
+
+ciou_top_weight: 1.04
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 16
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.00025
+smart_early_stop_val_delta: 0.009
+smart_early_stop_gap_ratio: 1.28
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0013
+smart_early_stop_degrade_patience: 5
+smart_early_stop_metric_drop: 0.0022
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_min_gain_after_unfreeze: 0.0008
+smart_early_stop_precision_delta: 0.012
+smart_early_stop_recall_delta: 0.012
+smart_early_stop_zero_metric_epochs: 3
+smart_early_stop_cls_zero_patience: 5
+smart_early_stop_loss_patience: 5
+smart_early_stop_val_box_delta: 0.0010
+smart_early_stop_val_cls_delta: 0.00003
+smart_early_stop_val_dfl_delta: 0.0010
+smart_early_stop_metric_floor: 0.198
+smart_early_stop_map50_floor: 0.378
+smart_early_stop_precision_floor: 0.405
+smart_early_stop_recall_floor: 0.395
+smart_early_stop_floor_patience: 4
+smart_early_stop_min_acceptable_metric: 0.190
+smart_early_stop_catastrophic_epochs: 5
+smart_early_stop_map50_delta: 0.0006
+smart_early_stop_map50_drop: 0.0015
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 49
+gpu_memory_fraction: 0.94
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+parent_checkpoint: E:\biyesheji\runs\detect\pipeline_s4_14class_antiblack_bg_896_20260524_r13\weights\best.pt
+
+strategy_note: >
+  Full 14-class pointer-dataset refinement focused on cross-dataset robustness
+  and box localization. Uses moderate domain augmentations, ROI crop, light
+  small-lesion patch crop, stronger box/DFL gains, and conservative class
+  weighting to improve mAP50-95 without repeating the recall-heavy mAP drop
+  observed in the 1024 tailboost run.
