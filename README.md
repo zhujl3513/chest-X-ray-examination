@@ -197,7 +197,7 @@ Mamba+Transformer双路融合检测架构，包含：
 
 ## 硬件环境
 
-- GPU: 2× NVIDIA GPU (GPU0 16GB + GPU1 20GB)
+- GPU: 2× NVIDIA GPU (GPU0 20GB + GPU1 20GB)
 - OS: Windows 10/11
 - 电源建议: ≥1000W (双卡满载约700-800W)
 
