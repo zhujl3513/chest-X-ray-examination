@@ -1,0 +1,180 @@
+# ============================================================
+# YOLO11L 14-class full-data domain + small/lateral refine (GPU0)
+#
+# Parent:
+#   gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12
+#   best epoch mAP50-95=0.20890, mAP50=0.38685, P=0.42233, R=0.40849
+#
+# Strategy:
+#   Restart from the stable 14-class best checkpoint, not from the weaker
+#   1024 tailboost run. This run targets cross-dataset domain shift,
+#   lateral/position variation, and small or thin lesions with conservative
+#   LR, 1024 input, moderate patch crop, domain augmentations, and guarded
+#   early stopping to avoid a large metric regression.
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12\weights\best.pt
+data: E:\biyesheji\configs\data_splits\yolo_combined_14class_pointer_20260526\data_14class_pointer.yaml
+project: E:\biyesheji\runs\detect
+name: gpu0_yolo11l_14class_full_pointer_s4best_domain_small_lateral_1024_20260528_r1
+iteration_label: gpu0_14class_full_pointer_s4best_domain_small_lateral_1024
+
+device: "0"
+workers: 10
+cache: disk
+imgsz: 1024
+eval_imgsz: 1024
+batch: 6
+nbs: 48
+epochs: 100
+patience: 18
+save: true
+save_period: 2
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 6.0e-6
+lrf: 0.050
+momentum: 0.937
+weight_decay: 1.0e-3
+warmup_epochs: 2.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.001
+
+box: 9.4
+cls: 0.82
+dfl: 1.78
+
+freeze: 5
+progressive_unfreeze_epoch: 22
+progressive_unfreeze_freeze: 2
+close_mosaic: 14
+
+hsv_h: 0.010
+hsv_s: 0.22
+hsv_v: 0.15
+degrees: 2.0
+translate: 0.045
+scale: 0.28
+shear: 0.30
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.16
+bgr: 0.0
+mosaic: 0.14
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.004
+erasing: 0.05
+auto_augment: null
+
+to_gray_prob: 0.020
+clahe_prob: 0.20
+brightness_contrast_prob: 0.080
+gamma_prob: 0.070
+gauss_noise_prob: 0.020
+image_compression_prob: 0.015
+
+roi_crop: true
+roi_crop_prob: 0.48
+roi_crop_margin: 0.055
+roi_min_area_ratio: 0.13
+
+patch_crop: true
+patch_crop_prob: 0.16
+patch_crop_min_scale: 0.44
+patch_crop_max_scale: 0.74
+patch_crop_jitter: 0.08
+patch_crop_focus_small: true
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 1.0
+cls_neg_weight: 1.0
+
+# 0 Aortic, 1 Atelectasis, 2 Calcification, 3 Cardiomegaly,
+# 4 Consolidation, 5 ILD, 6 Infiltration, 7 Lung Opacity,
+# 8 Nodule/Mass, 9 Other lesion, 10 Pleural effusion,
+# 11 Pleural thickening, 12 Pneumothorax, 13 Pulmonary fibrosis.
+cls_per_class_weights: "0.78,2.80,1.82,0.88,2.45,1.72,1.42,0.50,1.24,1.18,1.14,0.84,3.95,0.86"
+
+thin_box_enabled: true
+thin_box_threshold: 4.5
+thin_box_boost: 1.80
+dice_loss_gain: 0.022
+multi_scale: 0.06
+
+ciou_top_weight: 1.04
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 18
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.00025
+smart_early_stop_val_delta: 0.009
+smart_early_stop_gap_ratio: 1.28
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0012
+smart_early_stop_degrade_patience: 5
+smart_early_stop_metric_drop: 0.0020
+smart_early_stop_post_unfreeze_grace: 8
+smart_early_stop_min_gain_after_unfreeze: 0.0008
+smart_early_stop_precision_delta: 0.012
+smart_early_stop_recall_delta: 0.012
+smart_early_stop_hard_patience: 0
+smart_early_stop_plateau_patience: 0
+smart_early_stop_loss_patience: 5
+smart_early_stop_val_box_delta: 0.0010
+smart_early_stop_val_cls_delta: 0.00003
+smart_early_stop_val_dfl_delta: 0.0010
+smart_early_stop_aux_cls_delta: 0.0007
+smart_early_stop_raw_bce_delta: 0.030
+smart_early_stop_metric_floor: 0.200
+smart_early_stop_map50_floor: 0.376
+smart_early_stop_precision_floor: 0.390
+smart_early_stop_recall_floor: 0.392
+smart_early_stop_floor_patience: 5
+smart_early_stop_min_acceptable_metric: 0.194
+smart_early_stop_catastrophic_epochs: 5
+smart_early_stop_map50_delta: 0.0006
+smart_early_stop_map50_drop: 0.0015
+smart_early_stop_zero_metric_epochs: 3
+smart_early_stop_cls_zero_patience: 5
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 58
+gpu_memory_fraction: 0.94
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+parent_checkpoint: E:\biyesheji\runs\detect\gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12\weights\best.pt
+
+strategy_note: >
+  Full 14-class cross-dataset pointer training from the strongest stable best.pt.
+  It avoids the previous over-aggressive tailboost loss setting, keeps standard
+  classification loss, increases localization supervision, and uses moderate
+  small-lesion patch cropping plus domain augmentation for lateral and dataset
+  shift robustness.
