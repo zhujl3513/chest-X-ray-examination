@@ -1,0 +1,61 @@
+20260528_000000 | project_full_structure_analysis_for_thesis_defense
+
+Plan:
+- 读取论文docx全文(处理结果_毕业设计论文最终.docx)，提取章节目录和所有段落
+- 遍历全部项目目录树，列出每个文件夹和关键文件(跳过模型/pt/safetensors/gguf等)
+- 逐一分析顶层文件、scripts/全部子目录、docs/、configs/等所有目录
+- 将论文章节与代码文件建立精确映射关系
+- 生成完整项目结构分析文档供答辩准备
+
+Execution:
+- 已读取论文docx全文，提取章节目录结构:
+  第1章绪论、第2章理论基础、第3章算法设计(3.1-3.5)、
+  第4章级联推理报告生成、第5章系统实现、第6章实验分析
+
+- 已遍历全部项目目录(跳过venv/datasets/models/runs等):
+  顶层: 15个.py训练/工具脚本 + 10个目录
+  configs/: models/data_splits/train_lines(300+个YAML)/eval_yamls/profiles/run_configs
+  scripts/api/: 4个API服务脚本(detect_server_v19等)
+  scripts/inference/: 6个推理脚本(cascade_triage_inference_v1等)
+  scripts/report/: 9个报告生成脚本(medical_report_engine等)
+  scripts/data_prep/: 20+个数据集构建脚本
+  scripts/eval/: 18个评估脚本
+  scripts/utils/: 18个核心工具(app_streamlit 183KB等)
+  scripts/graphrag/: 6个图RAG脚本
+  scripts/knowledge/: 3个知识库构建脚本
+  scripts/test/: 6个测试脚本
+  scripts/archive/: 归档脚本
+  docs/: architecture/论文/开题/prompts/misc/
+  1/: 9个论文插图绘制脚本
+  content/thesis_figures/: 论文插图
+  ppt_thesis_media_20260527/: 答辩PPT素材
+  wechat_miniprogram/: 微信小程序
+  yolo检测测试/: 大规模评测记录
+  并发测试/: 系统并发测试
+  清洗数据/: DICOM数据清洗
+  common/: 公共工具
+  pipeline_test_v3/: 管线测试结果
+
+- 已建立论文章节→代码精确映射:
+  3.1 整体方案 → pipeline_*.yaml + train_yolo_detection_v1.py
+  3.2 数据集构建 → scripts/data_prep/
+  3.3.1 渐进式训练 → train_yolo_detection_v1.py(SmartEarlyStopping+ProgressiveUnfreeze)
+  3.3.2 MedicalDetect → train_yolo_detection_v1.py L2229-L2272
+  3.3.3 增量门控 → train_yolo_detection_v1.py L3112-L3653
+  3.3.4 骨干增强 → scripts/utils/medical_yolo_modules.py
+  3.4 损失函数 → train_yolo_detection_v1.py L1733-L1835
+  3.5 RF-DETR → train_rf_detr_detection_v1.py
+  4.1 级联推理 → scripts/inference/cascade_triage_inference_v1.py
+  4.2 RAG → rag_inference_qwen.py
+  4.3 报告 → scripts/report/medical_report_engine.py
+  5.2 前端 → scripts/utils/app_streamlit.py(183KB)
+  5.3 后端 → scripts/api/detect_server_v19.py
+
+- 已生成完整分析文档: docs/project_structure_complete_analysis.txt
+  包含7个部分: 章节映射/顶层文件/目录结构/数据流/算法位置/答辩速查/索引
+
+Result:
+- 项目共约60+个核心.py文件，300+个训练配置YAML，覆盖完整的"DICOM→检测→RAG→报告"流水线
+- 论文6章每章都有对应的代码实现
+- 四大核心算法(MedicalDetect/动态Batch/增量门控/WeakBoost)都有真实代码位置
+- 系统前后端(Streamlit+微信小程序+FastAPI)完整实现
