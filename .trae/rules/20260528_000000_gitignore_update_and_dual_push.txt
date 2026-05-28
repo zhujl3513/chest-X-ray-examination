@@ -1,0 +1,30 @@
+20260528_gitignore | permanent exclusion rules + dual-remote push
+
+Plan:
+- 读取.gitignore分析当前白名单策略
+- 检查指定目录是否已被git追踪
+- 更新.gitignore添加显式排除规则
+- 推送至gitee和GitHub双远程
+
+Execution:
+- 已分析当前.gitignore: 白名单模式(*屏蔽一切, !逐条放行)
+- 已检查所有指定目录的git追踪状态:
+  datasets/ postgres/ resume_backups/ venv/ 论文pdf/ → 未追踪
+  models/ → 仅models/.gitkeep被追踪(空标记文件)
+  runs/ → 仅结果元数据(.csv/.json/.yaml)被追踪, 无.pt文件
+  scripts/yolo检测测试/ → 未追踪
+  yolo11l.pt yolo11n.pt lwdetr_dinov2_small_o365_checkpoint.pth → 未追踪
+- 已更新.gitignore:
+  新增.trae/rules/*.txt白名单(之前的git add -f不再需要)
+  新增[永久排除]区块,包含15条显式排除规则
+  新增runs/detect/仅结果元数据白名单(args.yaml/results.csv等)
+  新增runs//*.pt等大权重文件排除规则
+- 已确认GitHub远程已配置: https://github.com/zhujl3513/biyesheji.git
+- 已commit仅.gitignore单文件
+- 已成功推送至gitee(origin)和GitHub(github)
+
+Result:
+- git tag: backup/20260528_before_gitignore_push
+- commit: fde62cd
+- gitee push: success (1 file changed, 48+ 3-)
+- GitHub push: success (2425 objects, 16.50 MiB)
