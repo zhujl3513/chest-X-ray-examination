@@ -1,0 +1,51 @@
+{
+  "index": 78,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Pneumonia\\cap020_117.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\15_Z_CT_pneumonia_05_gate010_conf030\\annotated\\078_cap020_117_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.12376944720745087,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5491542816162109,
+      "bbox_xyxy": [
+        286.88275146484375,
+        285.85137939453125,
+        427.01544189453125,
+        376.1273193359375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.12376944720745087,
+      "bbox_xyxy": [
+        2.2804131507873535,
+        6.060407638549805,
+        504.5330505371094,
+        468.2749328613281
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.0641806349158287,
+      "bbox_xyxy": [
+        227.6028594970703,
+        10.315953254699707,
+        512.0,
+        488.2312316894531
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "run_idx": 8,
+  "pool_name": "E_rf_detr_full14_train",
+  "pool_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+  "pool_total_images": 9867,
+  "config_name": "08_no_gate_conf045",
+  "config": {
+    "name": "08_no_gate_conf045",
+    "cascade": false,
+    "gate_pass": null,
+    "conf": 0.45,
+    "iou": 0.6,
+    "imgsz": 896,
+    "gate_conf": null,
+    "gate_iou": null,
+    "gate_imgsz": null
+  },
+  "sample_size": 100,
+  "valid_images": 100,
+  "invalid_images": 0,
+  "detected_images": 49,
+  "no_detection_images": 51,
+  "detection_image_rate": 0.49,
+  "total_boxes": 88,
+  "avg_boxes_per_image": 0.88,
+  "avg_boxes_per_detected_image": 1.7959183673469388,
+  "gate_counter": {
+    "passed": 100
+  },
+  "no_box_reasons": {
+    "detailed_conf_no_boxes": 51
+  },
+  "class_box_counts": {
+    "主动脉增宽": 31,
+    "其他病变": 4,
+    "肺阴影": 13,
+    "心脏增大": 18,
+    "胸腔积液": 3,
+    "钙化": 2,
+    "肺纤维化": 7,
+    "结节/肿块": 7,
+    "浸润": 2,
+    "胸膜增厚": 1
+  },
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045"
+}

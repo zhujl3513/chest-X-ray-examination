@@ -1,0 +1,87 @@
+{
+  "index": 77,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_606765fe716741ebafc722890c81aaf8__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\03_E_rf_detr_full14_train_03_gate015_conf030\\annotated\\077_vinbig_606765fe716741ebafc722890c81aaf8__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.16335782408714294,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.35351625084877014,
+      "bbox_xyxy": [
+        1725.1881103515625,
+        948.1297607421875,
+        1910.4810791015625,
+        1131.5111083984375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.16335782408714294,
+      "bbox_xyxy": [
+        2348.322021484375,
+        1940.535400390625,
+        2526.03125,
+        2144.38671875
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.1155024915933609,
+      "bbox_xyxy": [
+        2368.0537109375,
+        1957.5828857421875,
+        2557.962158203125,
+        2229.0205078125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.10987234115600586,
+      "bbox_xyxy": [
+        2298.57177734375,
+        1900.415283203125,
+        2550.970458984375,
+        2216.9814453125
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.09085924178361893,
+      "bbox_xyxy": [
+        2352.118896484375,
+        1923.837890625,
+        2538.5849609375,
+        2175.668212890625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.05194761976599693,
+      "bbox_xyxy": [
+        2318.190673828125,
+        1943.7305908203125,
+        2575.86376953125,
+        2296.0595703125
+      ]
+    }
+  ]
+}

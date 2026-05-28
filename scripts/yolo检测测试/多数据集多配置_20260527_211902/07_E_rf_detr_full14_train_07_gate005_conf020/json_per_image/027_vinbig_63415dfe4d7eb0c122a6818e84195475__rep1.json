@@ -1,0 +1,171 @@
+{
+  "index": 27,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_63415dfe4d7eb0c122a6818e84195475__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\07_E_rf_detr_full14_train_07_gate005_conf020\\annotated\\027_vinbig_63415dfe4d7eb0c122a6818e84195475__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5642783641815186,
+  "gate_num_hints": 9,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5723838806152344,
+      "bbox_xyxy": [
+        1515.2528076171875,
+        627.5528564453125,
+        1841.512451171875,
+        995.1795654296875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5221639275550842,
+      "bbox_xyxy": [
+        1232.2259521484375,
+        1407.779541015625,
+        2208.667236328125,
+        1753.256591796875
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.3087068200111389,
+      "bbox_xyxy": [
+        1770.640625,
+        544.1166381835938,
+        2421.278564453125,
+        1793.2843017578125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.2861180007457733,
+      "bbox_xyxy": [
+        1000.0835571289062,
+        239.61338806152344,
+        1306.9561767578125,
+        342.9248352050781
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5642783641815186,
+      "bbox_xyxy": [
+        1223.0208740234375,
+        1375.262939453125,
+        2192.39306640625,
+        1770.3243408203125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.4496512711048126,
+      "bbox_xyxy": [
+        1527.646240234375,
+        622.2380981445312,
+        1838.8194580078125,
+        967.4440307617188
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.10263809561729431,
+      "bbox_xyxy": [
+        1669.2652587890625,
+        216.88035583496094,
+        1992.6851806640625,
+        354.8145751953125
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.08962618559598923,
+      "bbox_xyxy": [
+        1756.044921875,
+        561.4171752929688,
+        2407.023193359375,
+        1673.41796875
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.07594265788793564,
+      "bbox_xyxy": [
+        974.5247802734375,
+        238.53897094726562,
+        1291.5594482421875,
+        347.5962829589844
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.06495866924524307,
+      "bbox_xyxy": [
+        4.073416709899902,
+        2306.599853515625,
+        1659.811767578125,
+        3072.0
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.06468169391155243,
+      "bbox_xyxy": [
+        943.9375610351562,
+        245.79360961914062,
+        1223.495849609375,
+        404.6488037109375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.06080849841237068,
+      "bbox_xyxy": [
+        1892.583740234375,
+        720.8125610351562,
+        2455.8828125,
+        1756.797119140625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.055707089602947235,
+      "bbox_xyxy": [
+        671.487548828125,
+        600.6139526367188,
+        1263.526123046875,
+        1667.3199462890625
+      ]
+    }
+  ]
+}

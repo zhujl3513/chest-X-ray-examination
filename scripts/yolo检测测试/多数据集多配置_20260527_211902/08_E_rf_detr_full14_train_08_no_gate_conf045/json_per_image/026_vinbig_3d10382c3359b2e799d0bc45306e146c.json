@@ -1,0 +1,38 @@
+{
+  "index": 26,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_3d10382c3359b2e799d0bc45306e146c.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045\\annotated\\026_vinbig_3d10382c3359b2e799d0bc45306e146c_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.49115562438964844,
+      "bbox_xyxy": [
+        488.1842956542969,
+        1375.482177734375,
+        1383.413818359375,
+        2441.098876953125
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.4665375351905823,
+      "bbox_xyxy": [
+        447.8887634277344,
+        476.8055419921875,
+        1434.35791015625,
+        2357.36572265625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

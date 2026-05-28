@@ -1,0 +1,99 @@
+{
+  "index": 23,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_892e41c7ed24db564a46d384de10c99c.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\34_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_04_gate015_conf025\\annotated\\023_vinbig_892e41c7ed24db564a46d384de10c99c_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.4201832115650177,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.5098673701286316,
+      "bbox_xyxy": [
+        434.5350341796875,
+        1225.67626953125,
+        996.7078247070312,
+        2027.99169921875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.3400465250015259,
+      "bbox_xyxy": [
+        435.4154968261719,
+        1229.73046875,
+        996.895751953125,
+        2019.41064453125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.4201832115650177,
+      "bbox_xyxy": [
+        349.4537658691406,
+        994.8641357421875,
+        993.8621826171875,
+        2029.0318603515625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.10613559931516647,
+      "bbox_xyxy": [
+        1242.9400634765625,
+        930.3007202148438,
+        1492.838623046875,
+        1240.18505859375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.09379369765520096,
+      "bbox_xyxy": [
+        285.0431213378906,
+        438.2923583984375,
+        1044.2664794921875,
+        2043.567138671875
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.08003182709217072,
+      "bbox_xyxy": [
+        428.675537109375,
+        1267.2169189453125,
+        938.6730346679688,
+        2041.1011962890625
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.05449385568499565,
+      "bbox_xyxy": [
+        636.8168334960938,
+        1138.7396240234375,
+        722.91845703125,
+        1224.821533203125
+      ]
+    }
+  ]
+}

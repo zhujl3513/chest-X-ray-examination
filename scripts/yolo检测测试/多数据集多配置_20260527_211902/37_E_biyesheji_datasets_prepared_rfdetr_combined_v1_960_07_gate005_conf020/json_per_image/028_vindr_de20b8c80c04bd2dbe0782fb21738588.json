@@ -1,0 +1,87 @@
+{
+  "index": 28,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_de20b8c80c04bd2dbe0782fb21738588.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\37_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_07_gate005_conf020\\annotated\\028_vindr_de20b8c80c04bd2dbe0782fb21738588_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.09470267593860626,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.542069137096405,
+      "bbox_xyxy": [
+        109.7392578125,
+        437.2215270996094,
+        833.10888671875,
+        894.7696533203125
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.31698620319366455,
+      "bbox_xyxy": [
+        538.4647216796875,
+        435.0824279785156,
+        894.8721923828125,
+        895.7222900390625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.09470267593860626,
+      "bbox_xyxy": [
+        594.20068359375,
+        285.005859375,
+        896.0,
+        894.6365966796875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.09276443719863892,
+      "bbox_xyxy": [
+        729.3935546875,
+        454.5068664550781,
+        896.0,
+        895.705078125
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.062438756227493286,
+      "bbox_xyxy": [
+        159.24795532226562,
+        402.2920837402344,
+        887.7130126953125,
+        894.0511474609375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.053473904728889465,
+      "bbox_xyxy": [
+        793.09033203125,
+        489.6809387207031,
+        895.5927734375,
+        896.0
+      ]
+    }
+  ]
+}

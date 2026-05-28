@@ -1,0 +1,63 @@
+{
+  "index": 22,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_151a8ce59aa6e414ee8a9c9d711cee61__rep2.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\35_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_05_gate010_conf030\\annotated\\022_vindr_151a8ce59aa6e414ee8a9c9d711cee61__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.10152561962604523,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6041836738586426,
+      "bbox_xyxy": [
+        488.9920654296875,
+        728.348876953125,
+        896.0,
+        895.88037109375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.10152561962604523,
+      "bbox_xyxy": [
+        258.5594787597656,
+        573.6058349609375,
+        891.7137451171875,
+        895.1273193359375
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.05389125272631645,
+      "bbox_xyxy": [
+        287.736328125,
+        729.90234375,
+        890.192138671875,
+        895.065185546875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.052997734397649765,
+      "bbox_xyxy": [
+        394.9517517089844,
+        743.792724609375,
+        894.6370849609375,
+        895.435302734375
+      ]
+    }
+  ]
+}

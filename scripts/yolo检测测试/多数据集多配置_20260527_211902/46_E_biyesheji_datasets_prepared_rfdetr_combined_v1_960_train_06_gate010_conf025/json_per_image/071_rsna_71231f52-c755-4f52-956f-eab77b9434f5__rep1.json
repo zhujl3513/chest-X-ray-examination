@@ -1,0 +1,74 @@
+{
+  "index": 71,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_71231f52-c755-4f52-956f-eab77b9434f5__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\46_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_06_gate010_conf025\\annotated\\071_rsna_71231f52-c755-4f52-956f-eab77b9434f5__rep1_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.3160467743873596,
+  "gate_num_hints": 5,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3160467743873596,
+      "bbox_xyxy": [
+        497.12738037109375,
+        326.8402099609375,
+        731.8209228515625,
+        680.1614379882812
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.20819057524204254,
+      "bbox_xyxy": [
+        135.0996856689453,
+        349.81048583984375,
+        380.6838073730469,
+        756.7088623046875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.0974898710846901,
+      "bbox_xyxy": [
+        497.1620178222656,
+        326.23529052734375,
+        733.7267456054688,
+        685.2600708007812
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.09181731939315796,
+      "bbox_xyxy": [
+        148.28582763671875,
+        340.9090576171875,
+        385.5411682128906,
+        741.6106567382812
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.06050315126776695,
+      "bbox_xyxy": [
+        119.51974487304688,
+        621.888671875,
+        297.3228454589844,
+        741.9512329101562
+      ]
+    }
+  ]
+}

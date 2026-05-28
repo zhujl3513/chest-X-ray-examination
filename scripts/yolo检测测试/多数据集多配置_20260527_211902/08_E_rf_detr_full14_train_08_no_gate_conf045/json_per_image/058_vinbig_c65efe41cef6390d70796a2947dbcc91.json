@@ -1,0 +1,38 @@
+{
+  "index": 58,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_c65efe41cef6390d70796a2947dbcc91.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045\\annotated\\058_vinbig_c65efe41cef6390d70796a2947dbcc91_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.6517478227615356,
+      "bbox_xyxy": [
+        1867.9189453125,
+        347.0902404785156,
+        2410.25048828125,
+        929.2259521484375
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.5897212028503418,
+      "bbox_xyxy": [
+        1870.8477783203125,
+        352.00457763671875,
+        2407.123779296875,
+        921.3298950195312
+      ]
+    }
+  ],
+  "gate_detections": []
+}

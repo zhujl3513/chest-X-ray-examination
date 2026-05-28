@@ -1,0 +1,87 @@
+{
+  "index": 66,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_c93d43336ef6d28348794b5ced1886a4.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\05_E_rf_detr_full14_train_05_gate010_conf030\\annotated\\066_vinbig_c93d43336ef6d28348794b5ced1886a4_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6697405576705933,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5901355743408203,
+      "bbox_xyxy": [
+        724.5213012695312,
+        1173.437744140625,
+        2001.1199951171875,
+        1884.77685546875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.31205809116363525,
+      "bbox_xyxy": [
+        774.6567993164062,
+        532.2190551757812,
+        1605.5872802734375,
+        1073.8956298828125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6697405576705933,
+      "bbox_xyxy": [
+        781.5133056640625,
+        1289.357177734375,
+        2016.6207275390625,
+        1815.5499267578125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6076020002365112,
+      "bbox_xyxy": [
+        1147.772216796875,
+        553.6527099609375,
+        1530.895751953125,
+        948.9229125976562
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.339762806892395,
+      "bbox_xyxy": [
+        386.8612976074219,
+        1625.0577392578125,
+        886.6907958984375,
+        1916.250244140625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.06970146298408508,
+      "bbox_xyxy": [
+        239.01881408691406,
+        496.9582824707031,
+        906.4703979492188,
+        1877.5330810546875
+      ]
+    }
+  ]
+}

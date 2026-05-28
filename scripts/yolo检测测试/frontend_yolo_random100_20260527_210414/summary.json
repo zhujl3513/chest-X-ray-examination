@@ -1,0 +1,44 @@
+{
+  "created_at": "2026-05-27T21:04:30",
+  "dataset_dir": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+  "model_path": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_transfer_896_20260522_r12\\weights\\best.pt",
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\frontend_yolo_random100_20260527_210414",
+  "sample_size": 100,
+  "random_seed": 20260527,
+  "thresholds": {
+    "cascade_enabled": true,
+    "gate_conf": 0.05,
+    "gate_iou": 0.6,
+    "gate_imgsz": 448,
+    "gate_pass_conf": 0.15,
+    "detailed_conf": 0.45,
+    "detailed_iou": 0.6,
+    "detailed_imgsz": 896
+  },
+  "detected_images": 51,
+  "no_detection_images": 49,
+  "detection_image_rate": 0.51,
+  "total_boxes": 94,
+  "avg_boxes_per_image": 0.94,
+  "avg_boxes_per_detected_image": 1.8431372549019607,
+  "gate_counter": {
+    "skipped": 24,
+    "passed": 76
+  },
+  "no_box_reasons": {
+    "cascade_gate_skipped": 24,
+    "detailed_conf_no_boxes": 25
+  },
+  "class_box_counts": {
+    "肺阴影": 9,
+    "心脏增大": 17,
+    "主动脉增宽": 35,
+    "结节/肿块": 11,
+    "其他病变": 6,
+    "浸润": 3,
+    "间质性肺病": 1,
+    "胸腔积液": 8,
+    "肺纤维化": 3,
+    "钙化": 1
+  }
+}

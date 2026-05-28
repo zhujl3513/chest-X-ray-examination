@@ -1,0 +1,38 @@
+{
+  "index": 62,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient280_SR_4_IM00017.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\23_Z_CT_normal_03_gate015_conf030\\annotated\\062_6_Rahimzadeh_normal2_patient280_SR_4_IM00017_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.060401640832424164,
+  "gate_num_hints": 2,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.060401640832424164,
+      "bbox_xyxy": [
+        66.4459457397461,
+        23.291784286499023,
+        511.4635009765625,
+        509.8824768066406
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.05092841759324074,
+      "bbox_xyxy": [
+        387.93450927734375,
+        283.2633972167969,
+        511.954345703125,
+        512.0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "index": 92,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_25897fa85891d5fcf7c65d520628cf20.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\37_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_07_gate005_conf020\\annotated\\092_vindr_25897fa85891d5fcf7c65d520628cf20_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.15430231392383575,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.2972373962402344,
+      "bbox_xyxy": [
+        738.4644775390625,
+        417.61053466796875,
+        895.9012451171875,
+        894.4432983398438
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.15430231392383575,
+      "bbox_xyxy": [
+        803.32958984375,
+        469.5623779296875,
+        896.0,
+        894.464599609375
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.11438461393117905,
+      "bbox_xyxy": [
+        761.6859130859375,
+        373.81475830078125,
+        896.0,
+        891.7344360351562
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.09868501871824265,
+      "bbox_xyxy": [
+        652.8397216796875,
+        297.924560546875,
+        896.0,
+        886.0909423828125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.09822552651166916,
+      "bbox_xyxy": [
+        839.9022216796875,
+        492.1364440917969,
+        896.0,
+        885.392822265625
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.05750638246536255,
+      "bbox_xyxy": [
+        564.468994140625,
+        712.90234375,
+        896.0,
+        896.0
+      ]
+    }
+  ]
+}

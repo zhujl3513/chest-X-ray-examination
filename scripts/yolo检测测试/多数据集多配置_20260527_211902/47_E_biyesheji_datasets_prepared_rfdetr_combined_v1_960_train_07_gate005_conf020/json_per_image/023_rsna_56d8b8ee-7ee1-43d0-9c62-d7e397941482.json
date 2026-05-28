@@ -1,0 +1,63 @@
+{
+  "index": 23,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_56d8b8ee-7ee1-43d0-9c62-d7e397941482.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\47_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_07_gate005_conf020\\annotated\\023_rsna_56d8b8ee-7ee1-43d0-9c62-d7e397941482_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.33906978368759155,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.30901554226875305,
+      "bbox_xyxy": [
+        186.82603454589844,
+        451.69610595703125,
+        497.1761474609375,
+        835.8887939453125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.33906978368759155,
+      "bbox_xyxy": [
+        648.05810546875,
+        430.1129150390625,
+        974.0029296875,
+        848.5291748046875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.1946268081665039,
+      "bbox_xyxy": [
+        191.0313262939453,
+        432.7987060546875,
+        479.1930236816406,
+        851.8541259765625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.054615568369627,
+      "bbox_xyxy": [
+        0.0,
+        674.3088989257812,
+        212.16531372070312,
+        1022.6096801757812
+      ]
+    }
+  ]
+}

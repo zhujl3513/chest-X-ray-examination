@@ -1,0 +1,52 @@
+{
+  "index": 47,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026194_010.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\frontend_yolo_random100_20260527_210414\\annotated\\047_chestx_00026194_010_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "cascade_enabled": true,
+  "gate_passed": true,
+  "gate_max_confidence": 0.2573130428791046,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.7401587963104248,
+      "bbox_xyxy": [
+        316.65771484375,
+        104.72162628173828,
+        469.979736328125,
+        258.66644287109375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.2573130428791046,
+      "bbox_xyxy": [
+        312.8034362792969,
+        113.90803527832031,
+        464.61358642578125,
+        262.82373046875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.13332867622375488,
+      "bbox_xyxy": [
+        295.5330810546875,
+        96.6705093383789,
+        489.26251220703125,
+        309.0180358886719
+      ]
+    }
+  ]
+}

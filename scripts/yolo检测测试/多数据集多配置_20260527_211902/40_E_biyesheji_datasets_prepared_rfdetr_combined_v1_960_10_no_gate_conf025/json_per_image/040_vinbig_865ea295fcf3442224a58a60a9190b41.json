@@ -1,0 +1,38 @@
+{
+  "index": 40,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_865ea295fcf3442224a58a60a9190b41.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\40_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_10_no_gate_conf025\\annotated\\040_vinbig_865ea295fcf3442224a58a60a9190b41_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.30138373374938965,
+      "bbox_xyxy": [
+        1408.531005859375,
+        618.42236328125,
+        1721.9324951171875,
+        792.8428344726562
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.25953209400177,
+      "bbox_xyxy": [
+        581.6062622070312,
+        613.6531372070312,
+        914.3786010742188,
+        729.6864013671875
+      ]
+    }
+  ],
+  "gate_detections": []
+}

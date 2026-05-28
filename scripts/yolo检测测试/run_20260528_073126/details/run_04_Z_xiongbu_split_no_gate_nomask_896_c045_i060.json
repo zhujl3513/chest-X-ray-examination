@@ -1,0 +1,1479 @@
+{
+  "run_id": 4,
+  "dataset": "Z_xiongbu_split",
+  "dataset_path": "Z:\\datasets\\xiongbu_image_split",
+  "config": {
+    "id": "no_gate_nomask_896_c045_i060",
+    "imgsz": 896,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": false,
+    "mask": false,
+    "augment": false
+  },
+  "sample_paths": [
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(884).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1494).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(628).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1582).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2890).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1241).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(6).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2646).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(803).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(928).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(833).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(604).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(557).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(665).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1071).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(157).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(992).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(326).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1551).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1213).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(83).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(29).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1632).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(266).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1355).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(170).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(356).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(602).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1239).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1177).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(502).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1659).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1034).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(318).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(112).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(779).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1464).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1605).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(69).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(137).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(832).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(404).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(285).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(325).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(858).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(19).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(122).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1193).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2445).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(342).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(3348).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(674).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2961).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(101).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(255).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1413).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(350).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1563).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1357).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(312).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2974).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(999).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1301).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1469).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(3203).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(103).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1015).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(463).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1113).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(94).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1329).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1256).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1392).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(889).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1931).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(202).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1514).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(565).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(855).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1120).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1116).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(574).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(286).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(508).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1009).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(7).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1257).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1356).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1319).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1129).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(186).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1152).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(395).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(505).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(888).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1224).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1085).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(289).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(877).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1055).jpg"
+  ],
+  "results": [
+    {
+      "image": "NORMAL(884).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(884).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.451026,
+          "bbox": [
+            644.29,
+            713.54,
+            1283.0,
+            1013.0
+          ]
+        }
+      ],
+      "seconds": 0.0888
+    },
+    {
+      "image": "PNEUMONIA(1494).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1494).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0852
+    },
+    {
+      "image": "NORMAL(628).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(628).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1069
+    },
+    {
+      "image": "PNEUMONIA(1582).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1582).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0999
+    },
+    {
+      "image": "PNEUMONIA(2890).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2890).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0514
+    },
+    {
+      "image": "PNEUMONIA(1241).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1241).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0772
+    },
+    {
+      "image": "COVID19(6).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(6).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0589
+    },
+    {
+      "image": "PNEUMONIA(2646).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2646).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0763
+    },
+    {
+      "image": "NORMAL(803).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(803).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0784
+    },
+    {
+      "image": "NORMAL(928).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(928).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0987
+    },
+    {
+      "image": "NORMAL(833).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(833).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0577
+    },
+    {
+      "image": "NORMAL(604).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(604).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0589
+    },
+    {
+      "image": "NORMAL(557).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(557).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0467
+    },
+    {
+      "image": "NORMAL(665).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(665).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0952
+    },
+    {
+      "image": "NORMAL(1071).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1071).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0979
+    },
+    {
+      "image": "COVID19(157).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(157).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0658
+    },
+    {
+      "image": "PNEUMONIA(992).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(992).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.587327,
+          "bbox": [
+            581.38,
+            288.07,
+            1102.37,
+            588.57
+          ]
+        }
+      ],
+      "seconds": 0.0433
+    },
+    {
+      "image": "COVID19(326).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(326).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0424
+    },
+    {
+      "image": "PNEUMONIA(1551).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1551).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.771567,
+          "bbox": [
+            699.05,
+            640.21,
+            1372.49,
+            906.15
+          ]
+        }
+      ],
+      "seconds": 0.1042
+    },
+    {
+      "image": "PNEUMONIA(1213).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1213).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.583924,
+          "bbox": [
+            520.24,
+            440.43,
+            1090.09,
+            752.82
+          ]
+        }
+      ],
+      "seconds": 0.0671
+    },
+    {
+      "image": "NORMAL(83).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(83).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0901
+    },
+    {
+      "image": "COVID19(29).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(29).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0301
+    },
+    {
+      "image": "PNEUMONIA(1632).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1632).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0376
+    },
+    {
+      "image": "COVID19(266).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(266).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.548549,
+          "bbox": [
+            740.54,
+            342.36,
+            856.37,
+            460.18
+          ]
+        }
+      ],
+      "seconds": 0.0431
+    },
+    {
+      "image": "PNEUMONIA(1355).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1355).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0411
+    },
+    {
+      "image": "COVID19(170).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(170).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1339
+    },
+    {
+      "image": "PNEUMONIA(356).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(356).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0869
+    },
+    {
+      "image": "NORMAL(602).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(602).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0897
+    },
+    {
+      "image": "NORMAL(1239).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1239).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.592376,
+          "bbox": [
+            730.8,
+            666.8,
+            1492.06,
+            1137.0
+          ]
+        }
+      ],
+      "seconds": 0.0601
+    },
+    {
+      "image": "PNEUMONIA(1177).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1177).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0781
+    },
+    {
+      "image": "NORMAL(502).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(502).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.092
+    },
+    {
+      "image": "PNEUMONIA(1659).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1659).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.654092,
+          "bbox": [
+            328.07,
+            300.11,
+            797.12,
+            481.35
+          ]
+        }
+      ],
+      "seconds": 0.0422
+    },
+    {
+      "image": "PNEUMONIA(1034).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1034).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0469
+    },
+    {
+      "image": "NORMAL(318).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(318).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0725
+    },
+    {
+      "image": "PNEUMONIA(112).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(112).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0559
+    },
+    {
+      "image": "NORMAL(779).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(779).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.041
+    },
+    {
+      "image": "PNEUMONIA(1464).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1464).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.041
+    },
+    {
+      "image": "PNEUMONIA(1605).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1605).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0633
+    },
+    {
+      "image": "PNEUMONIA(69).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(69).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0748
+    },
+    {
+      "image": "COVID19(137).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(137).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0854
+    },
+    {
+      "image": "NORMAL(832).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(832).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0586
+    },
+    {
+      "image": "COVID19(404).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(404).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0776
+    },
+    {
+      "image": "COVID19(285).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(285).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0573
+    },
+    {
+      "image": "NORMAL(325).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(325).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0817
+    },
+    {
+      "image": "NORMAL(858).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(858).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1075
+    },
+    {
+      "image": "COVID19(19).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(19).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0616
+    },
+    {
+      "image": "NORMAL(122).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(122).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0658
+    },
+    {
+      "image": "NORMAL(1193).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1193).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0825
+    },
+    {
+      "image": "PNEUMONIA(2445).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2445).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0561
+    },
+    {
+      "image": "NORMAL(342).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(342).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0619
+    },
+    {
+      "image": "PNEUMONIA(3348).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(3348).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0603
+    },
+    {
+      "image": "NORMAL(674).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(674).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1366
+    },
+    {
+      "image": "PNEUMONIA(2961).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2961).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.51047,
+          "bbox": [
+            839.31,
+            702.69,
+            1700.88,
+            1156.0
+          ]
+        }
+      ],
+      "seconds": 0.068
+    },
+    {
+      "image": "NORMAL(101).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(101).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.581976,
+          "bbox": [
+            821.69,
+            714.81,
+            1644.83,
+            1124.0
+          ]
+        }
+      ],
+      "seconds": 0.0648
+    },
+    {
+      "image": "COVID19(255).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(255).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0815
+    },
+    {
+      "image": "PNEUMONIA(1413).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1413).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.551357,
+          "bbox": [
+            430.03,
+            357.85,
+            946.19,
+            645.42
+          ]
+        }
+      ],
+      "seconds": 0.0489
+    },
+    {
+      "image": "NORMAL(350).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(350).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0606
+    },
+    {
+      "image": "PNEUMONIA(1563).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1563).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0457
+    },
+    {
+      "image": "PNEUMONIA(1357).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1357).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0644
+    },
+    {
+      "image": "NORMAL(312).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(312).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0778
+    },
+    {
+      "image": "PNEUMONIA(2974).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(2974).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0558
+    },
+    {
+      "image": "NORMAL(999).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(999).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1532
+    },
+    {
+      "image": "PNEUMONIA(1301).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1301).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.067
+    },
+    {
+      "image": "PNEUMONIA(1469).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1469).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0452
+    },
+    {
+      "image": "PNEUMONIA(3203).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(3203).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0703
+    },
+    {
+      "image": "PNEUMONIA(103).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(103).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.495328,
+          "bbox": [
+            487.03,
+            706.82,
+            1184.17,
+            1058.67
+          ]
+        }
+      ],
+      "seconds": 0.0785
+    },
+    {
+      "image": "NORMAL(1015).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1015).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0846
+    },
+    {
+      "image": "NORMAL(463).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(463).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.08
+    },
+    {
+      "image": "PNEUMONIA(1113).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1113).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.035
+    },
+    {
+      "image": "NORMAL(94).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(94).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0565
+    },
+    {
+      "image": "PNEUMONIA(1329).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1329).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.540223,
+          "bbox": [
+            488.72,
+            407.63,
+            917.13,
+            594.34
+          ]
+        }
+      ],
+      "seconds": 0.0549
+    },
+    {
+      "image": "NORMAL(1256).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1256).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0682
+    },
+    {
+      "image": "PNEUMONIA(1392).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1392).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0622
+    },
+    {
+      "image": "NORMAL(889).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(889).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0774
+    },
+    {
+      "image": "PNEUMONIA(1931).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1931).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0462
+    },
+    {
+      "image": "COVID19(202).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(202).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0506
+    },
+    {
+      "image": "PNEUMONIA(1514).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1514).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.623496,
+          "bbox": [
+            692.63,
+            57.07,
+            1203.89,
+            826.78
+          ]
+        }
+      ],
+      "seconds": 0.0509
+    },
+    {
+      "image": "NORMAL(565).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(565).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1008
+    },
+    {
+      "image": "NORMAL(855).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(855).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0723
+    },
+    {
+      "image": "NORMAL(1120).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1120).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.062
+    },
+    {
+      "image": "PNEUMONIA(1116).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1116).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0525
+    },
+    {
+      "image": "NORMAL(574).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(574).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0647
+    },
+    {
+      "image": "NORMAL(286).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(286).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0904
+    },
+    {
+      "image": "NORMAL(508).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(508).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0766
+    },
+    {
+      "image": "PNEUMONIA(1009).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1009).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0561
+    },
+    {
+      "image": "COVID19(7).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(7).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0544
+    },
+    {
+      "image": "PNEUMONIA(1257).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(1257).jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.72277,
+          "bbox": [
+            588.9,
+            672.1,
+            1280.09,
+            954.36
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.465205,
+          "bbox": [
+            401.94,
+            160.75,
+            681.05,
+            525.45
+          ]
+        }
+      ],
+      "seconds": 0.062
+    },
+    {
+      "image": "PNEUMONIA(1356).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1356).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0616
+    },
+    {
+      "image": "PNEUMONIA(1319).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1319).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0505
+    },
+    {
+      "image": "PNEUMONIA(1129).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1129).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0463
+    },
+    {
+      "image": "COVID19(186).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(186).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0832
+    },
+    {
+      "image": "NORMAL(1152).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1152).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0717
+    },
+    {
+      "image": "COVID19(395).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(395).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1083
+    },
+    {
+      "image": "NORMAL(505).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(505).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0726
+    },
+    {
+      "image": "NORMAL(888).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(888).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0628
+    },
+    {
+      "image": "PNEUMONIA(1224).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\PNEUMONIA\\PNEUMONIA(1224).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0769
+    },
+    {
+      "image": "NORMAL(1085).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1085).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.684437,
+          "bbox": [
+            465.39,
+            527.15,
+            1004.81,
+            775.01
+          ]
+        }
+      ],
+      "seconds": 0.0619
+    },
+    {
+      "image": "COVID19(289).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\COVID19\\COVID19(289).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.72976,
+          "bbox": [
+            174.17,
+            453.54,
+            353.11,
+            621.76
+          ]
+        }
+      ],
+      "seconds": 0.0494
+    },
+    {
+      "image": "NORMAL(877).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(877).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1001
+    },
+    {
+      "image": "NORMAL(1055).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\train\\NORMAL\\NORMAL(1055).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.068
+    }
+  ],
+  "summary": {
+    "run_id": 4,
+    "dataset": "Z_xiongbu_split",
+    "dataset_path": "Z:\\datasets\\xiongbu_image_split",
+    "dataset_total_images": 2500,
+    "config_id": "no_gate_nomask_896_c045_i060",
+    "imgsz": 896,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": false,
+    "mask": false,
+    "augment": false,
+    "sample_size": 100,
+    "images_with_boxes": 16,
+    "coverage_percent": 16.0,
+    "missed_images": 84,
+    "total_boxes": 17,
+    "avg_boxes_per_image": 0.17,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 6.996,
+    "fps": 14.293
+  }
+}

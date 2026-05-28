@@ -1,0 +1,87 @@
+{
+  "index": 32,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_f0b7c809436fc5f445098da06308cebc.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\32_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_02_gate015_conf035\\annotated\\032_vindr_f0b7c809436fc5f445098da06308cebc_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.2898239195346832,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5837526321411133,
+      "bbox_xyxy": [
+        532.0726318359375,
+        709.2730102539062,
+        895.1236572265625,
+        896.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.4470757842063904,
+      "bbox_xyxy": [
+        797.7510986328125,
+        753.5185546875,
+        896.0,
+        896.0
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.2898239195346832,
+      "bbox_xyxy": [
+        531.637939453125,
+        682.27490234375,
+        896.0,
+        895.49267578125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.1322687417268753,
+      "bbox_xyxy": [
+        799.8818359375,
+        676.3233642578125,
+        895.138427734375,
+        894.632568359375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.06375181674957275,
+      "bbox_xyxy": [
+        809.13427734375,
+        594.9005126953125,
+        896.0,
+        896.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.05747927352786064,
+      "bbox_xyxy": [
+        843.9225463867188,
+        630.22265625,
+        895.9520874023438,
+        896.0
+      ]
+    }
+  ]
+}

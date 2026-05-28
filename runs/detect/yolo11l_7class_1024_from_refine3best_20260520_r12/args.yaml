@@ -1,0 +1,126 @@
+# GPU0 YOLO 7class 1024: 直接用best.pt当model, 避免YAML+pretrained分离导致的权重加载失败
+# 之前两次1024训练失败根因: model: yaml(nc:14) + pretrained_weights: best.pt(nc:7) → 检测头形状不匹配 → backbone也被跳过
+# 修正: model直接指向best.pt, 架构=权重完全一致
+
+profile: legacy_default
+task: detect
+mode: train
+model: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_refine3_896_20260520_r12\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_weakboost_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_1024_from_refine3best_20260520_r1
+iteration_label: gpu0_7class_1024_from_refine3best
+
+device: "0"
+workers: 6
+cache: disk
+imgsz: 1024
+eval_imgsz: 1344
+batch: 7
+nbs: 48
+epochs: 60
+patience: 18
+save: true
+save_period: 3
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 8.0e-6
+lrf: 0.12
+momentum: 0.937
+weight_decay: 1.5e-3
+warmup_epochs: 1.5
+warmup_momentum: 0.82
+warmup_bias_lr: 0.0008
+
+box: 7.5
+cls: 0.90
+dfl: 1.5
+
+freeze: 4
+progressive_unfreeze_epoch: 10
+progressive_unfreeze_freeze: 0
+
+dice_loss_gain: 0.06
+
+roi_crop: true
+roi_crop_prob: 0.10
+roi_crop_margin: 0.07
+roi_min_area_ratio: 0.24
+
+multi_scale: 0.03
+close_mosaic: 2
+
+hsv_h: 0.003
+hsv_s: 0.10
+hsv_v: 0.03
+degrees: 0.12
+translate: 0.010
+scale: 0.050
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.022
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: randaugment
+
+to_gray_prob: 0.0
+clahe_prob: 0.05
+brightness_contrast_prob: 0.03
+gamma_prob: 0.020
+gauss_noise_prob: 0.002
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+thin_box_enabled: false
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 14
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.0008
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.16
+smart_early_stop_plateau_window: 10
+smart_early_stop_plateau_spread: 0.0012
+smart_early_stop_degrade_patience: 6
+smart_early_stop_metric_drop: 0.0018
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 3
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 79
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  修正版: model直接指向refine3 best.pt, 不使用YAML+pretrained分离
+  之前两次1024失败原因: YAML(nc:14) + weights(nc:7) → 检测头形状冲突 → backbone权重被跳过
+  现在model=best.pt确保架构完全匹配, 1024分辨率直接继承0.48的检测能力

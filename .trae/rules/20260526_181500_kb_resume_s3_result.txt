@@ -1,0 +1,49 @@
+============================================================
+2026-05-26 18:15 | KB续训脚本 + S3训练分析
+============================================================
+
+【KB构建中断情况】
+- chunks.pkl: 187.2MB 已保存(126,448 chunks, 8664 PDF解析完成)
+- manifest.json: 未保存(构建脚本在embedding阶段被杀)
+- index.faiss: 未构建
+- 无任何partial embedding缓存(原始构建脚本每20batch只打印进度不保存)
+
+【KB续训方案】
+续训脚本: scripts/resume_kb_build.py
+- 加载chunks.pkl → 重新走LM Studio API生成embedding
+- 每200个batch保存partial checkpoint(可从断点恢复)
+- 完成后构建IVFPQ索引 + manifest
+- 预估: ~12小时(126,448 texts, ~3条/s)
+
+续训命令:
+& "E:\biyesheji\venv\Scripts\python.exe" "E:\biyesheji\scripts\resume_kb_build.py"
+
+如果再次中断, 直接重新运行同一命令即可续传(检测_checkpoints)
+
+【pipeline_s3_14class_unfreeze_breakthrough训练结果】
+- experiment_summary显示: interrupted_at=20260526_180002
+- metric=null, best_epoch=null
+- 无weights目录, 无results.csv
+- 判断: 训练刚启动就中断, 可能是OOM或用户手动停止
+
+如果确认"效果很差"是指开始训练后第一个epoch指标就很低,
+可能原因:
+1. freeze=0全解冻导致backbone被COCO预训练数据过度扰动
+2. batch=10对896分辨率在yolo11s上OOM
+3. 父模型S3已经接近饱和, 全解冻反而退化
+
+【当前状态】
+- anomaly数据集: 尚未构建(需要先运行prepare_anomaly_dataset.py)
+- 推荐顺序: ①KB续训(后台12h) → ②构建anomaly数据集 → ③anomaly训练
+
+【下一步操作】
+1. 启动KB续训(后台):
+   & "E:\biyesheji\venv\Scripts\python.exe" "E:\biyesheji\scripts\resume_kb_build.py"
+
+2. 构建anomaly数据集(第二终端):
+   & "E:\biyesheji\venv\Scripts\python.exe" "E:\biyesheji\scripts\prepare_anomaly_dataset.py"
+
+3. 两项都完成后, 启动anomaly训练(GPU1):
+   参考上一轮给出的yolo11l_anomaly_detection_sam_896_20260526_r1.yaml
+
+============================================================

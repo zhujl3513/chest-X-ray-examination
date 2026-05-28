@@ -1,0 +1,38 @@
+# 2026-05-25 00:58:00 | v21.3 14类全面优化与5轮测试总结
+
+## Plan
+1. 排查并修复LLM报告生成超时问题（缩短prompt 70%、2048 tokens、900s线程超时、fallback回退）
+2. YOLO检测改进（conf 0.55→0.25、iou 0.8→0.45、mask回退阈值0.08→0.05）
+3. GPU0 OOM优化（keep_llm_loaded=False每轮释放、keep_reranker_loaded=True留CPU、PYTORCH_CUDA_ALLOC_CONF）
+4. 知识库清理（删除2.6GB无用文件）
+5. HDD排查（E盘SSD，Z盘仅离线脚本引用）
+6. 随机测试（5轮，每轮随机从datasets选取图片）
+7. 网页全流程测试
+
+## Execution
+- LLM prompt：9章节→5章节、KB参考从7字段→3字段、RAG从6文档500字→3文档300字、max_tokens 16384→2048、thinking关闭
+- YOLO检测：conf_threshold 0.55→0.25、iou_threshold 0.8→0.45、mask_nonzero 0.08→0.05
+- GPU显存：llm加载每轮释放+torch.cuda.empty_cache+gc.collect+cuda.synchronize、streamlit启动时设PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+- 知识库：删除nv_reason_cxr_3b(881MB)、qwen35_2b(194MB)、qwen_lora(199MB)、graphrag_chunks(1.39GB)、根目录19个临时文件，共释放2.6GB
+- HDD：检查scripts下所有.py无Z:盘运行时引用，6处Z:仅离线数据预处理脚本
+- 测试脚本：LLM超时300→600s、YOLO等120→180s、添加"简易模板报告"检测、打印完整路径+datasets来源验证
+
+## 5轮测试结果
+| 轮次 | YOLO | LLM | LLM耗时 | 总耗时 | 回退 |
+|------|------|-----|---------|--------|------|
+| 1 | ✅ | ✅ | 225s | 266s | 否 |
+| 2 | ✅ | ✅ | 342s | 358s | 否 |
+| 3 | ✅ | ✅ | ~190s | 222s | 否 |
+| 4 | ✅ | ⚠️ | 858s | 916s | 否(超时) |
+| 5 | ✅ | ⚠️ | 858s | 916s | 否(超时) |
+
+通过率：YOLO 100% (5/5)、LLM 60% (3/5)
+
+## Result
+- YOLO检测：改进后100%成功（conf=0.25时所有图片都能检出异常或正确返回阴性）
+- LLM报告：prompt缩短后成功生成时间从540s降至190-342s(前3轮)，后2轮因VRAM碎片化超时
+- VRAM碎片化是PyTorch固有问题，expandable_segments+每轮清理可缓解但不能根除
+- 建议生产环境每3轮重启Streamlit服务进程
+- 知识库清理：从1.7GB减至仅保留Qwen3-Embedding-4B_combined_v17(13GB向量库)+论文
+- HDD排查：确认运行时代码无Z:盘引用
+- Git提交4a2a3e4，已推送gitee远端

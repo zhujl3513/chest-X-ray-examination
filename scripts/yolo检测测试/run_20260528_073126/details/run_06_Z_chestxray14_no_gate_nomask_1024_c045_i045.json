@@ -1,0 +1,1533 @@
+{
+  "run_id": 6,
+  "dataset": "Z_chestxray14",
+  "dataset_path": "Z:\\datasets\\ChestX-ray14",
+  "config": {
+    "id": "no_gate_nomask_1024_c045_i045",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.45,
+    "gate": false,
+    "mask": false,
+    "augment": false
+  },
+  "sample_paths": [
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000459_023.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_016.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000377_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000514_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000204_002.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000290_003.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000583_022.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000011_006.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000027_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000041_002.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000531_004.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000054_008.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000621_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000627_007.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000631_003.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000245_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000103_006.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000175_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000104_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000099_002.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000274_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_038.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000491_011.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000538_002.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000172_003.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000061_015.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000567_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000409_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_010.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000451_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000532_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000631_006.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000181_033.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000164_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000331_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000255_004.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000579_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000621_009.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000096_004.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000392_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000627_025.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000375_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000611_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000068_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000343_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000368_008.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000376_008.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000067_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000073_005.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000618_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000369_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000583_029.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_052.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000061_006.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000102_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000116_012.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000514_002.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000551_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000208_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000061_008.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_023.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000271_003.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000506_008.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000461_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000178_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000131_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000013_035.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000056_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000529_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000116_021.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000543_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000181_010.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000458_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000099_005.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000248_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000549_004.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000537_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000149_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000545_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000546_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000627_028.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000132_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000326_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000118_010.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000219_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000449_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000459_058.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000486_002.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000332_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000143_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000212_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000013_043.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000585_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000044_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000274_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000322_006.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000500_003.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000624_001.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000630_000.png",
+    "Z:\\datasets\\ChestX-ray14\\data\\images\\00000181_017.png"
+  ],
+  "results": [
+    {
+      "image": "00000459_023.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000459_023.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.563951,
+          "bbox": [
+            390.22,
+            292.64,
+            869.11,
+            635.15
+          ]
+        }
+      ],
+      "seconds": 0.0828
+    },
+    {
+      "image": "00000032_016.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_016.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0764
+    },
+    {
+      "image": "00000377_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000377_000.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.736473,
+          "bbox": [
+            336.42,
+            408.62,
+            838.49,
+            796.79
+          ]
+        }
+      ],
+      "seconds": 0.0608
+    },
+    {
+      "image": "00000514_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000514_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0689
+    },
+    {
+      "image": "00000204_002.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000204_002.png",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.567257,
+          "bbox": [
+            212.99,
+            155.31,
+            455.85,
+            406.35
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 6,
+          "class": "Infiltration",
+          "class_cn": "浸润",
+          "confidence": 0.530753,
+          "bbox": [
+            200.76,
+            150.53,
+            464.51,
+            405.46
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.524247,
+          "bbox": [
+            598.29,
+            149.64,
+            830.89,
+            408.39
+          ]
+        }
+      ],
+      "seconds": 0.0749
+    },
+    {
+      "image": "00000290_003.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000290_003.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.575601,
+          "bbox": [
+            355.18,
+            490.06,
+            706.38,
+            842.21
+          ]
+        }
+      ],
+      "seconds": 0.0635
+    },
+    {
+      "image": "00000583_022.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000583_022.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0768
+    },
+    {
+      "image": "00000011_006.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000011_006.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.057
+    },
+    {
+      "image": "00000027_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000027_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0639
+    },
+    {
+      "image": "00000041_002.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000041_002.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0702
+    },
+    {
+      "image": "00000531_004.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000531_004.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.059
+    },
+    {
+      "image": "00000054_008.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000054_008.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0593
+    },
+    {
+      "image": "00000621_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000621_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0638
+    },
+    {
+      "image": "00000627_007.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000627_007.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0663
+    },
+    {
+      "image": "00000631_003.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000631_003.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0564
+    },
+    {
+      "image": "00000245_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000245_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0509
+    },
+    {
+      "image": "00000103_006.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000103_006.png",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.799034,
+          "bbox": [
+            584.76,
+            475.57,
+            746.4,
+            624.83
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.776228,
+          "bbox": [
+            542.71,
+            120.45,
+            860.41,
+            671.48
+          ]
+        }
+      ],
+      "seconds": 0.0529
+    },
+    {
+      "image": "00000175_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000175_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0523
+    },
+    {
+      "image": "00000104_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000104_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0514
+    },
+    {
+      "image": "00000099_002.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000099_002.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0528
+    },
+    {
+      "image": "00000274_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000274_001.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.597023,
+          "bbox": [
+            364.94,
+            351.6,
+            788.55,
+            705.64
+          ]
+        }
+      ],
+      "seconds": 0.0535
+    },
+    {
+      "image": "00000032_038.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_038.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.45191,
+          "bbox": [
+            291.86,
+            451.08,
+            833.87,
+            872.9
+          ]
+        }
+      ],
+      "seconds": 0.0718
+    },
+    {
+      "image": "00000491_011.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000491_011.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0626
+    },
+    {
+      "image": "00000538_002.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000538_002.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0575
+    },
+    {
+      "image": "00000172_003.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000172_003.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0575
+    },
+    {
+      "image": "00000061_015.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000061_015.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.721716,
+          "bbox": [
+            234.75,
+            573.6,
+            965.97,
+            1023.45
+          ]
+        }
+      ],
+      "seconds": 0.0547
+    },
+    {
+      "image": "00000567_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000567_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0555
+    },
+    {
+      "image": "00000409_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000409_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0531
+    },
+    {
+      "image": "00000032_010.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_010.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0498
+    },
+    {
+      "image": "00000451_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000451_000.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.878115,
+          "bbox": [
+            139.19,
+            435.37,
+            402.69,
+            756.27
+          ]
+        }
+      ],
+      "seconds": 0.054
+    },
+    {
+      "image": "00000532_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000532_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.051
+    },
+    {
+      "image": "00000631_006.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000631_006.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.523443,
+          "bbox": [
+            186.62,
+            476.05,
+            252.25,
+            529.7
+          ]
+        }
+      ],
+      "seconds": 0.054
+    },
+    {
+      "image": "00000181_033.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000181_033.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0551
+    },
+    {
+      "image": "00000164_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000164_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.052
+    },
+    {
+      "image": "00000331_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000331_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0612
+    },
+    {
+      "image": "00000255_004.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000255_004.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0759
+    },
+    {
+      "image": "00000579_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000579_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0605
+    },
+    {
+      "image": "00000621_009.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000621_009.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0541
+    },
+    {
+      "image": "00000096_004.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000096_004.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0557
+    },
+    {
+      "image": "00000392_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000392_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.051
+    },
+    {
+      "image": "00000627_025.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000627_025.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.051
+    },
+    {
+      "image": "00000375_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000375_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0555
+    },
+    {
+      "image": "00000611_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000611_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0567
+    },
+    {
+      "image": "00000068_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000068_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0483
+    },
+    {
+      "image": "00000343_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000343_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0518
+    },
+    {
+      "image": "00000368_008.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000368_008.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0571
+    },
+    {
+      "image": "00000376_008.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000376_008.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0549
+    },
+    {
+      "image": "00000067_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000067_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0606
+    },
+    {
+      "image": "00000073_005.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000073_005.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0534
+    },
+    {
+      "image": "00000618_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000618_000.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.642984,
+          "bbox": [
+            147.93,
+            385.56,
+            381.73,
+            617.81
+          ]
+        }
+      ],
+      "seconds": 0.0551
+    },
+    {
+      "image": "00000369_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000369_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0595
+    },
+    {
+      "image": "00000583_029.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000583_029.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0506
+    },
+    {
+      "image": "00000032_052.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_052.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.461846,
+          "bbox": [
+            313.63,
+            378.25,
+            843.68,
+            800.0
+          ]
+        }
+      ],
+      "seconds": 0.0512
+    },
+    {
+      "image": "00000061_006.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000061_006.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.563529,
+          "bbox": [
+            350.35,
+            572.15,
+            1018.6,
+            1023.43
+          ]
+        }
+      ],
+      "seconds": 0.0545
+    },
+    {
+      "image": "00000102_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000102_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0502
+    },
+    {
+      "image": "00000116_012.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000116_012.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0518
+    },
+    {
+      "image": "00000514_002.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000514_002.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0507
+    },
+    {
+      "image": "00000551_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000551_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0501
+    },
+    {
+      "image": "00000208_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000208_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0545
+    },
+    {
+      "image": "00000061_008.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000061_008.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0455
+    },
+    {
+      "image": "00000032_023.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000032_023.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0534
+    },
+    {
+      "image": "00000271_003.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000271_003.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0587
+    },
+    {
+      "image": "00000506_008.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000506_008.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.549576,
+          "bbox": [
+            617.12,
+            568.61,
+            1024.0,
+            1024.0
+          ]
+        }
+      ],
+      "seconds": 0.0547
+    },
+    {
+      "image": "00000461_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000461_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0587
+    },
+    {
+      "image": "00000178_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000178_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0542
+    },
+    {
+      "image": "00000131_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000131_001.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.58444,
+          "bbox": [
+            314.61,
+            402.09,
+            812.13,
+            814.53
+          ]
+        }
+      ],
+      "seconds": 0.0477
+    },
+    {
+      "image": "00000013_035.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000013_035.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0532
+    },
+    {
+      "image": "00000056_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000056_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0513
+    },
+    {
+      "image": "00000529_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000529_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0542
+    },
+    {
+      "image": "00000116_021.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000116_021.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0537
+    },
+    {
+      "image": "00000543_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000543_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0546
+    },
+    {
+      "image": "00000181_010.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000181_010.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.616193,
+          "bbox": [
+            203.65,
+            704.8,
+            348.53,
+            795.87
+          ]
+        }
+      ],
+      "seconds": 0.05
+    },
+    {
+      "image": "00000458_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000458_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0547
+    },
+    {
+      "image": "00000099_005.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000099_005.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0533
+    },
+    {
+      "image": "00000248_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000248_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0537
+    },
+    {
+      "image": "00000549_004.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000549_004.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0493
+    },
+    {
+      "image": "00000537_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000537_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.051
+    },
+    {
+      "image": "00000149_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000149_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0525
+    },
+    {
+      "image": "00000545_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000545_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0502
+    },
+    {
+      "image": "00000546_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000546_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0522
+    },
+    {
+      "image": "00000627_028.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000627_028.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0523
+    },
+    {
+      "image": "00000132_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000132_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0455
+    },
+    {
+      "image": "00000326_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000326_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0563
+    },
+    {
+      "image": "00000118_010.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000118_010.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.680569,
+          "bbox": [
+            673.7,
+            461.36,
+            828.48,
+            565.65
+          ]
+        }
+      ],
+      "seconds": 0.0496
+    },
+    {
+      "image": "00000219_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000219_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0564
+    },
+    {
+      "image": "00000449_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000449_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0583
+    },
+    {
+      "image": "00000459_058.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000459_058.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.582851,
+          "bbox": [
+            396.52,
+            298.6,
+            776.95,
+            595.9
+          ]
+        }
+      ],
+      "seconds": 0.0592
+    },
+    {
+      "image": "00000486_002.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000486_002.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.062
+    },
+    {
+      "image": "00000332_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000332_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0604
+    },
+    {
+      "image": "00000143_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000143_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0546
+    },
+    {
+      "image": "00000212_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000212_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0493
+    },
+    {
+      "image": "00000013_043.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000013_043.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0536
+    },
+    {
+      "image": "00000585_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000585_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0503
+    },
+    {
+      "image": "00000044_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000044_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0555
+    },
+    {
+      "image": "00000274_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000274_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.053
+    },
+    {
+      "image": "00000322_006.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000322_006.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0569
+    },
+    {
+      "image": "00000500_003.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000500_003.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0576
+    },
+    {
+      "image": "00000624_001.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000624_001.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0541
+    },
+    {
+      "image": "00000630_000.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000630_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0491
+    },
+    {
+      "image": "00000181_017.png",
+      "path": "Z:\\datasets\\ChestX-ray14\\data\\images\\00000181_017.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.05
+    }
+  ],
+  "summary": {
+    "run_id": 6,
+    "dataset": "Z_chestxray14",
+    "dataset_path": "Z:\\datasets\\ChestX-ray14",
+    "dataset_total_images": 2500,
+    "config_id": "no_gate_nomask_1024_c045_i045",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.45,
+    "gate": false,
+    "mask": false,
+    "augment": false,
+    "sample_size": 100,
+    "images_with_boxes": 18,
+    "coverage_percent": 18.0,
+    "missed_images": 82,
+    "total_boxes": 21,
+    "avg_boxes_per_image": 0.21,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 5.634,
+    "fps": 17.748
+  }
+}

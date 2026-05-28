@@ -1,0 +1,63 @@
+{
+  "index": 37,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00003333_002.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\02_E_rf_detr_full14_train_02_gate015_conf035\\annotated\\037_chestx_00003333_002_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.43207764625549316,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.4695458710193634,
+      "bbox_xyxy": [
+        537.0079956054688,
+        304.1261901855469,
+        836.1992797851562,
+        627.7991333007812
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.43207764625549316,
+      "bbox_xyxy": [
+        576.8324584960938,
+        364.2236633300781,
+        801.0272216796875,
+        591.0555419921875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3831787705421448,
+      "bbox_xyxy": [
+        553.8572998046875,
+        316.75567626953125,
+        836.3843994140625,
+        619.8687744140625
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.11658941209316254,
+      "bbox_xyxy": [
+        545.4168701171875,
+        310.7012634277344,
+        841.0773315429688,
+        623.973388671875
+      ]
+    }
+  ]
+}

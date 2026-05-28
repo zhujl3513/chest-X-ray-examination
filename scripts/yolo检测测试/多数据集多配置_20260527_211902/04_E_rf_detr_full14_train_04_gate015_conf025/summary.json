@@ -1,0 +1,52 @@
+{
+  "run_idx": 4,
+  "pool_name": "E_rf_detr_full14_train",
+  "pool_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+  "pool_total_images": 9867,
+  "config_name": "04_gate015_conf025",
+  "config": {
+    "name": "04_gate015_conf025",
+    "cascade": true,
+    "gate_pass": 0.15,
+    "conf": 0.25,
+    "iou": 0.6,
+    "imgsz": 896,
+    "gate_conf": 0.05,
+    "gate_iou": 0.6,
+    "gate_imgsz": 448
+  },
+  "sample_size": 100,
+  "valid_images": 100,
+  "invalid_images": 0,
+  "detected_images": 61,
+  "no_detection_images": 39,
+  "detection_image_rate": 0.61,
+  "total_boxes": 166,
+  "avg_boxes_per_image": 1.66,
+  "avg_boxes_per_detected_image": 2.721311475409836,
+  "gate_counter": {
+    "passed": 78,
+    "skipped": 22
+  },
+  "no_box_reasons": {
+    "cascade_gate_skipped": 22,
+    "detailed_conf_no_boxes": 17
+  },
+  "class_box_counts": {
+    "主动脉增宽": 39,
+    "肺阴影": 33,
+    "心脏增大": 21,
+    "肺不张": 3,
+    "肺纤维化": 21,
+    "胸膜增厚": 17,
+    "胸腔积液": 11,
+    "间质性肺病": 4,
+    "结节/肿块": 4,
+    "气胸": 1,
+    "肺实变": 2,
+    "浸润": 6,
+    "其他病变": 3,
+    "钙化": 1
+  },
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025"
+}

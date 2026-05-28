@@ -1,0 +1,75 @@
+{
+  "index": 99,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_a9c9996b-4fb7-4407-b484-9e5a59de982b.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\42_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_02_gate015_conf035\\annotated\\099_rsna_a9c9996b-4fb7-4407-b484-9e5a59de982b_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.38787031173706055,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.43713679909706116,
+      "bbox_xyxy": [
+        290.8155822753906,
+        383.99835205078125,
+        948.5692138671875,
+        873.5071411132812
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.38787031173706055,
+      "bbox_xyxy": [
+        281.7908935546875,
+        523.7994384765625,
+        945.1483154296875,
+        802.8245239257812
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.18487340211868286,
+      "bbox_xyxy": [
+        197.66539001464844,
+        322.4830017089844,
+        331.42279052734375,
+        422.1994323730469
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.17488577961921692,
+      "bbox_xyxy": [
+        262.14398193359375,
+        365.8931579589844,
+        976.4259643554688,
+        859.2752685546875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.07418812811374664,
+      "bbox_xyxy": [
+        193.73480224609375,
+        319.6148376464844,
+        334.8096618652344,
+        431.48468017578125
+      ]
+    }
+  ]
+}

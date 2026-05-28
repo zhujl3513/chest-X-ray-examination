@@ -1,0 +1,68 @@
+# 2026-05-25 18:30:00 | test_qwen3.5_models_medical_report_generation
+
+## Plan
+- 测试 Qwen3.5-4B-GGUF 能否在 GPU0 上加载并生成医学报告
+- 测试 Qwen3.5-2B 能否在 GPU0 上加载并生成医学报告
+- 验证生成的医学报告质量，对比优秀医疗报告1.txt 和 优秀医疗报告2.txt
+- 回答用户关于模型结合项目、显存支持等问题
+
+## Execution
+- 检查了 E:\Qwen3.5-4B-GGUF 目录，发现包含 Qwen3.5-4B-Q5_K_M.gguf 文件（Unsloth 格式）
+- 尝试安装 llama-cpp-python 失败（Python 3.12 无预编译包，网络超时）
+- 尝试使用 transformers 直接加载 GGUF 失败（tokenizer 依赖问题）
+- 结论：4B GGUF 版本当前环境下无法直接加载，需要额外配置 llama-cpp-python 或转换格式
+- 转而测试 E:\Qwen3.5-2B（标准 safetensors 格式）
+- 安装 sentencepiece 依赖成功
+- 创建独立测试脚本 test_qwen3.5_2b_medical_report.py
+- 使用 venv 虚拟环境，GPU0 运行测试
+
+## 测试结果 - Qwen3.5-2B
+- 环境：Python 3.12.12, PyTorch 2.9.1+cu130, CUDA 可用
+- GPU：NVIDIA GeForce RTX 3080 (20GB)
+- 模型大小：4.24 GB (safetensors)
+- 模型加载耗时：7.67 秒
+- 显存使用：3.51 GB
+
+### 测试用例 1：成人胸部X光片 - 双肺弥漫性浸润
+- 生成成功：✅
+- 质量通过：✅ (9/9 项全部通过)
+- 报告长度：4062 字符
+- 生成耗时：36.42 秒
+- 与优秀医疗报告1.txt 字符重叠度：27.00%
+- 与优秀医疗报告2.txt 字符重叠度：22.40%
+
+### 测试用例 2：儿童胸部X光片 - 婴幼儿毛细支气管炎
+- 生成成功：✅
+- 质量通过：✅ (9/9 项全部通过)
+- 报告长度：1758 字符
+- 生成耗时：35.48 秒
+- 与优秀医疗报告1.txt 字符重叠度：73.00%
+- 与优秀医疗报告2.txt 字符重叠度：73.96%
+
+## 用户问题回答
+1. Qwen3.5-4B-GGUF 能否用 GPU0 加载？
+   - 当前环境无法直接加载（需要 llama-cpp-python 或格式转换）
+   - 需要：安装 llama-cpp-python（带CUDA支持）或转换为 safetensors 格式
+
+2. 能否结合项目生成医学报告？GPU0 是否支持最大输出？
+   - 可以结合项目生成医学报告
+   - GPU0 (20GB) 可以支持 2B 模型（仅占用 3.51GB 显存）
+   - GPU0+GPU1 联合可以支持更大规模输出
+
+3. 测试脚本已创建并运行成功
+   - 位置：E:\biyesheji\test_qwen3.5_2b_medical_report.py
+   - 输出目录：E:\biyesheji\test_outputs_qwen3.5_2b\
+
+4. 整个测试仅使用本地 venv 虚拟环境 ✅
+
+5. Qwen3.5-2B 测试结果：
+   - 两份报告都通过了质量检查（9/9 项全部通过）
+   - 报告结构完整，包含：主要异常发现、诊断、鉴别诊断、建议、总结
+   - 专业术语使用准确（磨玻璃样、浸润影、实变等）
+   - 儿童病例与参考报告2高度匹配（73%+ 字符重叠度）
+
+## Result
+- Qwen3.5-4B-GGUF 需要额外配置才能加载
+- Qwen3.5-2B 可以直接加载并生成高质量医学报告
+- 两份测试报告均达到优秀医学报告标准
+- 推荐继续使用 Qwen3.5-2B 或修复 4B GGUF 加载问题

@@ -1,0 +1,99 @@
+{
+  "index": 6,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_420e72f8ebc531f2eaed5ee48a3203b4.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\07_E_rf_detr_full14_train_07_gate005_conf020\\annotated\\006_vinbig_420e72f8ebc531f2eaed5ee48a3203b4_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.414508581161499,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.5973665714263916,
+      "bbox_xyxy": [
+        467.90728759765625,
+        1200.6339111328125,
+        1067.3336181640625,
+        1885.139404296875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.4910900592803955,
+      "bbox_xyxy": [
+        462.2239074707031,
+        1191.572509765625,
+        1061.7811279296875,
+        1895.5057373046875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.30759409070014954,
+      "bbox_xyxy": [
+        460.7675476074219,
+        1204.3482666015625,
+        1065.8167724609375,
+        1889.492919921875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.414508581161499,
+      "bbox_xyxy": [
+        436.81536865234375,
+        1202.1041259765625,
+        1054.0166015625,
+        1937.273193359375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.38759806752204895,
+      "bbox_xyxy": [
+        430.6171875,
+        1185.8094482421875,
+        1071.12353515625,
+        1928.068603515625
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.12401707470417023,
+      "bbox_xyxy": [
+        433.8795166015625,
+        1193.2554931640625,
+        1064.74169921875,
+        1933.76953125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.05161842703819275,
+      "bbox_xyxy": [
+        1013.7059936523438,
+        1418.4737548828125,
+        1690.2919921875,
+        2011.9156494140625
+      ]
+    }
+  ]
+}

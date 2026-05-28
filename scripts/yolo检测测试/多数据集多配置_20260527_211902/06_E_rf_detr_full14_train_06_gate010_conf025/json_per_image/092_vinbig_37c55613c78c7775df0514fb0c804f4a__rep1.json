@@ -1,0 +1,135 @@
+{
+  "index": 92,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_37c55613c78c7775df0514fb0c804f4a__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\092_vinbig_37c55613c78c7775df0514fb0c804f4a__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.635496199131012,
+  "gate_num_hints": 7,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.8189347386360168,
+      "bbox_xyxy": [
+        926.8154296875,
+        928.4149169921875,
+        1187.541748046875,
+        1241.3016357421875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.762822687625885,
+      "bbox_xyxy": [
+        601.6097412109375,
+        1636.3919677734375,
+        1567.083740234375,
+        1955.497314453125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.26420778036117554,
+      "bbox_xyxy": [
+        446.5530700683594,
+        555.4382934570312,
+        689.5374755859375,
+        730.79541015625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.635496199131012,
+      "bbox_xyxy": [
+        600.36572265625,
+        1583.509033203125,
+        1588.7630615234375,
+        1964.243408203125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6110064387321472,
+      "bbox_xyxy": [
+        928.5257568359375,
+        918.1779174804688,
+        1183.281005859375,
+        1220.160888671875
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.3076344132423401,
+      "bbox_xyxy": [
+        474.9138488769531,
+        556.3005981445312,
+        726.2808227539062,
+        708.6209106445312
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.10166379809379578,
+      "bbox_xyxy": [
+        813.7765502929688,
+        901.23046875,
+        1199.052734375,
+        1296.804931640625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.09599974006414413,
+      "bbox_xyxy": [
+        152.9785614013672,
+        1150.8133544921875,
+        688.80078125,
+        1862.9888916015625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.08322698622941971,
+      "bbox_xyxy": [
+        161.8525848388672,
+        1437.6993408203125,
+        633.605224609375,
+        1862.2369384765625
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.05609135702252388,
+      "bbox_xyxy": [
+        417.5439147949219,
+        551.6924438476562,
+        705.4835205078125,
+        747.388916015625
+      ]
+    }
+  ]
+}

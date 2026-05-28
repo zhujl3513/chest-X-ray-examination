@@ -1,0 +1,147 @@
+{
+  "index": 3,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_87292fd850fa8494048bbdae18312907__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\44_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_04_gate015_conf025\\annotated\\003_vinbig_87292fd850fa8494048bbdae18312907__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 5,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6292921900749207,
+  "gate_num_hints": 6,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.8104330897331238,
+      "bbox_xyxy": [
+        1059.29931640625,
+        822.9732666015625,
+        1337.86376953125,
+        1106.9105224609375
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.48023656010627747,
+      "bbox_xyxy": [
+        798.1107788085938,
+        1518.5025634765625,
+        1678.739501953125,
+        1845.682861328125
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.3139057159423828,
+      "bbox_xyxy": [
+        1334.71484375,
+        993.776123046875,
+        1798.49951171875,
+        1749.975830078125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.2741875648498535,
+      "bbox_xyxy": [
+        308.1396484375,
+        1133.9219970703125,
+        883.5828857421875,
+        1895.2412109375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.25203537940979004,
+      "bbox_xyxy": [
+        1359.8380126953125,
+        1031.8619384765625,
+        1811.841796875,
+        1772.7469482421875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6292921900749207,
+      "bbox_xyxy": [
+        1047.876708984375,
+        818.9537963867188,
+        1348.3863525390625,
+        1206.3302001953125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5068894028663635,
+      "bbox_xyxy": [
+        795.1172485351562,
+        1490.0133056640625,
+        1682.2919921875,
+        1877.6563720703125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.17373082041740417,
+      "bbox_xyxy": [
+        296.1706237792969,
+        1175.1756591796875,
+        856.5704345703125,
+        1889.0606689453125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.17104943096637726,
+      "bbox_xyxy": [
+        1335.3194580078125,
+        982.9326171875,
+        1840.072998046875,
+        1768.3214111328125
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.11208484321832657,
+      "bbox_xyxy": [
+        1088.0975341796875,
+        838.6688232421875,
+        1326.5404052734375,
+        1092.5057373046875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.05159079656004906,
+      "bbox_xyxy": [
+        1386.0377197265625,
+        1010.6640625,
+        1809.287109375,
+        1738.415283203125
+      ]
+    }
+  ]
+}

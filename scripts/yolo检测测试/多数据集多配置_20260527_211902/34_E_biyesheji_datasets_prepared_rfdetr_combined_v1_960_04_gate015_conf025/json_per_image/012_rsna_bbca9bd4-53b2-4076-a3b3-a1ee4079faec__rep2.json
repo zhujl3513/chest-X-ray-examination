@@ -1,0 +1,75 @@
+{
+  "index": 12,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\rsna_bbca9bd4-53b2-4076-a3b3-a1ee4079faec__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\34_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_04_gate015_conf025\\annotated\\012_rsna_bbca9bd4-53b2-4076-a3b3-a1ee4079faec__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.16787761449813843,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3195458948612213,
+      "bbox_xyxy": [
+        636.4188842773438,
+        711.2777709960938,
+        815.1878662109375,
+        981.9923706054688
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.16787761449813843,
+      "bbox_xyxy": [
+        636.4696044921875,
+        679.8012084960938,
+        816.8663940429688,
+        968.160888671875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.05815935879945755,
+      "bbox_xyxy": [
+        221.67694091796875,
+        543.1942749023438,
+        418.5248718261719,
+        914.1715698242188
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.05659050494432449,
+      "bbox_xyxy": [
+        678.108642578125,
+        715.9845581054688,
+        811.506103515625,
+        941.5447998046875
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.053960856050252914,
+      "bbox_xyxy": [
+        729.2120971679688,
+        895.678466796875,
+        807.400146484375,
+        985.571044921875
+      ]
+    }
+  ]
+}

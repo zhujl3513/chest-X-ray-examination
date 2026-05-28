@@ -1,0 +1,87 @@
+{
+  "index": 2,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_5c6e3e0700cff1f8d88bad0ba40076aa.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\01_E_rf_detr_full14_train_01_frontend_default\\annotated\\002_vinbig_5c6e3e0700cff1f8d88bad0ba40076aa_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6031363010406494,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7957520484924316,
+      "bbox_xyxy": [
+        935.7733764648438,
+        1333.1678466796875,
+        2070.3466796875,
+        1749.4451904296875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7937745451927185,
+      "bbox_xyxy": [
+        1305.5635986328125,
+        772.0563354492188,
+        1620.47607421875,
+        1127.9942626953125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6031363010406494,
+      "bbox_xyxy": [
+        923.9797973632812,
+        1337.4906005859375,
+        2089.2998046875,
+        1795.49267578125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5417457818984985,
+      "bbox_xyxy": [
+        1316.9210205078125,
+        763.7313842773438,
+        1636.75390625,
+        1111.434326171875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.08559004217386246,
+      "bbox_xyxy": [
+        283.365966796875,
+        902.120361328125,
+        974.040283203125,
+        1569.1824951171875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.05299057811498642,
+      "bbox_xyxy": [
+        443.9463806152344,
+        1070.3443603515625,
+        951.4102783203125,
+        1485.988037109375
+      ]
+    }
+  ]
+}

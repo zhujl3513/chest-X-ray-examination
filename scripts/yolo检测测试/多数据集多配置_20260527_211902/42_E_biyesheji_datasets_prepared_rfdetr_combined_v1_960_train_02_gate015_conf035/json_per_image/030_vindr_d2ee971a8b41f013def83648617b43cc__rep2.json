@@ -1,0 +1,50 @@
+{
+  "index": 30,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_d2ee971a8b41f013def83648617b43cc__rep2.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\42_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_02_gate015_conf035\\annotated\\030_vindr_d2ee971a8b41f013def83648617b43cc__rep2_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.11641011387109756,
+  "gate_num_hints": 3,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.11641011387109756,
+      "bbox_xyxy": [
+        455.87347412109375,
+        339.4942626953125,
+        892.5756225585938,
+        896.0
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.0762711688876152,
+      "bbox_xyxy": [
+        297.9250793457031,
+        506.12261962890625,
+        895.515869140625,
+        894.9805297851562
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.05235733091831207,
+      "bbox_xyxy": [
+        246.65771484375,
+        349.3779296875,
+        761.7479248046875,
+        894.89453125
+      ]
+    }
+  ]
+}

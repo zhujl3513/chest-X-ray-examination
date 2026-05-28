@@ -1,0 +1,38 @@
+{
+  "index": 93,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ce5e76544b8c1d0ec34783b0f1bc471d.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045\\annotated\\093_vinbig_ce5e76544b8c1d0ec34783b0f1bc471d_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.5177389979362488,
+      "bbox_xyxy": [
+        2243.751953125,
+        1876.412109375,
+        2318.504638671875,
+        1967.1131591796875
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.4584265947341919,
+      "bbox_xyxy": [
+        425.7774963378906,
+        2160.7177734375,
+        535.5565795898438,
+        2263.1650390625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

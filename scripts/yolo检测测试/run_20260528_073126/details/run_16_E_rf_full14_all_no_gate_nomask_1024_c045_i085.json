@@ -1,0 +1,2469 @@
+{
+  "run_id": 16,
+  "dataset": "E_rf_full14_all",
+  "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428",
+  "config": {
+    "id": "no_gate_nomask_1024_c045_i085",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.85,
+    "gate": false,
+    "mask": false,
+    "augment": false
+  },
+  "sample_paths": [
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b23ee0544bba6ed7301111820f8de415.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00012364_045.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_94aacb0f4b6f837af4311cd8742bab06.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012045_009.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_a6945b58-5992-46a1-a5c8-41dfb8d5e1bc.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00012270_005.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_ecf9eb0e92ca13ace0ac71331f964371__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_d77ef79ee4580a65dcb1e0e26b91d017__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_6993fe34fd90adcbbfe75229f5e22306__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_929cadd9346edbd600e909ce306ebfb6.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_041bf0ac-a841-4c4a-9f91-45f4b3b34671.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00027697_001__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0be45114544283beb4f6d371f946e889__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3040d9d7-d895-453f-887c-616c10531960.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_c3751c94-ea6f-4a7c-b3bf-87a54012fa80.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_36af11b1-75ca-473d-b29c-4bfa1802a81e__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_3e5c0424caa46a69a36024deb828d5de.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00011355_027.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_96d2413d-d424-43ea-8d6b-f2e861c2773e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006821_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b1a24561-8456-4032-9ad4-23a6d5a2b999.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b82b06e3-bebf-4d9e-a0d9-8f11856049cc.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_53ccff63f08af78b59278f65fa89ab77.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_928788e7-4a07-4a35-8fe0-934b20ceae6a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00005532_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ad310f52-5ed7-46a5-a083-3ffd1bc4bb71.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_9369d8c9b16544b4f5c2d953f972a87c__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6e6c01ff-6fcd-4753-bec3-71116c3ecfdb.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_d815454a-5088-407c-8822-af205bec401d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_17791317b59d89c03ce7a15826e1b876__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_166ec2a0d12a881a828e8094bd8a278d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004296_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0be45114544283beb4f6d371f946e889.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ac69ac97-4835-40b9-a4a7-442626dd28e9.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_9363ce31-c17d-4287-ba3e-39ea2884a3cf.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b11a86fc-8db1-4a1e-90f5-8c07ab29cd99.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_06e523e21ac668629092e85928b176a3.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009342_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4fc58f6c-98c6-40f3-816b-d2746376134e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_27775937-404e-4e1a-bef0-af5d63fc0b3b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_51b32791c77b71fca56fc28f10ce770c__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000150_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_2ae73f853f1f9c23c2c9e200046665d1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_72264a7633d9eaa863732d9d18658516.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_88334a4b-2cbe-44e1-8e19-2d45a576be9f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_6137da0107d18f2bc35b6814c0f00ac8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2526df82-a04c-4aef-8df6-a48e3b4c6cde.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5b0e429184fbc6b3dfa05799df9a0293.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_23b8b9881d7effc2a5aa2b7372f01d7f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_c86ebcd7-2b45-4c77-a401-0a27e55a4528.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1565fd6c-9432-454a-87e4-937fd5ad5b60.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b6e15b40a6370f847f1cb97f73528068.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_9291d31a52303b92e8df393034a0a367.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b9b2a7a46b88db57379c59db58cc2228__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4ea20c39-523c-47df-a386-e32ca90ebdb0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_d56ea789585115ee47580ed320a8532e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3eccadbe-e821-4487-afe7-2bc5f2ee5774.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_0745b403-9006-4534-b28f-0e19ba3ff8e2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00011151_004.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6fadce8d-3ee4-4f94-b05f-e6f0bc531c6b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012045_019.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_76b94abea3d34cdea83ca5011ccab53a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_7a1d72be9ef473df66d225c53e61f77e__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_bb50d849-8c22-4e5a-8607-a14c01772941.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8fe0e719bc142d9327cb86cc28e82b03__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1c0a780d-1cac-4eee-b46d-470ecebc9ae0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_a93def1b-0944-4a6d-b49a-cfff8dca694b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_03249840-0a17-448c-bf41-7e156428ab59.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_34f16115-b927-44eb-9880-b413b65421fa.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00011136_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5af9cf3407df191a1c8fb59d76593d22.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_e1a4353d3e747a7150cb06cac73f4d6f__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_54402d9750c85f0e06e3d9464f6c2363.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004461_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_fb8f8632ea2bb7e136adee05a286105d__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_12399d5b08e5342ade37a56b9c9e5ac5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_4fa30afdf5d4bbfcfd9071e2a56e7a4b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009889_018__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_37b36218-c174-4940-a7bc-5e5601df63d6.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_50297e864bd40ca2a8102013e0a899cd.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_bed364d9-7bad-4de8-b618-9de875b73d67.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027631_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1caa138f-f729-4693-9693-74b14cbb0d50.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_7a3323fefdd4f7613e1ae2d4812c7b75__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001946_029__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00013209_018.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027474_005.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_3a334de1df19d35fd8d303df42a90468.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_53ccff63f08af78b59278f65fa89ab77__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_de029bf544556d1fe712ee43f2614c5c.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_e70795e5-58b2-4b08-a9eb-6929c8905ea0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_74480045-29f4-478e-b1c0-322b2f4ccdc2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_316b07c8233162f6c57b23d94b823ea8__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_31bb6549-ca98-4586-b5d6-b0e9142e6ae2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_24b3c4ccc0e19044935c8f40ab37fc18.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_400a53d8-22e5-40d1-a846-be334bc5c363.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b852140e-62d4-4ddb-b344-bc694bf9f167.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_197c3079-d2b8-4227-8513-743e0e3d6431.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2f80ae68-fdc8-4e4c-9e64-7de9db969518.jpg"
+  ],
+  "results": [
+    {
+      "image": "vinbig_b23ee0544bba6ed7301111820f8de415.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b23ee0544bba6ed7301111820f8de415.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.509156,
+          "bbox": [
+            1489.29,
+            945.97,
+            1771.82,
+            1221.48
+          ]
+        }
+      ],
+      "seconds": 0.1423
+    },
+    {
+      "image": "chestx_00012364_045.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00012364_045.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.606,
+          "bbox": [
+            416.37,
+            536.58,
+            883.69,
+            922.96
+          ]
+        }
+      ],
+      "seconds": 0.0577
+    },
+    {
+      "image": "vinbig_94aacb0f4b6f837af4311cd8742bab06.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_94aacb0f4b6f837af4311cd8742bab06.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.833621,
+          "bbox": [
+            781.42,
+            1485.61,
+            1785.5,
+            1906.94
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.785407,
+          "bbox": [
+            1124.8,
+            781.88,
+            1394.6,
+            1106.18
+          ]
+        }
+      ],
+      "seconds": 0.1073
+    },
+    {
+      "image": "chestx_00012045_009.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012045_009.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0537
+    },
+    {
+      "image": "rsna_a6945b58-5992-46a1-a5c8-41dfb8d5e1bc.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_a6945b58-5992-46a1-a5c8-41dfb8d5e1bc.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0523
+    },
+    {
+      "image": "chestx_00012270_005.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00012270_005.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.82912,
+          "bbox": [
+            756.81,
+            241.57,
+            857.11,
+            344.63
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.780164,
+          "bbox": [
+            752.21,
+            237.16,
+            860.23,
+            351.85
+          ]
+        }
+      ],
+      "seconds": 0.049
+    },
+    {
+      "image": "vinbig_ecf9eb0e92ca13ace0ac71331f964371__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_ecf9eb0e92ca13ace0ac71331f964371__rep1.jpg",
+      "boxes": 4,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.773787,
+          "bbox": [
+            1008.58,
+            614.07,
+            1272.78,
+            894.61
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.650563,
+          "bbox": [
+            619.83,
+            1380.25,
+            1638.6,
+            1795.17
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 5,
+          "class": "ILD",
+          "class_cn": "间质性肺病",
+          "confidence": 0.481981,
+          "bbox": [
+            185.14,
+            479.24,
+            807.0,
+            1944.75
+          ]
+        },
+        {
+          "id": 4,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.470734,
+          "bbox": [
+            1000.94,
+            613.82,
+            1279.47,
+            933.12
+          ]
+        }
+      ],
+      "seconds": 0.0846
+    },
+    {
+      "image": "vinbig_d77ef79ee4580a65dcb1e0e26b91d017__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_d77ef79ee4580a65dcb1e0e26b91d017__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.750096,
+          "bbox": [
+            1080.0,
+            761.84,
+            1352.71,
+            1094.32
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.695932,
+          "bbox": [
+            789.73,
+            1433.37,
+            1717.55,
+            1853.44
+          ]
+        }
+      ],
+      "seconds": 0.0784
+    },
+    {
+      "image": "vinbig_6993fe34fd90adcbbfe75229f5e22306__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_6993fe34fd90adcbbfe75229f5e22306__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.807212,
+          "bbox": [
+            924.45,
+            1444.3,
+            2066.16,
+            2006.46
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.771115,
+          "bbox": [
+            1294.89,
+            747.29,
+            1608.84,
+            1099.14
+          ]
+        }
+      ],
+      "seconds": 0.1028
+    },
+    {
+      "image": "vinbig_929cadd9346edbd600e909ce306ebfb6.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_929cadd9346edbd600e909ce306ebfb6.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0934
+    },
+    {
+      "image": "rsna_041bf0ac-a841-4c4a-9f91-45f4b3b34671.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_041bf0ac-a841-4c4a-9f91-45f4b3b34671.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0479
+    },
+    {
+      "image": "chestx_00027697_001__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00027697_001__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.886257,
+          "bbox": [
+            156.37,
+            472.3,
+            467.8,
+            717.35
+          ]
+        }
+      ],
+      "seconds": 0.0476
+    },
+    {
+      "image": "vinbig_0be45114544283beb4f6d371f946e889__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0be45114544283beb4f6d371f946e889__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.754577,
+          "bbox": [
+            1115.59,
+            583.43,
+            1441.99,
+            937.5
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.563926,
+          "bbox": [
+            723.16,
+            1190.69,
+            1677.32,
+            1530.29
+          ]
+        }
+      ],
+      "seconds": 0.0916
+    },
+    {
+      "image": "rsna_3040d9d7-d895-453f-887c-616c10531960.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3040d9d7-d895-453f-887c-616c10531960.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.046
+    },
+    {
+      "image": "rsna_c3751c94-ea6f-4a7c-b3bf-87a54012fa80.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_c3751c94-ea6f-4a7c-b3bf-87a54012fa80.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0391
+    },
+    {
+      "image": "rsna_36af11b1-75ca-473d-b29c-4bfa1802a81e__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_36af11b1-75ca-473d-b29c-4bfa1802a81e__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.649105,
+          "bbox": [
+            668.88,
+            346.66,
+            835.0,
+            571.66
+          ]
+        }
+      ],
+      "seconds": 0.044
+    },
+    {
+      "image": "vinbig_3e5c0424caa46a69a36024deb828d5de.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_3e5c0424caa46a69a36024deb828d5de.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.773033,
+          "bbox": [
+            1059.53,
+            860.42,
+            1324.6,
+            1175.57
+          ]
+        }
+      ],
+      "seconds": 0.0956
+    },
+    {
+      "image": "chestx_00011355_027.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00011355_027.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.70694,
+          "bbox": [
+            552.85,
+            132.54,
+            873.64,
+            447.77
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.490633,
+          "bbox": [
+            561.5,
+            135.03,
+            857.17,
+            420.25
+          ]
+        }
+      ],
+      "seconds": 0.0381
+    },
+    {
+      "image": "rsna_96d2413d-d424-43ea-8d6b-f2e861c2773e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_96d2413d-d424-43ea-8d6b-f2e861c2773e.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.451767,
+          "bbox": [
+            162.44,
+            394.72,
+            462.28,
+            873.57
+          ]
+        }
+      ],
+      "seconds": 0.0387
+    },
+    {
+      "image": "chestx_00006821_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006821_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0394
+    },
+    {
+      "image": "rsna_b1a24561-8456-4032-9ad4-23a6d5a2b999.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b1a24561-8456-4032-9ad4-23a6d5a2b999.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0381
+    },
+    {
+      "image": "rsna_b82b06e3-bebf-4d9e-a0d9-8f11856049cc.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b82b06e3-bebf-4d9e-a0d9-8f11856049cc.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.04
+    },
+    {
+      "image": "vinbig_53ccff63f08af78b59278f65fa89ab77.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_53ccff63f08af78b59278f65fa89ab77.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.755346,
+          "bbox": [
+            1061.91,
+            731.27,
+            1402.29,
+            1138.65
+          ]
+        }
+      ],
+      "seconds": 0.0804
+    },
+    {
+      "image": "rsna_928788e7-4a07-4a35-8fe0-934b20ceae6a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_928788e7-4a07-4a35-8fe0-934b20ceae6a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.037
+    },
+    {
+      "image": "chestx_00005532_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00005532_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "rsna_ad310f52-5ed7-46a5-a083-3ffd1bc4bb71.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ad310f52-5ed7-46a5-a083-3ffd1bc4bb71.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.634461,
+          "bbox": [
+            526.28,
+            259.46,
+            771.89,
+            704.46
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.543166,
+          "bbox": [
+            149.91,
+            242.31,
+            405.64,
+            732.04
+          ]
+        }
+      ],
+      "seconds": 0.0374
+    },
+    {
+      "image": "vinbig_9369d8c9b16544b4f5c2d953f972a87c__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_9369d8c9b16544b4f5c2d953f972a87c__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.740392,
+          "bbox": [
+            1328.45,
+            1416.72,
+            2492.47,
+            1809.04
+          ]
+        }
+      ],
+      "seconds": 0.0901
+    },
+    {
+      "image": "rsna_6e6c01ff-6fcd-4753-bec3-71116c3ecfdb.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6e6c01ff-6fcd-4753-bec3-71116c3ecfdb.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "rsna_d815454a-5088-407c-8822-af205bec401d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_d815454a-5088-407c-8822-af205bec401d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0376
+    },
+    {
+      "image": "vinbig_17791317b59d89c03ce7a15826e1b876__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_17791317b59d89c03ce7a15826e1b876__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.749545,
+          "bbox": [
+            1616.73,
+            700.46,
+            1894.05,
+            977.45
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.699521,
+          "bbox": [
+            1164.23,
+            1545.31,
+            2209.91,
+            1871.67
+          ]
+        }
+      ],
+      "seconds": 0.0926
+    },
+    {
+      "image": "vinbig_166ec2a0d12a881a828e8094bd8a278d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_166ec2a0d12a881a828e8094bd8a278d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0769
+    },
+    {
+      "image": "chestx_00004296_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004296_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.474804,
+          "bbox": [
+            730.17,
+            757.91,
+            856.66,
+            846.67
+          ]
+        }
+      ],
+      "seconds": 0.0379
+    },
+    {
+      "image": "vinbig_0be45114544283beb4f6d371f946e889.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0be45114544283beb4f6d371f946e889.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.754577,
+          "bbox": [
+            1115.59,
+            583.43,
+            1441.99,
+            937.5
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.563926,
+          "bbox": [
+            723.16,
+            1190.69,
+            1677.32,
+            1530.29
+          ]
+        }
+      ],
+      "seconds": 0.0737
+    },
+    {
+      "image": "rsna_ac69ac97-4835-40b9-a4a7-442626dd28e9.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ac69ac97-4835-40b9-a4a7-442626dd28e9.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0382
+    },
+    {
+      "image": "rsna_9363ce31-c17d-4287-ba3e-39ea2884a3cf.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_9363ce31-c17d-4287-ba3e-39ea2884a3cf.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.513162,
+          "bbox": [
+            620.02,
+            271.75,
+            951.98,
+            908.09
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.480341,
+          "bbox": [
+            602.0,
+            236.04,
+            966.6,
+            975.49
+          ]
+        }
+      ],
+      "seconds": 0.0401
+    },
+    {
+      "image": "rsna_b11a86fc-8db1-4a1e-90f5-8c07ab29cd99.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b11a86fc-8db1-4a1e-90f5-8c07ab29cd99.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.041
+    },
+    {
+      "image": "vinbig_06e523e21ac668629092e85928b176a3.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_06e523e21ac668629092e85928b176a3.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.541621,
+          "bbox": [
+            1231.11,
+            768.74,
+            1483.63,
+            1068.14
+          ]
+        }
+      ],
+      "seconds": 0.0832
+    },
+    {
+      "image": "chestx_00009342_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009342_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.624034,
+          "bbox": [
+            645.26,
+            469.3,
+            940.75,
+            643.53
+          ]
+        }
+      ],
+      "seconds": 0.0441
+    },
+    {
+      "image": "rsna_4fc58f6c-98c6-40f3-816b-d2746376134e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4fc58f6c-98c6-40f3-816b-d2746376134e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "rsna_27775937-404e-4e1a-bef0-af5d63fc0b3b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_27775937-404e-4e1a-bef0-af5d63fc0b3b.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.592189,
+          "bbox": [
+            628.25,
+            258.66,
+            909.52,
+            766.22
+          ]
+        }
+      ],
+      "seconds": 0.037
+    },
+    {
+      "image": "vinbig_51b32791c77b71fca56fc28f10ce770c__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_51b32791c77b71fca56fc28f10ce770c__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 6,
+          "class": "Infiltration",
+          "class_cn": "浸润",
+          "confidence": 0.500607,
+          "bbox": [
+            256.22,
+            550.12,
+            882.19,
+            1355.44
+          ]
+        }
+      ],
+      "seconds": 0.098
+    },
+    {
+      "image": "chestx_00000150_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000150_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0367
+    },
+    {
+      "image": "vinbig_2ae73f853f1f9c23c2c9e200046665d1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_2ae73f853f1f9c23c2c9e200046665d1.jpg",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.80207,
+          "bbox": [
+            888.94,
+            1560.85,
+            1961.7,
+            1924.19
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.693256,
+          "bbox": [
+            1288.95,
+            699.75,
+            1553.73,
+            999.31
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.576672,
+          "bbox": [
+            1308.05,
+            701.14,
+            1550.63,
+            968.04
+          ]
+        }
+      ],
+      "seconds": 0.0776
+    },
+    {
+      "image": "vinbig_72264a7633d9eaa863732d9d18658516.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_72264a7633d9eaa863732d9d18658516.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.727583,
+          "bbox": [
+            1377.67,
+            683.11,
+            1692.01,
+            1054.28
+          ]
+        }
+      ],
+      "seconds": 0.108
+    },
+    {
+      "image": "rsna_88334a4b-2cbe-44e1-8e19-2d45a576be9f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_88334a4b-2cbe-44e1-8e19-2d45a576be9f.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.532463,
+          "bbox": [
+            253.37,
+            532.59,
+            468.57,
+            753.96
+          ]
+        }
+      ],
+      "seconds": 0.0377
+    },
+    {
+      "image": "vinbig_6137da0107d18f2bc35b6814c0f00ac8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_6137da0107d18f2bc35b6814c0f00ac8.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.619229,
+          "bbox": [
+            1565.93,
+            979.36,
+            1867.72,
+            1331.39
+          ]
+        }
+      ],
+      "seconds": 0.0983
+    },
+    {
+      "image": "rsna_2526df82-a04c-4aef-8df6-a48e3b4c6cde.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2526df82-a04c-4aef-8df6-a48e3b4c6cde.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0373
+    },
+    {
+      "image": "vinbig_5b0e429184fbc6b3dfa05799df9a0293.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5b0e429184fbc6b3dfa05799df9a0293.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0975
+    },
+    {
+      "image": "vinbig_23b8b9881d7effc2a5aa2b7372f01d7f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_23b8b9881d7effc2a5aa2b7372f01d7f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0662
+    },
+    {
+      "image": "rsna_c86ebcd7-2b45-4c77-a401-0a27e55a4528.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_c86ebcd7-2b45-4c77-a401-0a27e55a4528.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "rsna_1565fd6c-9432-454a-87e4-937fd5ad5b60.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1565fd6c-9432-454a-87e4-937fd5ad5b60.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0376
+    },
+    {
+      "image": "vinbig_b6e15b40a6370f847f1cb97f73528068.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b6e15b40a6370f847f1cb97f73528068.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.922554,
+          "bbox": [
+            452.77,
+            382.5,
+            1324.58,
+            1998.55
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.810245,
+          "bbox": [
+            1427.25,
+            686.52,
+            1807.22,
+            1121.09
+          ]
+        }
+      ],
+      "seconds": 0.0885
+    },
+    {
+      "image": "vinbig_9291d31a52303b92e8df393034a0a367.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_9291d31a52303b92e8df393034a0a367.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0699
+    },
+    {
+      "image": "vinbig_b9b2a7a46b88db57379c59db58cc2228__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b9b2a7a46b88db57379c59db58cc2228__rep1.jpg",
+      "boxes": 4,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 2,
+          "class": "Calcification",
+          "class_cn": "钙化",
+          "confidence": 0.697555,
+          "bbox": [
+            1098.2,
+            527.36,
+            1376.91,
+            918.86
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 2,
+          "class": "Calcification",
+          "class_cn": "钙化",
+          "confidence": 0.606846,
+          "bbox": [
+            1073.04,
+            524.56,
+            1386.54,
+            946.42
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 2,
+          "class": "Calcification",
+          "class_cn": "钙化",
+          "confidence": 0.521698,
+          "bbox": [
+            1128.02,
+            542.01,
+            1370.45,
+            895.61
+          ]
+        },
+        {
+          "id": 4,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.452803,
+          "bbox": [
+            626.11,
+            1293.6,
+            1861.22,
+            1907.67
+          ]
+        }
+      ],
+      "seconds": 0.0752
+    },
+    {
+      "image": "rsna_4ea20c39-523c-47df-a386-e32ca90ebdb0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4ea20c39-523c-47df-a386-e32ca90ebdb0.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.04
+    },
+    {
+      "image": "vinbig_d56ea789585115ee47580ed320a8532e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_d56ea789585115ee47580ed320a8532e.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.799272,
+          "bbox": [
+            1601.82,
+            599.93,
+            1937.19,
+            967.41
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.767729,
+          "bbox": [
+            1268.7,
+            1188.91,
+            2202.55,
+            1470.09
+          ]
+        }
+      ],
+      "seconds": 0.0769
+    },
+    {
+      "image": "rsna_3eccadbe-e821-4487-afe7-2bc5f2ee5774.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3eccadbe-e821-4487-afe7-2bc5f2ee5774.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.038
+    },
+    {
+      "image": "rsna_0745b403-9006-4534-b28f-0e19ba3ff8e2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_0745b403-9006-4534-b28f-0e19ba3ff8e2.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0374
+    },
+    {
+      "image": "chestx_00011151_004.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00011151_004.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.538825,
+          "bbox": [
+            642.09,
+            201.91,
+            718.2,
+            306.63
+          ]
+        }
+      ],
+      "seconds": 0.038
+    },
+    {
+      "image": "rsna_6fadce8d-3ee4-4f94-b05f-e6f0bc531c6b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6fadce8d-3ee4-4f94-b05f-e6f0bc531c6b.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.549319,
+          "bbox": [
+            214.2,
+            203.36,
+            482.96,
+            801.25
+          ]
+        }
+      ],
+      "seconds": 0.0385
+    },
+    {
+      "image": "chestx_00012045_019.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012045_019.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0379
+    },
+    {
+      "image": "vinbig_76b94abea3d34cdea83ca5011ccab53a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_76b94abea3d34cdea83ca5011ccab53a.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.840841,
+          "bbox": [
+            714.96,
+            1344.11,
+            1689.31,
+            1700.72
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.782925,
+          "bbox": [
+            1145.26,
+            714.64,
+            1374.47,
+            976.49
+          ]
+        }
+      ],
+      "seconds": 0.0641
+    },
+    {
+      "image": "vinbig_7a1d72be9ef473df66d225c53e61f77e__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_7a1d72be9ef473df66d225c53e61f77e__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.748284,
+          "bbox": [
+            1621.91,
+            837.13,
+            1939.35,
+            1225.72
+          ]
+        }
+      ],
+      "seconds": 0.0854
+    },
+    {
+      "image": "rsna_bb50d849-8c22-4e5a-8607-a14c01772941.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_bb50d849-8c22-4e5a-8607-a14c01772941.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.453545,
+          "bbox": [
+            186.99,
+            212.74,
+            457.07,
+            802.42
+          ]
+        }
+      ],
+      "seconds": 0.0366
+    },
+    {
+      "image": "rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.492738,
+          "bbox": [
+            714.23,
+            439.74,
+            899.93,
+            685.71
+          ]
+        }
+      ],
+      "seconds": 0.0363
+    },
+    {
+      "image": "vinbig_8fe0e719bc142d9327cb86cc28e82b03__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8fe0e719bc142d9327cb86cc28e82b03__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.661985,
+          "bbox": [
+            1117.41,
+            629.4,
+            1409.62,
+            937.6
+          ]
+        }
+      ],
+      "seconds": 0.087
+    },
+    {
+      "image": "rsna_1c0a780d-1cac-4eee-b46d-470ecebc9ae0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1c0a780d-1cac-4eee-b46d-470ecebc9ae0.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0386
+    },
+    {
+      "image": "rsna_a93def1b-0944-4a6d-b49a-cfff8dca694b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_a93def1b-0944-4a6d-b49a-cfff8dca694b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0356
+    },
+    {
+      "image": "rsna_03249840-0a17-448c-bf41-7e156428ab59.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_03249840-0a17-448c-bf41-7e156428ab59.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.557793,
+          "bbox": [
+            723.31,
+            281.58,
+            854.91,
+            485.64
+          ]
+        }
+      ],
+      "seconds": 0.0396
+    },
+    {
+      "image": "rsna_34f16115-b927-44eb-9880-b413b65421fa.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_34f16115-b927-44eb-9880-b413b65421fa.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "chestx_00011136_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00011136_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0375
+    },
+    {
+      "image": "vinbig_5af9cf3407df191a1c8fb59d76593d22.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5af9cf3407df191a1c8fb59d76593d22.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.784254,
+          "bbox": [
+            1372.84,
+            702.83,
+            1727.36,
+            1078.0
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.763067,
+          "bbox": [
+            1062.03,
+            1582.47,
+            2096.33,
+            2098.0
+          ]
+        }
+      ],
+      "seconds": 0.0874
+    },
+    {
+      "image": "vinbig_e1a4353d3e747a7150cb06cac73f4d6f__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_e1a4353d3e747a7150cb06cac73f4d6f__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.738689,
+          "bbox": [
+            884.96,
+            1017.41,
+            2014.28,
+            1380.15
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.497447,
+          "bbox": [
+            1354.72,
+            512.05,
+            1645.46,
+            827.17
+          ]
+        }
+      ],
+      "seconds": 0.0845
+    },
+    {
+      "image": "vinbig_54402d9750c85f0e06e3d9464f6c2363.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_54402d9750c85f0e06e3d9464f6c2363.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0999
+    },
+    {
+      "image": "chestx_00004461_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004461_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.660521,
+          "bbox": [
+            304.92,
+            412.89,
+            755.32,
+            763.45
+          ]
+        }
+      ],
+      "seconds": 0.0408
+    },
+    {
+      "image": "vinbig_fb8f8632ea2bb7e136adee05a286105d__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_fb8f8632ea2bb7e136adee05a286105d__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0728
+    },
+    {
+      "image": "vinbig_12399d5b08e5342ade37a56b9c9e5ac5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_12399d5b08e5342ade37a56b9c9e5ac5.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.553257,
+          "bbox": [
+            1084.62,
+            548.4,
+            1384.12,
+            910.78
+          ]
+        }
+      ],
+      "seconds": 0.0795
+    },
+    {
+      "image": "vinbig_4fa30afdf5d4bbfcfd9071e2a56e7a4b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_4fa30afdf5d4bbfcfd9071e2a56e7a4b.jpg",
+      "boxes": 4,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.831659,
+          "bbox": [
+            516.63,
+            422.34,
+            1173.62,
+            1957.05
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.666747,
+          "bbox": [
+            1220.43,
+            676.36,
+            1519.54,
+            1091.47
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.502821,
+          "bbox": [
+            494.54,
+            1041.88,
+            1115.43,
+            2015.44
+          ]
+        },
+        {
+          "id": 4,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.500131,
+          "bbox": [
+            575.11,
+            410.26,
+            1158.69,
+            1773.21
+          ]
+        }
+      ],
+      "seconds": 0.0808
+    },
+    {
+      "image": "chestx_00009889_018__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009889_018__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0391
+    },
+    {
+      "image": "rsna_37b36218-c174-4940-a7bc-5e5601df63d6.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_37b36218-c174-4940-a7bc-5e5601df63d6.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0368
+    },
+    {
+      "image": "vinbig_50297e864bd40ca2a8102013e0a899cd.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_50297e864bd40ca2a8102013e0a899cd.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.804146,
+          "bbox": [
+            850.15,
+            1574.39,
+            1951.51,
+            1958.48
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.766043,
+          "bbox": [
+            1244.92,
+            863.26,
+            1541.51,
+            1169.08
+          ]
+        }
+      ],
+      "seconds": 0.0934
+    },
+    {
+      "image": "rsna_bed364d9-7bad-4de8-b618-9de875b73d67.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_bed364d9-7bad-4de8-b618-9de875b73d67.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0383
+    },
+    {
+      "image": "chestx_00027631_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027631_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0374
+    },
+    {
+      "image": "rsna_1caa138f-f729-4693-9693-74b14cbb0d50.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1caa138f-f729-4693-9693-74b14cbb0d50.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0386
+    },
+    {
+      "image": "vinbig_7a3323fefdd4f7613e1ae2d4812c7b75__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_7a3323fefdd4f7613e1ae2d4812c7b75__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.72254,
+          "bbox": [
+            1077.18,
+            843.47,
+            1309.71,
+            1110.6
+          ]
+        }
+      ],
+      "seconds": 0.0685
+    },
+    {
+      "image": "chestx_00001946_029__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001946_029__rep1.jpg",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.736771,
+          "bbox": [
+            287.87,
+            400.08,
+            364.17,
+            552.86
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.533316,
+          "bbox": [
+            283.21,
+            406.27,
+            371.44,
+            551.17
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.452368,
+          "bbox": [
+            292.26,
+            399.32,
+            359.5,
+            559.98
+          ]
+        }
+      ],
+      "seconds": 0.037
+    },
+    {
+      "image": "chestx_00013209_018.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00013209_018.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.696138,
+          "bbox": [
+            178.67,
+            118.82,
+            464.87,
+            380.44
+          ]
+        }
+      ],
+      "seconds": 0.0393
+    },
+    {
+      "image": "chestx_00027474_005.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027474_005.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.523844,
+          "bbox": [
+            278.36,
+            404.43,
+            371.0,
+            470.06
+          ]
+        }
+      ],
+      "seconds": 0.0369
+    },
+    {
+      "image": "vinbig_3a334de1df19d35fd8d303df42a90468.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_3a334de1df19d35fd8d303df42a90468.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.794805,
+          "bbox": [
+            1038.92,
+            708.41,
+            1334.5,
+            1047.06
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.571733,
+          "bbox": [
+            679.68,
+            1448.35,
+            1637.9,
+            1778.89
+          ]
+        }
+      ],
+      "seconds": 0.086
+    },
+    {
+      "image": "vinbig_53ccff63f08af78b59278f65fa89ab77__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_53ccff63f08af78b59278f65fa89ab77__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.755346,
+          "bbox": [
+            1061.91,
+            731.27,
+            1402.29,
+            1138.65
+          ]
+        }
+      ],
+      "seconds": 0.0734
+    },
+    {
+      "image": "vinbig_de029bf544556d1fe712ee43f2614c5c.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_de029bf544556d1fe712ee43f2614c5c.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.812783,
+          "bbox": [
+            719.96,
+            1382.06,
+            1778.31,
+            1747.54
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.801024,
+          "bbox": [
+            1142.66,
+            759.0,
+            1402.88,
+            1065.87
+          ]
+        }
+      ],
+      "seconds": 0.0874
+    },
+    {
+      "image": "rsna_e70795e5-58b2-4b08-a9eb-6929c8905ea0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_e70795e5-58b2-4b08-a9eb-6929c8905ea0.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.50809,
+          "bbox": [
+            241.39,
+            243.07,
+            452.31,
+            626.14
+          ]
+        }
+      ],
+      "seconds": 0.0436
+    },
+    {
+      "image": "rsna_74480045-29f4-478e-b1c0-322b2f4ccdc2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_74480045-29f4-478e-b1c0-322b2f4ccdc2.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0421
+    },
+    {
+      "image": "vinbig_316b07c8233162f6c57b23d94b823ea8__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_316b07c8233162f6c57b23d94b823ea8__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.655455,
+          "bbox": [
+            1374.17,
+            899.95,
+            1686.45,
+            1283.86
+          ]
+        }
+      ],
+      "seconds": 0.0817
+    },
+    {
+      "image": "rsna_31bb6549-ca98-4586-b5d6-b0e9142e6ae2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_31bb6549-ca98-4586-b5d6-b0e9142e6ae2.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.561003,
+          "bbox": [
+            617.66,
+            426.8,
+            836.41,
+            861.86
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.453378,
+          "bbox": [
+            260.03,
+            246.44,
+            532.51,
+            784.63
+          ]
+        }
+      ],
+      "seconds": 0.0405
+    },
+    {
+      "image": "vinbig_24b3c4ccc0e19044935c8f40ab37fc18.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_24b3c4ccc0e19044935c8f40ab37fc18.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.681794,
+          "bbox": [
+            1320.01,
+            744.41,
+            1692.4,
+            1169.34
+          ]
+        }
+      ],
+      "seconds": 0.0818
+    },
+    {
+      "image": "rsna_400a53d8-22e5-40d1-a846-be334bc5c363.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_400a53d8-22e5-40d1-a846-be334bc5c363.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0371
+    },
+    {
+      "image": "rsna_b852140e-62d4-4ddb-b344-bc694bf9f167.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b852140e-62d4-4ddb-b344-bc694bf9f167.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0387
+    },
+    {
+      "image": "rsna_197c3079-d2b8-4227-8513-743e0e3d6431.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_197c3079-d2b8-4227-8513-743e0e3d6431.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.722141,
+          "bbox": [
+            604.1,
+            197.41,
+            715.47,
+            335.4
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.590181,
+          "bbox": [
+            614.17,
+            393.17,
+            763.51,
+            546.5
+          ]
+        }
+      ],
+      "seconds": 0.0388
+    },
+    {
+      "image": "rsna_2f80ae68-fdc8-4e4c-9e64-7de9db969518.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2f80ae68-fdc8-4e4c-9e64-7de9db969518.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    }
+  ],
+  "summary": {
+    "run_id": 16,
+    "dataset": "E_rf_full14_all",
+    "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428",
+    "dataset_total_images": 2500,
+    "config_id": "no_gate_nomask_1024_c045_i085",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.85,
+    "gate": false,
+    "mask": false,
+    "augment": false,
+    "sample_size": 100,
+    "images_with_boxes": 57,
+    "coverage_percent": 57.0,
+    "missed_images": 43,
+    "total_boxes": 90,
+    "avg_boxes_per_image": 0.9,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 5.878,
+    "fps": 17.012
+  }
+}

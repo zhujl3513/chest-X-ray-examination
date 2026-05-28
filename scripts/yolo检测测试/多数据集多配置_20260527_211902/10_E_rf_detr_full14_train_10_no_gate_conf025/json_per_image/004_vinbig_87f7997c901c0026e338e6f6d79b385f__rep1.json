@@ -1,0 +1,62 @@
+{
+  "index": 4,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_87f7997c901c0026e338e6f6d79b385f__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\004_vinbig_87f7997c901c0026e338e6f6d79b385f__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.6209354996681213,
+      "bbox_xyxy": [
+        808.7647705078125,
+        1821.3231201171875,
+        1083.3245849609375,
+        2048.615966796875
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.5541877746582031,
+      "bbox_xyxy": [
+        2159.4130859375,
+        1127.6683349609375,
+        2381.149658203125,
+        1361.9444580078125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.5469877123832703,
+      "bbox_xyxy": [
+        2122.9521484375,
+        1011.8370971679688,
+        2387.57568359375,
+        1374.1480712890625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.3040566146373749,
+      "bbox_xyxy": [
+        739.8173217773438,
+        750.8394775390625,
+        1490.558349609375,
+        2110.889404296875
+      ]
+    }
+  ],
+  "gate_detections": []
+}

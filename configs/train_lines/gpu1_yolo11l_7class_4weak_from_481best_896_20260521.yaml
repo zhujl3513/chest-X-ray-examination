@@ -1,0 +1,129 @@
+# GPU1 跨数据集迁移: 0.481 yolo11l best.pt -> 4weak_focus数据集
+# 验证假设: 0.481是否在新val集上水土不服, 还是确实学到了通用特征
+
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_refine2_896_20260520_r12\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_4weak_focus_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_4weak_from_481best_896_20260521_r1
+iteration_label: gpu1_481_to_4weak
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+eval_imgsz: 1024
+batch: 12
+nbs: 48
+epochs: 60
+patience: 18
+save: true
+save_period: 5
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 4.0e-6
+lrf: 0.05
+momentum: 0.937
+weight_decay: 1.2e-3
+warmup_epochs: 1.5
+warmup_momentum: 0.85
+warmup_bias_lr: 0.003
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+freeze: 3
+progressive_unfreeze_epoch: 10
+progressive_unfreeze_freeze: 0
+close_mosaic: 0
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.02
+scale: 0.08
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.03
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+
+to_gray_prob: 0.0
+clahe_prob: 0.06
+brightness_contrast_prob: 0.03
+gamma_prob: 0.03
+gauss_noise_prob: 0.01
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+thin_box_enabled: false
+dice_loss_gain: 0.05
+
+roi_crop: true
+roi_crop_prob: 0.10
+roi_crop_margin: 0.07
+roi_min_area_ratio: 0.24
+
+multi_scale: 0.0
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 10
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.25
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0012
+smart_early_stop_degrade_patience: 5
+smart_early_stop_metric_drop: 0.0020
+smart_early_stop_zero_metric_epochs: 2
+smart_early_stop_cls_zero_patience: 3
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 43
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+parent_checkpoint: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_refine2_896_20260520_r12\weights\best.pt
+
+strategy_note: >
+  GPU1: 0.481历史最优权重迁移到4weak_focus数据集.
+  目的: 验证0.481是真实学到还是过拟合weakboost val集.
+  4weak_focus val更大(584 vs 419)且分布不同, 是更严的考验.
+  保守lr=4e-6 + freeze=3@10ep, 不破坏0.481的良好初始化.

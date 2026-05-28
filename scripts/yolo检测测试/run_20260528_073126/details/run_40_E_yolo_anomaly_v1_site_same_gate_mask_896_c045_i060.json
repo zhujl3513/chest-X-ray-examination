@@ -1,0 +1,1438 @@
+{
+  "run_id": 40,
+  "dataset": "E_yolo_anomaly_v1",
+  "dataset_path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1",
+  "config": {
+    "id": "site_same_gate_mask_896_c045_i060",
+    "imgsz": 896,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": true,
+    "mask": true,
+    "augment": false,
+    "description": "same as Streamlit frontend"
+  },
+  "sample_paths": [
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_033dae57cec0aca171d47090f299bed2.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_a2c6dd0cabc2fc70fbb1cf2dac50d11c.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_92c8ef82a9059eade4fd85c649f3b1fe.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_2271647c6cb51cd088392c184f8be135.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_6d55788f759da917cf8b89f300764dee.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_8933f5b721da3ab96e2a6b7efa61fc24.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00006304_060.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00007471_003.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_15d3c938-6ccd-4abe-a49d-5fb469a1ea14.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00026555_001.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_bd562b4a-0bcd-4d3f-8fe5-b8bfb3875b1c.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_1101cedc-35e2-483c-9326-1f3232b88f06.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_12c0fe21-2770-49eb-8aa1-c4aca13c1712.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_9d1ea51d-29fc-4aa1-a4b0-fa1f1c979d0f.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_4ff92c49-7068-4dc6-8cc5-8e551e7f8db8.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00030128_002.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00006096_010.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b489923b-d8be-4e8d-8620-bea0343a2f67.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00012364_006.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_bcbcf3f5-244b-4979-9405-9cfe410b37a7.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00013249_033.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_6146d693-14d6-4039-951d-3284cb2a034c.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00001248_038.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_2b55eeed-3408-46fd-9e18-d7c5295a92b2.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_722503cf-a801-415b-a10e-848bfea55911.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_3623eea22ab15bd3cc7901e3c00695de.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00013471_002.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00004533_014.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00012094_006.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_87a516c6446958f3f56cf3e4ab8a0c5f.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00025664_002.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_3632aa2e-04b5-499d-8a27-1af18699e5fa.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00025962_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00002583_014.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\chestx_00030206_013.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b1129974-9d1d-4329-bb38-9979786102ca.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00003787_003.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00005089_002.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_a10735b4-e069-4df3-b1e4-5e54825ebfe1.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00004968_003.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00011827_003.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_0444a527-72cf-4bc9-b17f-100cf7acc889.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_085a6486-c3b3-4ca2-80f1-be07d23e853b.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00010071_008.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00010936_016.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_0fda72a2-f383-4f69-af8e-e16a0fbac621.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\chestx_00005532_022.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00010828_039.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_18b5d52d-78e4-490a-a766-af881acda223.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_f454d325-7967-4c13-ab5f-139dc0f1ecbf.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\chestx_00028509_007.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00028774_047.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b2dab5c5-79bb-44c1-9051-7189d2a9aab9.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00006851_033.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_2e02414c9f4b2b23a7761fe8c2b3bc93.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00027093_002.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00008365_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00026920_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00013337_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b6b209c2-1090-4d22-89bc-a9e65d500dc9.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_055ea315ae13148aae178aed27fa980d.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00029391_000.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00001933_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00001900_026.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_08ab87a3-886f-4b5a-9818-889337c63d0b.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00030394_001.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_87545bddfd34ccf9d27c19a482f5a409.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_c629819adb86c5d0cfd7d454a64d508a.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_084d42b9-0a43-490d-9a8d-e4d7545c44f5.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00009705_000.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00025252_040.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_09bfe52b-201a-435a-b04f-ada40a64b5b5.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_338e80a6-7b26-4133-b051-a40e063d39a3.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_308cf5b6-fcaf-4673-bc75-737b8d67b889.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00011151_004.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00003400_003.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_e33ce975b5a636df54a8a1f592410b0c.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_1d57c801-71b4-49da-8933-2cabdc927fef.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00028027_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_08da8f40-b186-473b-9fa3-1caa4ecdc02b.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00001558_016.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_95b5b6f29ba51deea4fe7a8848a1b250.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_768db39e794f0d37d296c418e50d8126.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00000661_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_131dd766-23cb-43e2-9653-13033d70765c.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00009669_003.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_3a59363995006fd88ee83584b1e3f6e7.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00002578_000.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00009342_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00026889_000.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_7a7b30a642d5f305ccf5f7a6f2e901e8.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_0a6a5956-58cf-4f17-9e39-7e0d17310f67.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00011291_003.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00029469_011.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00012415_002.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00002856_009.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00029464_003.png",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_cbc33adf-8a86-4c11-9c8c-ad657ce3afff.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_a4ee6346-dfcc-46f8-9d8e-69665a8083c5.jpg",
+    "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00026886_002.png"
+  ],
+  "results": [
+    {
+      "image": "vinbig_033dae57cec0aca171d47090f299bed2.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_033dae57cec0aca171d47090f299bed2.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.169483,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.451161,
+          "bbox": [
+            906.4,
+            1758.26,
+            1952.0,
+            2286.98
+          ]
+        }
+      ],
+      "seconds": 0.3207
+    },
+    {
+      "image": "vinbig_a2c6dd0cabc2fc70fbb1cf2dac50d11c.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_a2c6dd0cabc2fc70fbb1cf2dac50d11c.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.3594
+    },
+    {
+      "image": "vinbig_92c8ef82a9059eade4fd85c649f3b1fe.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_92c8ef82a9059eade4fd85c649f3b1fe.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.167503,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2582
+    },
+    {
+      "image": "vinbig_2271647c6cb51cd088392c184f8be135.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_2271647c6cb51cd088392c184f8be135.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.227073,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2133
+    },
+    {
+      "image": "vinbig_6d55788f759da917cf8b89f300764dee.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_6d55788f759da917cf8b89f300764dee.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.160306,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2244
+    },
+    {
+      "image": "vinbig_8933f5b721da3ab96e2a6b7efa61fc24.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_8933f5b721da3ab96e2a6b7efa61fc24.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.204025,
+      "gate_count": 3,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2731
+    },
+    {
+      "image": "cxr14_00006304_060.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00006304_060.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0541
+    },
+    {
+      "image": "cxr14_00007471_003.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00007471_003.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.296577,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0853
+    },
+    {
+      "image": "rsna_15d3c938-6ccd-4abe-a49d-5fb469a1ea14.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_15d3c938-6ccd-4abe-a49d-5fb469a1ea14.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0636
+    },
+    {
+      "image": "cxr14_00026555_001.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00026555_001.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0451
+    },
+    {
+      "image": "rsna_bd562b4a-0bcd-4d3f-8fe5-b8bfb3875b1c.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_bd562b4a-0bcd-4d3f-8fe5-b8bfb3875b1c.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0647
+    },
+    {
+      "image": "rsna_1101cedc-35e2-483c-9326-1f3232b88f06.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_1101cedc-35e2-483c-9326-1f3232b88f06.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.286001,
+      "gate_count": 4,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0922
+    },
+    {
+      "image": "rsna_12c0fe21-2770-49eb-8aa1-c4aca13c1712.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_12c0fe21-2770-49eb-8aa1-c4aca13c1712.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0521
+    },
+    {
+      "image": "rsna_9d1ea51d-29fc-4aa1-a4b0-fa1f1c979d0f.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_9d1ea51d-29fc-4aa1-a4b0-fa1f1c979d0f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.268868,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0954
+    },
+    {
+      "image": "rsna_4ff92c49-7068-4dc6-8cc5-8e551e7f8db8.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_4ff92c49-7068-4dc6-8cc5-8e551e7f8db8.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.458935,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.456006,
+          "bbox": [
+            81.03,
+            73.14,
+            384.34,
+            725.24
+          ]
+        }
+      ],
+      "seconds": 0.1219
+    },
+    {
+      "image": "cxr14_00030128_002.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00030128_002.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.328099,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.101
+    },
+    {
+      "image": "chestx_00006096_010.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00006096_010.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0558
+    },
+    {
+      "image": "rsna_b489923b-d8be-4e8d-8620-bea0343a2f67.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b489923b-d8be-4e8d-8620-bea0343a2f67.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0586
+    },
+    {
+      "image": "cxr14_00012364_006.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00012364_006.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0581
+    },
+    {
+      "image": "rsna_bcbcf3f5-244b-4979-9405-9cfe410b37a7.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_bcbcf3f5-244b-4979-9405-9cfe410b37a7.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.246261,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.485935,
+          "bbox": [
+            488.9,
+            797.28,
+            1022.79,
+            1024.0
+          ]
+        }
+      ],
+      "seconds": 0.1234
+    },
+    {
+      "image": "cxr14_00013249_033.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00013249_033.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.172544,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.475855,
+          "bbox": [
+            577.34,
+            646.57,
+            896.0,
+            896.0
+          ]
+        }
+      ],
+      "seconds": 0.1059
+    },
+    {
+      "image": "rsna_6146d693-14d6-4039-951d-3284cb2a034c.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_6146d693-14d6-4039-951d-3284cb2a034c.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.510674,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.476432,
+          "bbox": [
+            241.57,
+            408.34,
+            438.42,
+            621.16
+          ]
+        }
+      ],
+      "seconds": 0.1248
+    },
+    {
+      "image": "chestx_00001248_038.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00001248_038.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0617
+    },
+    {
+      "image": "rsna_2b55eeed-3408-46fd-9e18-d7c5295a92b2.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_2b55eeed-3408-46fd-9e18-d7c5295a92b2.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.232325,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0925
+    },
+    {
+      "image": "rsna_722503cf-a801-415b-a10e-848bfea55911.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_722503cf-a801-415b-a10e-848bfea55911.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0582
+    },
+    {
+      "image": "vinbig_3623eea22ab15bd3cc7901e3c00695de.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_3623eea22ab15bd3cc7901e3c00695de.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.196514,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.566053,
+          "bbox": [
+            1061.71,
+            2357.13,
+            2498.0,
+            2990.91
+          ]
+        }
+      ],
+      "seconds": 0.4451
+    },
+    {
+      "image": "cxr14_00013471_002.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00013471_002.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0494
+    },
+    {
+      "image": "cxr14_00004533_014.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00004533_014.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0526
+    },
+    {
+      "image": "cxr14_00012094_006.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00012094_006.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.284781,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.694037,
+          "bbox": [
+            574.93,
+            729.89,
+            895.11,
+            896.0
+          ]
+        }
+      ],
+      "seconds": 0.1106
+    },
+    {
+      "image": "vinbig_87a516c6446958f3f56cf3e4ab8a0c5f.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_87a516c6446958f3f56cf3e4ab8a0c5f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.445073,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.4202
+    },
+    {
+      "image": "cxr14_00025664_002.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00025664_002.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0599
+    },
+    {
+      "image": "rsna_3632aa2e-04b5-499d-8a27-1af18699e5fa.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_3632aa2e-04b5-499d-8a27-1af18699e5fa.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": 0.254728,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.73382,
+          "bbox": [
+            166.62,
+            522.55,
+            994.85,
+            1023.18
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.45959,
+          "bbox": [
+            185.97,
+            679.46,
+            896.99,
+            1023.52
+          ]
+        }
+      ],
+      "seconds": 0.1341
+    },
+    {
+      "image": "chestx_00025962_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00025962_000.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.12304,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0629
+    },
+    {
+      "image": "cxr14_00002583_014.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00002583_014.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0574
+    },
+    {
+      "image": "chestx_00030206_013.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\chestx_00030206_013.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0635
+    },
+    {
+      "image": "rsna_b1129974-9d1d-4329-bb38-9979786102ca.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b1129974-9d1d-4329-bb38-9979786102ca.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0613
+    },
+    {
+      "image": "cxr14_00003787_003.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00003787_003.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0575
+    },
+    {
+      "image": "cxr14_00005089_002.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00005089_002.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0636
+    },
+    {
+      "image": "rsna_a10735b4-e069-4df3-b1e4-5e54825ebfe1.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_a10735b4-e069-4df3-b1e4-5e54825ebfe1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.159733,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1076
+    },
+    {
+      "image": "chestx_00004968_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00004968_003.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.067
+    },
+    {
+      "image": "cxr14_00011827_003.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00011827_003.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0635
+    },
+    {
+      "image": "rsna_0444a527-72cf-4bc9-b17f-100cf7acc889.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_0444a527-72cf-4bc9-b17f-100cf7acc889.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.428805,
+      "gate_count": 4,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1105
+    },
+    {
+      "image": "rsna_085a6486-c3b3-4ca2-80f1-be07d23e853b.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_085a6486-c3b3-4ca2-80f1-be07d23e853b.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0597
+    },
+    {
+      "image": "chestx_00010071_008.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00010071_008.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0622
+    },
+    {
+      "image": "cxr14_00010936_016.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00010936_016.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0621
+    },
+    {
+      "image": "rsna_0fda72a2-f383-4f69-af8e-e16a0fbac621.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_0fda72a2-f383-4f69-af8e-e16a0fbac621.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.127941,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0538
+    },
+    {
+      "image": "chestx_00005532_022.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\chestx_00005532_022.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.20747,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0984
+    },
+    {
+      "image": "chestx_00010828_039.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00010828_039.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0658
+    },
+    {
+      "image": "rsna_18b5d52d-78e4-490a-a766-af881acda223.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_18b5d52d-78e4-490a-a766-af881acda223.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0601
+    },
+    {
+      "image": "rsna_f454d325-7967-4c13-ab5f-139dc0f1ecbf.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_f454d325-7967-4c13-ab5f-139dc0f1ecbf.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0635
+    },
+    {
+      "image": "chestx_00028509_007.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\chestx_00028509_007.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.186317,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1125
+    },
+    {
+      "image": "chestx_00028774_047.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00028774_047.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0575
+    },
+    {
+      "image": "rsna_b2dab5c5-79bb-44c1-9051-7189d2a9aab9.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b2dab5c5-79bb-44c1-9051-7189d2a9aab9.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.064
+    },
+    {
+      "image": "cxr14_00006851_033.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00006851_033.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.26506,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0953
+    },
+    {
+      "image": "vinbig_2e02414c9f4b2b23a7761fe8c2b3bc93.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_2e02414c9f4b2b23a7761fe8c2b3bc93.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.309597,
+      "gate_count": 3,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.27
+    },
+    {
+      "image": "chestx_00027093_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00027093_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.301659,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.105
+    },
+    {
+      "image": "chestx_00008365_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00008365_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.206306,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.567617,
+          "bbox": [
+            485.33,
+            707.51,
+            1022.23,
+            1023.74
+          ]
+        }
+      ],
+      "seconds": 0.1185
+    },
+    {
+      "image": "chestx_00026920_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00026920_000.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.134196,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0636
+    },
+    {
+      "image": "chestx_00013337_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00013337_000.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.054
+    },
+    {
+      "image": "rsna_b6b209c2-1090-4d22-89bc-a9e65d500dc9.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_b6b209c2-1090-4d22-89bc-a9e65d500dc9.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0585
+    },
+    {
+      "image": "vinbig_055ea315ae13148aae178aed27fa980d.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_055ea315ae13148aae178aed27fa980d.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.3113
+    },
+    {
+      "image": "cxr14_00029391_000.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00029391_000.png",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.218945,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.489272,
+          "bbox": [
+            457.06,
+            703.3,
+            895.29,
+            896.0
+          ]
+        }
+      ],
+      "seconds": 0.1132
+    },
+    {
+      "image": "chestx_00001933_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00001933_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.155735,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1006
+    },
+    {
+      "image": "cxr14_00001900_026.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00001900_026.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0533
+    },
+    {
+      "image": "rsna_08ab87a3-886f-4b5a-9818-889337c63d0b.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_08ab87a3-886f-4b5a-9818-889337c63d0b.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0522
+    },
+    {
+      "image": "cxr14_00030394_001.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00030394_001.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0535
+    },
+    {
+      "image": "vinbig_87545bddfd34ccf9d27c19a482f5a409.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_87545bddfd34ccf9d27c19a482f5a409.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.146884,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2474
+    },
+    {
+      "image": "vinbig_c629819adb86c5d0cfd7d454a64d508a.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_c629819adb86c5d0cfd7d454a64d508a.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.408304,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.593329,
+          "bbox": [
+            1152.62,
+            734.82,
+            1555.16,
+            1195.12
+          ]
+        }
+      ],
+      "seconds": 0.4664
+    },
+    {
+      "image": "rsna_084d42b9-0a43-490d-9a8d-e4d7545c44f5.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_084d42b9-0a43-490d-9a8d-e4d7545c44f5.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0615
+    },
+    {
+      "image": "cxr14_00009705_000.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00009705_000.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0566
+    },
+    {
+      "image": "chestx_00025252_040.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00025252_040.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.14506,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0522
+    },
+    {
+      "image": "rsna_09bfe52b-201a-435a-b04f-ada40a64b5b5.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_09bfe52b-201a-435a-b04f-ada40a64b5b5.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.567738,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0922
+    },
+    {
+      "image": "rsna_338e80a6-7b26-4133-b051-a40e063d39a3.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_338e80a6-7b26-4133-b051-a40e063d39a3.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.139564,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0538
+    },
+    {
+      "image": "rsna_308cf5b6-fcaf-4673-bc75-737b8d67b889.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_308cf5b6-fcaf-4673-bc75-737b8d67b889.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0601
+    },
+    {
+      "image": "chestx_00011151_004.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00011151_004.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.13652,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0469
+    },
+    {
+      "image": "cxr14_00003400_003.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00003400_003.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0562
+    },
+    {
+      "image": "vinbig_e33ce975b5a636df54a8a1f592410b0c.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_e33ce975b5a636df54a8a1f592410b0c.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.531596,
+      "gate_count": 4,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2713
+    },
+    {
+      "image": "rsna_1d57c801-71b4-49da-8933-2cabdc927fef.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_1d57c801-71b4-49da-8933-2cabdc927fef.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.37479,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0895
+    },
+    {
+      "image": "chestx_00028027_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00028027_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.200768,
+      "gate_count": 3,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0913
+    },
+    {
+      "image": "rsna_08da8f40-b186-473b-9fa3-1caa4ecdc02b.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_08da8f40-b186-473b-9fa3-1caa4ecdc02b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.287841,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0923
+    },
+    {
+      "image": "chestx_00001558_016.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00001558_016.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0636
+    },
+    {
+      "image": "vinbig_95b5b6f29ba51deea4fe7a8848a1b250.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_95b5b6f29ba51deea4fe7a8848a1b250.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.57991,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2586
+    },
+    {
+      "image": "vinbig_768db39e794f0d37d296c418e50d8126.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_768db39e794f0d37d296c418e50d8126.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1679
+    },
+    {
+      "image": "chestx_00000661_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00000661_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.3041,
+      "gate_count": 3,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.655126,
+          "bbox": [
+            469.37,
+            710.21,
+            1022.38,
+            1023.98
+          ]
+        }
+      ],
+      "seconds": 0.1143
+    },
+    {
+      "image": "rsna_131dd766-23cb-43e2-9653-13033d70765c.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_131dd766-23cb-43e2-9653-13033d70765c.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0572
+    },
+    {
+      "image": "chestx_00009669_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00009669_003.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0475
+    },
+    {
+      "image": "vinbig_3a59363995006fd88ee83584b1e3f6e7.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_3a59363995006fd88ee83584b1e3f6e7.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": 0.511495,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.450024,
+          "bbox": [
+            1229.59,
+            713.72,
+            1548.85,
+            1061.16
+          ]
+        }
+      ],
+      "seconds": 0.5028
+    },
+    {
+      "image": "cxr14_00002578_000.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00002578_000.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.228866,
+      "gate_count": 4,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0918
+    },
+    {
+      "image": "chestx_00009342_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00009342_000.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.141844,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0597
+    },
+    {
+      "image": "chestx_00026889_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00026889_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.209613,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0962
+    },
+    {
+      "image": "vinbig_7a7b30a642d5f305ccf5f7a6f2e901e8.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\vinbig_7a7b30a642d5f305ccf5f7a6f2e901e8.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.3143
+    },
+    {
+      "image": "rsna_0a6a5956-58cf-4f17-9e39-7e0d17310f67.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\rsna_0a6a5956-58cf-4f17-9e39-7e0d17310f67.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.057
+    },
+    {
+      "image": "cxr14_00011291_003.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00011291_003.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0574
+    },
+    {
+      "image": "cxr14_00029469_011.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00029469_011.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.465351,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0992
+    },
+    {
+      "image": "cxr14_00012415_002.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00012415_002.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0577
+    },
+    {
+      "image": "chestx_00002856_009.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\chestx_00002856_009.jpg",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0545
+    },
+    {
+      "image": "cxr14_00029464_003.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00029464_003.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0585
+    },
+    {
+      "image": "rsna_cbc33adf-8a86-4c11-9c8c-ad657ce3afff.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_cbc33adf-8a86-4c11-9c8c-ad657ce3afff.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.211219,
+      "gate_count": 1,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1033
+    },
+    {
+      "image": "rsna_a4ee6346-dfcc-46f8-9d8e-69665a8083c5.jpg",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\test\\rsna_a4ee6346-dfcc-46f8-9d8e-69665a8083c5.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": 0.191387,
+      "gate_count": 2,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1014
+    },
+    {
+      "image": "cxr14_00026886_002.png",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1\\images\\train\\cxr14_00026886_002.png",
+      "boxes": 0,
+      "gate_passed": false,
+      "gate_max_conf": 0.0,
+      "gate_count": 0,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0497
+    }
+  ],
+  "summary": {
+    "run_id": 40,
+    "dataset": "E_yolo_anomaly_v1",
+    "dataset_path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1",
+    "dataset_total_images": 2500,
+    "config_id": "site_same_gate_mask_896_c045_i060",
+    "imgsz": 896,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": true,
+    "mask": true,
+    "augment": false,
+    "sample_size": 100,
+    "images_with_boxes": 13,
+    "coverage_percent": 13.0,
+    "missed_images": 87,
+    "total_boxes": 14,
+    "avg_boxes_per_image": 0.14,
+    "gate_skipped": 58,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 11.545,
+    "fps": 8.662
+  }
+}

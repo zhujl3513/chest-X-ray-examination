@@ -1,0 +1,9 @@
+run_idx: 4
+pool: E_rf_detr_full14_train
+pool_path: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large2026_20260428\train
+config: 04_gate015_conf025
+detected_images: 61/100 (61.00%)
+total_boxes: 166
+avg_boxes_per_image: 1.66
+no_box_reasons: {'cascade_gate_skipped': 22, 'detailed_conf_no_boxes': 17}
+class_box_counts: {'主动脉增宽': 39, '肺阴影': 33, '心脏增大': 21, '肺不张': 3, '肺纤维化': 21, '胸膜增厚': 17, '胸腔积液': 11, '间质性肺病': 4, '结节/肿块': 4, '气胸': 1, '肺实变': 2, '浸润': 6, '其他病变': 3, '钙化': 1}

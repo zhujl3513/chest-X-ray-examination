@@ -1,0 +1,87 @@
+{
+  "index": 47,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_e380d5fb-dc74-41c9-adad-05b7b88b9137.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\047_rsna_e380d5fb-dc74-41c9-adad-05b7b88b9137_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.613073468208313,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5199753046035767,
+      "bbox_xyxy": [
+        157.77822875976562,
+        417.3641357421875,
+        394.40277099609375,
+        698.9392700195312
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3439241349697113,
+      "bbox_xyxy": [
+        548.3750610351562,
+        235.9982452392578,
+        825.0901489257812,
+        758.814697265625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.613073468208313,
+      "bbox_xyxy": [
+        143.16665649414062,
+        399.92120361328125,
+        398.6673278808594,
+        711.9534301757812
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.4798128306865692,
+      "bbox_xyxy": [
+        553.836669921875,
+        304.42578125,
+        819.9385375976562,
+        776.818603515625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.09716738760471344,
+      "bbox_xyxy": [
+        4.582868576049805,
+        375.1349792480469,
+        354.7101745605469,
+        882.1343383789062
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.05747229978442192,
+      "bbox_xyxy": [
+        131.20933532714844,
+        394.49737548828125,
+        401.0840759277344,
+        719.3258056640625
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "index": 48,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1296335140a042ff0270825cdae2fa09.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\048_vinbig_1296335140a042ff0270825cdae2fa09_pred.jpg",
+  "has_detection": true,
+  "num_detections": 6,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7690494060516357,
+      "bbox_xyxy": [
+        1251.4129638671875,
+        760.9169921875,
+        1614.3372802734375,
+        1196.4163818359375
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.47751206159591675,
+      "bbox_xyxy": [
+        899.013916015625,
+        1700.4864501953125,
+        1941.742919921875,
+        2238.17626953125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.4414977729320526,
+      "bbox_xyxy": [
+        1937.3643798828125,
+        2138.160888671875,
+        2069.60400390625,
+        2264.537109375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.3820241391658783,
+      "bbox_xyxy": [
+        704.77099609375,
+        1053.1168212890625,
+        811.789794921875,
+        1135.5595703125
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.28984710574150085,
+      "bbox_xyxy": [
+        1532.4381103515625,
+        430.8589782714844,
+        1966.2667236328125,
+        953.0968627929688
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.26939937472343445,
+      "bbox_xyxy": [
+        601.6454467773438,
+        826.4741821289062,
+        662.267822265625,
+        888.0655517578125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

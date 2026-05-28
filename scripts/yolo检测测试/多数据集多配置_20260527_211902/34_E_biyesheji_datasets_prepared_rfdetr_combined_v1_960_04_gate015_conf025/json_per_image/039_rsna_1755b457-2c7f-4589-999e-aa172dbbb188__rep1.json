@@ -1,0 +1,50 @@
+{
+  "index": 39,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_1755b457-2c7f-4589-999e-aa172dbbb188__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\34_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_04_gate015_conf025\\annotated\\039_rsna_1755b457-2c7f-4589-999e-aa172dbbb188__rep1_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5430933237075806,
+  "gate_num_hints": 3,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5430933237075806,
+      "bbox_xyxy": [
+        538.925537109375,
+        63.46379852294922,
+        830.525146484375,
+        637.6617431640625
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.06868232041597366,
+      "bbox_xyxy": [
+        560.0413818359375,
+        72.63925170898438,
+        828.6730346679688,
+        625.043701171875
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.06571810692548752,
+      "bbox_xyxy": [
+        518.0853881835938,
+        53.30573654174805,
+        841.8916625976562,
+        697.9885864257812
+      ]
+    }
+  ]
+}

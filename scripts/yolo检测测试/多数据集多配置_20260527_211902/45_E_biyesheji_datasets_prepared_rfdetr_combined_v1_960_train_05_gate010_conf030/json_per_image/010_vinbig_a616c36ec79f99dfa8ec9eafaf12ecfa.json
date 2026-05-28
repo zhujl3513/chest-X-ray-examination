@@ -1,0 +1,51 @@
+{
+  "index": 10,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_a616c36ec79f99dfa8ec9eafaf12ecfa.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\45_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_05_gate010_conf030\\annotated\\010_vinbig_a616c36ec79f99dfa8ec9eafaf12ecfa_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.20054607093334198,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.7844555377960205,
+      "bbox_xyxy": [
+        466.6211242675781,
+        805.8283081054688,
+        620.4970092773438,
+        939.3916625976562
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.20054607093334198,
+      "bbox_xyxy": [
+        482.8334045410156,
+        795.88037109375,
+        621.6519165039062,
+        953.104736328125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.15380394458770752,
+      "bbox_xyxy": [
+        466.7070617675781,
+        794.812744140625,
+        624.8007202148438,
+        961.875732421875
+      ]
+    }
+  ]
+}

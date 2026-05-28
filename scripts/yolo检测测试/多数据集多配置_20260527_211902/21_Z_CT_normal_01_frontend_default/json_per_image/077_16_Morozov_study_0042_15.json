@@ -1,0 +1,38 @@
+{
+  "index": 77,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0042_15.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\21_Z_CT_normal_01_frontend_default\\annotated\\077_16_Morozov_study_0042_15_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.06797945499420166,
+  "gate_num_hints": 2,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.06797945499420166,
+      "bbox_xyxy": [
+        17.849506378173828,
+        307.34429931640625,
+        511.05255126953125,
+        512.0
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.052341584116220474,
+      "bbox_xyxy": [
+        207.6499786376953,
+        15.803083419799805,
+        512.0,
+        512.0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "index": 38,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1fec2347206230bc4721f66d8e90971a__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\038_vinbig_1fec2347206230bc4721f66d8e90971a__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.9806150794029236,
+      "bbox_xyxy": [
+        241.28289794921875,
+        315.56982421875,
+        1233.6275634765625,
+        2366.402587890625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.3647072911262512,
+      "bbox_xyxy": [
+        1385.1641845703125,
+        731.884521484375,
+        1639.967529296875,
+        1021.3750610351562
+      ]
+    }
+  ],
+  "gate_detections": []
+}

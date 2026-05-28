@@ -1,0 +1,123 @@
+{
+  "index": 62,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_23976276263082c45eec8db02176a30b.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025\\annotated\\062_vinbig_23976276263082c45eec8db02176a30b_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1879582703113556,
+  "gate_num_hints": 7,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.4010324776172638,
+      "bbox_xyxy": [
+        1166.5126953125,
+        1913.076171875,
+        2360.0,
+        2312.0
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.32857024669647217,
+      "bbox_xyxy": [
+        415.4326171875,
+        716.219482421875,
+        568.5372924804688,
+        827.7603759765625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.1879582703113556,
+      "bbox_xyxy": [
+        1195.5223388671875,
+        1846.0540771484375,
+        2357.198486328125,
+        2312.0
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.16665314137935638,
+      "bbox_xyxy": [
+        788.1346435546875,
+        1492.2230224609375,
+        1951.55810546875,
+        1872.3006591796875
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.1526261568069458,
+      "bbox_xyxy": [
+        398.0860595703125,
+        702.9718017578125,
+        576.4398803710938,
+        823.250732421875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.1411977857351303,
+      "bbox_xyxy": [
+        2065.392822265625,
+        1704.337646484375,
+        2359.883056640625,
+        2312.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.09937543421983719,
+      "bbox_xyxy": [
+        1932.278564453125,
+        1584.160400390625,
+        2358.739013671875,
+        2312.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.0822969377040863,
+      "bbox_xyxy": [
+        2150.953369140625,
+        1538.608154296875,
+        2360.0,
+        2312.0
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.07718191295862198,
+      "bbox_xyxy": [
+        1232.8262939453125,
+        737.4430541992188,
+        1541.1676025390625,
+        1048.5928955078125
+      ]
+    }
+  ]
+}

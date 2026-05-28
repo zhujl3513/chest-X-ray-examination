@@ -1,0 +1,62 @@
+{
+  "index": 28,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ad58ac84f676ff6813a5df7a0057829b.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\028_vinbig_ad58ac84f676ff6813a5df7a0057829b_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.709008514881134,
+      "bbox_xyxy": [
+        1042.8245849609375,
+        638.369384765625,
+        1326.453125,
+        988.462890625
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6827823519706726,
+      "bbox_xyxy": [
+        551.041015625,
+        1250.4281005859375,
+        1540.818115234375,
+        1668.9881591796875
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.369856595993042,
+      "bbox_xyxy": [
+        1345.834716796875,
+        1283.4461669921875,
+        1929.06787109375,
+        1780.56591796875
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.3304644525051117,
+      "bbox_xyxy": [
+        1402.6014404296875,
+        1271.79833984375,
+        1924.5169677734375,
+        1746.9793701171875
+      ]
+    }
+  ],
+  "gate_detections": []
+}

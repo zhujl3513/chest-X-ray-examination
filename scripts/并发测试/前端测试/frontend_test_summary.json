@@ -1,0 +1,147 @@
+{
+  "test_name": "前端综合性能测试",
+  "timestamp": "2026-05-23T19:36:54.958293",
+  "base_url": "http://localhost:8501",
+  "single_page_tests": [
+    {
+      "label": "主页",
+      "url": "http://localhost:8501/",
+      "status_codes": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "avg_ms": 19.9,
+      "min_ms": 3.6,
+      "max_ms": 47.4,
+      "p50_ms": 14.5,
+      "p95_ms": 47.4,
+      "avg_size_kb": 4.8
+    }
+  ],
+  "concurrent_tests": [
+    {
+      "label": "主页",
+      "concurrent_users": 1,
+      "total_requests": 3,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 9.3,
+      "p50_ms": 11.8,
+      "p95_ms": 13.5,
+      "p99_ms": 13.5,
+      "total_time_s": 0.03,
+      "rps": 96.95
+    },
+    {
+      "label": "主页",
+      "concurrent_users": 3,
+      "total_requests": 9,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 6.9,
+      "p50_ms": 3.1,
+      "p95_ms": 15.4,
+      "p99_ms": 15.4,
+      "total_time_s": 0.04,
+      "rps": 200.31
+    },
+    {
+      "label": "主页",
+      "concurrent_users": 5,
+      "total_requests": 15,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 3.9,
+      "p50_ms": 3.6,
+      "p95_ms": 6.1,
+      "p99_ms": 6.1,
+      "total_time_s": 0.01,
+      "rps": 1058.49
+    },
+    {
+      "label": "主页",
+      "concurrent_users": 8,
+      "total_requests": 24,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 5.7,
+      "p50_ms": 5.9,
+      "p95_ms": 9.0,
+      "p99_ms": 9.0,
+      "total_time_s": 0.02,
+      "rps": 1082.01
+    },
+    {
+      "label": "主页",
+      "concurrent_users": 10,
+      "total_requests": 30,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 7.5,
+      "p50_ms": 7.3,
+      "p95_ms": 11.3,
+      "p99_ms": 13.3,
+      "total_time_s": 0.04,
+      "rps": 750.28
+    },
+    {
+      "label": "主页",
+      "concurrent_users": 15,
+      "total_requests": 45,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 9.7,
+      "p50_ms": 9.8,
+      "p95_ms": 15.3,
+      "p99_ms": 23.5,
+      "total_time_s": 0.06,
+      "rps": 725.22
+    },
+    {
+      "label": "主页",
+      "concurrent_users": 20,
+      "total_requests": 60,
+      "failures": 0,
+      "fail_pct": 0.0,
+      "avg_ms": 11.3,
+      "p50_ms": 11.7,
+      "p95_ms": 18.4,
+      "p99_ms": 19.9,
+      "total_time_s": 0.06,
+      "rps": 970.03
+    }
+  ],
+  "web_vitals": {
+    "TTFB_ms (首字节时间)": 3.1,
+    "total_load_ms (总加载时间)": 3.1,
+    "content_size_kb": 4.8,
+    "server": "TornadoServer/6.5.5",
+    "estimated_FCP_ms": 4.7,
+    "estimated_LCP_ms": 2.8,
+    "note": "Web Vitals 为基于网络时序的估算值，精确值需在真实浏览器中使用 Performance API 测量"
+  },
+  "system_metrics": {
+    "baseline": {
+      "cpu_avg_pct": 40.7,
+      "cpu_max_pct": 61.9,
+      "cpu_min_pct": 30.7,
+      "mem_avg_pct": 60.7,
+      "mem_max_pct": 60.8,
+      "mem_min_pct": 60.6,
+      "total_memory_gb": 47.4
+    },
+    "under_10_concurrent_load": {
+      "cpu_avg_pct": 33.3,
+      "cpu_max_pct": 46.5,
+      "cpu_min_pct": 27.9,
+      "mem_avg_pct": 60.7,
+      "mem_max_pct": 60.7,
+      "mem_min_pct": 60.7,
+      "total_memory_gb": 47.4
+    },
+    "memory_available_gb": 18.6
+  }
+}

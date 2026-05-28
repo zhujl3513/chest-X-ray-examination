@@ -1,0 +1,62 @@
+{
+  "index": 57,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Pneumonia\\cp012_158.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\11_Z_CT_pneumonia_01_frontend_default\\annotated\\057_cp012_158_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.17075052857398987,
+  "gate_num_hints": 4,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.17075052857398987,
+      "bbox_xyxy": [
+        30.940431594848633,
+        15.817697525024414,
+        512.0,
+        511.98150634765625
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.11001456528902054,
+      "bbox_xyxy": [
+        224.48919677734375,
+        14.025286674499512,
+        512.0,
+        512.0
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.05182662606239319,
+      "bbox_xyxy": [
+        242.00872802734375,
+        153.09494018554688,
+        512.0,
+        512.0
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.05107314512133598,
+      "bbox_xyxy": [
+        316.7838439941406,
+        180.88394165039062,
+        511.91046142578125,
+        512.0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+============================================================
+2026-05-26 18:00 | 零指标秒停修复 + 异常检测全系统构建
+============================================================
+
+【问题1-yolo11l_14class_breakthrough_960全为0】
+原因: yolo11l.pt(COCO 80类) 从零训练14类, freeze=0时检测头维度不匹配
+修复: zero_metric_epochs=1, 从epoch 1秒停(mAP50-95=0/mAP50=0/precision=0/recall=0任意为0即停)
+
+【问题2-pipeline_s3_unfreeze可行性】
+答案: 可以! 因为父模型S3已训练40epoch(头已适配14类), test=0.2003
+      现在freeze=0释放backbone, 同数据分布, 安全可行
+
+【异常检测系统-5步完整方案】
+
+第1步: 任务重构(多类→anomaly/normal)
+  - 脚本: scripts/prepare_anomaly_dataset.py
+  - 14类标签→类0(anomaly), text_classification_yolo normal→空标注
+  - 输出: datasets/yolo_anomaly_dataset_v1 (1类, anomaly)
+
+第2步: MAE自监督预训练
+  - 使用Z:\datasets所有未标注胸部X线图像
+  - Mask random patches(75%), 学习重建正常解剖结构
+  - 训练后backbone获得"正常解剖先验"
+
+第3步: SAM优化器
+  - 文件: scripts/utils/sam_optimizer.py + train_yolo_detection_v1.py补丁
+  - SAM(ρ=0.05)强制flat loss minima, 泛化边界更平滑
+  - 小样本医学任务通常提升2-5% AP
+
+第4步: Copy-Paste病灶合成
+  - 脚本: scripts/anomaly_copy_paste_augment.py
+  - 从已有的标注抠出病灶, 旋转/缩放/调透明度贴到正常组织
+  - 产生无限多种"未见过的异常"组合
+
+第5步: 推理CLAHE去风格化TTA
+  - 推理前CLAHE拉平对比度分布
+  - 不同医院/设备风格差异不再影响检测
+
+【训练配置】
+  - 异常检测: configs/train_lines/yolo11l_anomaly_detection_sam_896_20260526_r1.yaml
+  - SAM ρ=0.05, focal_gamma=2.0, freeze=2→12epoch解冻
+  - zero_metric_epochs=1 (秒停)
+
+训练命令:
+  # 第1步: 准备数据集
+  python E:\biyesheji\scripts\prepare_anomaly_dataset.py
+
+  # 第2步: 异常检测训练
+  $env:CUDA_VISIBLE_DEVICES='1'
+  $env:PYTHONPATH='E:\biyesheji\ultralytics'
+  $env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+  & "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_anomaly_detection_sam_896_20260526_r1.yaml"
+
+============================================================

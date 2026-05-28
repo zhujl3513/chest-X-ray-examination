@@ -1,0 +1,73 @@
+============================================================
+2026-05-26 18:30 | KB GPU加速 + MAE预训练(用全部未标注数据)
+============================================================
+
+【KB构建GPU加速】
+原方案: LM Studio HTTP API, ~3条/s, 126K条需12小时
+新方案: 本地GPU加载Qwen3-Embedding-8B(fp16), ~200+条/s, 约10分钟
+脚本: scripts/resume_kb_build_gpu_fast.py
+
+核心改动:
+- 从HuggingFace下载Qwen/Qwen3-Embedding-8B到E:\models\
+- SentenceTransformers本地加载, fp16半精度
+- batch_size=256(cpu API的8倍)
+- 每100 batch保存checkpoint(断电可续)
+- 完成后构建IVFPQ索引(nlist=300, PQ 64x8压缩)
+- 预估: 126K条约10-15分钟
+
+续训命令:
+& "E:\biyesheji\venv\Scripts\python.exe" "E:\biyesheji\scripts\resume_kb_build_gpu_fast.py"
+
+【MAE预训练: 用全部未标注数据突破性能上限】
+
+问题: 没有标注的图像怎么办? 能不能全用上?
+回答: 能! MAE自监督预训练就是最优解.
+
+原理(He et al. CVPR 2022):
+- Mask 75%图像patches → 模型被迫学习重建
+- 训练后backbone深刻理解"正常解剖结构"
+- 任何不符合正常模式的区域=anomaly
+- 不需要任何标注, 全部100万张CXR都能用
+
+实现: scripts/train_mae_pretrain.py
+- ViT-B/16 MAE (86M参数, 12层encoder + 8层decoder)
+- 数据: text_classification_yolo(60万) + Z:\datasets(40万) = ~100万张
+- img=224x224, batch=128, epochs=200
+- GPU1, 预估50-80小时
+
+数据源汇总:
+  E:\biyesheji\datasets\text_classification_yolo:
+    - archive_binary: 219K张
+    - bimcv_padchest: 155K张
+    - chestxray14: 72K张
+    - chexpert: 85K张
+    - + covid/pneumonia/xiongbu等
+    → ~60万张
+  Z:\datasets:
+    - vinbigdata: 异常检测标注
+    - rsna-pneumonia: 肺炎检测
+    - ChestX-ray14: 14类标注
+    - BIMCV-PadChest: 多标签
+    → ~40万张
+  总计: ~100万张全部可用于MAE
+
+训练命令(MAE预训练):
+& "E:\biyesheji\venv\Scripts\python.exe" "E:\biyesheji\scripts\train_mae_pretrain.py"
+
+【操作顺序建议】
+1. KB GPU续训(终端1, 约10分钟):
+   python scripts/resume_kb_build_gpu_fast.py
+2. 构建anomaly数据集(终端2, 约1小时):
+   python scripts/prepare_anomaly_dataset.py
+3. MAE预训练(终端2, 50-80小时, 后台):
+   python scripts/train_mae_pretrain.py
+4. anomaly训练(等MAE完成后):
+   用MAE backbone初始化 + 微调
+
+为什么MAE能突破性能上限:
+1. 100万张vs 1.9万张(50x数据量)
+2. 无标注→模型必须学真实视觉规律, 而非标签捷径
+3. 正常解剖先验→任何偏离都敏感, 不漏检未知病灶
+4. 预训练后backbone精度远超COCO初始化
+
+============================================================

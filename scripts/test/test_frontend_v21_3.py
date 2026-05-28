@@ -2,11 +2,60 @@
 from playwright.sync_api import sync_playwright
 import time, os, sys
 
-TEST_IMAGE = r"E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large20260428_from_r12_r14_subset_t600_v200_te200_p0_75_s4285\valid\rsna_025d196b-cfa4-44a5-9e31-0f73dc3b318f.jpg"
-BASE_URL = "http://localhost:8527"
-REPORT_DIR = r"E:\biyesheji\test_reports_v21_3"
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TEST_IMAGE_DIR = None  # Will be found dynamically
+TEST_IMAGE = None      # Will be set randomly
+REPORT_DIR = os.path.join(PROJECT_ROOT, "test_reports_v21_3")
+os.makedirs(REPORT_DIR, exist_ok=True)
+BASE_URL = "http://localhost:8528"
 TEST_USER = "biyesheji_test"
 TEST_PASS = "biyesheji_test_2026"
+
+
+def find_random_test_image():
+    """从datasets目录下随机选取一张图片，确保真实随机性"""
+    import random as _random
+    search_roots = [
+        os.path.join(PROJECT_ROOT, "datasets", "text_classification_yolo",
+                     "bimcv_padchest_binary_normal_abnormal", "images", "test"),
+        os.path.join(PROJECT_ROOT, "datasets", "text_classification_yolo",
+                     "bimcv_padchest_binary_normal_abnormal", "images"),
+        os.path.join(PROJECT_ROOT, "datasets"),
+    ]
+    candidates = []
+    for sr in search_roots:
+        if not os.path.isdir(sr):
+            continue
+        for entry in os.listdir(sr):
+            full = os.path.join(sr, entry)
+            if os.path.isfile(full):
+                ext = os.path.splitext(entry)[1].lower()
+                if ext in ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif'] and os.path.getsize(full) > 1024:
+                    candidates.append(full)
+            elif os.path.isdir(full):
+                for f2 in os.listdir(full):
+                    f2f = os.path.join(full, f2)
+                    if os.path.isfile(f2f):
+                        ext2 = os.path.splitext(f2)[1].lower()
+                        if ext2 in ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif'] and os.path.getsize(f2f) > 1024:
+                            candidates.append(f2f)
+        if candidates:
+            break
+
+    candidates = list(set(candidates))
+    if candidates:
+        chosen = _random.choice(candidates)
+        log(f"\n   📷 随机选中: {os.path.basename(chosen)}")
+        log(f"   📂 所在目录: {os.path.dirname(chosen)}")
+        log(f"   📏 文件大小: {os.path.getsize(chosen)/1024:.0f}KB")
+        log(f"   📊 候选总数: {len(candidates)}")
+        return chosen
+    fallback = os.path.join(PROJECT_ROOT, "datasets", "text_classification_yolo",
+                            "bimcv_padchest_binary_normal_abnormal", "images", "test",
+                            "00000003_002_4204173437_0.png")
+    if os.path.exists(fallback):
+        return fallback
+    return None
 
 def log(msg):
     print(msg, flush=True)
@@ -29,9 +78,11 @@ def wait_for_text(page, text, timeout_seconds, step_name):
 
 
 def run_test():
-    if not os.path.exists(TEST_IMAGE):
-        log(f"❌ 测试图片不存在: {TEST_IMAGE}")
+    test_image_path = find_random_test_image()
+    if not test_image_path or not os.path.exists(test_image_path):
+        log(f"❌ 找不到测试图片")
         return False
+    log(f"✅ 测试图片: {os.path.basename(test_image_path)}")
 
     os.makedirs(REPORT_DIR, exist_ok=True)
     errors = []
@@ -114,7 +165,7 @@ def run_test():
                 browser.close()
                 return False
 
-        file_input.set_input_files(TEST_IMAGE)
+        file_input.set_input_files(test_image_path)
         time.sleep(3)
         body = page.locator("body").inner_text()
         if "已选择" in body:

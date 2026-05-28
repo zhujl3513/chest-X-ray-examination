@@ -1,0 +1,87 @@
+{
+  "index": 15,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_2fd3d0e3b5de5535994ac58f2bd175da__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\07_E_rf_detr_full14_train_07_gate005_conf020\\annotated\\015_vinbig_2fd3d0e3b5de5535994ac58f2bd175da__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5943036675453186,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6695515513420105,
+      "bbox_xyxy": [
+        1033.6995849609375,
+        694.0726928710938,
+        1272.1416015625,
+        943.4364013671875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.48331141471862793,
+      "bbox_xyxy": [
+        763.6820678710938,
+        1378.8988037109375,
+        1710.7132568359375,
+        1720.90380859375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5943036675453186,
+      "bbox_xyxy": [
+        1048.6715087890625,
+        697.2845458984375,
+        1276.0968017578125,
+        954.8228149414062
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.42614153027534485,
+      "bbox_xyxy": [
+        745.562744140625,
+        1378.6339111328125,
+        1707.25048828125,
+        1727.07861328125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3389928638935089,
+      "bbox_xyxy": [
+        313.50115966796875,
+        1066.6094970703125,
+        854.8096313476562,
+        1596.638916015625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.14953064918518066,
+      "bbox_xyxy": [
+        1079.625,
+        702.0858154296875,
+        1260.877685546875,
+        890.4871215820312
+      ]
+    }
+  ]
+}

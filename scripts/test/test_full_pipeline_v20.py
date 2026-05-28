@@ -27,82 +27,8 @@ _CLASS_MAP = {
     13:("肺纤维化","Pulmonary fibrosis")
 }
 
-_LLM_DISEASE_KB = {
-    "气胸":{"imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命",
-        "common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],
-        "differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],
-        "recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],
-        "treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
-    "肺不张":{"imaging_terms":"肺容积减小、密度增高、叶间裂移位、膈肌抬高","clinical_significance":"可导致通气/血流比例失调和低氧血症",
-        "common_causes":["气道阻塞","胸腔积液压迫","术后","痰栓"],"red_flags":["大面积肺不张可导致严重低氧血症"],
-        "differential_diagnoses":[{"condition":"肺实变","probability":"中","rationale":"均为密度增高影但容积变化不同"}],
-        "recommendations":["支气管镜排除气道阻塞","胸部CT明确病因","肺功能检查"],
-        "treatment_guidelines":["解除气道阻塞","胸部物理治疗","支气管镜吸痰"]},
-    "结节/肿块":{"imaging_terms":"边界清晰的类圆形高密度影，大小不一","clinical_significance":"需鉴别良恶性，早期肺癌筛查核心目标",
-        "common_causes":["良性肉芽肿","错构瘤","原发性肺癌","转移瘤"],"red_flags":["随访增大提示恶性可能","毛刺征+胸膜凹陷征提示肺癌"],
-        "differential_diagnoses":[{"condition":"肺内淋巴结","probability":"中","rationale":"小而光滑的周围性结节需鉴别"}],
-        "recommendations":["按Fleischner指南随访管理","CT薄层扫描详细评估","高风险者PET-CT或穿刺活检"],
-        "treatment_guidelines":["良性结节定期随访观察","高度可疑恶性行手术切除"]},
-    "心脏增大":{"imaging_terms":"心影轮廓增大、心胸比率>0.5、心脏横径增宽、心腰部饱满","clinical_significance":"心衰、心肌病、心包积液的影像学标志",
-        "common_causes":["高血压性心脏病","扩张型心肌病","缺血性心肌病","瓣膜病","心包积液"],
-        "red_flags":["急性心力衰竭表现","端坐呼吸+双下肢水肿"],
-        "differential_diagnoses":[{"condition":"心包积液","probability":"高","rationale":"心影呈烧瓶样增大需鉴别"},{"condition":"心肌病","probability":"中","rationale":"需结合超声心动图评估"}],
-        "recommendations":["心脏超声+BNP","心电图","若合并心衰症状需紧急处理"],
-        "treatment_guidelines":["控制血压及基础病因","利尿剂+ACEI/ARB","心脏专科随访"]},
-    "肺实变":{"imaging_terms":"均匀密度增高影、含气支气管征、边界不清、肺段/肺叶分布","clinical_significance":"最常见的肺部感染影像学表现，严重可致脓毒症",
-        "common_causes":["细菌性肺炎","病毒性肺炎","吸入性肺炎","肺水肿","肺泡出血"],
-        "red_flags":["合并脓毒症休克","呼吸衰竭","免疫抑制患者"],
-        "differential_diagnoses":[{"condition":"肺不张","probability":"中","rationale":"均为密度增高但肺容积变化不同"},{"condition":"肺泡细胞癌","probability":"低","rationale":"慢性进展的实变需鉴别"}],
-        "recommendations":["血常规+CRP+PCT","痰培养及药敏","胸部CT明确范围","CURB-65评分"],
-        "treatment_guidelines":["经验性抗生素治疗","支持治疗（氧疗、补液）","重症者住院治疗"]},
-    "胸腔积液":{"imaging_terms":"肋膈角变钝或消失、沿胸壁的弧形高密度影、上缘呈外高内低弧形","clinical_significance":"病因多样，可为心衰、感染、肿瘤等原因导致",
-        "common_causes":["心力衰竭","感染","低蛋白血症","恶性肿瘤胸膜转移","肺栓塞"],
-        "red_flags":["大量积液致呼吸困难","脓胸需紧急引流","血性积液提示恶性可能"],
-        "differential_diagnoses":[{"condition":"胸膜增厚","probability":"中","rationale":"积液为游离液体而增厚为纤维化"},{"condition":"肺底积液","probability":"低","rationale":"卧位或CT可鉴别"}],
-        "recommendations":["超声定位定界","诊断性胸腔穿刺","胸部CT增强扫描","BNP+心脏超声排查心衰"],
-        "treatment_guidelines":["利尿（心衰性）","胸腔穿刺引流","针对病因治疗"]},
-    "胸膜增厚":{"imaging_terms":"沿胸壁的不规则线状或带状高密度影，不随体位改变","clinical_significance":"通常为慢性过程，可为陈旧性病变或活动性炎症",
-        "common_causes":["陈旧性胸膜炎","结核性胸膜炎","石棉接触","外伤后","间皮瘤"],
-        "red_flags":["广泛增厚+胸痛+消瘦需排除间皮瘤","活动性进展提示活动性炎症"],
-        "differential_diagnoses":[{"condition":"少量胸腔积液","probability":"中","rationale":"卧位胸片或超声可鉴别"},{"condition":"胸膜斑块","probability":"低","rationale":"局限性钙化性增厚需考虑石棉相关"}],
-        "recommendations":["对比既往影像资料判断稳定性","若为新出现需CT进一步评估","必要时胸膜活检"],
-        "treatment_guidelines":["陈旧稳定性无需特殊处理","活动性炎症需抗炎治疗","定期随访观察变化"]},
-    "主动脉增宽":{"imaging_terms":"主动脉轮廓增宽、主动脉弓突出、降主动脉迂曲扩张","clinical_significance":"主动脉瘤或夹层的潜在征兆",
-        "common_causes":["高血压","动脉粥样硬化","主动脉瘤","马力综合征"],"red_flags":["急性胸痛+主动脉增宽需急诊排除夹层"],
-        "differential_diagnoses":[{"condition":"纵隔增宽","probability":"中","rationale":"需鉴别纵隔肿瘤或淋巴结肿大"}],
-        "recommendations":["监测血压严格控制","定期影像随访","必要时CTA/MRA","血管外科会诊"],
-        "treatment_guidelines":["控制血压及危险因素","动脉瘤达指征时支架/手术","定期随访6-12月"]},
-    "钙化":{"imaging_terms":"高密度钙质沉着影，可位于肺实质、淋巴结、胸膜、血管壁","clinical_significance":"多为陈旧性或良性，特定分布需警惕",
-        "common_causes":["陈旧性肉芽肿","肺错构瘤","矽肺","血管钙化"],"red_flags":["偏心病灶需警惕恶性"],
-        "differential_diagnoses":[{"condition":"肺结节","probability":"中","rationale":"良性钙化vs恶性非钙化结节"}],
-        "recommendations":["CT薄层评估钙化形态","典型良性无需处理","必要时增强扫描"],
-        "treatment_guidelines":["典型良性定期随访","不典型需PET-CT/活检"]},
-    "间质性肺病":{"imaging_terms":"网格状、蜂窝状、磨玻璃密度影，小叶间隔增厚","clinical_significance":"多种病因导致的弥漫性肺间质纤维化",
-        "common_causes":["IPF","结缔组织病","过敏性肺炎","药物性ILD","结节病"],"red_flags":["急性加重可致呼吸衰竭"],
-        "differential_diagnoses":[{"condition":"肺水肿","probability":"中","rationale":"间质水肿可呈类似网格影"}],
-        "recommendations":["HRCT明确ILD类型","肺功能+弥散","风湿免疫全套","必要时BAL"],
-        "treatment_guidelines":["抗纤维化/免疫抑制","戒烟","长期氧疗","肺康复"]},
-    "浸润":{"imaging_terms":"边界模糊的斑片状或片状密度增高影，可单发或多发","clinical_significance":"非特异性，可为感染早期、炎症或早期肿瘤",
-        "common_causes":["早期肺炎","病毒性肺炎","过敏性肺炎","嗜酸粒细胞性肺炎"],"red_flags":["免疫抑制需警惕机会性感染"],
-        "differential_diagnoses":[{"condition":"肺实变","probability":"高","rationale":"实变密度更高更均匀"}],
-        "recommendations":["血常规+CRP+PCT","对比既往影像","短期CT复查"],
-        "treatment_guidelines":["针对病因抗感染/抗炎","短期随访观察"]},
-    "肺阴影":{"imaging_terms":"肺内不透光影，可呈磨玻璃或实性密度","clinical_significance":"涵盖多种病变的通用术语，需进一步鉴别",
-        "common_causes":["感染","ARDS/肺水肿","吸入性肺炎","肺泡出血"],"red_flags":["快速进展伴呼吸衰竭"],
-        "differential_diagnoses":[{"condition":"肺实变","probability":"高","rationale":"实变密度更高更均匀"}],
-        "recommendations":["短期影像随访","结合临床及实验室","必要时CT"],
-        "treatment_guidelines":["针对最可能病因经验性治疗","短期随访1-2周"]},
-    "其他病变":{"imaging_terms":"无法归入以上类别的胸部异常影像表现","clinical_significance":"需结合具体特征、临床表现和病史综合判断",
-        "common_causes":["先天性变异","术后改变","异物","纵隔病变"],"red_flags":["需排除恶性病变"],
-        "differential_diagnoses":[{"condition":"需逐一排除各类特定病变","probability":"N/A","rationale":"多维度鉴别"}],
-        "recommendations":["详细记录影像特征","结合完整临床资料","必要时MDT讨论"],
-        "treatment_guidelines":["明确诊断后按对应指南处理","诊断不明时对症支持"]},
-    "肺纤维化":{"imaging_terms":"网格状、蜂窝状、牵拉性支气管扩张、肺容积减小","clinical_significance":"不可逆终末期肺部改变，可致呼吸衰竭和肺动脉高压",
-        "common_causes":["IPF","结缔组织病","石棉肺","药物性","放疗后"],"red_flags":["急性加重死亡率>50%"],
-        "differential_diagnoses":[{"condition":"间质性肺病","probability":"高","rationale":"ILD为广义诊断"}],
-        "recommendations":["HRCT明确UIP/非UIP","肺功能+弥散+6MWT","自身抗体全套","肺动脉压评估","ILD-MDT"],
-        "treatment_guidelines":["抗纤维化治疗","长期氧疗","肺康复","终末期评估肺移植","定期监测"]},
-}
+from scripts.utils.medical_knowledge_base import get_disease_knowledge_by_name
+
 
 llm_model = None
 llm_tokenizer = None
@@ -227,7 +153,7 @@ def build_prompt(detections, image_path, img_shape):
         lines.append("\n### 知识库参考")
         for i,d in enumerate(sorted_dets):
             cn=d.get("class_cn","")
-            kb=_LLM_DISEASE_KB.get(cn,{})
+            kb=get_disease_knowledge_by_name(cn) or {}
             if kb:
                 lines.append(f"\n**{cn}**: {kb.get('imaging_terms','')} | {kb.get('clinical_significance','')}")
                 lines.append(f"病因: {'; '.join(kb.get('common_causes',[]))}")

@@ -1,0 +1,27 @@
+# 2026-05-28 | cascade_gate_explanation
+
+## Plan
+- 用户反馈"二分类门控、先分类再检测"说不清楚，需要详细讲解
+- 读取cascade_triage_inference_v1.py完整代码
+- 读取分类训练结果(E:\biyesheji\runs\classify\yolo11n_gate\)和app_streamlit.py中的门控实现
+- 撰写第八部分追加到最终版文档
+
+## Execution
+- 读取cascade_triage_inference_v1.py (232行)：独立二分类器+RF-DETR的完整级联推理
+- 发现两套门控方案：
+  方案A(论文理想)：独立二分类器(99.42%准确率)→14类检测器 → 代码已写好但未集成
+  方案B(当前实际)：同一YOLO模型跑两次(低分辨率粗扫+高分辨率精检) → Streamlit已集成
+- 读取app_streamlit.py L2899-2982：门控用448分辨率+conf=0.12粗扫，max_conf≥0.15触发详细检测
+- 最新YOLO11n门控实验(7个)：最高accuracy=80.3%，远低于历史99.42%
+- 使用SearchReplace追加第八部分(约260行)：流程图+两方案对比+代码详解+答辩话术+Q&A
+
+## Result
+- 文档新增第八部分(约260行)，包含：
+  1. 用"挂号分诊台"类比讲清设计动机
+  2. 完整两级流程图(Stage1门控→Stage2检测)
+  3. 方案A vs 方案B 对比表(精度/显存/集成状态)
+  4. 代码级实现解析(app_streamlit.py + cascade_triage_inference_v1.py)
+  5. 答辩话术模板(30秒版+1分钟版+Q&A回答)
+  6. 最新门控实验结果(80.3% vs 历史99.42%)
+- 更新.txt版本(2142行,64884字符)
+- git push成功(commit 131b923)

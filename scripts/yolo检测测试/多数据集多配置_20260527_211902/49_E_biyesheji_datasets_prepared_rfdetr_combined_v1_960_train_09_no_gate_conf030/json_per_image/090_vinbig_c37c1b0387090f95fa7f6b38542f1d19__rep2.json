@@ -1,0 +1,50 @@
+{
+  "index": 90,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_c37c1b0387090f95fa7f6b38542f1d19__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\49_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_09_no_gate_conf030\\annotated\\090_vinbig_c37c1b0387090f95fa7f6b38542f1d19__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.7119204998016357,
+      "bbox_xyxy": [
+        277.13824462890625,
+        591.344970703125,
+        890.7620239257812,
+        1019.4388427734375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.3449289798736572,
+      "bbox_xyxy": [
+        373.1101989746094,
+        1356.0394287109375,
+        887.0474853515625,
+        2027.4388427734375
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.31283149123191833,
+      "bbox_xyxy": [
+        365.7494812011719,
+        1373.1513671875,
+        887.7017822265625,
+        2044.4818115234375
+      ]
+    }
+  ],
+  "gate_detections": []
+}

@@ -1,0 +1,99 @@
+{
+  "index": 56,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_5388b543-b3cc-4d17-b620-e9defedd7715.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\32_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_02_gate015_conf035\\annotated\\056_rsna_5388b543-b3cc-4d17-b620-e9defedd7715_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6229520440101624,
+  "gate_num_hints": 6,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.576214611530304,
+      "bbox_xyxy": [
+        173.24855041503906,
+        230.83663940429688,
+        435.74298095703125,
+        606.1181640625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.6229520440101624,
+      "bbox_xyxy": [
+        155.0129852294922,
+        203.64175415039062,
+        454.89678955078125,
+        592.4364013671875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.1774572879076004,
+      "bbox_xyxy": [
+        153.1854248046875,
+        213.17523193359375,
+        450.8136291503906,
+        597.6124877929688
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.12022228538990021,
+      "bbox_xyxy": [
+        217.20791625976562,
+        236.47314453125,
+        438.6902770996094,
+        413.9836120605469
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.0798807218670845,
+      "bbox_xyxy": [
+        542.8301391601562,
+        199.8386993408203,
+        690.363037109375,
+        363.31317138671875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.0763353705406189,
+      "bbox_xyxy": [
+        308.14093017578125,
+        495.9976501464844,
+        806.6295776367188,
+        725.2545166015625
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.0538516640663147,
+      "bbox_xyxy": [
+        244.1788330078125,
+        240.1602783203125,
+        436.96636962890625,
+        403.72528076171875
+      ]
+    }
+  ]
+}

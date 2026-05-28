@@ -1,0 +1,62 @@
+{
+  "index": 30,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_1dca2f734825798b81f034da81d257f4.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\49_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_09_no_gate_conf030\\annotated\\030_vinbig_1dca2f734825798b81f034da81d257f4_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.748067319393158,
+      "bbox_xyxy": [
+        1476.89111328125,
+        692.4475708007812,
+        1833.4510498046875,
+        1127.5697021484375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.537550151348114,
+      "bbox_xyxy": [
+        442.485107421875,
+        601.8009033203125,
+        1172.44677734375,
+        2164.295654296875
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.40150055289268494,
+      "bbox_xyxy": [
+        1706.7386474609375,
+        533.7288208007812,
+        2473.5263671875,
+        2079.23095703125
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.3578413128852844,
+      "bbox_xyxy": [
+        1843.7730712890625,
+        869.1271362304688,
+        2445.69482421875,
+        2039.4119873046875
+      ]
+    }
+  ],
+  "gate_detections": []
+}

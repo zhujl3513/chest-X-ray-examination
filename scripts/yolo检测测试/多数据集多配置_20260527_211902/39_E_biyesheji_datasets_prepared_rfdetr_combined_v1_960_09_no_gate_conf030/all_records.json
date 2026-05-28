@@ -1,0 +1,2510 @@
+[
+  {
+    "index": 1,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_c249e006c2f7340f6fc550ede970e0d3__rep3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\001_vinbig_c249e006c2f7340f6fc550ede970e0d3__rep3_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 2,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_7628b348-fdb4-43f6-a7bf-7eb0e20d0ae8__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\002_rsna_7628b348-fdb4-43f6-a7bf-7eb0e20d0ae8__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4351693391799927,
+        "bbox_xyxy": [
+          220.42787170410156,
+          251.9204864501953,
+          397.8720703125,
+          487.15423583984375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 3,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_62127739-ede8-468f-902d-51260da4dce3__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\003_rsna_62127739-ede8-468f-902d-51260da4dce3__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3640768826007843,
+        "bbox_xyxy": [
+          479.89801025390625,
+          246.32135009765625,
+          713.4441528320312,
+          686.1531982421875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3035827577114105,
+        "bbox_xyxy": [
+          152.3428192138672,
+          192.81358337402344,
+          392.13494873046875,
+          672.169921875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 4,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_3d6c05e8-8db1-4d72-8cb5-8068b649161b__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\004_rsna_3d6c05e8-8db1-4d72-8cb5-8068b649161b__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 5,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_604340ab6423f81a91ac72182163e9a4.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\005_vindr_604340ab6423f81a91ac72182163e9a4_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 6,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_3c993fea-80ff-42d5-a7ef-e2fb8209e4cf__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\006_rsna_3c993fea-80ff-42d5-a7ef-e2fb8209e4cf__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5675143599510193,
+        "bbox_xyxy": [
+          146.81134033203125,
+          343.2307434082031,
+          388.5418701171875,
+          856.161376953125
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5249645709991455,
+        "bbox_xyxy": [
+          491.57147216796875,
+          303.257568359375,
+          719.5579223632812,
+          746.6468505859375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 7,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_d7c148eb16f56462447f7f9c78ce390d__rep3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\007_vinbig_d7c148eb16f56462447f7f9c78ce390d__rep3_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6564049124717712,
+        "bbox_xyxy": [
+          1318.0709228515625,
+          710.5458984375,
+          1605.0411376953125,
+          1037.739501953125
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.4559831917285919,
+        "bbox_xyxy": [
+          886.1549072265625,
+          1431.3570556640625,
+          2001.4259033203125,
+          1786.890869140625
+        ]
+      },
+      {
+        "class_id": 4,
+        "class_name": "Consolidation",
+        "class_cn": "肺实变",
+        "confidence": 0.33403104543685913,
+        "bbox_xyxy": [
+          715.0812377929688,
+          947.3339233398438,
+          1074.31494140625,
+          1231.013427734375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3139262795448303,
+        "bbox_xyxy": [
+          710.7921142578125,
+          945.9874267578125,
+          1082.1619873046875,
+          1259.725830078125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 8,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_68276cbf-0a10-439b-905a-6cefb1e2fdf3__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\008_rsna_68276cbf-0a10-439b-905a-6cefb1e2fdf3__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6485726237297058,
+        "bbox_xyxy": [
+          221.4407958984375,
+          239.32135009765625,
+          401.226318359375,
+          433.04071044921875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5553902983665466,
+        "bbox_xyxy": [
+          524.5615234375,
+          184.25537109375,
+          768.974365234375,
+          571.1143188476562
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 9,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_5e57fb8a-bc2f-41c3-851a-2169cbe3e324.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\009_rsna_5e57fb8a-bc2f-41c3-851a-2169cbe3e324_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 10,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_f9405a63-3a1b-4cc5-8f00-7b0a81c36a71__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\010_rsna_f9405a63-3a1b-4cc5-8f00-7b0a81c36a71__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6737388372421265,
+        "bbox_xyxy": [
+          287.92193603515625,
+          325.4390563964844,
+          474.3958435058594,
+          630.4605712890625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.46512457728385925,
+        "bbox_xyxy": [
+          612.7902221679688,
+          362.2321472167969,
+          786.017333984375,
+          674.1530151367188
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 11,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_ab2f860cddd3f85410d8cbc3280dbdd6.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\011_vindr_ab2f860cddd3f85410d8cbc3280dbdd6_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.5026922225952148,
+        "bbox_xyxy": [
+          531.333740234375,
+          672.2008056640625,
+          895.204345703125,
+          896.0
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.4451500177383423,
+        "bbox_xyxy": [
+          786.7107543945312,
+          614.1629638671875,
+          896.0,
+          895.0035400390625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 12,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_d984ecfc-6b4b-4f39-9e66-c0b79a3d00f9__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\012_rsna_d984ecfc-6b4b-4f39-9e66-c0b79a3d00f9__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 13,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\rsna_6d0b86ac-4d99-4a45-8558-20de59ad39b0__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\013_rsna_6d0b86ac-4d99-4a45-8558-20de59ad39b0__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 14,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_768f286b65425e98e6d03fa3bd1c5ded.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\014_vindr_768f286b65425e98e6d03fa3bd1c5ded_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6962326765060425,
+        "bbox_xyxy": [
+          539.22412109375,
+          721.763427734375,
+          895.346923828125,
+          895.5771484375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 15,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_0d9f8e9e-3a29-472a-8a96-7c792d6f3edf__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\015_rsna_0d9f8e9e-3a29-472a-8a96-7c792d6f3edf__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 16,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_85ce3df7831fce5801ab5b798aa79c10__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\016_vindr_85ce3df7831fce5801ab5b798aa79c10__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.8589498400688171,
+        "bbox_xyxy": [
+          501.54986572265625,
+          440.8863220214844,
+          895.4258422851562,
+          895.6544189453125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 17,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_570f86fa3c8923ee5476ac1b1e7485e0__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\017_vindr_570f86fa3c8923ee5476ac1b1e7485e0__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.3414255380630493,
+        "bbox_xyxy": [
+          804.373046875,
+          749.836181640625,
+          896.0,
+          896.0
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 18,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_2ae73f853f1f9c23c2c9e200046665d1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\018_vindr_2ae73f853f1f9c23c2c9e200046665d1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6932051181793213,
+        "bbox_xyxy": [
+          437.2397155761719,
+          723.685302734375,
+          895.830810546875,
+          896.0
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 19,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\vinbig_11dbd33fc77075c94a202362ed8e197e__rep3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\019_vinbig_11dbd33fc77075c94a202362ed8e197e__rep3_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.4087885618209839,
+        "bbox_xyxy": [
+          1634.46337890625,
+          557.5780639648438,
+          2007.752685546875,
+          992.0042724609375
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.3358877897262573,
+        "bbox_xyxy": [
+          2417.00390625,
+          549.6338500976562,
+          2625.712646484375,
+          881.5855712890625
+        ]
+      },
+      {
+        "class_id": 4,
+        "class_name": "Consolidation",
+        "class_cn": "肺实变",
+        "confidence": 0.31636926531791687,
+        "bbox_xyxy": [
+          1922.0977783203125,
+          1229.2462158203125,
+          2311.06103515625,
+          1554.5679931640625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 20,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_66bcb6f8-946f-4f66-8d18-06f17b01d3cd__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\020_rsna_66bcb6f8-946f-4f66-8d18-06f17b01d3cd__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 21,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_31ae4d5e-17a9-44ac-a5e5-6fd947697cda.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\021_rsna_31ae4d5e-17a9-44ac-a5e5-6fd947697cda_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 22,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_ba278d92-c5ff-44f4-b1b8-7d3454df7e54.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\022_rsna_ba278d92-c5ff-44f4-b1b8-7d3454df7e54_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.52777099609375,
+        "bbox_xyxy": [
+          230.8368682861328,
+          349.39208984375,
+          403.05718994140625,
+          530.5009765625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3777448534965515,
+        "bbox_xyxy": [
+          562.6917724609375,
+          158.81256103515625,
+          764.5760498046875,
+          527.9347534179688
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 23,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_73cb75e6-0cef-4f7a-9c8d-cc9cc4eb0fd7__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\023_rsna_73cb75e6-0cef-4f7a-9c8d-cc9cc4eb0fd7__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5133251547813416,
+        "bbox_xyxy": [
+          255.05630493164062,
+          335.04815673828125,
+          442.5397033691406,
+          603.968505859375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 24,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_8540e870-c8f7-494d-a779-a5fba52040b3__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\024_rsna_8540e870-c8f7-494d-a779-a5fba52040b3__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.41807809472084045,
+        "bbox_xyxy": [
+          598.2924194335938,
+          191.5984344482422,
+          870.9342041015625,
+          624.2033081054688
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 25,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\rsna_90b54d47-c32f-452a-822a-d0202bcdc90e.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\025_rsna_90b54d47-c32f-452a-822a-d0202bcdc90e_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 26,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_375e3962-cb81-4f04-ae25-f74d92320998__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\026_rsna_375e3962-cb81-4f04-ae25-f74d92320998__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4727742671966553,
+        "bbox_xyxy": [
+          262.044677734375,
+          723.9194946289062,
+          358.83819580078125,
+          819.737548828125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 27,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_f02e36df-ac4d-43f1-8001-3e0494145b0a__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\027_rsna_f02e36df-ac4d-43f1-8001-3e0494145b0a__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5097591876983643,
+        "bbox_xyxy": [
+          549.2786254882812,
+          299.21954345703125,
+          769.2523803710938,
+          652.3665771484375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4640657305717468,
+        "bbox_xyxy": [
+          103.24756622314453,
+          175.32876586914062,
+          379.5721435546875,
+          670.9280395507812
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 28,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\chestx_00004344_014.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\028_chestx_00004344_014_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7158899307250977,
+        "bbox_xyxy": [
+          325.5306396484375,
+          307.6885681152344,
+          793.981201171875,
+          755.073974609375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 29,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_18dea804-4283-4c5c-94ea-47c42bbb619e.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\029_rsna_18dea804-4283-4c5c-94ea-47c42bbb619e_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6293869614601135,
+        "bbox_xyxy": [
+          83.88339233398438,
+          159.55450439453125,
+          354.2547607421875,
+          708.0328369140625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5202941298484802,
+        "bbox_xyxy": [
+          441.3056640625,
+          164.2783203125,
+          715.42578125,
+          735.9025268554688
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 30,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_ae1faebd-b5e2-4f43-93bb-9f3011e237a8__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\030_rsna_ae1faebd-b5e2-4f43-93bb-9f3011e237a8__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.40022867918014526,
+        "bbox_xyxy": [
+          288.47418212890625,
+          221.3553466796875,
+          554.9474487304688,
+          649.0775146484375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 31,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_bcdd92c8-2cde-4899-a6fc-46b875aaab62__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\031_rsna_bcdd92c8-2cde-4899-a6fc-46b875aaab62__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 32,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_baf8fe18-a7ca-4e9c-b3dc-5c80d474545b.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\032_rsna_baf8fe18-a7ca-4e9c-b3dc-5c80d474545b_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.41549861431121826,
+        "bbox_xyxy": [
+          622.7736206054688,
+          361.6627502441406,
+          892.5008544921875,
+          588.572265625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 33,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_bff6b953-95d1-4a08-9d79-c3b43fde59ce__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\033_rsna_bff6b953-95d1-4a08-9d79-c3b43fde59ce__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 34,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_2411eac7-f0b6-4eb8-82ec-d5f1487bdebf__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\034_rsna_2411eac7-f0b6-4eb8-82ec-d5f1487bdebf__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 35,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_65845e8f-2cb8-4a56-a529-e6b856b0a6fb__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\035_rsna_65845e8f-2cb8-4a56-a529-e6b856b0a6fb__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5359514355659485,
+        "bbox_xyxy": [
+          200.58921813964844,
+          172.49842834472656,
+          413.4493103027344,
+          509.7161865234375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3309403359889984,
+        "bbox_xyxy": [
+          578.7393798828125,
+          290.5612487792969,
+          765.0608520507812,
+          726.4982299804688
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 36,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_cb9658d61c84a99ba31665f40cb0788d.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\036_vindr_cb9658d61c84a99ba31665f40cb0788d_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 37,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_0ba245bb-b2e4-49b1-8c63-576e38470708__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\037_rsna_0ba245bb-b2e4-49b1-8c63-576e38470708__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5038661360740662,
+        "bbox_xyxy": [
+          596.250244140625,
+          218.4207000732422,
+          830.7056274414062,
+          827.3772583007812
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 38,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_6314692e3a4f5fc017e052dbd1cd683e__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\038_vindr_6314692e3a4f5fc017e052dbd1cd683e__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 39,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\rsna_c78daf52-c33b-4367-a28f-5bc60a92e7d9__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\039_rsna_c78daf52-c33b-4367-a28f-5bc60a92e7d9__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 40,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_b47d39df-6c53-4b24-8f63-6577deb5e798__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\040_rsna_b47d39df-6c53-4b24-8f63-6577deb5e798__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 41,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_f676d04c-a1cb-4714-a17b-e3bf1ec329d7__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\041_rsna_f676d04c-a1cb-4714-a17b-e3bf1ec329d7__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4172056019306183,
+        "bbox_xyxy": [
+          145.77215576171875,
+          448.42218017578125,
+          401.31732177734375,
+          749.3168334960938
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 42,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_d99694aa-7079-4798-bd19-9e663b5d9543.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\042_rsna_d99694aa-7079-4798-bd19-9e663b5d9543_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 43,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_393b8e45-6d97-4013-8100-27ebf07a1dad.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\043_rsna_393b8e45-6d97-4013-8100-27ebf07a1dad_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4618626534938812,
+        "bbox_xyxy": [
+          645.50048828125,
+          569.7012939453125,
+          938.9541015625,
+          809.4633178710938
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4325188398361206,
+        "bbox_xyxy": [
+          149.7500762939453,
+          584.55908203125,
+          440.787353515625,
+          751.8084716796875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 44,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_4d2edbba-09ce-42b9-9ca7-032f14a76a66__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\044_rsna_4d2edbba-09ce-42b9-9ca7-032f14a76a66__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5121245384216309,
+        "bbox_xyxy": [
+          508.9300842285156,
+          184.64569091796875,
+          727.7916259765625,
+          711.5618896484375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5025879144668579,
+        "bbox_xyxy": [
+          189.114990234375,
+          186.2769775390625,
+          403.80401611328125,
+          657.7271728515625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 45,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_893b6861-0bfc-4e9f-94d4-3a967dda4223__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\045_rsna_893b6861-0bfc-4e9f-94d4-3a967dda4223__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5190892815589905,
+        "bbox_xyxy": [
+          579.2329711914062,
+          198.27947998046875,
+          779.8944702148438,
+          483.92108154296875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.44752970337867737,
+        "bbox_xyxy": [
+          145.95538330078125,
+          83.33782958984375,
+          370.99969482421875,
+          578.4501953125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 46,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_c854dff7593a38e6e7a83330ff32ac86__rep3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\046_vinbig_c854dff7593a38e6e7a83330ff32ac86__rep3_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.44463351368904114,
+        "bbox_xyxy": [
+          1948.032470703125,
+          1371.2431640625,
+          2127.242431640625,
+          1509.411865234375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4355887472629547,
+        "bbox_xyxy": [
+          1947.19921875,
+          1372.65869140625,
+          2130.066162109375,
+          1511.7208251953125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 47,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_4134e5340d245866991f98a73310358f.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\047_vindr_4134e5340d245866991f98a73310358f_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.5510925054550171,
+        "bbox_xyxy": [
+          446.865234375,
+          737.1312866210938,
+          895.257568359375,
+          896.0
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.3034130334854126,
+        "bbox_xyxy": [
+          769.4073486328125,
+          555.356201171875,
+          895.9073486328125,
+          847.4501953125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 48,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_bda64685-d0c5-4f57-920b-4fa3eaa9bc6b__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\048_rsna_bda64685-d0c5-4f57-920b-4fa3eaa9bc6b__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.33514875173568726,
+        "bbox_xyxy": [
+          497.6719665527344,
+          236.180908203125,
+          696.2506103515625,
+          506.58270263671875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 49,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_417de085be6029490ca2690608d65e57__rep3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\049_vinbig_417de085be6029490ca2690608d65e57__rep3_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8045454025268555,
+        "bbox_xyxy": [
+          871.6932373046875,
+          1492.9727783203125,
+          1972.6168212890625,
+          1993.963623046875
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7548211216926575,
+        "bbox_xyxy": [
+          1218.9166259765625,
+          813.228271484375,
+          1550.09619140625,
+          1191.2257080078125
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.3791365921497345,
+        "bbox_xyxy": [
+          847.0548706054688,
+          572.8428955078125,
+          907.8446655273438,
+          616.5631713867188
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 50,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\rsna_41e4abf6-897e-464d-9cec-ed3c51d8809e__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\050_rsna_41e4abf6-897e-464d-9cec-ed3c51d8809e__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4260948598384857,
+        "bbox_xyxy": [
+          548.7384033203125,
+          254.8630828857422,
+          859.6285400390625,
+          672.1873779296875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3537161350250244,
+        "bbox_xyxy": [
+          82.5489730834961,
+          158.7822265625,
+          424.2833557128906,
+          627.479248046875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 51,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_5f23a574-7ef3-436a-b8c3-438903fc68fc.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\051_rsna_5f23a574-7ef3-436a-b8c3-438903fc68fc_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 52,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_0918aae8-b873-4510-b975-c6e87df90f58.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\052_rsna_0918aae8-b873-4510-b975-c6e87df90f58_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5961057543754578,
+        "bbox_xyxy": [
+          435.27996826171875,
+          179.455322265625,
+          670.4782104492188,
+          780.9984130859375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5585623383522034,
+        "bbox_xyxy": [
+          142.96609497070312,
+          437.2497253417969,
+          351.60247802734375,
+          827.4228515625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 53,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_63c27990-e4e2-4c0b-a53e-040929938de9.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\053_rsna_63c27990-e4e2-4c0b-a53e-040929938de9_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 54,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_efbaaa0c-da33-4200-a62e-d7d9d48c58ac__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\054_rsna_efbaaa0c-da33-4200-a62e-d7d9d48c58ac__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5010221004486084,
+        "bbox_xyxy": [
+          164.484619140625,
+          349.39300537109375,
+          356.98492431640625,
+          668.281494140625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.39910128712654114,
+        "bbox_xyxy": [
+          449.1548156738281,
+          214.7021484375,
+          729.23193359375,
+          690.9664306640625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 55,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_e41fdc8f-1cbd-4acd-94be-6a27df3b750c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\055_rsna_e41fdc8f-1cbd-4acd-94be-6a27df3b750c_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 56,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_49b2fb17-b12c-4e5a-8c4a-02449027c42b__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\056_rsna_49b2fb17-b12c-4e5a-8c4a-02449027c42b__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.46206343173980713,
+        "bbox_xyxy": [
+          479.7821044921875,
+          307.2993469238281,
+          718.1680908203125,
+          746.62060546875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.44200825691223145,
+        "bbox_xyxy": [
+          127.27405548095703,
+          240.96046447753906,
+          363.95880126953125,
+          697.0164794921875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 57,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_d8b6ebcc-9ec0-458b-aeca-eb474578c575.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\057_rsna_d8b6ebcc-9ec0-458b-aeca-eb474578c575_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 58,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_e2f74cb96fb90ec20839f4ff497c007f.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\058_vindr_e2f74cb96fb90ec20839f4ff497c007f_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 59,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_ccd41f6b-7715-4c84-9957-c5eaee20b0f1__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\059_rsna_ccd41f6b-7715-4c84-9957-c5eaee20b0f1__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3267292380332947,
+        "bbox_xyxy": [
+          510.5203857421875,
+          163.21380615234375,
+          778.5982666015625,
+          609.72119140625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 60,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_b4dd880c-d830-470d-80b4-afca617a4261__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\060_rsna_b4dd880c-d830-470d-80b4-afca617a4261__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 61,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_36cf3250-2ea6-4ef9-8143-c1bbafe83475.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\061_rsna_36cf3250-2ea6-4ef9-8143-c1bbafe83475_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4524978697299957,
+        "bbox_xyxy": [
+          143.54925537109375,
+          567.5401611328125,
+          333.4234313964844,
+          694.4234619140625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 62,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_af935971-e768-468a-8bbe-cdb025daec83__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\062_rsna_af935971-e768-468a-8bbe-cdb025daec83__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 63,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_fe272c75-9f89-4733-a7b7-a0965bc30b53__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\063_rsna_fe272c75-9f89-4733-a7b7-a0965bc30b53__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.42232823371887207,
+        "bbox_xyxy": [
+          597.3078002929688,
+          205.76986694335938,
+          809.746826171875,
+          680.763916015625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 64,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_56a9a226-789b-428e-a1bd-303f4d7a2f1e__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\064_rsna_56a9a226-789b-428e-a1bd-303f4d7a2f1e__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6149092316627502,
+        "bbox_xyxy": [
+          529.0321655273438,
+          322.748046875,
+          780.0874633789062,
+          792.2088623046875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5421266555786133,
+        "bbox_xyxy": [
+          205.25592041015625,
+          302.3953857421875,
+          441.16400146484375,
+          744.4790649414062
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 65,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_5c0bb75f-a4d1-4070-b40d-6fff71138147.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\065_rsna_5c0bb75f-a4d1-4070-b40d-6fff71138147_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6479276418685913,
+        "bbox_xyxy": [
+          215.6338348388672,
+          618.1674194335938,
+          353.6667785644531,
+          732.8850708007812
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 66,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_e140e6e5-cdf1-47d6-b2f1-602aa8a1a69c__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\066_rsna_e140e6e5-cdf1-47d6-b2f1-602aa8a1a69c__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5301521420478821,
+        "bbox_xyxy": [
+          607.603759765625,
+          422.3070373535156,
+          759.2103271484375,
+          619.8917236328125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 67,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_8072c8f70ffb83e6a82b01aafb25263d.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\067_vindr_8072c8f70ffb83e6a82b01aafb25263d_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 68,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_ff3258f3-2c66-40cf-9d5d-fe77f8036fa6.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\068_rsna_ff3258f3-2c66-40cf-9d5d-fe77f8036fa6_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 69,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_1f458170-a4e7-447f-a157-2b44e85f1e6c__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\069_rsna_1f458170-a4e7-447f-a157-2b44e85f1e6c__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 70,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_eb5be562-36b3-44b9-a7ef-68a49d4b03ac__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\070_rsna_eb5be562-36b3-44b9-a7ef-68a49d4b03ac__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5180890560150146,
+        "bbox_xyxy": [
+          113.56280517578125,
+          413.6211853027344,
+          275.25531005859375,
+          657.5074462890625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4188549816608429,
+        "bbox_xyxy": [
+          414.2608642578125,
+          288.45562744140625,
+          570.8446044921875,
+          595.1372680664062
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 71,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_79319bc4-8e67-469b-8b9c-5ddfb2444749__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\071_rsna_79319bc4-8e67-469b-8b9c-5ddfb2444749__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.7766494154930115,
+        "bbox_xyxy": [
+          629.228515625,
+          487.560791015625,
+          843.3729248046875,
+          703.2369995117188
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3674716353416443,
+        "bbox_xyxy": [
+          204.2508087158203,
+          354.6169128417969,
+          398.4360046386719,
+          663.8199462890625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 72,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_d4b3478b-d430-4c89-95b5-1c1c27c8eb71__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\072_rsna_d4b3478b-d430-4c89-95b5-1c1c27c8eb71__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.46886566281318665,
+        "bbox_xyxy": [
+          300.4251708984375,
+          377.07916259765625,
+          459.65216064453125,
+          531.7352905273438
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 73,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_a3ac5fe9-431c-4c10-8691-d0d26e6a0edd__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\073_rsna_a3ac5fe9-431c-4c10-8691-d0d26e6a0edd__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 74,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_ace398a669b2e39eb12fdd80d5e526a1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\074_vindr_ace398a669b2e39eb12fdd80d5e526a1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 75,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_f59ccb89d776a68b79292bef810333ac.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\075_vindr_f59ccb89d776a68b79292bef810333ac_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 5,
+        "class_name": "ILD",
+        "class_cn": "间质性肺病",
+        "confidence": 0.5510448217391968,
+        "bbox_xyxy": [
+          659.8013916015625,
+          433.7252502441406,
+          895.9615478515625,
+          895.1397705078125
+        ]
+      },
+      {
+        "class_id": 5,
+        "class_name": "ILD",
+        "class_cn": "间质性肺病",
+        "confidence": 0.35860976576805115,
+        "bbox_xyxy": [
+          503.73040771484375,
+          440.784912109375,
+          894.1539916992188,
+          894.103759765625
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.3372717499732971,
+        "bbox_xyxy": [
+          501.72149658203125,
+          700.9476318359375,
+          896.0,
+          896.0
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 76,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_3bc44999-08aa-4429-ab87-a2958f22b2f8__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\076_rsna_3bc44999-08aa-4429-ab87-a2958f22b2f8__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 77,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_d58012a2-a845-472d-8f49-336a3cc977c1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\077_rsna_d58012a2-a845-472d-8f49-336a3cc977c1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 78,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_b51868c2-4a70-4886-bf3a-8d352c3c4249.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\078_rsna_b51868c2-4a70-4886-bf3a-8d352c3c4249_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 79,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_3ce8e5fe27fc9db53129cdbdd8de89de__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\079_vinbig_3ce8e5fe27fc9db53129cdbdd8de89de__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8169564604759216,
+        "bbox_xyxy": [
+          714.880126953125,
+          1490.7958984375,
+          1637.439208984375,
+          1889.238037109375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.664837658405304,
+        "bbox_xyxy": [
+          992.1595458984375,
+          864.3815307617188,
+          1178.12255859375,
+          1076.8056640625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 80,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_230ffa646a0bec6bce8b027cd4c66832__rep2.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\080_vindr_230ffa646a0bec6bce8b027cd4c66832__rep2_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 81,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_aafecca2-fefc-48e6-be48-a34488e06cbb.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\081_rsna_aafecca2-fefc-48e6-be48-a34488e06cbb_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3810596466064453,
+        "bbox_xyxy": [
+          60.651580810546875,
+          181.12417602539062,
+          328.80340576171875,
+          786.0499877929688
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.36777395009994507,
+        "bbox_xyxy": [
+          440.6719665527344,
+          267.36761474609375,
+          664.2379760742188,
+          793.8782348632812
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 82,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_089107073978c064c53772de534abd1c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\082_vinbig_089107073978c064c53772de534abd1c_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 83,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_177423d8-e811-4fd7-bfba-6b77b479e466__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\083_rsna_177423d8-e811-4fd7-bfba-6b77b479e466__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4352729320526123,
+        "bbox_xyxy": [
+          222.33111572265625,
+          388.50823974609375,
+          420.161376953125,
+          629.7022094726562
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 84,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_c21fd129-8438-42d2-9a6c-1284fecb4338.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\084_rsna_c21fd129-8438-42d2-9a6c-1284fecb4338_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4044555127620697,
+        "bbox_xyxy": [
+          144.71556091308594,
+          497.71795654296875,
+          389.6308898925781,
+          776.863037109375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 85,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_c8634131ee43469be8f4f75ab4595b10__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\085_vinbig_c8634131ee43469be8f4f75ab4595b10__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 86,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_7d24c1ef5bcdd03fc1b01c8e6086c9d1__rep2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\086_vinbig_7d24c1ef5bcdd03fc1b01c8e6086c9d1__rep2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.8194659352302551,
+        "bbox_xyxy": [
+          1325.706787109375,
+          609.0057373046875,
+          1616.0777587890625,
+          925.772705078125
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.5195720195770264,
+        "bbox_xyxy": [
+          1041.015869140625,
+          1570.98486328125,
+          1953.2276611328125,
+          1897.5679931640625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.36291319131851196,
+        "bbox_xyxy": [
+          1016.6470947265625,
+          304.8355712890625,
+          1171.091064453125,
+          513.6534423828125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 87,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_fa6cfad334f4061af968f0896319bdf4__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\087_vindr_fa6cfad334f4061af968f0896319bdf4__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 88,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_8106073f-c91e-49cc-bfd8-c191fe793638__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\088_rsna_8106073f-c91e-49cc-bfd8-c191fe793638__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 89,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_320fb85d-09c5-4c0b-be25-91c0086c2c51.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\089_rsna_320fb85d-09c5-4c0b-be25-91c0086c2c51_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 90,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_c4580c0d206d069eb30f75d1bb2a51e8.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\090_vinbig_c4580c0d206d069eb30f75d1bb2a51e8_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 91,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_ab9faaf2-1f9c-49fd-9148-1ae56b695fae.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\091_rsna_ab9faaf2-1f9c-49fd-9148-1ae56b695fae_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3887322247028351,
+        "bbox_xyxy": [
+          180.52090454101562,
+          351.52667236328125,
+          343.9726257324219,
+          463.49066162109375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.38352856040000916,
+        "bbox_xyxy": [
+          495.6908874511719,
+          306.0552978515625,
+          690.338623046875,
+          396.64495849609375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 92,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_85727853-cb45-478d-a517-a0f0c85d0eb5__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\092_rsna_85727853-cb45-478d-a517-a0f0c85d0eb5__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 93,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_ba30f407-5639-46f3-9c02-235566daed1c__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\093_rsna_ba30f407-5639-46f3-9c02-235566daed1c__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4313412308692932,
+        "bbox_xyxy": [
+          546.1519775390625,
+          351.3086242675781,
+          770.271240234375,
+          950.3026123046875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.37091174721717834,
+        "bbox_xyxy": [
+          150.16351318359375,
+          225.2601318359375,
+          454.372314453125,
+          853.8980712890625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 94,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_84321b1c-3284-4ce4-89a7-fa42d6d9f997__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\094_rsna_84321b1c-3284-4ce4-89a7-fa42d6d9f997__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4363759756088257,
+        "bbox_xyxy": [
+          235.08157348632812,
+          325.6552734375,
+          452.6664123535156,
+          574.112060546875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.31114739179611206,
+        "bbox_xyxy": [
+          575.4732666015625,
+          375.31744384765625,
+          792.6402587890625,
+          576.1431884765625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 95,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_4e768f77541065c7e5465fc8e049e2d0__rep3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\095_vinbig_4e768f77541065c7e5465fc8e049e2d0__rep3_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.6493704319000244,
+        "bbox_xyxy": [
+          91.8741226196289,
+          429.3058776855469,
+          906.0200805664062,
+          1842.2923583984375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6219562888145447,
+        "bbox_xyxy": [
+          1072.99267578125,
+          615.3347778320312,
+          1382.751708984375,
+          931.0408325195312
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.4995858669281006,
+        "bbox_xyxy": [
+          680.8070678710938,
+          1171.482177734375,
+          1775.973388671875,
+          1751.5732421875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4065379500389099,
+        "bbox_xyxy": [
+          295.970703125,
+          949.68359375,
+          733.96240234375,
+          1158.3240966796875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 96,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_3e57de1e-65ba-4648-a948-d952f484b05c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\096_rsna_3e57de1e-65ba-4648-a948-d952f484b05c_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.6610293388366699,
+        "bbox_xyxy": [
+          694.9943237304688,
+          317.7669677734375,
+          799.4940185546875,
+          408.0650939941406
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 97,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_1e685beca49d62411bb69bc4ddf7ad11__rep3.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\097_vindr_1e685beca49d62411bb69bc4ddf7ad11__rep3_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 98,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_3de892b0-7adf-40c4-9fec-db8a7e5bb5d6__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\098_rsna_3de892b0-7adf-40c4-9fec-db8a7e5bb5d6__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 99,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_e7c2c01276add5f38a01ceeec66b7f22.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\099_vindr_e7c2c01276add5f38a01ceeec66b7f22_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 100,
+    "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_4955984e-afcd-42fc-a3dd-1daa3df12f3e__rep1.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\39_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_09_no_gate_conf030\\annotated\\100_rsna_4955984e-afcd-42fc-a3dd-1daa3df12f3e__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.405843049287796,
+        "bbox_xyxy": [
+          269.3955078125,
+          472.10491943359375,
+          436.777099609375,
+          749.7750854492188
+        ]
+      }
+    ],
+    "gate_detections": []
+  }
+]

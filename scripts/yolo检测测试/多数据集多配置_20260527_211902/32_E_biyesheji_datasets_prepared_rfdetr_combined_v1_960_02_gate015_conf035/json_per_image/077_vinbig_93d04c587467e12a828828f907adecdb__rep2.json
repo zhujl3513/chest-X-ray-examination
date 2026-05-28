@@ -1,0 +1,99 @@
+{
+  "index": 77,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_93d04c587467e12a828828f907adecdb__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\32_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_02_gate015_conf035\\annotated\\077_vinbig_93d04c587467e12a828828f907adecdb__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.3353663682937622,
+  "gate_num_hints": 6,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.4320867955684662,
+      "bbox_xyxy": [
+        1267.770751953125,
+        802.76416015625,
+        1575.0965576171875,
+        1161.123046875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.3353663682937622,
+      "bbox_xyxy": [
+        1271.3677978515625,
+        786.192138671875,
+        1578.2122802734375,
+        1152.6077880859375
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.1844700425863266,
+      "bbox_xyxy": [
+        1424.194580078125,
+        332.9086608886719,
+        1933.357421875,
+        517.1382446289062
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.1016673669219017,
+      "bbox_xyxy": [
+        1815.622314453125,
+        1661.3780517578125,
+        2243.064208984375,
+        2390.60205078125
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.0959695428609848,
+      "bbox_xyxy": [
+        1702.4378662109375,
+        1641.0001220703125,
+        2246.673095703125,
+        2480.989990234375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.08988252282142639,
+      "bbox_xyxy": [
+        1652.35302734375,
+        1233.1458740234375,
+        2267.562255859375,
+        2436.3525390625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.06536488234996796,
+      "bbox_xyxy": [
+        204.8304901123047,
+        1324.3861083984375,
+        986.3989868164062,
+        2123.033447265625
+      ]
+    }
+  ]
+}

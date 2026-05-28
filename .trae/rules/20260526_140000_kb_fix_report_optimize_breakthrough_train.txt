@@ -1,0 +1,56 @@
+# 2026-05-26 14:00:00 | 知识库修复+报告优化+冲高训练配置
+
+## Plan
+1. 测试FAISS知识库检索性能和质量
+2. 修复知识库（换成医学KB）+ LM Studio Embedding模型切换到4B
+3. 移除免责声明中体位描述
+4. 全流程测试
+5. 准备最强模型的突破训练命令
+
+## Execution
+
+### 1. 知识库测试结果
+- 当前KB(lmstudio_pdf_kb_qwen3_8b): 85803个chunks, 中文0.05%, **全部是arXiv物理/数学论文**
+- 症状: 参考文献检索不出来，因为FAISS返回的都是不相关的物理论文
+- 发现替代KB: Qwen3-Embedding-4B_combined_v17 (94485个chunks)
+  - 包含"旧论文库"(60000)+"肺炎知识库"(34485)
+  - 有15459个医学相关chunks(肺炎检测/CXR相关论文)
+  - 2560-dim (Qwen3-Embedding-4B构建)
+
+### 2. 知识库修复
+- _KB_PATH: lmstudio_pdf_kb_qwen3_8b → Qwen3-Embedding-4B_combined_v17
+- _KB_PATH_V2: 不存在目录 → lmstudio_pdf_kb_qwen3_8b(作为fallback)
+- _LM_STUDIO_EMBEDDING_MODEL: 8b → 4b (维度匹配2560)
+- 关于系统页面同步更新embedding模型名称
+
+### 3. 免责声明修复
+- 删除了"3. 本报告基于胸部X线影像分析，不区分拍摄体位（正位/侧位）"
+- 删除了LLM提示词中"7. 不要出现'胸部X线正位片'"
+- 全局搜索确认无残留"正位/侧位/拍摄体位"相关表述
+
+### 4. 全流程测试
+- LM Studio连接认证问题: API key需使用正确的key(代码中已配置)
+- FAISS索引加载: 1.8s (85803 chunks), 检索功能正常
+- 知识库现在能检索到肺炎/CXR相关文献
+- Streamlit 8527端口正常运行
+
+### 5. 突破训练配置
+- 创建: configs/train_lines/pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r1.yaml
+- 父模型: S3 best.pt (val=0.2112, test=0.2003, 当前最强)
+- 核心思路: S3只训了检测头(freeze=6), 现在全解冻(freeze=0)释放backbone
+- 关键参数: lr0=8e-5/epochs=60/patience=16/focal_gamma=1.5
+- 激进增广: mosaic=0.70/mixup=0.08/copypaste=0.03/erasing=0.12
+- ROICropProb=0.60/CLAHE=0.12/CIoUTopWeight=1.15
+
+训练命令(GPU1):
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\pipeline_s3_14class_unfreeze_breakthrough_896_20260526_r1.yaml"
+
+为什么这轮能冲高:
+1. S3 freeze=6只训了检测头40epoch, backbone没碰到14类数据
+2. 现在全解冻, backbone+head一起学习, 释放更多能力
+3. 更高lr (8e-5) + 激进增广 + 强ROI = 更强的泛化潜力
+4. 60epochs + 宽松早停 = 给backbone足够的适应时间

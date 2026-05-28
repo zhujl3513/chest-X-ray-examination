@@ -1,0 +1,62 @@
+{
+  "index": 90,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_8be5bfabd547e1ef91f0b0b7b4d597d4__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045\\annotated\\090_vinbig_8be5bfabd547e1ef91f0b0b7b4d597d4__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7508945465087891,
+      "bbox_xyxy": [
+        1138.99462890625,
+        669.69140625,
+        1427.2908935546875,
+        1022.4047241210938
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7322242259979248,
+      "bbox_xyxy": [
+        767.91064453125,
+        1326.4346923828125,
+        1749.5821533203125,
+        1653.4407958984375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.502173662185669,
+      "bbox_xyxy": [
+        1452.888427734375,
+        589.211669921875,
+        1531.184326171875,
+        674.755126953125
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.48032867908477783,
+      "bbox_xyxy": [
+        767.9757080078125,
+        480.4870300292969,
+        952.815185546875,
+        652.4161376953125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

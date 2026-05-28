@@ -1,0 +1,63 @@
+{
+  "index": 65,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000468_033__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\065_chestx_00000468_033__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5153233408927917,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.6868095993995667,
+      "bbox_xyxy": [
+        202.8147430419922,
+        506.6380920410156,
+        318.4230651855469,
+        557.4129638671875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5567950010299683,
+      "bbox_xyxy": [
+        365.3060302734375,
+        397.4991760253906,
+        788.7708129882812,
+        772.050048828125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.5153233408927917,
+      "bbox_xyxy": [
+        198.1599578857422,
+        501.40997314453125,
+        330.77996826171875,
+        555.2050170898438
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.05516042560338974,
+      "bbox_xyxy": [
+        375.25616455078125,
+        462.62530517578125,
+        789.900146484375,
+        719.700927734375
+      ]
+    }
+  ]
+}

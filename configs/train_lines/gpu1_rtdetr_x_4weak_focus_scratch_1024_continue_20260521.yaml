@@ -1,0 +1,66 @@
+# GPU1 RT-DETR-X续训: 从ep4继续训练, 不改模型(r-101detr-x.pt已是RT-DETR最大精度模型)
+# 原config: gpu1_rtdetr_x_4weak_focus_scratch_1024_20260521.yaml
+
+profile: rtdetr_default
+task: detect
+mode: train
+
+clean_console: true
+ascii_console: true
+
+model: E:\biyesheji\models\RT-DETR\rtdetr-x.pt
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_4weak_focus_v1\data.yaml
+project: E:\biyesheji\runs\detect_rtdetr
+name: gpu1_rtdetr_x_4weak_focus_scratch_1024_20260521_r1
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 1024
+batch: 2
+epochs: 350
+patience: 50
+save: true
+save_period: 10
+plots: true
+save_json: true
+exist_ok: true
+resume: E:\biyesheji\runs\detect_rtdetr\gpu1_rtdetr_x_4weak_focus_scratch_1024_20260521_r1\weights\last.pt
+
+optimizer: AdamW
+cos_lr: true
+lr0: 0.0001
+lrf: 0.04
+momentum: 0.9
+weight_decay: 0.0001
+warmup_epochs: 8.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.01
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+
+amp: false
+deterministic: false
+seed: 42
+
+pin_memory: true
+persistent_workers: true
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_imgsz: 1024
+eval_batch: 1
+eval_workers: 4
+eval_conf: 0.001
+eval_iou: 0.6
+
+strategy_note: >
+  GPU1 RT-DETR-X续训: resume=true, exist_ok=true, 从ep4(last.pt)自动续训.
+  rtdetr-x.pt(67.5M)已是RT-DETR系列最大精度模型, 不需要换更大权重.
+  目录下的rtdetrv2_r101vd等是v2架构, 与训练脚本不兼容.

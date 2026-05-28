@@ -1,0 +1,38 @@
+{
+  "index": 73,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_edb61d8f85f46f6da703ab9730bf35b1__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\01_E_rf_detr_full14_train_01_frontend_default\\annotated\\073_vinbig_edb61d8f85f46f6da703ab9730bf35b1__rep1_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1531193107366562,
+  "gate_num_hints": 2,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.1531193107366562,
+      "bbox_xyxy": [
+        964.7747802734375,
+        1183.6688232421875,
+        1048.8275146484375,
+        1255.021728515625
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.08700080215930939,
+      "bbox_xyxy": [
+        1104.8770751953125,
+        1799.8048095703125,
+        2151.546142578125,
+        2289.77197265625
+      ]
+    }
+  ]
+}

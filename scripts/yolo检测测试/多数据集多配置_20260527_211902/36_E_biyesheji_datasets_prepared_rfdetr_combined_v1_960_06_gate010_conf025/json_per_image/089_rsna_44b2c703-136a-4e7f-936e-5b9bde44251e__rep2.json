@@ -1,0 +1,63 @@
+{
+  "index": 89,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_44b2c703-136a-4e7f-936e-5b9bde44251e__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\36_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_06_gate010_conf025\\annotated\\089_rsna_44b2c703-136a-4e7f-936e-5b9bde44251e__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.609641969203949,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5620058178901672,
+      "bbox_xyxy": [
+        695.0979614257812,
+        354.5256042480469,
+        834.9754638671875,
+        586.5751953125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.609641969203949,
+      "bbox_xyxy": [
+        287.2337951660156,
+        241.16976928710938,
+        525.3439331054688,
+        594.2410888671875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.2657659947872162,
+      "bbox_xyxy": [
+        336.5784912109375,
+        263.0483703613281,
+        507.6865539550781,
+        421.13079833984375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.21999768912792206,
+      "bbox_xyxy": [
+        641.0975952148438,
+        342.7266540527344,
+        851.6724243164062,
+        744.4923095703125
+      ]
+    }
+  ]
+}

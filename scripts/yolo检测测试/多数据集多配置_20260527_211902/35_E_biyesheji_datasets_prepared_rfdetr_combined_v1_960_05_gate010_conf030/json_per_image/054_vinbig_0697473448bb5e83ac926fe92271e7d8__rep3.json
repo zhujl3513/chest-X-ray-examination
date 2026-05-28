@@ -1,0 +1,63 @@
+{
+  "index": 54,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\vinbig_0697473448bb5e83ac926fe92271e7d8__rep3.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\35_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_05_gate010_conf030\\annotated\\054_vinbig_0697473448bb5e83ac926fe92271e7d8__rep3_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.4279933571815491,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.3642321228981018,
+      "bbox_xyxy": [
+        1882.9857177734375,
+        308.6266784667969,
+        1997.76123046875,
+        517.7664794921875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.4279933571815491,
+      "bbox_xyxy": [
+        1794.953369140625,
+        281.4938049316406,
+        2116.96826171875,
+        623.8693237304688
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.10153514891862869,
+      "bbox_xyxy": [
+        1783.5439453125,
+        263.1014099121094,
+        2137.308837890625,
+        806.0459594726562
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.07659606635570526,
+      "bbox_xyxy": [
+        1818.5,
+        273.26953125,
+        2124.8388671875,
+        508.19305419921875
+      ]
+    }
+  ]
+}

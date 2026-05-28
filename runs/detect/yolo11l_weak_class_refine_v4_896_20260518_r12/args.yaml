@@ -1,0 +1,152 @@
+profile: legacy_default
+task: detect
+mode: train
+
+model: null
+pretrained_weights: null
+fallback_model: E:\biyesheji\models\yolov11\yolo11l.pt
+model_cfg: null
+
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_weak_class_refine_v4_896_20260518_r1
+iteration_label: yolo11l_weak_class_refine_v4_r1
+parent_run_name: yolo11l_weak_class_refine_v1_896_20260517_r12
+parent_checkpoint: E:\biyesheji\runs\detect\yolo11l_weak_class_refine_v1_896_20260517_r12\weights\best.pt
+
+device: "1"
+workers: 6
+cache: disk
+imgsz: 896
+batch: 8
+nbs: 48
+epochs: 48
+patience: 14
+save: true
+save_period: 2
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 4e-5
+lrf: 0.06
+momentum: 0.937
+weight_decay: 8e-4
+warmup_epochs: 1.5
+warmup_momentum: 0.8
+warmup_bias_lr: 3e-7
+
+box: 7.4
+cls: 3.0
+dfl: 1.52
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.02
+scale: 0.10
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.06
+bgr: 0.0
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+close_mosaic: 0
+
+single_cls: false
+rect: false
+val: true
+save_crop: false
+resume: false
+resume_checkpoint: null
+
+amp: true
+multi_scale: 0.0
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 42
+
+to_gray_prob: 1.0
+clahe_prob: 0.22
+brightness_contrast_prob: 0.06
+gamma_prob: 0.16
+gauss_noise_prob: 0.06
+image_compression_prob: 0.0
+
+cls_loss_mode: "sqrt_norm_bce"
+cls_pos_weight: 11.0
+
+thin_box_enabled: true
+thin_box_threshold: 4.0
+thin_box_boost: 2.8
+
+roi_crop: true
+roi_crop_prob: 0.55
+roi_crop_margin: 0.10
+roi_min_area_ratio: 0.30
+patch_crop: false
+
+ciou_top_weight: 1.06
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+dice_loss_gain: 0.0
+
+freeze: 2
+progressive_unfreeze_epoch: 12
+progressive_unfreeze_freeze: 1
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 14
+smart_early_stop_overfit_patience: 8
+smart_early_stop_metric_delta: 0.0005
+smart_early_stop_val_delta: 0.028
+smart_early_stop_gap_ratio: 1.45
+smart_early_stop_plateau_window: 10
+smart_early_stop_plateau_spread: 0.0015
+smart_early_stop_post_unfreeze_grace: 10
+smart_early_stop_degrade_patience: 7
+smart_early_stop_metric_drop: 0.0035
+smart_early_stop_min_gain_after_unfreeze: 0.002
+smart_early_stop_precision_delta: 0.012
+smart_early_stop_recall_delta: 0.012
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  YOLO11-L 弱类精修 Round4 (从Round1 best.pt出发, parent_checkpoint加载修复).
+  
+  Round3失败原因: model=null + pretrained_weights=null → fallback到base yolo11l.pt → 从头训练.
+  已修复: _resolve_model_path()现在在model/pretrained_weights都为空时自动fallback到parent_checkpoint.
+  
+  当前状态: Round1 test=0.2727, 3/7类达标(Pneumothorax✓ Atelectasis✓ Cardiomegaly✓).
+  4类未达标: Nodule/Mass=0.2236(差0.076), Pleural effusion=0.1864(差0.114),
+  Consolidation=0.0947(差0.205), Pleural thickening=0.0716(差0.228).
+  
+  Round4策略(在Round1基础上增强,同时借鉴Round3的正确方向):
+  1. 父权重: Round1 best.pt(已验证最优,test=0.2727)
+  2. freeze=2(同R1), 解冻延后到epoch12(vs R1=10), 冻到freeze=1(同R1)
+  3. lr0=4e-5(比R1=5e-5更保守), lrf=0.06(比R1=0.04稍高,给后期更多空间)
+  4. cls=3.0(比R1=2.8略高,强化分类信号), cls_pos_weight=11.0(R1=10和R3=12之间)
+  5. thin_box_boost=2.8(比R1=2.5略高,保护Pneumothorax), ciou_top_weight=1.06
+  6. ROI_crop=true(prob=0.55), 回补R1没用的ROI增强, 聚焦病灶区域
+  7. clahe=0.22/gamma=0.16(比R1略强),增强弥漫病灶可见性
+  8. epochs=48/patience=14, 介于R1(60/18)和R3(36/10)之间
+  9. 综合早停适中: min=14, plateau=10, overfit=8

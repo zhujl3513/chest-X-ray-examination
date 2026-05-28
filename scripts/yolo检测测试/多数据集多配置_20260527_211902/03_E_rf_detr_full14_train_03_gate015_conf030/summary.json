@@ -1,0 +1,50 @@
+{
+  "run_idx": 3,
+  "pool_name": "E_rf_detr_full14_train",
+  "pool_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+  "pool_total_images": 9867,
+  "config_name": "03_gate015_conf030",
+  "config": {
+    "name": "03_gate015_conf030",
+    "cascade": true,
+    "gate_pass": 0.15,
+    "conf": 0.3,
+    "iou": 0.6,
+    "imgsz": 896,
+    "gate_conf": 0.05,
+    "gate_iou": 0.6,
+    "gate_imgsz": 448
+  },
+  "sample_size": 100,
+  "valid_images": 100,
+  "invalid_images": 0,
+  "detected_images": 67,
+  "no_detection_images": 33,
+  "detection_image_rate": 0.67,
+  "total_boxes": 138,
+  "avg_boxes_per_image": 1.38,
+  "avg_boxes_per_detected_image": 2.0597014925373136,
+  "gate_counter": {
+    "passed": 80,
+    "skipped": 20
+  },
+  "no_box_reasons": {
+    "cascade_gate_skipped": 20,
+    "detailed_conf_no_boxes": 13
+  },
+  "class_box_counts": {
+    "间质性肺病": 6,
+    "主动脉增宽": 35,
+    "肺阴影": 22,
+    "心脏增大": 27,
+    "其他病变": 7,
+    "肺纤维化": 9,
+    "胸膜增厚": 11,
+    "结节/肿块": 11,
+    "胸腔积液": 2,
+    "浸润": 5,
+    "肺实变": 1,
+    "肺不张": 2
+  },
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\03_E_rf_detr_full14_train_03_gate015_conf030"
+}

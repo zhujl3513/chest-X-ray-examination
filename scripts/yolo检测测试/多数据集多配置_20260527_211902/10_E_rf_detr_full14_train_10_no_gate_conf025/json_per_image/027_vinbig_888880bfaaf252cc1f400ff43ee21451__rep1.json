@@ -1,0 +1,74 @@
+{
+  "index": 27,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_888880bfaaf252cc1f400ff43ee21451__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\027_vinbig_888880bfaaf252cc1f400ff43ee21451__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 5,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.5205879807472229,
+      "bbox_xyxy": [
+        732.4743041992188,
+        543.9874267578125,
+        1370.9771728515625,
+        1457.091796875
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.49006572365760803,
+      "bbox_xyxy": [
+        748.9703979492188,
+        550.2517700195312,
+        1360.828857421875,
+        1465.62060546875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.4351406395435333,
+      "bbox_xyxy": [
+        724.0469970703125,
+        550.385009765625,
+        1361.5228271484375,
+        1440.6602783203125
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.3257433772087097,
+      "bbox_xyxy": [
+        713.6435546875,
+        1573.6568603515625,
+        1059.443359375,
+        1824.494140625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.2779521942138672,
+      "bbox_xyxy": [
+        492.5545654296875,
+        2100.35986328125,
+        728.4904174804688,
+        2407.65869140625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

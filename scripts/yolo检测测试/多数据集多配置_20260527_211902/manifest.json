@@ -1,0 +1,147 @@
+{
+  "created_at": "2026-05-27T21:19:02",
+  "model_path": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_transfer_896_20260522_r12\\weights\\best.pt",
+  "sample_size_per_run": 100,
+  "num_pools": 5,
+  "num_configs": 10,
+  "total_runs": 50,
+  "pools": [
+    {
+      "name": "E_rf_detr_full14_train",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+      "total_images": 9867
+    },
+    {
+      "name": "Z_CT_pneumonia",
+      "path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Pneumonia",
+      "total_images": 2618
+    },
+    {
+      "name": "Z_CT_normal",
+      "path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal",
+      "total_images": 2618
+    },
+    {
+      "name": "E_biyesheji_datasets_prepared_rfdetr_combined_v1_960",
+      "path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960",
+      "total_images": 56902
+    },
+    {
+      "name": "E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train",
+      "path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train",
+      "total_images": 53336
+    }
+  ],
+  "configs": [
+    {
+      "name": "01_frontend_default",
+      "cascade": true,
+      "gate_pass": 0.15,
+      "conf": 0.45,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "02_gate015_conf035",
+      "cascade": true,
+      "gate_pass": 0.15,
+      "conf": 0.35,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "03_gate015_conf030",
+      "cascade": true,
+      "gate_pass": 0.15,
+      "conf": 0.3,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "04_gate015_conf025",
+      "cascade": true,
+      "gate_pass": 0.15,
+      "conf": 0.25,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "05_gate010_conf030",
+      "cascade": true,
+      "gate_pass": 0.1,
+      "conf": 0.3,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "06_gate010_conf025",
+      "cascade": true,
+      "gate_pass": 0.1,
+      "conf": 0.25,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "07_gate005_conf020",
+      "cascade": true,
+      "gate_pass": 0.05,
+      "conf": 0.2,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": 0.05,
+      "gate_iou": 0.6,
+      "gate_imgsz": 448
+    },
+    {
+      "name": "08_no_gate_conf045",
+      "cascade": false,
+      "gate_pass": null,
+      "conf": 0.45,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": null,
+      "gate_iou": null,
+      "gate_imgsz": null
+    },
+    {
+      "name": "09_no_gate_conf030",
+      "cascade": false,
+      "gate_pass": null,
+      "conf": 0.3,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": null,
+      "gate_iou": null,
+      "gate_imgsz": null
+    },
+    {
+      "name": "10_no_gate_conf025",
+      "cascade": false,
+      "gate_pass": null,
+      "conf": 0.25,
+      "iou": 0.6,
+      "imgsz": 896,
+      "gate_conf": null,
+      "gate_iou": null,
+      "gate_imgsz": null
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "run_idx": 46,
+  "pool_name": "E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train",
+  "pool_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train",
+  "pool_total_images": 53336,
+  "config_name": "06_gate010_conf025",
+  "config": {
+    "name": "06_gate010_conf025",
+    "cascade": true,
+    "gate_pass": 0.1,
+    "conf": 0.25,
+    "iou": 0.6,
+    "imgsz": 896,
+    "gate_conf": 0.05,
+    "gate_iou": 0.6,
+    "gate_imgsz": 448
+  },
+  "sample_size": 100,
+  "valid_images": 100,
+  "invalid_images": 0,
+  "detected_images": 68,
+  "no_detection_images": 32,
+  "detection_image_rate": 0.68,
+  "total_boxes": 132,
+  "avg_boxes_per_image": 1.32,
+  "avg_boxes_per_detected_image": 1.9411764705882353,
+  "gate_counter": {
+    "passed": 82,
+    "skipped": 18
+  },
+  "no_box_reasons": {
+    "detailed_conf_no_boxes": 14,
+    "cascade_gate_skipped": 18
+  },
+  "class_box_counts": {
+    "结节/肿块": 4,
+    "肺阴影": 78,
+    "主动脉增宽": 17,
+    "心脏增大": 12,
+    "间质性肺病": 1,
+    "胸膜增厚": 2,
+    "其他病变": 3,
+    "肺纤维化": 7,
+    "胸腔积液": 4,
+    "肺实变": 1,
+    "气胸": 1,
+    "浸润": 2
+  },
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\46_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_06_gate010_conf025"
+}

@@ -1,0 +1,99 @@
+{
+  "index": 88,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_9f8ad1b404295f6c9951bcfe9e2da754.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\05_E_rf_detr_full14_train_05_gate010_conf030\\annotated\\088_vinbig_9f8ad1b404295f6c9951bcfe9e2da754_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6357771754264832,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.8105392456054688,
+      "bbox_xyxy": [
+        1677.733154296875,
+        816.0211181640625,
+        1964.1219482421875,
+        1136.3770751953125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7489330172538757,
+      "bbox_xyxy": [
+        1261.1474609375,
+        1662.890380859375,
+        2320.84375,
+        2031.4677734375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6357771754264832,
+      "bbox_xyxy": [
+        1663.243896484375,
+        811.6795654296875,
+        1966.3731689453125,
+        1120.016845703125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6202564239501953,
+      "bbox_xyxy": [
+        1263.8011474609375,
+        1597.7431640625,
+        2264.846923828125,
+        2017.4464111328125
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.15193022787570953,
+      "bbox_xyxy": [
+        767.0400390625,
+        1079.40234375,
+        1393.2076416015625,
+        1993.6962890625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.09817096590995789,
+      "bbox_xyxy": [
+        755.3814086914062,
+        1095.87939453125,
+        1396.2061767578125,
+        2006.16650390625
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.07807260006666183,
+      "bbox_xyxy": [
+        1072.4947509765625,
+        373.477783203125,
+        1483.898193359375,
+        489.4371032714844
+      ]
+    }
+  ]
+}

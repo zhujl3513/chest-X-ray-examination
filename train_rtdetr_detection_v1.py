@@ -215,7 +215,65 @@ def _write_training_image_records(save_dir: Path, prepared: dict[str, Any]) -> d
     return manifest
 
 
+def _patch_rtdetr_cfg_custom_keys() -> None:
+    """Allow custom config keys that ultralytics validator would reject."""
+    import importlib
+    cfg_module = importlib.import_module("ultralytics.cfg")
+    current = getattr(cfg_module, "check_dict_alignment", None)
+    if current is None or getattr(current, "_biyesheji_rtdetr_cfg_patch", False):
+        return
+    _ignored = {
+        "profile", "config_yaml", "iteration_label", "parent_checkpoint", "resume_checkpoint",
+        "final_eval", "final_eval_splits", "eval_conf", "eval_iou", "eval_imgsz", "eval_tta",
+        "eval_batch", "eval_workers", "prefetch_factor", "pin_memory", "persistent_workers",
+        "clean_console", "ascii_console", "save_train_images", "train_image_save_mode",
+        "strategy_note", "framework",
+    }
+    def patched(base, custom):
+        if isinstance(custom, dict):
+            custom = {k: v for k, v in custom.items() if k not in _ignored}
+        return current(base, custom)
+    patched._biyesheji_rtdetr_cfg_patch = True
+    cfg_module.check_dict_alignment = patched
+
+
+def _patch_rtdetr_aggressive_zero_stop() -> None:
+    """Aggressive early stop: ANY metric hitting 0 after positive values → stop immediately."""
+    import importlib
+    tu = importlib.import_module("ultralytics.utils.torch_utils")
+    original_cls = tu.EarlyStopping
+    if getattr(original_cls, "_biyesheji_aggressive_zero_patch", False):
+        return
+
+    class AggressiveZeroStop(original_cls):
+        def __init__(self, patience=50):
+            super().__init__(patience)
+            self._had_positive = False
+            self._stopped_by_zero = False
+
+        def __call__(self, epoch, fitness):
+            if fitness is None:
+                return super().__call__(epoch, fitness)
+            if fitness > 0:
+                self._had_positive = True
+            if self._had_positive and fitness == 0:
+                self._stopped_by_zero = True
+                tu.LOGGER.info(
+                    f"{tu.colorstr('ZeroMetricStop: ')}"
+                    f"mAP collapsed to 0 at epoch {epoch}. "
+                    f"Had positive fitness previously (best={self.best_fitness:.5f} @ ep{self.best_epoch}). "
+                    f"Stopping immediately — model corrupted."
+                )
+                return True
+            return super().__call__(epoch, fitness)
+
+    AggressiveZeroStop._biyesheji_aggressive_zero_patch = True
+    tu.EarlyStopping = AggressiveZeroStop
+
+
 def run_training_experiment(config: dict[str, Any]) -> Any:
+    _patch_rtdetr_cfg_custom_keys()
+    _patch_rtdetr_aggressive_zero_stop()
     prepared = dict(config)
     clean_console = bool(prepared.pop("clean_console", True))
     ascii_console = bool(prepared.pop("ascii_console", True))
@@ -270,6 +328,8 @@ def run_training_experiment(config: dict[str, Any]) -> Any:
         flush=True,
     )
     model = RTDETR(model_path)
+    if train_kwargs.get("resume") and Path(str(train_kwargs["resume"])).exists():
+        model.ckpt_path = train_kwargs["resume"]
     result = model.train(**train_kwargs)
     summary: dict[str, Any] = {
         "mode": "rtdetr_detection_train",

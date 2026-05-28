@@ -1,0 +1,38 @@
+{
+  "index": 51,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_63cda66e-c68b-4b3e-a9a6-0486777f3a2e.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\44_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_04_gate015_conf025\\annotated\\051_rsna_63cda66e-c68b-4b3e-a9a6-0486777f3a2e_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.12423073500394821,
+  "gate_num_hints": 2,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.12423073500394821,
+      "bbox_xyxy": [
+        759.8722534179688,
+        654.5408935546875,
+        898.2796020507812,
+        745.4884643554688
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.12269546091556549,
+      "bbox_xyxy": [
+        695.559814453125,
+        430.2229919433594,
+        834.257080078125,
+        549.06982421875
+      ]
+    }
+  ]
+}

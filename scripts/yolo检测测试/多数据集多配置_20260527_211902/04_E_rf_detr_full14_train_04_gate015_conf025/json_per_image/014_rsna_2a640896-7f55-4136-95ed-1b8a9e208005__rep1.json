@@ -1,0 +1,38 @@
+{
+  "index": 14,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2a640896-7f55-4136-95ed-1b8a9e208005__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025\\annotated\\014_rsna_2a640896-7f55-4136-95ed-1b8a9e208005__rep1_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.10653253644704819,
+  "gate_num_hints": 2,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.10653253644704819,
+      "bbox_xyxy": [
+        350.6700744628906,
+        169.70819091796875,
+        471.9170837402344,
+        295.2774658203125
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.08494050055742264,
+      "bbox_xyxy": [
+        701.0191650390625,
+        469.81427001953125,
+        815.3165893554688,
+        604.8690185546875
+      ]
+    }
+  ]
+}

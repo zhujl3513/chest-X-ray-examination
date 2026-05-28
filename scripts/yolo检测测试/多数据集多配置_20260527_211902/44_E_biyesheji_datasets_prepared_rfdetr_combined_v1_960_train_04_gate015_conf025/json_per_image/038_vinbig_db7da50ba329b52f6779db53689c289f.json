@@ -1,0 +1,75 @@
+{
+  "index": 38,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_db7da50ba329b52f6779db53689c289f.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\44_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_04_gate015_conf025\\annotated\\038_vinbig_db7da50ba329b52f6779db53689c289f_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6121823787689209,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.705734133720398,
+      "bbox_xyxy": [
+        1328.067138671875,
+        878.059326171875,
+        1690.7926025390625,
+        1342.5596923828125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6121823787689209,
+      "bbox_xyxy": [
+        1324.6663818359375,
+        872.4793090820312,
+        1698.282470703125,
+        1373.5902099609375
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.08724085241556168,
+      "bbox_xyxy": [
+        1532.8656005859375,
+        395.9059753417969,
+        1871.138427734375,
+        493.6741943359375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.05342543497681618,
+      "bbox_xyxy": [
+        1805.5911865234375,
+        1581.0830078125,
+        2407.1767578125,
+        2432.3935546875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.05128081142902374,
+      "bbox_xyxy": [
+        1006.4716186523438,
+        874.5621948242188,
+        1678.2236328125,
+        1578.5335693359375
+      ]
+    }
+  ]
+}

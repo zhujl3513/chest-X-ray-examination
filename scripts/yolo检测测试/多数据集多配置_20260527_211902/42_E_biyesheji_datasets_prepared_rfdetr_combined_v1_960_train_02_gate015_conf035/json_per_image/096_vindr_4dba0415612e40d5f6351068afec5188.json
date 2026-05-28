@@ -1,0 +1,99 @@
+{
+  "index": 96,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_4dba0415612e40d5f6351068afec5188.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\42_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_02_gate015_conf035\\annotated\\096_vindr_4dba0415612e40d5f6351068afec5188_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1542186439037323,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.7142863869667053,
+      "bbox_xyxy": [
+        336.73699951171875,
+        455.1346740722656,
+        891.9373168945312,
+        895.7174072265625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.4694119691848755,
+      "bbox_xyxy": [
+        326.3812255859375,
+        648.3995361328125,
+        895.8204345703125,
+        896.0
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.1542186439037323,
+      "bbox_xyxy": [
+        284.36932373046875,
+        482.83441162109375,
+        890.5033569335938,
+        894.4755249023438
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.08269397914409637,
+      "bbox_xyxy": [
+        335.625,
+        292.03369140625,
+        892.75830078125,
+        896.0
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.08168867975473404,
+      "bbox_xyxy": [
+        380.54541015625,
+        626.38427734375,
+        893.4952392578125,
+        895.87890625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.06227078288793564,
+      "bbox_xyxy": [
+        329.0458679199219,
+        662.8828125,
+        893.36767578125,
+        893.997802734375
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.05200245603919029,
+      "bbox_xyxy": [
+        543.1753540039062,
+        666.903076171875,
+        895.5499877929688,
+        896.0
+      ]
+    }
+  ]
+}

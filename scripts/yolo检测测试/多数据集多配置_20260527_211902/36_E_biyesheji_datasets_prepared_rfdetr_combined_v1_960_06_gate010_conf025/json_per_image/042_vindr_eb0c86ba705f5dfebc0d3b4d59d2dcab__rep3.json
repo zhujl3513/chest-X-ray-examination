@@ -1,0 +1,50 @@
+{
+  "index": 42,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_eb0c86ba705f5dfebc0d3b4d59d2dcab__rep3.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\36_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_06_gate010_conf025\\annotated\\042_vindr_eb0c86ba705f5dfebc0d3b4d59d2dcab__rep3_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.08774779736995697,
+  "gate_num_hints": 3,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.08774779736995697,
+      "bbox_xyxy": [
+        760.7666625976562,
+        642.275390625,
+        896.0,
+        896.0
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.056963540613651276,
+      "bbox_xyxy": [
+        770.9825439453125,
+        709.6180419921875,
+        896.0,
+        896.0
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.05408040061593056,
+      "bbox_xyxy": [
+        807.6452026367188,
+        763.1573486328125,
+        896.0,
+        895.7913818359375
+      ]
+    }
+  ]
+}

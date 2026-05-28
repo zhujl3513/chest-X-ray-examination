@@ -1,0 +1,38 @@
+{
+  "index": 61,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient189_SR_4_IM00022.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\21_Z_CT_normal_01_frontend_default\\annotated\\061_6_Rahimzadeh_normal4_patient189_SR_4_IM00022_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.0858747661113739,
+  "gate_num_hints": 2,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.0858747661113739,
+      "bbox_xyxy": [
+        37.791748046875,
+        336.6354064941406,
+        512.0,
+        511.62396240234375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.07117309421300888,
+      "bbox_xyxy": [
+        368.7379455566406,
+        351.9404602050781,
+        512.0,
+        511.717529296875
+      ]
+    }
+  ]
+}

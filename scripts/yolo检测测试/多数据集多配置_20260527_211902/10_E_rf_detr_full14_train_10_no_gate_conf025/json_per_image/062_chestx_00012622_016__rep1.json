@@ -1,0 +1,38 @@
+{
+  "index": 62,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012622_016__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\062_chestx_00012622_016__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.968896746635437,
+      "bbox_xyxy": [
+        761.869873046875,
+        167.3879852294922,
+        849.3584594726562,
+        292.5372619628906
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.64915931224823,
+      "bbox_xyxy": [
+        394.9635925292969,
+        389.4668884277344,
+        795.5420532226562,
+        763.4395751953125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

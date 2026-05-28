@@ -1,0 +1,87 @@
+{
+  "index": 79,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_5a80ba9453fa7f5833b04190e6f7dbf5__rep2.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\41_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_01_frontend_default\\annotated\\079_vindr_5a80ba9453fa7f5833b04190e6f7dbf5__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.35273221135139465,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7047990560531616,
+      "bbox_xyxy": [
+        553.2733154296875,
+        741.402587890625,
+        896.0,
+        895.781005859375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.35273221135139465,
+      "bbox_xyxy": [
+        548.841552734375,
+        752.772705078125,
+        894.260498046875,
+        893.07421875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.11348293721675873,
+      "bbox_xyxy": [
+        802.64990234375,
+        513.6524658203125,
+        896.0,
+        882.8114013671875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.08989781141281128,
+      "bbox_xyxy": [
+        532.412109375,
+        666.48583984375,
+        896.0,
+        892.99072265625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.08459541946649551,
+      "bbox_xyxy": [
+        835.1915283203125,
+        535.4949951171875,
+        896.0,
+        874.60791015625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.05134827271103859,
+      "bbox_xyxy": [
+        799.4150390625,
+        663.175048828125,
+        894.7086181640625,
+        894.642822265625
+      ]
+    }
+  ]
+}

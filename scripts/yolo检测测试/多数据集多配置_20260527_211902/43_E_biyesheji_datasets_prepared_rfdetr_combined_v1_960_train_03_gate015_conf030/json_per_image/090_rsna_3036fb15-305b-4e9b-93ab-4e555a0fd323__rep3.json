@@ -1,0 +1,75 @@
+{
+  "index": 90,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_3036fb15-305b-4e9b-93ab-4e555a0fd323__rep3.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\43_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_03_gate015_conf030\\annotated\\090_rsna_3036fb15-305b-4e9b-93ab-4e555a0fd323__rep3_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.45935294032096863,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3971095085144043,
+      "bbox_xyxy": [
+        204.2362823486328,
+        221.94915771484375,
+        442.75579833984375,
+        521.824462890625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.45935294032096863,
+      "bbox_xyxy": [
+        172.02972412109375,
+        222.46826171875,
+        447.20159912109375,
+        596.936767578125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.11997763812541962,
+      "bbox_xyxy": [
+        235.49200439453125,
+        231.65431213378906,
+        442.75579833984375,
+        521.383544921875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.09101471304893494,
+      "bbox_xyxy": [
+        551.3900756835938,
+        330.2315673828125,
+        828.5932006835938,
+        591.3487548828125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.060842327773571014,
+      "bbox_xyxy": [
+        229.22833251953125,
+        402.88299560546875,
+        411.97332763671875,
+        595.7393798828125
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "index": 48,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Pneumonia\\cap013_91.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\14_Z_CT_pneumonia_04_gate015_conf025\\annotated\\048_cap013_91_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.11856527626514435,
+  "gate_num_hints": 3,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.11856527626514435,
+      "bbox_xyxy": [
+        0.0,
+        101.43527221679688,
+        498.27471923828125,
+        510.47344970703125
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.1127934530377388,
+      "bbox_xyxy": [
+        0.0,
+        6.983677864074707,
+        357.35198974609375,
+        512.0
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.05050767585635185,
+      "bbox_xyxy": [
+        0.0,
+        49.60749435424805,
+        256.1423645019531,
+        509.4315185546875
+      ]
+    }
+  ]
+}

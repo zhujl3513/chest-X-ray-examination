@@ -1,0 +1,99 @@
+{
+  "index": 99,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_723f93a3f0e3905c498839d23b961631.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\32_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_02_gate015_conf035\\annotated\\099_vinbig_723f93a3f0e3905c498839d23b961631_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5454890727996826,
+  "gate_num_hints": 6,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6927528381347656,
+      "bbox_xyxy": [
+        1334.9384765625,
+        742.6334228515625,
+        1607.310302734375,
+        1032.623779296875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5454890727996826,
+      "bbox_xyxy": [
+        1345.90869140625,
+        741.4329833984375,
+        1605.697509765625,
+        1022.220947265625
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.11485199630260468,
+      "bbox_xyxy": [
+        1431.4920654296875,
+        753.6597900390625,
+        1587.100830078125,
+        1006.784423828125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.09426815062761307,
+      "bbox_xyxy": [
+        1547.48291015625,
+        317.28485107421875,
+        1826.5218505859375,
+        445.64794921875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.08344985544681549,
+      "bbox_xyxy": [
+        958.7254028320312,
+        1644.8935546875,
+        1855.136474609375,
+        2101.850830078125
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.05800749734044075,
+      "bbox_xyxy": [
+        1516.7862548828125,
+        357.7975769042969,
+        1828.8817138671875,
+        680.984619140625
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.057971399277448654,
+      "bbox_xyxy": [
+        1624.6534423828125,
+        323.8587646484375,
+        1870.3203125,
+        469.3250732421875
+      ]
+    }
+  ]
+}

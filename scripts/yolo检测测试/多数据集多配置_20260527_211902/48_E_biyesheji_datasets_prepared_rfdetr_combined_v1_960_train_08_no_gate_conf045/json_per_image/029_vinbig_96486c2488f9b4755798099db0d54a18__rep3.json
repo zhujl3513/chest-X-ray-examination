@@ -1,0 +1,50 @@
+{
+  "index": 29,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_96486c2488f9b4755798099db0d54a18__rep3.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\48_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_08_no_gate_conf045\\annotated\\029_vinbig_96486c2488f9b4755798099db0d54a18__rep3_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7810905575752258,
+      "bbox_xyxy": [
+        1492.2281494140625,
+        740.7215576171875,
+        1810.44775390625,
+        1135.11669921875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7395119071006775,
+      "bbox_xyxy": [
+        1124.343994140625,
+        1502.1025390625,
+        2122.74169921875,
+        1990.86083984375
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.46851253509521484,
+      "bbox_xyxy": [
+        1823.544677734375,
+        1073.3927001953125,
+        2348.945556640625,
+        1978.657958984375
+      ]
+    }
+  ],
+  "gate_detections": []
+}

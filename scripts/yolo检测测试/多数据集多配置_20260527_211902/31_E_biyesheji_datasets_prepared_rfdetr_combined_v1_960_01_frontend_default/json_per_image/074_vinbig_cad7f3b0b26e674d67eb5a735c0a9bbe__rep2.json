@@ -1,0 +1,111 @@
+{
+  "index": 74,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_cad7f3b0b26e674d67eb5a735c0a9bbe__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\31_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_01_frontend_default\\annotated\\074_vinbig_cad7f3b0b26e674d67eb5a735c0a9bbe__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.8529093861579895,
+  "gate_num_hints": 6,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.9022702574729919,
+      "bbox_xyxy": [
+        1354.552490234375,
+        382.83734130859375,
+        2252.51123046875,
+        2029.408447265625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.48019659519195557,
+      "bbox_xyxy": [
+        1496.4111328125,
+        743.5370483398438,
+        1973.43896484375,
+        1089.1700439453125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.8529093861579895,
+      "bbox_xyxy": [
+        1383.6717529296875,
+        539.9942626953125,
+        2279.621826171875,
+        2032.0263671875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.2088155448436737,
+      "bbox_xyxy": [
+        1463.583984375,
+        489.76800537109375,
+        2010.5662841796875,
+        1072.4840087890625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.20232218503952026,
+      "bbox_xyxy": [
+        1484.4176025390625,
+        702.064208984375,
+        1984.5921630859375,
+        1049.4228515625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.12161003798246384,
+      "bbox_xyxy": [
+        248.32272338867188,
+        1713.8133544921875,
+        384.77532958984375,
+        1954.7945556640625
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.11355665326118469,
+      "bbox_xyxy": [
+        230.7602996826172,
+        1693.420166015625,
+        387.4678039550781,
+        1972.9569091796875
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.1053180918097496,
+      "bbox_xyxy": [
+        1344.195068359375,
+        521.6170043945312,
+        2271.741943359375,
+        2030.9027099609375
+      ]
+    }
+  ]
+}

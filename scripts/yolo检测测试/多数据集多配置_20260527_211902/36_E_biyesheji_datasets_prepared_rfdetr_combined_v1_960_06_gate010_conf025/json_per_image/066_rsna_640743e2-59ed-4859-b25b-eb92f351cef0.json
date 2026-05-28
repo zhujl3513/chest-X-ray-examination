@@ -1,0 +1,63 @@
+{
+  "index": 66,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_640743e2-59ed-4859-b25b-eb92f351cef0.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\36_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_06_gate010_conf025\\annotated\\066_rsna_640743e2-59ed-4859-b25b-eb92f351cef0_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1214388906955719,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.34514471888542175,
+      "bbox_xyxy": [
+        642.881591796875,
+        545.0808715820312,
+        835.7445678710938,
+        789.8309936523438
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.1214388906955719,
+      "bbox_xyxy": [
+        7.258606433868408,
+        722.5697631835938,
+        79.55892181396484,
+        817.1956176757812
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.11010965704917908,
+      "bbox_xyxy": [
+        8.398263931274414,
+        722.489501953125,
+        69.43087005615234,
+        808.0165405273438
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.09709855169057846,
+      "bbox_xyxy": [
+        632.970458984375,
+        533.7407836914062,
+        816.2916259765625,
+        761.5670166015625
+      ]
+    }
+  ]
+}

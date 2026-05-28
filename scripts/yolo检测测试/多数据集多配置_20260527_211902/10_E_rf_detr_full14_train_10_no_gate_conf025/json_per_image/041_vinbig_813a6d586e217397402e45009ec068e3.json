@@ -1,0 +1,50 @@
+{
+  "index": 41,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_813a6d586e217397402e45009ec068e3.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\041_vinbig_813a6d586e217397402e45009ec068e3_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.6271833181381226,
+      "bbox_xyxy": [
+        934.5328369140625,
+        645.5777587890625,
+        1481.496337890625,
+        1475.6138916015625
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.5865256190299988,
+      "bbox_xyxy": [
+        931.1549072265625,
+        644.4403686523438,
+        1478.621826171875,
+        1494.1669921875
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.39075255393981934,
+      "bbox_xyxy": [
+        1927.6517333984375,
+        646.267333984375,
+        2343.45556640625,
+        1449.482177734375
+      ]
+    }
+  ],
+  "gate_detections": []
+}

@@ -1,0 +1,87 @@
+{
+  "index": 41,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004381_021.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\05_E_rf_detr_full14_train_05_gate010_conf030\\annotated\\041_chestx_00004381_021_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.26545441150665283,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6962329149246216,
+      "bbox_xyxy": [
+        389.5761413574219,
+        353.9056396484375,
+        854.3367919921875,
+        694.6055908203125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.26545441150665283,
+      "bbox_xyxy": [
+        373.7480163574219,
+        392.1792907714844,
+        846.6102294921875,
+        647.077880859375
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.24580492079257965,
+      "bbox_xyxy": [
+        762.4003295898438,
+        423.38397216796875,
+        871.4039916992188,
+        472.1925048828125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.16579878330230713,
+      "bbox_xyxy": [
+        335.494140625,
+        311.2526550292969,
+        888.953857421875,
+        763.363037109375
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.06925135105848312,
+      "bbox_xyxy": [
+        242.69679260253906,
+        443.89422607421875,
+        343.8111877441406,
+        477.16021728515625
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.05469692870974541,
+      "bbox_xyxy": [
+        755.615966796875,
+        411.9183349609375,
+        885.3469848632812,
+        491.02520751953125
+      ]
+    }
+  ]
+}

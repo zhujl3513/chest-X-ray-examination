@@ -17,8 +17,12 @@ MODELS = {
         "gpu_offload": 40,
         "context_length": 80000,
         "cpu_threads": 8,
-        "batch_size": 512,
+        "eval_batch_size": 512,
         "max_concurrent": 4,
+        "max_tokens": 80000,
+        "expert_count": 8,
+        "kv_cache": True,
+        "kv_cache_gpu": True,
     },
     "vlm": {
         "id": "qwen3-vl-4b-thinking@q4_k_m",
@@ -27,8 +31,11 @@ MODELS = {
         "gpu_offload": 36,
         "context_length": 50000,
         "cpu_threads": 5,
-        "batch_size": 512,
+        "eval_batch_size": 512,
         "max_concurrent": 4,
+        "max_tokens": 4096,
+        "kv_cache": True,
+        "kv_cache_gpu": True,
     },
     "reranker": {
         "id": "qwen3-reranker-4b-llama_cpp",
@@ -37,8 +44,23 @@ MODELS = {
         "gpu_offload": 30,
         "context_length": 8192,
         "cpu_threads": 5,
-        "batch_size": 512,
+        "eval_batch_size": 512,
         "max_concurrent": 4,
+        "max_tokens": 8,
+        "kv_cache": True,
+        "kv_cache_gpu": True,
+    },
+    "embedding": {
+        "id": "text-embedding-qwen3-embedding-8b",
+        "name": "Qwen3-Embedding-8B",
+        "role": "embedding",
+        "gpu_offload": 30,
+        "context_length": 8192,
+        "cpu_threads": 5,
+        "eval_batch_size": 512,
+        "max_concurrent": 4,
+        "kv_cache": False,
+        "kv_cache_gpu": False,
     },
 }
 
@@ -47,7 +69,7 @@ API_KEY = "sk-lm-kGfhifba:L7CKBDTgfyutLfz7mBkY"
 REQUEST_TIMEOUT = 3600
 LOAD_TIMEOUT = 600
 UNLOAD_TIMEOUT = 90
-IDLE_UNLOAD_SECONDS = 1800  # 30分钟才自动卸载LLM（35B重载太慢）
+IDLE_UNLOAD_SECONDS = int(os.environ.get("LM_STUDIO_IDLE_UNLOAD_SECONDS", "900"))
 
 _lock = threading.Lock()
 _last_activity_time = 0.0
@@ -67,13 +89,43 @@ def _api_request(method, path, data=None, timeout=30):
         return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
         err_body = e.read().decode("utf-8", errors="replace") if e.fp else ""
-        raise RuntimeError(f"LM Studio API {method} {path} → HTTP {e.code}: {err_body[:500]}")
+        raise RuntimeError(f"LM Studio API {method} {path} -> HTTP {e.code}: {err_body[:500]}")
     except urllib.error.URLError as e:
         raise RuntimeError(f"LM Studio 连接失败 ({path}): {e.reason}")
 
 
+def _get_models_v1():
+    data = _api_request("GET", "/api/v1/models", timeout=10)
+    return data.get("models", []) if isinstance(data, dict) else []
+
+
+def _get_loaded_instance_ids(model_id):
+    """Return loaded instance ids for a v1 model key."""
+    try:
+        for item in _get_models_v1():
+            if not isinstance(item, dict) or item.get("key") != model_id:
+                continue
+            instances = item.get("loaded_instances") or []
+            return [str(ins.get("id")) for ins in instances if isinstance(ins, dict) and ins.get("id")]
+    except Exception as exc:
+        print(f"[LMManager] v1加载状态读取失败，回退v0: {exc}", flush=True)
+    return []
+
+
 def get_all_models():
     """获取所有模型及其加载状态"""
+    try:
+        result = {}
+        for item in _get_models_v1():
+            if isinstance(item, dict):
+                mid = item.get("key", "")
+                instances = item.get("loaded_instances") or []
+                result[mid] = "loaded" if instances else "not-loaded"
+        if result:
+            return result
+    except Exception as exc:
+        print(f"[LMManager] v1模型列表失败，回退v0: {exc}", flush=True)
+
     data = _api_request("GET", "/api/v0/models", timeout=10)
     items = data.get("data", data) if isinstance(data, dict) else data
     result = {}
@@ -95,13 +147,89 @@ def is_loaded(model_id):
     return get_model_state(model_id) == "loaded"
 
 
-def load_model(model_id, timeout=None):
+def _model_cfg_by_id(model_id):
+    for cfg in MODELS.values():
+        if cfg["id"] == model_id:
+            return cfg
+    return {}
+
+
+def _build_load_payload(cfg):
+    if not cfg:
+        return None
+    context_length = int(cfg.get("context_length") or 0)
+    eval_batch_size = int(cfg.get("eval_batch_size") or 0)
+    max_concurrent = int(cfg.get("max_concurrent") or 1)
+    kv_cache = bool(cfg.get("kv_cache", True))
+    kv_cache_gpu = bool(cfg.get("kv_cache_gpu", True))
+    payload = {
+        "model": cfg["id"],
+        "context_length": context_length,
+        "eval_batch_size": eval_batch_size,
+        "parallel": max_concurrent,
+        "flash_attention": kv_cache,
+        "offload_kv_cache_to_gpu": kv_cache_gpu,
+        "ttl": IDLE_UNLOAD_SECONDS,
+        "echo_load_config": True,
+    }
+    if cfg.get("expert_count"):
+        payload["num_experts"] = int(cfg.get("expert_count"))
+    return payload
+
+
+def _build_legacy_load_payload(cfg):
+    if not cfg:
+        return None
+    context_length = int(cfg.get("context_length") or 0)
+    gpu_offload = int(cfg.get("gpu_offload") or 0)
+    cpu_threads = int(cfg.get("cpu_threads") or 0)
+    eval_batch_size = int(cfg.get("eval_batch_size") or 0)
+    max_concurrent = int(cfg.get("max_concurrent") or 1)
+    kv_cache = bool(cfg.get("kv_cache", True))
+    kv_cache_gpu = bool(cfg.get("kv_cache_gpu", True))
+    return {
+        "contextLength": context_length,
+        "n_ctx": context_length,
+        "gpuOffload": gpu_offload,
+        "n_gpu_layers": gpu_offload,
+        "cpuThreads": cpu_threads,
+        "n_threads": cpu_threads,
+        "evalBatchSize": eval_batch_size,
+        "n_batch": eval_batch_size,
+        "maxConcurrency": max_concurrent,
+        "n_parallel": max_concurrent,
+        "kvCache": kv_cache,
+        "flashAttention": kv_cache,
+        "offloadKVCacheToGpu": kv_cache_gpu,
+        "offloadKqv": kv_cache_gpu,
+    }
+
+
+def _post_load(model_id, payload, timeout=10):
+    try:
+        return _api_request("POST", "/api/v1/models/load", data=payload, timeout=timeout)
+    except Exception as exc:
+        print(f"[LMManager] v1加载失败，尝试v0兼容接口: {exc}", flush=True)
+        quoted = urllib.parse.quote(model_id, safe="")
+        cfg = _model_cfg_by_id(model_id)
+        return _api_request("POST", f"/api/v0/models/{quoted}/load", data=_build_legacy_load_payload(cfg), timeout=timeout)
+
+
+def load_model(model_id, timeout=None, role=None):
     """加载模型，等待直到加载完成（状态API + 推理探测fallback）"""
     if timeout is None:
         timeout = LOAD_TIMEOUT
-    print(f"[LMManager] 加载模型: {model_id}", flush=True)
+    cfg = MODELS.get(role or "", {}) or _model_cfg_by_id(model_id)
+    payload = _build_load_payload(cfg)
+    print(f"[LMManager] 加载模型: {model_id} role={cfg.get('role', role or 'unknown')} config={payload}", flush=True)
     t0 = time.time()
-    _api_request("POST", f"/api/v0/models/{urllib.parse.quote(model_id, safe='')}/load", timeout=10)
+    try:
+        resp = _post_load(model_id, payload, timeout=timeout)
+        if isinstance(resp, dict):
+            print(f"[LMManager] 加载响应: {json.dumps(resp, ensure_ascii=False)[:1000]}", flush=True)
+    except Exception as exc:
+        print(f"[LMManager] 带参数加载失败，改用最小v1加载: {exc}", flush=True)
+        _api_request("POST", "/api/v1/models/load", data={"model": model_id, "echo_load_config": True}, timeout=timeout)
     # 轮询等待加载完成
     check_interval = 2
     last_probe_time = 0
@@ -128,6 +256,38 @@ def load_model(model_id, timeout=None):
     raise TimeoutError(f"模型 {model_id} 加载超时 ({timeout}s)")
 
 
+def ensure_role_loaded(role, unload_others=False):
+    cfg = MODELS[role]
+    if unload_others:
+        for other_role, other_cfg in MODELS.items():
+            if other_role != role and is_loaded(other_cfg["id"]):
+                print(f"[LMManager] 为加载{role}先卸载{other_role}", flush=True)
+                unload_model(other_cfg["id"])
+    if not is_loaded(cfg["id"]):
+        load_model(cfg["id"], role=role)
+    activity_touch()
+    return cfg["id"]
+
+
+def unload_role(role):
+    cfg = MODELS[role]
+    if is_loaded(cfg["id"]):
+        return unload_model(cfg["id"])
+    return True
+
+
+def unload_all_managed():
+    ok = True
+    for role_name, cfg in MODELS.items():
+        try:
+            if is_loaded(cfg["id"]):
+                unload_model(cfg["id"])
+        except Exception as exc:
+            ok = False
+            print(f"[LMManager] 卸载{role_name}失败: {exc}", flush=True)
+    return ok
+
+
 def _probe_model_responsive(model_id):
     """通过直接推理探测模型是否可响应（状态API可能不准确）"""
     try:
@@ -149,10 +309,23 @@ def unload_model(model_id, timeout=None):
     if timeout is None:
         timeout = UNLOAD_TIMEOUT
     print(f"[LMManager] 卸载模型: {model_id}", flush=True)
-    _api_request("POST", f"/api/v0/models/{urllib.parse.quote(model_id, safe='')}/unload", timeout=10)
-    # LM Studio的卸载是异步的，API返回200即表示已接收卸载指令
-    # 我们等一小段时间让卸载开始生效
-    time.sleep(3)
+    instance_ids = _get_loaded_instance_ids(model_id) or [model_id]
+    last_error = None
+    for instance_id in instance_ids:
+        try:
+            _api_request("POST", "/api/v1/models/unload", data={"instance_id": instance_id}, timeout=timeout)
+            last_error = None
+        except Exception as exc:
+            last_error = exc
+            print(f"[LMManager] v1卸载失败(instance={instance_id})，尝试v0: {exc}", flush=True)
+            try:
+                _api_request("POST", f"/api/v0/models/{urllib.parse.quote(instance_id, safe='')}/unload", timeout=10)
+                last_error = None
+            except Exception as exc2:
+                last_error = exc2
+    if last_error:
+        raise last_error
+    time.sleep(1)
     print(f"[LMManager] 卸载指令已发送: {model_id}", flush=True)
     return True
 
@@ -188,6 +361,10 @@ def _schedule_idle_unload():
     print(f"[LMManager] 已调度闲时卸载 ({IDLE_UNLOAD_SECONDS}s后)", flush=True)
 
 
+def schedule_idle_unload():
+    _schedule_idle_unload()
+
+
 def _idle_unload_all():
     """闲时卸载所有模型"""
     global _unload_timer
@@ -196,12 +373,7 @@ def _idle_unload_all():
             _schedule_idle_unload()
             return
     print("[LMManager] 闲时触发，卸载全部模型...", flush=True)
-    for role_name, cfg in MODELS.items():
-        try:
-            if is_loaded(cfg["id"]):
-                unload_model(cfg["id"])
-        except Exception as e:
-            print(f"[LMManager] 卸载{role_name}失败: {e}", flush=True)
+    unload_all_managed()
     _unload_timer = None
 
 
@@ -224,11 +396,7 @@ class LMPipeline:
         """确保VLM已加载，如果LLM占用显存则先卸载LLM"""
         activity_touch()
         # VLM必须在LLM前面 — 如果LLM已加载，先卸载它腾出显存
-        if is_loaded(self.llm_id):
-            print("[LMManager] VLM优先：先卸载LLM腾显存", flush=True)
-            unload_model(self.llm_id)
-        if not is_loaded(self.vlm_id):
-            load_model(self.vlm_id)
+        ensure_role_loaded("vlm", unload_others=True)
         return True
 
     def vlm_analyze(self, image_base64, detections_summary, image_shape):
@@ -255,7 +423,12 @@ class LMPipeline:
             }
         ]
 
-        raw_out, thinking = self._chat_completion(self.vlm_id, messages, max_tokens=4096, temperature=0.3)
+        raw_out, thinking = self._chat_completion(
+            self.vlm_id,
+            messages,
+            max_tokens=int(MODELS["vlm"].get("max_tokens", 4096)),
+            temperature=0.3,
+        )
         elapsed = time.time() - t0
 
         print(f"[VLM] 视觉分析完成 ({elapsed:.1f}s), output={len(raw_out)}chars", flush=True)
@@ -267,11 +440,7 @@ class LMPipeline:
     def _ensure_llm_loaded(self):
         """确保LLM已加载，如果VLM占用显存则先卸载VLM"""
         activity_touch()
-        if is_loaded(self.vlm_id):
-            print("[LMManager] VLM分析完成，卸载VLM腾显存给LLM", flush=True)
-            unload_model(self.vlm_id)
-        if not is_loaded(self.llm_id):
-            load_model(self.llm_id)
+        ensure_role_loaded("llm", unload_others=True)
         return True
 
     def llm_generate_report(self, prompt, system_prompt=None):
@@ -293,10 +462,10 @@ class LMPipeline:
         t0 = time.time()
         raw_out, thinking = self._chat_completion(
             self.llm_id, messages,
-            max_tokens=8000,
+            max_tokens=int(MODELS["llm"].get("max_tokens", 80000)),
             temperature=0.5,
             top_p=0.92,
-            extra_body={"expert_count": 2},
+            extra_body={"expert_count": int(MODELS["llm"].get("expert_count", 8))},
         )
         elapsed = time.time() - t0
 
@@ -309,8 +478,7 @@ class LMPipeline:
     # ── Reranker 相关 ──
     def _ensure_reranker_loaded(self):
         activity_touch()
-        if not is_loaded(self.reranker_id):
-            load_model(self.reranker_id)
+        ensure_role_loaded("reranker", unload_others=False)
         return True
 
     def rerank(self, query, documents, top_k=6):
@@ -342,7 +510,7 @@ class LMPipeline:
         _capture_initial_state()
 
         # Step 1: 构建检测摘要
-        det_summary = _build_detection_summary(detections, image_shape)
+        det_summary = _build_detection_summary(detections, image_shape, patient_info)
 
         # Step 2: VLM视觉分析
         vlm_analysis = ""
@@ -366,17 +534,19 @@ class LMPipeline:
             detections, patient_info, image_shape, vlm_analysis
         )
 
-        # Step 5: LLM生成报告
-        llm_report, llm_thinking = self.llm_generate_report(full_prompt)
-
-        return {
-            "report": llm_report,
-            "vlm_analysis": vlm_analysis,
-            "vlm_thinking": vlm_thinking,
-            "llm_thinking": llm_thinking,
-            "sorted_dets": sorted_dets,
-            "rag_docs": rag_docs,
-        }
+        try:
+            # Step 5: LLM生成报告
+            llm_report, llm_thinking = self.llm_generate_report(full_prompt)
+            return {
+                "report": llm_report,
+                "vlm_analysis": vlm_analysis,
+                "vlm_thinking": vlm_thinking,
+                "llm_thinking": llm_thinking,
+                "sorted_dets": sorted_dets,
+                "rag_docs": rag_docs,
+            }
+        finally:
+            schedule_idle_unload()
 
     # ── 内部方法 ──
     def _chat_completion(self, model_id, messages, max_tokens=4096, temperature=0.5, top_p=0.92, extra_body=None):
@@ -396,16 +566,48 @@ class LMPipeline:
             raw = raw[8:].strip()
         return raw, thinking
 
+    def unload_idle_later(self):
+        schedule_idle_unload()
+
 
 # ============ Prompt 构建 ============
 
 
-def _build_detection_summary(detections, image_shape):
+def _format_gate_info(patient_info):
+    gate = patient_info.get("gate_info") if isinstance(patient_info, dict) else None
+    if not gate:
+        return ""
+    if not gate.get("available", False):
+        reason = gate.get("error") or gate.get("decision") or "未提供"
+        return f"二分类门控：不可用或推理失败；说明：{reason}"
+    try:
+        abnormal_prob = float(gate.get("abnormal_prob", 0.0))
+        normal_prob = float(gate.get("normal_prob", 0.0))
+        threshold = float(gate.get("threshold", 0.45))
+        top_conf = float(gate.get("top_confidence", 0.0))
+    except Exception:
+        abnormal_prob = normal_prob = top_conf = 0.0
+        threshold = 0.45
+    return (
+        "二分类门控："
+        f"abnormal概率={abnormal_prob:.3f}，"
+        f"normal概率={normal_prob:.3f}，"
+        f"阈值={threshold:.2f}，"
+        f"Top1={gate.get('top_label', 'unknown')}({top_conf:.3f})，"
+        f"结论={gate.get('decision', '未提供')}"
+    )
+
+
+def _build_detection_summary(detections, image_shape, patient_info=None):
     """构建YOLO检测摘要（传给VLM）"""
     img_w, img_h = image_shape[:2] if image_shape else (0, 0)
+    gate_line = _format_gate_info(patient_info)
     if not detections:
-        return f"YOLO检测结果：未检出任何异常（0处病灶）。图像分辨率：{img_w}×{img_h}像素。请基于视觉分析判断这张胸片是否确实正常。"
+        prefix = f"{gate_line}\n" if gate_line else ""
+        return prefix + f"YOLO检测结果：未检出任何异常（0处病灶）。图像分辨率：{img_w}×{img_h}像素。请基于视觉分析判断这张胸片是否确实正常。"
     lines = [f"YOLO检测结果：共检出{len(detections)}处异常。图像分辨率：{img_w}×{img_h}像素。"]
+    if gate_line:
+        lines.insert(0, gate_line)
     for i, d in enumerate(sorted(detections, key=lambda x: x.get("confidence", 0), reverse=True)):
         cn = d.get("class_cn", "未知")
         en = d.get("class", "")
@@ -500,6 +702,9 @@ def _build_llm_prompt_with_vlm(detections, patient_info, image_shape, vlm_analys
         f"- 检测模型: YOLO11L胸部X线十四分类检测模型",
         f"- 检出异常总数: {len(sorted_dets)}处",
     ]
+    gate_line = _format_gate_info(patient_info)
+    if gate_line:
+        data_lines.append(f"- {gate_line}")
     if sorted_dets:
         data_lines.append("\n| 序号 | 中文名称 | 英文名称 | 置信度 | 严重程度 | 位置 | 像素面积(px²) | bbox |")
         data_lines.append("|------|----------|----------|--------|----------|------|---------------|------|")
@@ -692,6 +897,7 @@ def _do_rag_retrieval_from_detections(sorted_dets):
         for q in queries[:8]:
             try:
                 from openai import OpenAI
+                ensure_role_loaded("embedding", unload_others=False)
                 client = OpenAI(base_url=f"{BASE_URL}/v1", api_key=API_KEY, timeout=30)
                 emb_resp = client.embeddings.create(
                     model="text-embedding-qwen3-embedding-8b", input=[q]

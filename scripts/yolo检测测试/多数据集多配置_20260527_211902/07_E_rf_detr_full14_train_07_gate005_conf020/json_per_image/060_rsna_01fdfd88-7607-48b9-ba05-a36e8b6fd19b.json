@@ -1,0 +1,38 @@
+{
+  "index": 60,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_01fdfd88-7607-48b9-ba05-a36e8b6fd19b.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\07_E_rf_detr_full14_train_07_gate005_conf020\\annotated\\060_rsna_01fdfd88-7607-48b9-ba05-a36e8b6fd19b_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.08512662351131439,
+  "gate_num_hints": 2,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.08512662351131439,
+      "bbox_xyxy": [
+        1.0383650064468384,
+        849.8839721679688,
+        482.3486633300781,
+        1022.7723388671875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.06865622103214264,
+      "bbox_xyxy": [
+        681.7203369140625,
+        827.1338500976562,
+        1022.297607421875,
+        1021.3472900390625
+      ]
+    }
+  ]
+}

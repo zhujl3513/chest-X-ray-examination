@@ -1,0 +1,39 @@
+{
+  "index": 40,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5da4ae85-379e-4c15-b67b-340296982a10.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\frontend_yolo_random100_20260527_210414\\annotated\\040_rsna_5da4ae85-379e-4c15-b67b-340296982a10_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "cascade_enabled": true,
+  "gate_passed": false,
+  "gate_max_confidence": 0.12392260879278183,
+  "gate_num_hints": 2,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.12392260879278183,
+      "bbox_xyxy": [
+        597.9459228515625,
+        509.360107421875,
+        798.407958984375,
+        670.8606567382812
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.07571743428707123,
+      "bbox_xyxy": [
+        708.166259765625,
+        612.9482421875,
+        826.1796264648438,
+        762.1115112304688
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "index": 87,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_eacc53e9f724bd51a38d76306e6db8d2.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\49_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_09_no_gate_conf030\\annotated\\087_vindr_eacc53e9f724bd51a38d76306e6db8d2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.3866114616394043,
+      "bbox_xyxy": [
+        88.534423828125,
+        455.9381103515625,
+        256.44989013671875,
+        893.6727294921875
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.3482148349285126,
+      "bbox_xyxy": [
+        168.04583740234375,
+        451.00390625,
+        749.8435668945312,
+        896.0
+      ]
+    }
+  ],
+  "gate_detections": []
+}

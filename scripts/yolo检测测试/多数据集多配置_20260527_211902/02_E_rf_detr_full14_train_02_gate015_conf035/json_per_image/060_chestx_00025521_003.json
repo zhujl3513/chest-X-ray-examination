@@ -1,0 +1,50 @@
+{
+  "index": 60,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00025521_003.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\02_E_rf_detr_full14_train_02_gate015_conf035\\annotated\\060_chestx_00025521_003_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": false,
+  "gate_max_confidence": 0.14204548299312592,
+  "gate_num_hints": 3,
+  "no_box_reason": "cascade_gate_skipped",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.14204548299312592,
+      "bbox_xyxy": [
+        644.2041015625,
+        521.430908203125,
+        861.2164306640625,
+        633.1273193359375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.055296625941991806,
+      "bbox_xyxy": [
+        522.087890625,
+        362.0007019042969,
+        603.6261596679688,
+        445.6612243652344
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.054030172526836395,
+      "bbox_xyxy": [
+        574.9228515625,
+        530.341796875,
+        859.6080322265625,
+        717.1334228515625
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "index": 68,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_f6689a5d04b19e0750f5128f629b5d39__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\43_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_03_gate015_conf030\\annotated\\068_vinbig_f6689a5d04b19e0750f5128f629b5d39__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6572678089141846,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.796363353729248,
+      "bbox_xyxy": [
+        1071.2662353515625,
+        589.0776977539062,
+        1337.3837890625,
+        887.2081298828125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7605610489845276,
+      "bbox_xyxy": [
+        735.2533569335938,
+        1220.0819091796875,
+        1675.8148193359375,
+        1517.2769775390625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6572678089141846,
+      "bbox_xyxy": [
+        1045.4793701171875,
+        586.2762451171875,
+        1350.202392578125,
+        947.6444091796875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6506432890892029,
+      "bbox_xyxy": [
+        715.5281372070312,
+        1175.028564453125,
+        1653.9481201171875,
+        1530.573974609375
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.07534883916378021,
+      "bbox_xyxy": [
+        592.4108276367188,
+        357.5807800292969,
+        881.1507568359375,
+        454.1764221191406
+      ]
+    }
+  ]
+}

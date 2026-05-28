@@ -1,0 +1,160 @@
+{
+  "index": 4,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_0c5ff01c7bfb4362fcd98f36e555b08c__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\frontend_yolo_random100_20260527_210414\\annotated\\004_vinbig_0c5ff01c7bfb4362fcd98f36e555b08c__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "cascade_enabled": true,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6086128950119019,
+  "gate_num_hints": 9,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7245038151741028,
+      "bbox_xyxy": [
+        724.6749877929688,
+        1462.543701171875,
+        1663.209228515625,
+        1915.2137451171875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.723064124584198,
+      "bbox_xyxy": [
+        1067.080078125,
+        765.71484375,
+        1349.0316162109375,
+        1087.401611328125
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.4971986413002014,
+      "bbox_xyxy": [
+        605.3499755859375,
+        947.350341796875,
+        866.0906982421875,
+        1247.7313232421875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6086128950119019,
+      "bbox_xyxy": [
+        1050.5699462890625,
+        750.051025390625,
+        1347.0499267578125,
+        1145.8321533203125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5826387405395508,
+      "bbox_xyxy": [
+        686.4151000976562,
+        1439.7696533203125,
+        1653.522705078125,
+        1897.793212890625
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.4140647053718567,
+      "bbox_xyxy": [
+        590.6759643554688,
+        949.229736328125,
+        880.7876586914062,
+        1287.9573974609375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.21441178023815155,
+      "bbox_xyxy": [
+        178.7936553955078,
+        975.3638305664062,
+        785.2424926757812,
+        1826.35205078125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.13825520873069763,
+      "bbox_xyxy": [
+        708.1343383789062,
+        399.9666748046875,
+        1016.4000854492188,
+        507.8534851074219
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.06634577363729477,
+      "bbox_xyxy": [
+        103.57750701904297,
+        1747.672119140625,
+        292.00811767578125,
+        2003.837890625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.061079446226358414,
+      "bbox_xyxy": [
+        1356.738525390625,
+        1051.8350830078125,
+        1877.80078125,
+        1912.58251953125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.058647848665714264,
+      "bbox_xyxy": [
+        137.1053009033203,
+        1766.744384765625,
+        257.49700927734375,
+        1960.6004638671875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.05036535486578941,
+      "bbox_xyxy": [
+        600.2158203125,
+        945.2052001953125,
+        877.83154296875,
+        1248.74462890625
+      ]
+    }
+  ]
+}

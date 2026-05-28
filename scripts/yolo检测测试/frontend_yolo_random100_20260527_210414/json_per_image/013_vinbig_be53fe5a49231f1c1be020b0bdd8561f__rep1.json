@@ -1,0 +1,76 @@
+{
+  "index": 13,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_be53fe5a49231f1c1be020b0bdd8561f__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\frontend_yolo_random100_20260527_210414\\annotated\\013_vinbig_be53fe5a49231f1c1be020b0bdd8561f__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "cascade_enabled": true,
+  "gate_passed": true,
+  "gate_max_confidence": 0.2845146656036377,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.6152991652488708,
+      "bbox_xyxy": [
+        452.25030517578125,
+        1083.3402099609375,
+        673.3582153320312,
+        1280.263671875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.2845146656036377,
+      "bbox_xyxy": [
+        1269.3656005859375,
+        531.7380981445312,
+        1507.9757080078125,
+        860.405029296875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.2068275511264801,
+      "bbox_xyxy": [
+        885.8031005859375,
+        1228.144287109375,
+        1826.622314453125,
+        1751.273193359375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.1672610342502594,
+      "bbox_xyxy": [
+        445.7131652832031,
+        1094.9156494140625,
+        626.1145629882812,
+        1254.3798828125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.07090580463409424,
+      "bbox_xyxy": [
+        712.7235717773438,
+        147.67274475097656,
+        999.2637939453125,
+        241.1851806640625
+      ]
+    }
+  ]
+}

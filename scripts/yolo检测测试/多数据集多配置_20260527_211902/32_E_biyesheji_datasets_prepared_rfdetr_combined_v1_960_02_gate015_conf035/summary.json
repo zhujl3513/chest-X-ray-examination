@@ -1,0 +1,46 @@
+{
+  "run_idx": 32,
+  "pool_name": "E_biyesheji_datasets_prepared_rfdetr_combined_v1_960",
+  "pool_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960",
+  "pool_total_images": 56902,
+  "config_name": "02_gate015_conf035",
+  "config": {
+    "name": "02_gate015_conf035",
+    "cascade": true,
+    "gate_pass": 0.15,
+    "conf": 0.35,
+    "iou": 0.6,
+    "imgsz": 896,
+    "gate_conf": 0.05,
+    "gate_iou": 0.6,
+    "gate_imgsz": 448
+  },
+  "sample_size": 100,
+  "valid_images": 100,
+  "invalid_images": 0,
+  "detected_images": 61,
+  "no_detection_images": 39,
+  "detection_image_rate": 0.61,
+  "total_boxes": 100,
+  "avg_boxes_per_image": 1.0,
+  "avg_boxes_per_detected_image": 1.639344262295082,
+  "gate_counter": {
+    "skipped": 22,
+    "passed": 78
+  },
+  "no_box_reasons": {
+    "cascade_gate_skipped": 22,
+    "detailed_conf_no_boxes": 17
+  },
+  "class_box_counts": {
+    "心脏增大": 12,
+    "肺阴影": 62,
+    "钙化": 2,
+    "胸腔积液": 8,
+    "结节/肿块": 2,
+    "主动脉增宽": 10,
+    "肺纤维化": 2,
+    "胸膜增厚": 2
+  },
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\32_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_02_gate015_conf035"
+}

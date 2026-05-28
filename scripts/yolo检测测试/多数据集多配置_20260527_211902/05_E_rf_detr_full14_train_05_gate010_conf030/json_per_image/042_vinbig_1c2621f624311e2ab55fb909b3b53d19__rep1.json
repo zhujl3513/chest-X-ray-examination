@@ -1,0 +1,87 @@
+{
+  "index": 42,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1c2621f624311e2ab55fb909b3b53d19__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\05_E_rf_detr_full14_train_05_gate010_conf030\\annotated\\042_vinbig_1c2621f624311e2ab55fb909b3b53d19__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.7144152522087097,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.8214674592018127,
+      "bbox_xyxy": [
+        1033.61865234375,
+        630.8792724609375,
+        1293.39453125,
+        927.1486206054688
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.43815967440605164,
+      "bbox_xyxy": [
+        1262.638916015625,
+        1291.936279296875,
+        1825.607666015625,
+        1546.2633056640625
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.3356761336326599,
+      "bbox_xyxy": [
+        710.6834106445312,
+        1242.671875,
+        1557.490234375,
+        1592.4688720703125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7144152522087097,
+      "bbox_xyxy": [
+        1034.0152587890625,
+        627.6861572265625,
+        1298.6939697265625,
+        926.6654052734375
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.4387412965297699,
+      "bbox_xyxy": [
+        718.8140869140625,
+        1224.2276611328125,
+        1485.3228759765625,
+        1563.5838623046875
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.17908167839050293,
+      "bbox_xyxy": [
+        1215.9827880859375,
+        1275.6846923828125,
+        1838.6805419921875,
+        1627.8975830078125
+      ]
+    }
+  ]
+}

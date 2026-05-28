@@ -1,0 +1,50 @@
+{
+  "index": 12,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_9fd1cbef-7996-4414-ab5b-1c68253b7b8b.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\05_E_rf_detr_full14_train_05_gate010_conf030\\annotated\\012_rsna_9fd1cbef-7996-4414-ab5b-1c68253b7b8b_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1858528107404709,
+  "gate_num_hints": 3,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.1858528107404709,
+      "bbox_xyxy": [
+        759.0953369140625,
+        624.6072998046875,
+        855.4202270507812,
+        708.3404541015625
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.09270839393138885,
+      "bbox_xyxy": [
+        743.2908325195312,
+        618.3505249023438,
+        854.9595336914062,
+        717.1181030273438
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.06814226508140564,
+      "bbox_xyxy": [
+        297.36956787109375,
+        288.0357971191406,
+        344.3229675292969,
+        328.94573974609375
+      ]
+    }
+  ]
+}

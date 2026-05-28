@@ -1,0 +1,74 @@
+{
+  "index": 84,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient295_SR_4_IM00022.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\25_Z_CT_normal_05_gate010_conf030\\annotated\\084_6_Rahimzadeh_normal2_patient295_SR_4_IM00022_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.15421149134635925,
+  "gate_num_hints": 5,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.15421149134635925,
+      "bbox_xyxy": [
+        0.0,
+        5.342738628387451,
+        295.00146484375,
+        512.0
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.09370550513267517,
+      "bbox_xyxy": [
+        220.57623291015625,
+        28.94524383544922,
+        512.0,
+        512.0
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.0779217928647995,
+      "bbox_xyxy": [
+        121.47859191894531,
+        45.982425689697266,
+        512.0,
+        507.47381591796875
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.061490271240472794,
+      "bbox_xyxy": [
+        128.9275665283203,
+        268.3781433105469,
+        252.2686004638672,
+        384.6356201171875
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.05099257454276085,
+      "bbox_xyxy": [
+        0.0,
+        19.72848129272461,
+        497.1297607421875,
+        512.0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+============================================================
+2026-05-26 17:39 | 知识库重建+突破训练配置
+============================================================
+
+【任务1-知识库重建】
+- 旧KB(4B/2560维)已删除，LM Studio实际运行8B(4096维)
+- 新建KB: medical_papers_kb_qwen3_8b_20260526_1739
+- 源数据: E:\biyesheji\论文pdf (仅医学论文, 8664个PDF)
+- Embedding: text-embedding-qwen3-embedding-8b (4096维)
+- 策略: CHUNK=1500, 每PDF最多15chunk, IVFPQ索引(nlist=300)
+- 解析结果: ~124,000 chunks (去重后约123,000)
+- chunk平均约669字, 含医学关键词~7%
+
+【任务2-app_streamlit.py更新】
+- _LM_STUDIO_EMBEDDING_MODEL: "text-embedding-qwen3-embedding-4b" → "text-embedding-qwen3-embedding-8b"
+- _KB_PATH: 新增_discover_kb_path()自动发现最新medical_papers_kb_*目录
+- _KB_PATH_V2: None (不再需要fallback)
+- RAG加载: 增加None安全检查, 防止KB未构建时崩溃
+- py_compile: rc=0 通过
+
+【任务3-免责声明/端口】
+- 免责声明: 无"拍摄体位/正位/侧位"字样 ✅
+- LLM提示词核心原则: 6条(已删除第7条关于体位的) ✅
+- 端口: 8527 (用户自行管理) ✅
+
+【任务4-训练命令-YOLO11L突破训练】
+当前14类最强: pipeline_s4_r13 (yolo11s, test=0.20155)
+但yolo11l在CXR上远超yolo11s (7类0.30 vs 14类0.20)
+
+突破策略: yolo11l + 14类combined + 全解冻 + 960分辨率
+配置文件: configs/train_lines/yolo11l_14class_breakthrough_960_20260526_r1.yaml
+
+核心参数:
+- model: yolo11l.pt (官方预训练)
+- data: yolo_combined_dataset_v1 (14类, 19413训练图)
+- imgsz: 960, batch: 6, epochs: 80, patience: 20
+- freeze: 0 (全解冻backbone+head)
+- focal_gamma: 1.5, focal_alpha: 0.25
+- ROI crop: 0.55, CLAHE: 0.12
+- mosaic: 0.50, mixup: 0.05
+- CIoU top weight: 1.12
+- optimizer: AdamW, lr0: 5e-5
+
+训练命令(GPU1):
+$env:CUDA_DEVICE_ORDER='PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES='1'
+$env:PYTHONPATH='E:\biyesheji\ultralytics'
+$env:ULTRALYTICS_NPY_CACHE_DIR='E:\biyesheji\datasets\yolo_detection_dataset_v1\npy'
+& "E:\biyesheji\venv\Scripts\python.exe" -u "E:\biyesheji\train_yolo_detection_v1.py" --config-yaml "E:\biyesheji\configs\train_lines\yolo11l_14class_breakthrough_960_20260526_r1.yaml"
+
+为什么能冲高:
+1. yolo11l参数26M vs yolo11s参数10M (2.6x容量)
+2. 全解冻释放全部层学习14类数据分布
+3. 960分辨率提升小病灶检测
+4. Focal Loss 1.5 强力聚焦长尾难例
+5. 历史yolo11l在CXR上远超yolo11s (7类0.30 vs 14类0.20)
+6. 目标: test mAP50-95 > 0.30 (相对S4的0.20提升50%)
+
+数据集text_classification_yolo说明:
+- 位于E:\biyesheji\datasets\text_classification_yolo
+- 含多个二分类/多标签分类数据集(covid, pneumonia, chestxray14等)
+- 暂不用于检测训练, 可用于后续二分类门控推理
+
+============================================================

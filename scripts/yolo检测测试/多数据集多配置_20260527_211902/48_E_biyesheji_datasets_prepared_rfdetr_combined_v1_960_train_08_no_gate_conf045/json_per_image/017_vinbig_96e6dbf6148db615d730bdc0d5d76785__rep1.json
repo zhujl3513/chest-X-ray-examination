@@ -1,0 +1,62 @@
+{
+  "index": 17,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_96e6dbf6148db615d730bdc0d5d76785__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\48_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_08_no_gate_conf045\\annotated\\017_vinbig_96e6dbf6148db615d730bdc0d5d76785__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7817875146865845,
+      "bbox_xyxy": [
+        1264.6519775390625,
+        579.6116943359375,
+        1565.27685546875,
+        906.4216918945312
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6505932211875916,
+      "bbox_xyxy": [
+        903.8521118164062,
+        1285.2076416015625,
+        1958.213623046875,
+        1639.3583984375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5364680290222168,
+      "bbox_xyxy": [
+        796.5352783203125,
+        988.715576171875,
+        1067.80712890625,
+        1310.4483642578125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.535429835319519,
+      "bbox_xyxy": [
+        1578.2945556640625,
+        1396.21484375,
+        2239.80712890625,
+        1702.002197265625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

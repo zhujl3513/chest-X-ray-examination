@@ -1,0 +1,42 @@
+YOLO网站同款模型随机100张训练图检测测试汇总
+============================================================
+测试时间: 2026-05-27T21:04:30
+数据目录: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large2026_20260428\train
+模型权重: E:\biyesheji\runs\detect\pipeline_s3_14class_transfer_896_20260522_r12\weights\best.pt
+输出目录: E:\biyesheji\yolo检测测试\frontend_yolo_random100_20260527_210414
+
+阈值配置（按Streamlit前端默认设置）:
+- 级联模式: True
+- Gate: conf=0.05, iou=0.6, imgsz=448, pass_conf=0.15
+- 详细检测: conf=0.45, iou=0.6, imgsz=896
+
+总体结果:
+- 随机样本数: 100
+- 至少检测到1个框的图片数: 51
+- 未检测到框的图片数: 49
+- 图片级出框率: 51.00%
+- 总检测框数: 94
+- 平均每张图片框数: 0.94
+- 平均每张有框图片框数: 1.84
+
+无框原因统计:
+- cascade_gate_skipped: 24
+- detailed_conf_no_boxes: 25
+
+类别框数统计:
+- 主动脉增宽: 35
+- 心脏增大: 17
+- 结节/肿块: 11
+- 肺阴影: 9
+- 胸腔积液: 8
+- 其他病变: 6
+- 浸润: 3
+- 肺纤维化: 3
+- 间质性肺病: 1
+- 钙化: 1
+
+文件说明:
+- results.csv: 每张图的检测统计，可用Excel打开
+- all_records.json: 全量检测框和gate记录
+- json_per_image/: 每张图单独JSON
+- annotated/: 每张图的标注结果图；无框图片也会保存原图副本，便于快速查看

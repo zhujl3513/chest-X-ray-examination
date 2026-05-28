@@ -1,0 +1,75 @@
+{
+  "index": 52,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_7e2b8ceb-9db2-4159-9e63-96d734dd1218__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\43_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_03_gate015_conf030\\annotated\\052_rsna_7e2b8ceb-9db2-4159-9e63-96d734dd1218__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.23188573122024536,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.49148356914520264,
+      "bbox_xyxy": [
+        265.59539794921875,
+        369.19427490234375,
+        479.02020263671875,
+        791.7232055664062
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.23188573122024536,
+      "bbox_xyxy": [
+        599.1163940429688,
+        308.62188720703125,
+        841.5178833007812,
+        760.3800659179688
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.20760604739189148,
+      "bbox_xyxy": [
+        238.56080627441406,
+        334.3688049316406,
+        473.51336669921875,
+        791.2589721679688
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.08191592991352081,
+      "bbox_xyxy": [
+        233.60372924804688,
+        256.06390380859375,
+        881.1546020507812,
+        990.6031494140625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.05809641256928444,
+      "bbox_xyxy": [
+        555.11083984375,
+        280.7471923828125,
+        885.597412109375,
+        858.0601806640625
+      ]
+    }
+  ]
+}

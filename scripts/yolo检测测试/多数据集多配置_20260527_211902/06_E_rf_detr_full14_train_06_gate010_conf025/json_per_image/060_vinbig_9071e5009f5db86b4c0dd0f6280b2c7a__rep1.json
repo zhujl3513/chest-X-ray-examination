@@ -1,0 +1,99 @@
+{
+  "index": 60,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_9071e5009f5db86b4c0dd0f6280b2c7a__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\060_vinbig_9071e5009f5db86b4c0dd0f6280b2c7a__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.8377987146377563,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.866350531578064,
+      "bbox_xyxy": [
+        1381.3292236328125,
+        529.8784790039062,
+        2466.8271484375,
+        2363.73046875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.42105695605278015,
+      "bbox_xyxy": [
+        347.0435485839844,
+        1118.3880615234375,
+        1026.02734375,
+        2221.278564453125
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.32028642296791077,
+      "bbox_xyxy": [
+        357.4532165527344,
+        1114.5872802734375,
+        1003.31494140625,
+        2207.68603515625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.8377987146377563,
+      "bbox_xyxy": [
+        1397.1934814453125,
+        559.0203857421875,
+        2461.206787109375,
+        2416.93359375
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.3667345643043518,
+      "bbox_xyxy": [
+        331.8787536621094,
+        1050.58447265625,
+        1101.181884765625,
+        2147.599365234375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3026788532733917,
+      "bbox_xyxy": [
+        347.623291015625,
+        1082.840087890625,
+        1077.8140869140625,
+        2158.05322265625
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.05183088779449463,
+      "bbox_xyxy": [
+        458.2205505371094,
+        1295.904052734375,
+        1017.1510009765625,
+        1840.3267822265625
+      ]
+    }
+  ]
+}

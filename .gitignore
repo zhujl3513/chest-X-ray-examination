@@ -9,9 +9,10 @@
 !.trae/rules/*.txt
 
 # ============================================================
-# ★ 永久排除目录/文件 (禁止推送到gitee/GitHub)
+# ★ 永久排除 (禁止推送到gitee/GitHub)
 # ============================================================
 datasets/
+docs/
 models/*.pt
 models/*.pth
 models/*.safetensors
@@ -28,6 +29,10 @@ runs/**/*.bin
 runs/**/weights/
 runs/**/best.pt
 runs/**/last.pt
+runs/**/*.png
+runs/**/*.jpg
+runs/**/*.jpeg
+runs/**/Plots/
 scripts/yolo检测测试/
 venv/
 论文pdf/
@@ -45,6 +50,7 @@ resume_backups/
 !train_hybrid_classification_v1.py
 !train_qwen_lora.py
 !rag_inference_qwen.py
+!ate4.py
 
 # 配置文件
 !configs/
@@ -61,24 +67,11 @@ resume_backups/
 !scripts/**/*.zip
 !scripts/**/*.bin
 
-# 文档
-!docs/
-!docs/**/
-!docs/**/*.md
-!docs/**/*.doc
-!docs/**/*.docx
-!docs/**/*.pdf
-!docs/**/*.pptx
-!docs/**/*.txt
-!docs/**/*.mmd
-!docs/**/*.tsx
-
 # 模型权重（仅保留目录结构标记，不传权重文件）
-# ★ 禁止上传任何模型权重(.pt/.pth/.safetensors/.onnx)到git
 !models/
 !models/.gitkeep
 
-# runs目录（仅保留轻量训练结果元数据，禁止上传权重）
+# runs目录（仅保留关键训练结果元数据，禁止上传权重/图片）
 !runs/
 !runs/data_prep/
 !runs/data_prep/**/
@@ -88,23 +81,23 @@ resume_backups/
 !runs/data_prep/**/selection_manifest.json
 !runs/classify/
 !runs/classify/**/
-!runs/classify/**/checkpoint_summary.json
-!runs/classify/**/config_snapshot.json
-!runs/classify/**/classical_model_summary.json
-!runs/classify/**/experiment_manifest.json
-!runs/classify/**/experiment_summary.json
 !runs/classify/**/history.csv
-!runs/classify/**/label_metrics.json
-# runs/detect: 仅允许训练结果元数据
 !runs/detect/
 !runs/detect/**/
 !runs/detect/**/args.yaml
 !runs/detect/**/results.csv
-!runs/detect/**/experiment_manifest.json
-!runs/detect/**/experiment_summary.json
-!runs/detect/**/evaluation_summary.json
-!runs/detect/**/per_class_metrics.json
-!runs/detect/**/roc_auc_report.json
-!runs/detect/**/Plots/
-!runs/detect/**/Plots/*.png
-!runs/detect/**/Plots/*.jpg
+
+# ============================================================
+# ★ 最终排除 (覆盖前面所有白名单, 保证这些永不泄露)
+# ============================================================
+# 含"毕业""设计""论文"的任何文件/目录/子路径
+*毕业*
+*设计*
+*论文*
+# 文档(隐私)
+*.docx
+*.pptx
+*.doc
+# pdf（runs中训练曲线和知识库会用到，只block根和docs下的）
+docs/
+*.pdf

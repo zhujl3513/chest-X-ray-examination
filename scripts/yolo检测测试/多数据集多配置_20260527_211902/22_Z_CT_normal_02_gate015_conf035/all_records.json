@@ -1,0 +1,1957 @@
+[
+  {
+    "index": 1,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0073_31.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\001_16_Morozov_study_0073_31_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 2,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient176_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\002_6_Rahimzadeh_normal5_patient176_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 3,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient307_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\003_6_Rahimzadeh_normal2_patient307_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 4,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient199_SR_4_IM00015.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\004_6_Rahimzadeh_normal4_patient199_SR_4_IM00015_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 5,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0065_11.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\005_16_Morozov_study_0065_11_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.05133136734366417,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.05133136734366417,
+        "bbox_xyxy": [
+          43.55360794067383,
+          318.1312255859375,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 6,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient207_SR_4_IM00025.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\006_6_Rahimzadeh_normal4_patient207_SR_4_IM00025_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.12110567092895508,
+    "gate_num_hints": 3,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.12110567092895508,
+        "bbox_xyxy": [
+          0.0,
+          12.840611457824707,
+          248.560546875,
+          510.5914611816406
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.10991870611906052,
+        "bbox_xyxy": [
+          26.934919357299805,
+          11.235386848449707,
+          512.0,
+          512.0
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.05971432477235794,
+        "bbox_xyxy": [
+          242.8333282470703,
+          22.874269485473633,
+          511.98406982421875,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 7,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0035_32.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\007_16_Morozov_study_0035_32_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 8,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0038_28.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\008_16_Morozov_study_0038_28_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 9,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient201_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\009_6_Rahimzadeh_normal5_patient201_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 10,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient286_SR_4_IM00015.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\010_6_Rahimzadeh_normal2_patient286_SR_4_IM00015_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 11,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient329_SR_4_IM00015.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\011_6_Rahimzadeh_normal2_patient329_SR_4_IM00015_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 12,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal8_patient417_SR_4_IM00024.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\012_6_Rahimzadeh_normal8_patient417_SR_4_IM00024_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.09865465015172958,
+    "gate_num_hints": 2,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.09865465015172958,
+        "bbox_xyxy": [
+          42.89638137817383,
+          29.363422393798828,
+          512.0,
+          507.9173583984375
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.07873142510652542,
+        "bbox_xyxy": [
+          233.29876708984375,
+          21.680212020874023,
+          512.0,
+          511.2005920410156
+        ]
+      }
+    ]
+  },
+  {
+    "index": 13,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient239_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\013_6_Rahimzadeh_normal5_patient239_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 14,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0064_20.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\014_16_Morozov_study_0064_20_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 15,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient251_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\015_6_Rahimzadeh_normal4_patient251_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 16,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0055_10.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\016_16_Morozov_study_0055_10_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 17,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal3_patient360_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\017_6_Rahimzadeh_normal3_patient360_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 18,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient260_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\018_6_Rahimzadeh_normal4_patient260_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 19,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0001_29.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\019_16_Morozov_study_0001_29_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 20,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal3_patient343_SR_4_IM00098.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\020_6_Rahimzadeh_normal3_patient343_SR_4_IM00098_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 21,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0066_13.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\021_16_Morozov_study_0066_13_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 22,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0044_25.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\022_16_Morozov_study_0044_25_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 23,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0054_12.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\023_16_Morozov_study_0054_12_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 24,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0020_19.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\024_16_Morozov_study_0020_19_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.08386436849832535,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.08386436849832535,
+        "bbox_xyxy": [
+          26.092670440673828,
+          283.86761474609375,
+          510.52813720703125,
+          511.73773193359375
+        ]
+      }
+    ]
+  },
+  {
+    "index": 25,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient292_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\025_6_Rahimzadeh_normal2_patient292_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 26,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0034_13.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\026_16_Morozov_study_0034_13_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.10022178292274475,
+    "gate_num_hints": 3,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.10022178292274475,
+        "bbox_xyxy": [
+          239.9783477783203,
+          8.706961631774902,
+          512.0,
+          512.0
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.06534061580896378,
+        "bbox_xyxy": [
+          3.8165807723999023,
+          12.990304946899414,
+          511.866943359375,
+          511.090087890625
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.05907434597611427,
+        "bbox_xyxy": [
+          0.0,
+          5.611154079437256,
+          230.35182189941406,
+          507.4048156738281
+        ]
+      }
+    ]
+  },
+  {
+    "index": 27,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0019_20.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\027_16_Morozov_study_0019_20_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 28,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0045_20.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\028_16_Morozov_study_0045_20_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 29,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient213_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\029_6_Rahimzadeh_normal5_patient213_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 30,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0056_27.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\030_16_Morozov_study_0056_27_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 31,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient169_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\031_6_Rahimzadeh_normal5_patient169_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.06588815152645111,
+    "gate_num_hints": 4,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.06588815152645111,
+        "bbox_xyxy": [
+          19.640485763549805,
+          27.732248306274414,
+          512.0,
+          508.0868225097656
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.06162646412849426,
+        "bbox_xyxy": [
+          0.0401960127055645,
+          26.074777603149414,
+          236.9617919921875,
+          509.7738037109375
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.058905228972435,
+        "bbox_xyxy": [
+          240.67787170410156,
+          16.887451171875,
+          512.0,
+          512.0
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.05607696622610092,
+        "bbox_xyxy": [
+          0.7334333658218384,
+          18.56051254272461,
+          505.59423828125,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 32,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0028_26.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\032_16_Morozov_study_0028_26_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 33,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0008_28.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\033_16_Morozov_study_0008_28_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.06042318791151047,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.06042318791151047,
+        "bbox_xyxy": [
+          0.2219238430261612,
+          222.86988830566406,
+          302.0927429199219,
+          511.8806457519531
+        ]
+      }
+    ]
+  },
+  {
+    "index": 34,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0078_23.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\034_16_Morozov_study_0078_23_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 35,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient306_SR_4_IM00027.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\035_6_Rahimzadeh_normal2_patient306_SR_4_IM00027_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": 0.2024470418691635,
+    "gate_num_hints": 4,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.2024470418691635,
+        "bbox_xyxy": [
+          239.20132446289062,
+          26.08639144897461,
+          512.0,
+          512.0
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.10203072428703308,
+        "bbox_xyxy": [
+          0.2874232828617096,
+          12.617780685424805,
+          326.54248046875,
+          512.0
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.07722295075654984,
+        "bbox_xyxy": [
+          19.857038497924805,
+          7.972761154174805,
+          512.0,
+          512.0
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.06748896092176437,
+        "bbox_xyxy": [
+          54.70448684692383,
+          23.219030380249023,
+          510.6546325683594,
+          510.1098937988281
+        ]
+      }
+    ]
+  },
+  {
+    "index": 36,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0004_25.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\036_16_Morozov_study_0004_25_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 37,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0020_24.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\037_16_Morozov_study_0020_24_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.05067441239953041,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.05067441239953041,
+        "bbox_xyxy": [
+          0.0,
+          299.2668151855469,
+          464.8338317871094,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 38,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0041_12.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\038_16_Morozov_study_0041_12_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 39,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0076_17.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\039_16_Morozov_study_0076_17_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 40,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient275_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\040_6_Rahimzadeh_normal2_patient275_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 41,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0011_18.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\041_16_Morozov_study_0011_18_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.06048564612865448,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.06048564612865448,
+        "bbox_xyxy": [
+          5.5833916664123535,
+          18.35637664794922,
+          512.0,
+          511.6878356933594
+        ]
+      }
+    ]
+  },
+  {
+    "index": 42,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal6_patient395_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\042_6_Rahimzadeh_normal6_patient395_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 43,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient197_SR_4_IM00015.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\043_6_Rahimzadeh_normal4_patient197_SR_4_IM00015_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.07917005568742752,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.07917005568742752,
+        "bbox_xyxy": [
+          45.505653381347656,
+          306.1741943359375,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 44,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal6_patient390_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\044_6_Rahimzadeh_normal6_patient390_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.08057431131601334,
+    "gate_num_hints": 2,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.08057431131601334,
+        "bbox_xyxy": [
+          50.34071731567383,
+          76.61837768554688,
+          511.115478515625,
+          508.6387634277344
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.06955547630786896,
+        "bbox_xyxy": [
+          271.34942626953125,
+          86.66594696044922,
+          511.859619140625,
+          511.6788024902344
+        ]
+      }
+    ]
+  },
+  {
+    "index": 45,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0008_21.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\045_16_Morozov_study_0008_21_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 46,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0064_18.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\046_16_Morozov_study_0064_18_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 47,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient255_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\047_6_Rahimzadeh_normal5_patient255_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 48,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal6_patient190_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\048_6_Rahimzadeh_normal6_patient190_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 49,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal3_patient341_SR_4_IM00086.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\049_6_Rahimzadeh_normal3_patient341_SR_4_IM00086_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.08070138841867447,
+    "gate_num_hints": 2,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.08070138841867447,
+        "bbox_xyxy": [
+          0.9326172471046448,
+          10.257394790649414,
+          361.4450378417969,
+          512.0
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.07251066714525223,
+        "bbox_xyxy": [
+          133.70501708984375,
+          10.367711067199707,
+          511.7159118652344,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 50,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0005_28.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\050_16_Morozov_study_0005_28_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 51,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal1_patient148_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\051_6_Rahimzadeh_normal1_patient148_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.11719478666782379,
+    "gate_num_hints": 2,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.11719478666782379,
+        "bbox_xyxy": [
+          31.285297393798828,
+          64.896484375,
+          510.9082946777344,
+          508.3305969238281
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.05303000286221504,
+        "bbox_xyxy": [
+          221.3807373046875,
+          48.66518020629883,
+          512.0,
+          511.8607482910156
+        ]
+      }
+    ]
+  },
+  {
+    "index": 52,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal10_patient156_SR_4_IM00015.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\052_6_Rahimzadeh_normal10_patient156_SR_4_IM00015_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.06233750283718109,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.06233750283718109,
+        "bbox_xyxy": [
+          17.947546005249023,
+          322.9870300292969,
+          511.9495849609375,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 53,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient267_SR_4_IM00027.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\053_6_Rahimzadeh_normal2_patient267_SR_4_IM00027_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.05514370650053024,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.05514370650053024,
+        "bbox_xyxy": [
+          34.36467742919922,
+          356.5166931152344,
+          512.0,
+          511.2584533691406
+        ]
+      }
+    ]
+  },
+  {
+    "index": 54,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0035_24.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\054_16_Morozov_study_0035_24_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 55,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0069_12.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\055_16_Morozov_study_0069_12_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.05877259746193886,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.05877259746193886,
+        "bbox_xyxy": [
+          4.909598350524902,
+          14.64083480834961,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 56,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0056_16.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\056_16_Morozov_study_0056_16_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 57,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0022_22.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\057_16_Morozov_study_0022_22_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0733269453048706,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.0733269453048706,
+        "bbox_xyxy": [
+          37.84103012084961,
+          315.87750244140625,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 58,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient262_SR_4_IM00015.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\058_6_Rahimzadeh_normal2_patient262_SR_4_IM00015_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 59,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient305_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\059_6_Rahimzadeh_normal2_patient305_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.05451063811779022,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.05451063811779022,
+        "bbox_xyxy": [
+          111.03987884521484,
+          175.82879638671875,
+          235.02272033691406,
+          313.8182678222656
+        ]
+      }
+    ]
+  },
+  {
+    "index": 60,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0055_24.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\060_16_Morozov_study_0055_24_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.08001712709665298,
+    "gate_num_hints": 3,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.08001712709665298,
+        "bbox_xyxy": [
+          6.346784591674805,
+          282.1798095703125,
+          511.2510986328125,
+          512.0
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.06614429503679276,
+        "bbox_xyxy": [
+          37.701454162597656,
+          90.08545684814453,
+          511.1206970214844,
+          508.5504455566406
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.05061725899577141,
+        "bbox_xyxy": [
+          246.65792846679688,
+          70.47136688232422,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 61,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal6_patient168_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\061_6_Rahimzadeh_normal6_patient168_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.061367373913526535,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.061367373913526535,
+        "bbox_xyxy": [
+          279.8500671386719,
+          43.85811996459961,
+          511.9234313964844,
+          510.8772277832031
+        ]
+      }
+    ]
+  },
+  {
+    "index": 62,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0002_20.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\062_16_Morozov_study_0002_20_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 63,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient308_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\063_6_Rahimzadeh_normal2_patient308_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 64,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal3_patient346_SR_4_IM00077.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\064_6_Rahimzadeh_normal3_patient346_SR_4_IM00077_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 65,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal6_patient386_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\065_6_Rahimzadeh_normal6_patient386_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 66,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0021_25.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\066_16_Morozov_study_0021_25_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 67,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0007_21.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\067_16_Morozov_study_0007_21_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.08707275241613388,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.08707275241613388,
+        "bbox_xyxy": [
+          22.925678253173828,
+          292.9168701171875,
+          511.0599060058594,
+          511.6446228027344
+        ]
+      }
+    ]
+  },
+  {
+    "index": 68,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0037_15.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\068_16_Morozov_study_0037_15_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 69,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal8_patient416_SR_4_IM00012.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\069_6_Rahimzadeh_normal8_patient416_SR_4_IM00012_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 70,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0015_21.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\070_16_Morozov_study_0015_21_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 71,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient218_SR_4_IM00025.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\071_6_Rahimzadeh_normal4_patient218_SR_4_IM00025_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.06674587726593018,
+    "gate_num_hints": 3,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.06674587726593018,
+        "bbox_xyxy": [
+          39.87416458129883,
+          319.0653076171875,
+          512.0,
+          512.0
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.05427148938179016,
+        "bbox_xyxy": [
+          0.0763375461101532,
+          319.4410400390625,
+          112.3766860961914,
+          511.46728515625
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.053909171372652054,
+        "bbox_xyxy": [
+          393.6058349609375,
+          315.20849609375,
+          511.68939208984375,
+          511.687744140625
+        ]
+      }
+    ]
+  },
+  {
+    "index": 72,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0027_20.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\072_16_Morozov_study_0027_20_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 73,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal7_patient410_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\073_6_Rahimzadeh_normal7_patient410_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 74,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0036_32.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\074_16_Morozov_study_0036_32_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 75,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient256_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\075_6_Rahimzadeh_normal5_patient256_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 76,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient224_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\076_6_Rahimzadeh_normal5_patient224_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 77,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal3_patient337_SR_4_IM00101.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\077_6_Rahimzadeh_normal3_patient337_SR_4_IM00101_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 78,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient253_SR_4_IM00025.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\078_6_Rahimzadeh_normal5_patient253_SR_4_IM00025_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.07309399545192719,
+    "gate_num_hints": 2,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.07309399545192719,
+        "bbox_xyxy": [
+          224.77337646484375,
+          31.670167922973633,
+          512.0,
+          511.9266052246094
+        ]
+      },
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.05384405702352524,
+        "bbox_xyxy": [
+          19.683420181274414,
+          17.174909591674805,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 79,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal3_patient343_SR_4_IM00088.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\079_6_Rahimzadeh_normal3_patient343_SR_4_IM00088_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 80,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0052_17.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\080_16_Morozov_study_0052_17_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.06910762190818787,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.06910762190818787,
+        "bbox_xyxy": [
+          1.1182687282562256,
+          279.7132568359375,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 81,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient314_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\081_6_Rahimzadeh_normal2_patient314_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.10754863917827606,
+    "gate_num_hints": 3,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.10754863917827606,
+        "bbox_xyxy": [
+          58.90224075317383,
+          149.71612548828125,
+          512.0,
+          510.9796447753906
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.06841983646154404,
+        "bbox_xyxy": [
+          37.09783172607422,
+          336.629638671875,
+          512.0,
+          511.56939697265625
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.05165265500545502,
+        "bbox_xyxy": [
+          342.93475341796875,
+          346.0328063964844,
+          512.0,
+          511.7041320800781
+        ]
+      }
+    ]
+  },
+  {
+    "index": 82,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0026_15.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\082_16_Morozov_study_0026_15_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.07528434693813324,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.07528434693813324,
+        "bbox_xyxy": [
+          5.17236328125,
+          21.225690841674805,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 83,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0030_21.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\083_16_Morozov_study_0030_21_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 84,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0052_25.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\084_16_Morozov_study_0052_25_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 85,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal4_patient259_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\085_6_Rahimzadeh_normal4_patient259_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 86,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal6_patient404_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\086_6_Rahimzadeh_normal6_patient404_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 87,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0031_14.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\087_16_Morozov_study_0031_14_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 88,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0070_19.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\088_16_Morozov_study_0070_19_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.05996498465538025,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.05996498465538025,
+        "bbox_xyxy": [
+          50.95106887817383,
+          294.09912109375,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 89,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0038_19.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\089_16_Morozov_study_0038_19_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 90,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0025_21.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\090_16_Morozov_study_0025_21_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 91,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal9_patient431_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\091_6_Rahimzadeh_normal9_patient431_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.10566721856594086,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.10566721856594086,
+        "bbox_xyxy": [
+          100.6941146850586,
+          22.046039581298828,
+          512.0,
+          509.98956298828125
+        ]
+      }
+    ]
+  },
+  {
+    "index": 92,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0016_18.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\092_16_Morozov_study_0016_18_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 93,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0013_14.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\093_16_Morozov_study_0013_14_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 94,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0042_26.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\094_16_Morozov_study_0042_26_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 95,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient298_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\095_6_Rahimzadeh_normal2_patient298_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 96,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0010_21.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\096_16_Morozov_study_0010_21_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 97,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient204_SR_4_IM00017.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\097_6_Rahimzadeh_normal5_patient204_SR_4_IM00017_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 98,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\16_Morozov_study_0025_13.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\098_16_Morozov_study_0025_13_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.08120910823345184,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.08120910823345184,
+        "bbox_xyxy": [
+          30.789587020874023,
+          285.32666015625,
+          510.7498779296875,
+          511.68048095703125
+        ]
+      }
+    ]
+  },
+  {
+    "index": 99,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal2_patient325_SR_4_IM00022.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\099_6_Rahimzadeh_normal2_patient325_SR_4_IM00022_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.051646821200847626,
+    "gate_num_hints": 1,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": [
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.051646821200847626,
+        "bbox_xyxy": [
+          124.69407653808594,
+          6.272705554962158,
+          512.0,
+          512.0
+        ]
+      }
+    ]
+  },
+  {
+    "index": 100,
+    "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Normal\\6_Rahimzadeh_normal5_patient210_SR_4_IM00123.png",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\22_Z_CT_normal_02_gate015_conf035\\annotated\\100_6_Rahimzadeh_normal5_patient210_SR_4_IM00123_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": false,
+    "gate_max_confidence": 0.0,
+    "gate_num_hints": 0,
+    "no_box_reason": "cascade_gate_skipped",
+    "detections": [],
+    "gate_detections": []
+  }
+]

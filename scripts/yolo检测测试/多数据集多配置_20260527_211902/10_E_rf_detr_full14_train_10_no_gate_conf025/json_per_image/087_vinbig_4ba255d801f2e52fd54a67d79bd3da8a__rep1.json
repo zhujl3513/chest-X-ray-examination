@@ -1,0 +1,38 @@
+{
+  "index": 87,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_4ba255d801f2e52fd54a67d79bd3da8a__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\087_vinbig_4ba255d801f2e52fd54a67d79bd3da8a__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.5266207456588745,
+      "bbox_xyxy": [
+        1716.5169677734375,
+        948.5848388671875,
+        1886.7578125,
+        1006.8922729492188
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.4697102904319763,
+      "bbox_xyxy": [
+        1550.4847412109375,
+        1369.084716796875,
+        1941.6964111328125,
+        1773.662353515625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

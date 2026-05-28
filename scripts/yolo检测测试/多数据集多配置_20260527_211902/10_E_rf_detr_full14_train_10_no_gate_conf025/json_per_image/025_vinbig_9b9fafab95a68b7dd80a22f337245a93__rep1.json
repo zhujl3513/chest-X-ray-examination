@@ -1,0 +1,62 @@
+{
+  "index": 25,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_9b9fafab95a68b7dd80a22f337245a93__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\025_vinbig_9b9fafab95a68b7dd80a22f337245a93__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 4,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6049066185951233,
+      "bbox_xyxy": [
+        820.8942260742188,
+        1609.5623779296875,
+        2001.39501953125,
+        2071.131591796875
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.5128405690193176,
+      "bbox_xyxy": [
+        514.8878173828125,
+        906.9634399414062,
+        619.881103515625,
+        1009.3038330078125
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.3946351110935211,
+      "bbox_xyxy": [
+        865.0576782226562,
+        793.9285888671875,
+        1131.7445068359375,
+        1214.787841796875
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.28529027104377747,
+      "bbox_xyxy": [
+        495.9455871582031,
+        872.1392211914062,
+        663.8832397460938,
+        1029.9600830078125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

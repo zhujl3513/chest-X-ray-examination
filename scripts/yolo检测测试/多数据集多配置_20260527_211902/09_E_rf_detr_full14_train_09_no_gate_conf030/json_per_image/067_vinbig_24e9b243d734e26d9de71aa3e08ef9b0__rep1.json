@@ -1,0 +1,50 @@
+{
+  "index": 67,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_24e9b243d734e26d9de71aa3e08ef9b0__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\067_vinbig_24e9b243d734e26d9de71aa3e08ef9b0__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.8746894001960754,
+      "bbox_xyxy": [
+        289.5690002441406,
+        409.5334777832031,
+        1165.5845947265625,
+        1907.0472412109375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5371452569961548,
+      "bbox_xyxy": [
+        1268.0185546875,
+        641.5612182617188,
+        1552.3760986328125,
+        956.2039794921875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.42903873324394226,
+      "bbox_xyxy": [
+        566.819580078125,
+        492.28985595703125,
+        1135.668701171875,
+        1165.7027587890625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

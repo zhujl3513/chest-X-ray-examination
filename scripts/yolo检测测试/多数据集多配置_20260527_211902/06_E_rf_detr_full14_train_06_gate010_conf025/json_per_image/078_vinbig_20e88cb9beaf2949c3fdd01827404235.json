@@ -1,0 +1,99 @@
+{
+  "index": 78,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_20e88cb9beaf2949c3fdd01827404235.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\078_vinbig_20e88cb9beaf2949c3fdd01827404235_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5049384236335754,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.5650032162666321,
+      "bbox_xyxy": [
+        1679.781494140625,
+        1467.155029296875,
+        1895.179931640625,
+        1535.708740234375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.41087305545806885,
+      "bbox_xyxy": [
+        1059.0140380859375,
+        765.8575439453125,
+        1286.8096923828125,
+        992.8209228515625
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.36090466380119324,
+      "bbox_xyxy": [
+        1696.05224609375,
+        1479.009033203125,
+        1887.02001953125,
+        1522.51904296875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.5049384236335754,
+      "bbox_xyxy": [
+        1705.3441162109375,
+        1462.672119140625,
+        1902.1156005859375,
+        1529.9774169921875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.3008534908294678,
+      "bbox_xyxy": [
+        1059.27099609375,
+        757.724609375,
+        1287.4349365234375,
+        993.405029296875
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.09423371404409409,
+      "bbox_xyxy": [
+        1634.12109375,
+        1449.4051513671875,
+        1907.8758544921875,
+        1545.612548828125
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.055630359798669815,
+      "bbox_xyxy": [
+        1620.2784423828125,
+        1443.266357421875,
+        1921.9366455078125,
+        1596.9295654296875
+      ]
+    }
+  ]
+}

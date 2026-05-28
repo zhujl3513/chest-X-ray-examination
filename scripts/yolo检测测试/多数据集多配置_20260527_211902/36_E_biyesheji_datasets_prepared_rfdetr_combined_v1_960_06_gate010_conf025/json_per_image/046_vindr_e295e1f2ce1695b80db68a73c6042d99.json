@@ -1,0 +1,87 @@
+{
+  "index": 46,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_e295e1f2ce1695b80db68a73c6042d99.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\36_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_06_gate010_conf025\\annotated\\046_vindr_e295e1f2ce1695b80db68a73c6042d99_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.4379716217517853,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.784020185470581,
+      "bbox_xyxy": [
+        555.5909423828125,
+        454.158935546875,
+        893.4324951171875,
+        894.6790771484375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.4379716217517853,
+      "bbox_xyxy": [
+        547.69189453125,
+        397.233642578125,
+        896.0,
+        896.0
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.06798259913921356,
+      "bbox_xyxy": [
+        530.4989624023438,
+        107.79937744140625,
+        888.8178100585938,
+        887.3330078125
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.0631319060921669,
+      "bbox_xyxy": [
+        776.8848266601562,
+        668.9071044921875,
+        895.6503295898438,
+        895.6544189453125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.06045893207192421,
+      "bbox_xyxy": [
+        672.7077026367188,
+        512.0155029296875,
+        895.9635620117188,
+        895.296630859375
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.055626578629016876,
+      "bbox_xyxy": [
+        555.097412109375,
+        473.12969970703125,
+        836.064697265625,
+        893.0621948242188
+      ]
+    }
+  ]
+}

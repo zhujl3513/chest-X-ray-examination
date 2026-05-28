@@ -1,0 +1,166 @@
+{
+  "run_id": 4,
+  "dataset": "Z_xiongbu_split",
+  "dataset_path": "Z:\\datasets\\xiongbu_image_split",
+  "config": {
+    "id": "no_gate_nomask_896_c045_i060",
+    "imgsz": 896,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": false,
+    "mask": false,
+    "augment": false
+  },
+  "sample_paths": [
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(871).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(356).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(749).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(1006).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(106).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(24).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(88).jpg",
+    "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(839).jpg"
+  ],
+  "results": [
+    {
+      "image": "NORMAL(871).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(871).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0898
+    },
+    {
+      "image": "COVID19(356).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(356).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0594
+    },
+    {
+      "image": "NORMAL(749).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(749).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0955
+    },
+    {
+      "image": "NORMAL(1006).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(1006).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0947
+    },
+    {
+      "image": "PNEUMONIA(106).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\PNEUMONIA\\PNEUMONIA(106).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.65033,
+          "bbox": [
+            505.91,
+            43.47,
+            910.13,
+            696.0
+          ]
+        }
+      ],
+      "seconds": 0.0766
+    },
+    {
+      "image": "NORMAL(24).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(24).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.157
+    },
+    {
+      "image": "COVID19(88).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\COVID19\\COVID19(88).jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.549889,
+          "bbox": [
+            110.93,
+            240.17,
+            320.77,
+            523.29
+          ]
+        }
+      ],
+      "seconds": 0.0476
+    },
+    {
+      "image": "NORMAL(839).jpg",
+      "path": "Z:\\datasets\\xiongbu_image_split\\test\\NORMAL\\NORMAL(839).jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.059
+    }
+  ],
+  "summary": {
+    "run_id": 4,
+    "dataset": "Z_xiongbu_split",
+    "dataset_path": "Z:\\datasets\\xiongbu_image_split",
+    "dataset_total_images": 300,
+    "config_id": "no_gate_nomask_896_c045_i060",
+    "imgsz": 896,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": false,
+    "mask": false,
+    "augment": false,
+    "sample_size": 8,
+    "images_with_boxes": 2,
+    "coverage_percent": 25.0,
+    "missed_images": 6,
+    "total_boxes": 2,
+    "avg_boxes_per_image": 0.25,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 0.68,
+    "fps": 11.769
+  }
+}

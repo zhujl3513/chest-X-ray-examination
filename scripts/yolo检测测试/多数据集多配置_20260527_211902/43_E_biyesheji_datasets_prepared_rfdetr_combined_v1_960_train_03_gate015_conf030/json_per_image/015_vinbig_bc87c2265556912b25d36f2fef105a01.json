@@ -1,0 +1,135 @@
+{
+  "index": 15,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_bc87c2265556912b25d36f2fef105a01.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\43_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_03_gate015_conf030\\annotated\\015_vinbig_bc87c2265556912b25d36f2fef105a01_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.7472996115684509,
+  "gate_num_hints": 7,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.8728044033050537,
+      "bbox_xyxy": [
+        807.9757080078125,
+        376.3200378417969,
+        1489.132080078125,
+        1149.7890625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5907063484191895,
+      "bbox_xyxy": [
+        1584.9749755859375,
+        684.9921264648438,
+        1870.583984375,
+        1008.8184204101562
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.48310020565986633,
+      "bbox_xyxy": [
+        810.4066162109375,
+        370.96771240234375,
+        1502.211669921875,
+        1139.9814453125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.7472996115684509,
+      "bbox_xyxy": [
+        796.303955078125,
+        335.98199462890625,
+        1490.874267578125,
+        1184.77099609375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.42319658398628235,
+      "bbox_xyxy": [
+        1560.5533447265625,
+        683.1483154296875,
+        1876.537109375,
+        1035.4168701171875
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.3196089565753937,
+      "bbox_xyxy": [
+        795.6464233398438,
+        316.62554931640625,
+        1470.330810546875,
+        1167.828857421875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.31542739272117615,
+      "bbox_xyxy": [
+        1220.4254150390625,
+        1473.490966796875,
+        2158.15087890625,
+        1881.725341796875
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.21812759339809418,
+      "bbox_xyxy": [
+        1949.116943359375,
+        992.844970703125,
+        2493.538330078125,
+        1854.7947998046875
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.1855669766664505,
+      "bbox_xyxy": [
+        804.4817504882812,
+        328.4876708984375,
+        1483.8837890625,
+        1221.7725830078125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.13168586790561676,
+      "bbox_xyxy": [
+        811.6591796875,
+        368.228759765625,
+        1455.0474853515625,
+        1196.2109375
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "index": 31,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_9a5094b2563a1ef3ff50dc5c7ff71345__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\31_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_01_frontend_default\\annotated\\031_vinbig_9a5094b2563a1ef3ff50dc5c7ff71345__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6447562575340271,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7891595959663391,
+      "bbox_xyxy": [
+        701.102783203125,
+        1338.7608642578125,
+        1675.178466796875,
+        1775.587158203125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5402308702468872,
+      "bbox_xyxy": [
+        1049.73828125,
+        711.0570068359375,
+        1299.9056396484375,
+        957.5249633789062
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6447562575340271,
+      "bbox_xyxy": [
+        684.2311401367188,
+        1336.8544921875,
+        1670.65380859375,
+        1775.80419921875
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.33144086599349976,
+      "bbox_xyxy": [
+        1056.45703125,
+        703.5327758789062,
+        1303.6572265625,
+        978.2871704101562
+      ]
+    }
+  ]
+}

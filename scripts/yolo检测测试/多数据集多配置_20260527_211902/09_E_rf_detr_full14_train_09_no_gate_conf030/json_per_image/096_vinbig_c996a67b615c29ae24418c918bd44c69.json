@@ -1,0 +1,50 @@
+{
+  "index": 96,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_c996a67b615c29ae24418c918bd44c69.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\096_vinbig_c996a67b615c29ae24418c918bd44c69_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7073920369148254,
+      "bbox_xyxy": [
+        1210.05322265625,
+        811.7196655273438,
+        1509.3787841796875,
+        1130.354736328125
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.3988417088985443,
+      "bbox_xyxy": [
+        287.4485168457031,
+        1992.806884765625,
+        439.5989990234375,
+        2111.383056640625
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.3043246865272522,
+      "bbox_xyxy": [
+        473.269775390625,
+        506.0162048339844,
+        784.0091552734375,
+        886.4991455078125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

@@ -1,0 +1,87 @@
+{
+  "index": 67,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_5065efd1-6ffd-4c35-9833-53f7885c3808.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\31_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_01_frontend_default\\annotated\\067_rsna_5065efd1-6ffd-4c35-9833-53f7885c3808_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5680152177810669,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.6026305556297302,
+      "bbox_xyxy": [
+        292.9761657714844,
+        322.0924987792969,
+        562.28759765625,
+        867.0576782226562
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5717074871063232,
+      "bbox_xyxy": [
+        639.9581298828125,
+        371.2325744628906,
+        879.8204345703125,
+        874.738037109375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5680152177810669,
+      "bbox_xyxy": [
+        636.957275390625,
+        405.6759948730469,
+        877.182861328125,
+        840.5250854492188
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.45663243532180786,
+      "bbox_xyxy": [
+        302.33447265625,
+        331.1286315917969,
+        565.7399291992188,
+        860.0656127929688
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.11635784059762955,
+      "bbox_xyxy": [
+        331.0094909667969,
+        618.3771362304688,
+        513.839111328125,
+        811.7875366210938
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.0721246525645256,
+      "bbox_xyxy": [
+        0.0,
+        708.1505737304688,
+        538.8355712890625,
+        1024.0
+      ]
+    }
+  ]
+}

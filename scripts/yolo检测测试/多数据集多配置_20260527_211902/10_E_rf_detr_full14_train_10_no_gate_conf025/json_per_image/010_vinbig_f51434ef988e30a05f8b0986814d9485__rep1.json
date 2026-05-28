@@ -1,0 +1,86 @@
+{
+  "index": 10,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_f51434ef988e30a05f8b0986814d9485__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\010_vinbig_f51434ef988e30a05f8b0986814d9485__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 6,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.9353212118148804,
+      "bbox_xyxy": [
+        242.4099578857422,
+        326.623291015625,
+        1272.6236572265625,
+        2029.70947265625
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.4679117798805237,
+      "bbox_xyxy": [
+        2173.704833984375,
+        2095.436767578125,
+        2506.34375,
+        2244.61669921875
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.38965699076652527,
+      "bbox_xyxy": [
+        0.013299226760864258,
+        1181.1063232421875,
+        249.01370239257812,
+        1974.48583984375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.37531083822250366,
+      "bbox_xyxy": [
+        1985.9775390625,
+        1723.6715087890625,
+        2128.990234375,
+        1900.8446044921875
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.35558104515075684,
+      "bbox_xyxy": [
+        1958.9713134765625,
+        964.9291381835938,
+        2222.968505859375,
+        1168.04443359375
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.2886068820953369,
+      "bbox_xyxy": [
+        124.55365753173828,
+        1897.7183837890625,
+        998.9635009765625,
+        2650.58642578125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

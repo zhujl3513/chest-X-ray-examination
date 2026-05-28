@@ -1,0 +1,50 @@
+{
+  "index": 42,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_6a2119f5509f4f9b7811ff4e7d786a62__rep3.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\50_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_10_no_gate_conf025\\annotated\\042_vinbig_6a2119f5509f4f9b7811ff4e7d786a62__rep3_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.510148286819458,
+      "bbox_xyxy": [
+        1604.3753662109375,
+        785.2621459960938,
+        2523.662841796875,
+        2521.392578125
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.47231218218803406,
+      "bbox_xyxy": [
+        425.8555603027344,
+        777.5746459960938,
+        1140.0247802734375,
+        2414.411865234375
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.29337722063064575,
+      "bbox_xyxy": [
+        426.16265869140625,
+        779.960205078125,
+        1136.53369140625,
+        2358.98486328125
+      ]
+    }
+  ],
+  "gate_detections": []
+}

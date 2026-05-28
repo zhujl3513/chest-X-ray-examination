@@ -1,0 +1,87 @@
+{
+  "index": 30,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\valid\\rsna_bfe40d11-6e72-4ccd-9fd4-5534402fdabf__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\36_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_06_gate010_conf025\\annotated\\030_rsna_bfe40d11-6e72-4ccd-9fd4-5534402fdabf__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.15326306223869324,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.37032678723335266,
+      "bbox_xyxy": [
+        679.9403076171875,
+        427.3872375488281,
+        808.0311279296875,
+        562.96435546875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.15326306223869324,
+      "bbox_xyxy": [
+        591.7582397460938,
+        429.0235900878906,
+        812.7752685546875,
+        571.8881225585938
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.11093636602163315,
+      "bbox_xyxy": [
+        290.2464294433594,
+        363.52239990234375,
+        423.0467834472656,
+        524.2279052734375
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.0845976397395134,
+      "bbox_xyxy": [
+        532.6703491210938,
+        262.1495056152344,
+        796.0994873046875,
+        592.391357421875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.08062851428985596,
+      "bbox_xyxy": [
+        544.6885375976562,
+        271.5762023925781,
+        706.3369750976562,
+        444.177490234375
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.07704617083072662,
+      "bbox_xyxy": [
+        125.84915924072266,
+        125.19022369384766,
+        443.7449645996094,
+        658.2804565429688
+      ]
+    }
+  ]
+}

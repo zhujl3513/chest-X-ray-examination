@@ -1,0 +1,75 @@
+{
+  "index": 52,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ecce24df48ffadc82e635c279a18c622.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\02_E_rf_detr_full14_train_02_gate015_conf035\\annotated\\052_vinbig_ecce24df48ffadc82e635c279a18c622_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.2420971393585205,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.4303075075149536,
+      "bbox_xyxy": [
+        414.6571044921875,
+        831.9457397460938,
+        609.4974975585938,
+        1035.8699951171875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.2420971393585205,
+      "bbox_xyxy": [
+        1127.3082275390625,
+        684.2666015625,
+        1340.93701171875,
+        897.9353637695312
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.10975850373506546,
+      "bbox_xyxy": [
+        416.8199157714844,
+        869.20166015625,
+        520.373291015625,
+        1046.7095947265625
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.08369088172912598,
+      "bbox_xyxy": [
+        406.02508544921875,
+        847.4464721679688,
+        547.4862670898438,
+        1065.4151611328125
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.05431238189339638,
+      "bbox_xyxy": [
+        1257.195068359375,
+        305.57318115234375,
+        1547.82080078125,
+        380.6880798339844
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "index": 28,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_92928a912d1736877050c8c00c3dacdb.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\028_vinbig_92928a912d1736877050c8c00c3dacdb_pred.jpg",
+  "has_detection": true,
+  "num_detections": 5,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6171994805335999,
+      "bbox_xyxy": [
+        1180.662353515625,
+        895.863037109375,
+        1520.5498046875,
+        1265.7769775390625
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.5540319681167603,
+      "bbox_xyxy": [
+        242.59283447265625,
+        1196.7877197265625,
+        1009.8793334960938,
+        2105.53564453125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5311025381088257,
+      "bbox_xyxy": [
+        897.95849609375,
+        1571.812255859375,
+        2010.3145751953125,
+        2058.85498046875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.4943561553955078,
+      "bbox_xyxy": [
+        315.6361999511719,
+        1226.9256591796875,
+        965.602294921875,
+        1694.7293701171875
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.36797064542770386,
+      "bbox_xyxy": [
+        589.154296875,
+        702.4688720703125,
+        938.3916015625,
+        1071.93603515625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

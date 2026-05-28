@@ -1,0 +1,63 @@
+{
+  "index": 70,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012892_010.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\03_E_rf_detr_full14_train_03_gate015_conf030\\annotated\\070_chestx_00012892_010_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.49454471468925476,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.9240666627883911,
+      "bbox_xyxy": [
+        373.8275146484375,
+        224.8526153564453,
+        485.1592712402344,
+        362.2441711425781
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.49454471468925476,
+      "bbox_xyxy": [
+        367.9224853515625,
+        227.9783935546875,
+        490.43414306640625,
+        355.3585205078125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.0732567310333252,
+      "bbox_xyxy": [
+        319.32159423828125,
+        443.27716064453125,
+        486.8192138671875,
+        629.0712280273438
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.061509668827056885,
+      "bbox_xyxy": [
+        328.7686462402344,
+        589.7599487304688,
+        393.47833251953125,
+        651.2236328125
+      ]
+    }
+  ]
+}

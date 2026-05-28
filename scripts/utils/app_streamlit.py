@@ -24,7 +24,7 @@ import numpy as np
 import cv2
 import torch, re, pickle as pkl, gc
 from PIL import Image, ImageDraw, ImageFont
-from scripts.utils.lm_manager import LMPipeline, activity_touch
+from scripts.utils.lm_manager import LMPipeline, activity_touch, ensure_role_loaded, schedule_idle_unload
 
 
 def _patch_streamlit_upload_diagnostics():
@@ -64,12 +64,12 @@ _MODEL_ROOT = Path("E:/")
 _LM_STUDIO_BASE_URL = "http://localhost:1234/v1"
 _LM_STUDIO_API_KEY = os.environ.get("LM_STUDIO_API_KEY", "sk-lm-kGfhifba:L7CKBDTgfyutLfz7mBkY")
 _LM_STUDIO_MODEL = "qwen3.6-35b-a3b-apex"
-_LM_STUDIO_MAX_TOKENS = 262144
+_LM_STUDIO_MAX_TOKENS = 80000
 _LM_STUDIO_CHAT_MAX_TOKENS = int(os.environ.get("LM_STUDIO_CHAT_MAX_TOKENS", "2048"))
 _LM_STUDIO_EXPERT_COUNT = 8
 _LM_STUDIO_TIMEOUT = 1200
 _LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
-_LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
+_LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-4b-llama_cpp"
 _USE_VLM_PIPELINE = True
 _pipeline = None
 
@@ -146,16 +146,20 @@ def _check_lm_studio():
     try:
         client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=10.0)
         models = client.models.list()
-        print(f"[LM Studio] 已连接 (base_url={_LM_STUDIO_BASE_URL}, model={_LM_STUDIO_MODEL}, max_tokens={_LM_STUDIO_MAX_TOKENS}, expert_count={_LM_STUDIO_EXPERT_COUNT})")
+        print(f"[LM Studio] 已连接 (base_url={_LM_STUDIO_BASE_URL}); 模型按需加载/闲时卸载")
         _show_vram()
         return True
     except Exception as e:
-        print(f"[LM Studio] 连接失败: {e}，请确认LM Studio已启动并加载了模型 {_LM_STUDIO_MODEL}")
+        print(f"[LM Studio] 连接失败: {e}，请确认LM Studio本地服务已启动")
         return False
 
 def _lm_studio_embed(texts, model=None):
     """通过LM Studio API获取embeddings"""
     from openai import OpenAI
+    try:
+        ensure_role_loaded("embedding", unload_others=False)
+    except Exception as exc:
+        print(f"[RAG] Embedding按需加载失败，尝试直接调用: {exc}", flush=True)
     client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=60)
     m = model or _LM_STUDIO_EMBEDDING_MODEL
     if isinstance(texts, str):
@@ -172,6 +176,10 @@ def _lm_studio_rerank(query, documents, model=None):
     from openai import OpenAI
     m = model or _LM_STUDIO_RERANKER_MODEL
     try:
+        try:
+            ensure_role_loaded("reranker", unload_others=False)
+        except Exception as load_exc:
+            print(f"[RAG] Reranker按需加载失败，尝试直接调用: {load_exc}", flush=True)
         client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=90)
         # 批量构建评分请求：让模型对每个文档与query的相关性打分
         scores = []
@@ -208,16 +216,29 @@ def _lm_studio_rerank(query, documents, model=None):
     return []
 
 def _free_embedding():
-    pass
+    try:
+        schedule_idle_unload()
+    except Exception:
+        pass
 
 def _load_reranker():
-    pass
+    try:
+        ensure_role_loaded("reranker", unload_others=False)
+    except Exception as exc:
+        print(f"[RAG] Reranker加载失败: {exc}", flush=True)
 
 def _free_reranker():
-    pass
+    try:
+        schedule_idle_unload()
+    except Exception:
+        pass
 
 def _free_llm():
-    print("[LLM] LM Studio管理全部模型显存，无需手动释放")
+    try:
+        schedule_idle_unload()
+    except Exception:
+        pass
+    print("[LLM] 已交给LM Studio按需/闲时卸载管理")
 
 def _show_vram():
     try:
@@ -569,6 +590,7 @@ def _report_auto_refresh_fragment():
 def _generate_llm_report(detections, patient_info, image_shape):
     t0 = _time_module.time()
     _check_lm_studio()
+    ensure_role_loaded("llm", unload_others=True)
     prompt, sorted_dets, rag_docs = _build_full_prompt(detections, patient_info, image_shape)
     messages = [
         {"role": "system", "content": "你是一位拥有30年临床经验的放射科主任医师。请严格按照用户指令中的格式要求撰写完整医学报告。直接输出报告内容。"},
@@ -634,6 +656,7 @@ def _generate_llm_report(detections, patient_info, image_shape):
         _sys_module.stdout.flush()
     print(f"[LM Studio] 总耗时: {_time_module.time()-t0:.1f}s", flush=True)
     _sys_module.stdout.flush()
+    schedule_idle_unload()
 
     return cleaned, sorted_dets, rag_docs, thinking, _LM_STUDIO_MAX_TOKENS
 
@@ -709,6 +732,7 @@ def _encode_image_to_base64_for_vlm(image_np):
 def _generate_llm_chat_response(user_input: str, chat_history: list) -> str:
     """使用同一个LM Studio LLM生成医学咨询回复，失败时回退到本地规则。"""
     from openai import OpenAI
+    ensure_role_loaded("llm", unload_others=True)
     recent_detections = []
     if st.session_state.get("batch_results"):
         for result in st.session_state.batch_results:
@@ -767,6 +791,7 @@ def _generate_llm_chat_response(user_input: str, chat_history: list) -> str:
         raise RuntimeError("LLM返回为空")
     if "免责声明" not in content and "不能替代" not in content:
         content += "\n\n---\n⚠️ 以上内容仅供健康咨询和报告理解参考，不能替代专业医生诊断。"
+    schedule_idle_unload()
     return content
 
 st.set_page_config(
@@ -1408,6 +1433,13 @@ _YOLO_MODEL_PATH = os.environ.get(
     str(_S3_R12_MODEL),
 )
 _YOLO_MAX_VRAM_MB = int(os.environ.get("YOLO_MAX_VRAM_MB", "6144"))
+_GATE_CLASSIFIER_MODEL_PATH = os.environ.get(
+    "GATE_CLASSIFIER_MODEL_PATH",
+    str(_PROJECT_ROOT / "runs/classify/yolo11n_gate/yolo11n_binary_gate_highrecall_448_resume_20260528/weights/best.pt"),
+)
+_GATE_CLASSIFIER_DEVICE = os.environ.get("GATE_CLASSIFIER_DEVICE", f"cuda:{_GPU_YOLO}")
+_GATE_CLASSIFIER_IMGSZ = int(os.environ.get("GATE_CLASSIFIER_IMGSZ", "448"))
+_GATE_ABNORMAL_THRESHOLD = float(os.environ.get("GATE_ABNORMAL_THRESHOLD", "0.45"))
 # _VLM_MAX_VRAM_MB = int(os.environ.get("VLM_MAX_VRAM_MB", "8192"))
 
 
@@ -1423,6 +1455,101 @@ def _get_db_ops():
         "get_user_records", "get_record_detail", "delete_analysis_record",
         "save_chat_history", "get_chat_history"
     ])
+
+
+@st.cache_resource(show_spinner=False)
+def _load_gate_classifier_cached():
+    try:
+        model_path = Path(_GATE_CLASSIFIER_MODEL_PATH)
+        if not model_path.exists():
+            return None, f"分类门控模型不存在: {model_path}"
+        _ultralytics_src = os.environ.get("ULTRALYTICS_SRC", str(_PROJECT_ROOT / "ultralytics"))
+        if _ultralytics_src not in sys.path:
+            sys.path.insert(0, _ultralytics_src)
+        from ultralytics import YOLO
+        model = YOLO(str(model_path))
+        device = _GATE_CLASSIFIER_DEVICE
+        if device.startswith("cuda") and not torch.cuda.is_available():
+            device = "cpu"
+        model.to(device)
+        print(f"[GateCls] 分类门控模型已加载: {model_path} on {device}", flush=True)
+        return model, None
+    except Exception as exc:
+        import traceback
+        return None, f"分类门控模型加载失败: {exc}\n{traceback.format_exc()}"
+
+
+def _get_gate_classifier():
+    if "gate_classifier_model" not in st.session_state:
+        model, status = _load_gate_classifier_cached()
+        st.session_state.gate_classifier_model = model
+        st.session_state.gate_classifier_status = status
+    return st.session_state.gate_classifier_model, st.session_state.get("gate_classifier_status")
+
+
+def _run_gate_classifier(image_rgb_np):
+    model, status = _get_gate_classifier()
+    if model is None:
+        return {
+            "stage": "二分类门控",
+            "available": False,
+            "error": status or "分类门控模型未加载",
+            "gate_passed": True,
+            "decision": "分类门控不可用，继续执行YOLO检测",
+        }
+    try:
+        t0 = _time_module.time()
+        results = model(
+            image_rgb_np,
+            imgsz=_GATE_CLASSIFIER_IMGSZ,
+            verbose=False,
+            device=_GATE_CLASSIFIER_DEVICE,
+        )
+        probs = getattr(results[0], "probs", None) if results else None
+        names = getattr(model, "names", {}) or {}
+        abnormal_prob = 0.0
+        normal_prob = 0.0
+        top_label = "unknown"
+        top_conf = 0.0
+        if probs is not None:
+            data = probs.data.detach().float().cpu().numpy()
+            for class_id, prob in enumerate(data.tolist()):
+                label = str(names.get(class_id, class_id)).lower()
+                if "abnormal" in label:
+                    abnormal_prob = float(prob)
+                elif "normal" in label:
+                    normal_prob = float(prob)
+            top_idx = int(data.argmax())
+            top_label = str(names.get(top_idx, top_idx))
+            top_conf = float(data[top_idx])
+        gate_passed = abnormal_prob >= _GATE_ABNORMAL_THRESHOLD or top_label.lower() == "abnormal"
+        info = {
+            "stage": "二分类门控",
+            "available": True,
+            "gate_passed": gate_passed,
+            "abnormal_prob": abnormal_prob,
+            "normal_prob": normal_prob,
+            "top_label": top_label,
+            "top_confidence": top_conf,
+            "threshold": _GATE_ABNORMAL_THRESHOLD,
+            "elapsed_s": round(_time_module.time() - t0, 3),
+            "decision": "异常风险 -> 进入YOLO定位检测" if gate_passed else "低异常风险 -> 仍执行YOLO检测并标记低风险",
+        }
+        print(
+            f"[GateCls] abnormal={abnormal_prob:.4f}, normal={normal_prob:.4f}, "
+            f"top={top_label}:{top_conf:.4f}, passed={gate_passed}, time={info['elapsed_s']:.3f}s",
+            flush=True,
+        )
+        return info
+    except Exception as exc:
+        print(f"[GateCls] 分类门控推理失败: {exc}", flush=True)
+        return {
+            "stage": "二分类门控",
+            "available": False,
+            "error": str(exc),
+            "gate_passed": True,
+            "decision": "分类门控失败，继续执行YOLO检测",
+        }
 
 
 # def _get_vlm():
@@ -2881,7 +3008,7 @@ def analysis_page():
     if "iou_threshold" not in st.session_state:
         st.session_state.iou_threshold = 0.60
     if "cascade_mode" not in st.session_state:
-        st.session_state.cascade_mode = False
+        st.session_state.cascade_mode = True
     if "use_lung_mask" not in st.session_state:
         st.session_state.use_lung_mask = False
     if "detect_imgsz" not in st.session_state:
@@ -2975,7 +3102,7 @@ def analysis_page():
                         print(f"[DEBUG] _get_db_ops完成", flush=True)
                         with st.spinner(f"YOLO检测中 {num_files} 张图片..."):
                             results_list = []
-                            cascade_mode_active = st.session_state.get("cascade_mode", False)
+                            cascade_mode_active = st.session_state.get("cascade_mode", True)
                             user_id_for_record = st.session_state.get("user_id")
                             report_jobs_to_start = []
                             for idx, uploaded_file in enumerate(active_uploaded_files):
@@ -3005,60 +3132,25 @@ def analysis_page():
                                     )
 
                                     # ===== 级联推理架构 =====
-                                    gate_passed = True
                                     gate_info = None
                                     if cascade_mode_active:
-                                        # Stage 1: 二分类门控 - 快速粗扫判断是否异常
-                                        gate_t0 = _time_module.time()
-                                        gate_results = model(
-                                            img_for_detect,
-                                            conf=0.12,
-                                            iou=0.6,
-                                            imgsz=448,
-                                            max_det=50,
-                                            verbose=False,
-                                            device=_YOLO_DEVICE,
-                                        )
-                                        gate_dets = []
-                                        for r in gate_results:
-                                            if r.boxes is not None:
-                                                boxes_data = r.boxes.data.cpu().numpy() if hasattr(r.boxes.data, 'cpu') else r.boxes.data
-                                                for box in boxes_data:
-                                                    gate_dets.append({"class_id": int(box[5]), "confidence": float(box[4])})
-                                        max_gate_conf = max([d["confidence"] for d in gate_dets]) if gate_dets else 0.0
-                                        gate_passed = max_gate_conf >= 0.15
-                                        gate_info = {
-                                            "stage": "门控分类",
-                                            "gate_passed": gate_passed,
-                                            "max_confidence": max_gate_conf,
-                                            "num_hints": len(gate_dets),
-                                            "decision": "🔴 异常 → 触发详细检测" if gate_passed else "🟢 正常 → 跳过详细检测"
-                                        }
-                                        print(
-                                            f"[Cascade] Gate: passed={gate_passed}, max_conf={max_gate_conf:.4f}, "
-                                            f"hints={len(gate_dets)}, time={_time_module.time()-gate_t0:.3f}s",
-                                            flush=True,
-                                        )
-                                    
-                                    # Stage 2: 详细检测 (级联模式下只有门控通过才执行)
-                                    if gate_passed:
-                                        detect_t0 = _time_module.time()
-                                        results = model(
-                                            img_for_detect,
-                                            conf=st.session_state.conf_threshold,
-                                            iou=st.session_state.iou_threshold,
-                                            imgsz=int(st.session_state.get("detect_imgsz", 1024)),
-                                            max_det=100,
-                                            verbose=False,
-                                            device=_YOLO_DEVICE,
-                                            augment=bool(st.session_state.get("detect_augment", True)),
-                                        )
-                                        marked_img, dets = draw_detections_on_image(img_rgb, results)
-                                        detect_time = _time_module.time() - detect_t0
-                                    else:
-                                        dets = []
-                                        marked_img = img_rgb_np.copy()
-                                        detect_time = 0.0
+                                        # Stage 1: 独立YOLO分类门控。只作为异常风险信号，不阻断Stage 2检测。
+                                        gate_info = _run_gate_classifier(img_rgb_np)
+
+                                    # Stage 2: YOLO 14类定位检测。即使门控低风险也继续检测，避免漏诊。
+                                    detect_t0 = _time_module.time()
+                                    results = model(
+                                        img_for_detect,
+                                        conf=st.session_state.conf_threshold,
+                                        iou=st.session_state.iou_threshold,
+                                        imgsz=int(st.session_state.get("detect_imgsz", 1024)),
+                                        max_det=100,
+                                        verbose=False,
+                                        device=_YOLO_DEVICE,
+                                        augment=bool(st.session_state.get("detect_augment", True)),
+                                    )
+                                    marked_img, dets = draw_detections_on_image(img_rgb, results)
+                                    detect_time = _time_module.time() - detect_t0
 
                                     print(
                                         f"[YOLO] 检测结果数: {len(dets)}, 图片: {uploaded_file.name}, "
@@ -3073,6 +3165,8 @@ def analysis_page():
 
                                     current_patient_name = patient_name or "未命名患者"
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
+                                    if gate_info:
+                                        patient_info["gate_info"] = gate_info
                                     saved_image_path = _save_analysis_original_image(img, uploaded_file.name, idx)
                                     original_blob = _image_bytes_for_db(img_rgb)
                                     marked_blob = _image_bytes_for_db(marked_img)

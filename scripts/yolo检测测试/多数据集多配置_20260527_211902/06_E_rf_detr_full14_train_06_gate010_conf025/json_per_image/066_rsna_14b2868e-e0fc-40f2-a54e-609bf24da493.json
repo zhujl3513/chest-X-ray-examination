@@ -1,0 +1,62 @@
+{
+  "index": 66,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_14b2868e-e0fc-40f2-a54e-609bf24da493.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\066_rsna_14b2868e-e0fc-40f2-a54e-609bf24da493_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.15588892996311188,
+  "gate_num_hints": 4,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.15588892996311188,
+      "bbox_xyxy": [
+        53.83230209350586,
+        439.47650146484375,
+        337.5721435546875,
+        617.70751953125
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.14990584552288055,
+      "bbox_xyxy": [
+        75.74288940429688,
+        472.2994689941406,
+        396.2553405761719,
+        636.3240356445312
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.08355703204870224,
+      "bbox_xyxy": [
+        27.03329086303711,
+        398.6631164550781,
+        261.99151611328125,
+        635.8026123046875
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.0669683963060379,
+      "bbox_xyxy": [
+        90.39823150634766,
+        488.2867736816406,
+        359.6886291503906,
+        589.5299682617188
+      ]
+    }
+  ]
+}

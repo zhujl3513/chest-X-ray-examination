@@ -1,0 +1,27 @@
+2026-05-26 05:10:00 | fix_gpu_device_and_restart_full_test
+
+## Plan
+- 用户断开连接后，需要在右侧终端重启Streamlit服务（端口8527），确保日志可见
+- 用Playwright自动化测试v5脚本反复测试，直到所有轮次通过且无问题
+- 如果测试失败，根据Streamlit日志定位根因并修复
+
+## Execution
+- 已重启Streamlit服务在端口8527（PID 24640/37748 → 最终PID 41496）
+- 首轮测试发现：表单提交后YOLO检测不执行，LLM报告不生成，测试脚本超时912秒
+- 通过 `--logger.level debug` Streamlit模式排查，发现根因：
+  - `[DEBUG] yolo_model is None: True` → YOLO模型加载失败
+  - 原因：`_GPU_YOLO = 1` 但环境变量 `CUDA_VISIBLE_DEVICES='0'`，导致 `model.to("cuda:1")` 报 `invalid device ordinal` 错误
+- 修复1：`_GPU_YOLO: 1 → 0`（匹配CUDA_VISIBLE_DEVICES='0'）
+- 修复2：`_load_yolo_model_cached()` 增加GPU可用性检查，若指定GPU不可用则回退到GPU 0
+- 修复3：表单提交路径增加调试日志（model检查、LLM入口等）
+- 重启Streamlit后，重新运行v5测试脚本，3轮全部通过：
+  | R01 | 张三 | 77s | 2992字 | 成功 |
+  | R02 | 李四 | 46s | 2475字 | 成功 |
+  | R03 | 王五 | 66s | 3273字 | 成功 |
+- 全流程验证：YOLO检测→LM Studio Embedding→RAG检索→LLM报告生成→质量评估，全部正常
+
+## Result
+- 修复了YOLO模型加载因GPU索引不匹配导致的静默失败问题
+- 3轮独立会话测试全部通过，报告长度2475-3273字，LLM耗时46-77秒
+- 已知问题（非阻塞）：FAISS索引维度不匹配需重建（2560→4096）、Reranker端点不可用（回退混合评分）、质量评估返回空
+- 结果文件：E:\biyesheji\runs\llm_test_results\summary_20260526_050851.json

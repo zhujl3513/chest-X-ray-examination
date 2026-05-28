@@ -1,0 +1,87 @@
+{
+  "index": 64,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_6a778bf7-2bbd-4804-9d81-38eca7019ffe.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\45_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_05_gate010_conf030\\annotated\\064_rsna_6a778bf7-2bbd-4804-9d81-38eca7019ffe_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.8015753626823425,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5474432706832886,
+      "bbox_xyxy": [
+        186.1338653564453,
+        212.01425170898438,
+        471.4530029296875,
+        720.041748046875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.5240426659584045,
+      "bbox_xyxy": [
+        581.9678955078125,
+        247.75538635253906,
+        805.8582763671875,
+        725.400634765625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.8015753626823425,
+      "bbox_xyxy": [
+        184.27630615234375,
+        236.33364868164062,
+        490.9581604003906,
+        731.3340454101562
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.6440181136131287,
+      "bbox_xyxy": [
+        548.952392578125,
+        218.3207244873047,
+        818.276611328125,
+        739.2775268554688
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.21981748938560486,
+      "bbox_xyxy": [
+        199.25933837890625,
+        389.1935729980469,
+        406.9356994628906,
+        689.5932006835938
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.08621056377887726,
+      "bbox_xyxy": [
+        600.9778442382812,
+        386.5270690917969,
+        787.2334594726562,
+        703.7147216796875
+      ]
+    }
+  ]
+}

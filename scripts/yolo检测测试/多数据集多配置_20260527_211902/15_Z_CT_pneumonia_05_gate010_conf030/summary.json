@@ -1,0 +1,39 @@
+{
+  "run_idx": 15,
+  "pool_name": "Z_CT_pneumonia",
+  "pool_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Pneumonia",
+  "pool_total_images": 2618,
+  "config_name": "05_gate010_conf030",
+  "config": {
+    "name": "05_gate010_conf030",
+    "cascade": true,
+    "gate_pass": 0.1,
+    "conf": 0.3,
+    "iou": 0.6,
+    "imgsz": 896,
+    "gate_conf": 0.05,
+    "gate_iou": 0.6,
+    "gate_imgsz": 448
+  },
+  "sample_size": 100,
+  "valid_images": 100,
+  "invalid_images": 0,
+  "detected_images": 1,
+  "no_detection_images": 99,
+  "detection_image_rate": 0.01,
+  "total_boxes": 1,
+  "avg_boxes_per_image": 0.01,
+  "avg_boxes_per_detected_image": 1.0,
+  "gate_counter": {
+    "passed": 16,
+    "skipped": 84
+  },
+  "no_box_reasons": {
+    "detailed_conf_no_boxes": 15,
+    "cascade_gate_skipped": 84
+  },
+  "class_box_counts": {
+    "肺阴影": 1
+  },
+  "run_dir": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\15_Z_CT_pneumonia_05_gate010_conf030"
+}

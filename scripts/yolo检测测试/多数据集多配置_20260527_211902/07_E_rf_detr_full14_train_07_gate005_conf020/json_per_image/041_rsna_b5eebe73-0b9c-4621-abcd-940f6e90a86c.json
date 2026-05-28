@@ -1,0 +1,38 @@
+{
+  "index": 41,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_b5eebe73-0b9c-4621-abcd-940f6e90a86c.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\07_E_rf_detr_full14_train_07_gate005_conf020\\annotated\\041_rsna_b5eebe73-0b9c-4621-abcd-940f6e90a86c_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.06508079171180725,
+  "gate_num_hints": 2,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.06508079171180725,
+      "bbox_xyxy": [
+        529.2715454101562,
+        403.9844665527344,
+        798.3331909179688,
+        638.2698364257812
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.05681602656841278,
+      "bbox_xyxy": [
+        0.4504394829273224,
+        676.732666015625,
+        213.17398071289062,
+        1023.0327758789062
+      ]
+    }
+  ]
+}

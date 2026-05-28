@@ -1,0 +1,63 @@
+{
+  "index": 30,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_82d5f09eac7d3abea784450255fddc78__rep1.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\37_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_07_gate005_conf020\\annotated\\030_vindr_82d5f09eac7d3abea784450255fddc78__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1051061674952507,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.5586099028587341,
+      "bbox_xyxy": [
+        667.9089965820312,
+        83.06257629394531,
+        709.0119018554688,
+        100.03291320800781
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.1051061674952507,
+      "bbox_xyxy": [
+        257.117431640625,
+        513.2215576171875,
+        844.215087890625,
+        893.4580078125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.07923682779073715,
+      "bbox_xyxy": [
+        527.9381103515625,
+        726.40478515625,
+        895.4327392578125,
+        896.0
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.05476372689008713,
+      "bbox_xyxy": [
+        270.8397216796875,
+        531.6826171875,
+        797.0626220703125,
+        895.8056640625
+      ]
+    }
+  ]
+}

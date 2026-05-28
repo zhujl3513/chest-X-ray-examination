@@ -1,0 +1,99 @@
+{
+  "index": 3,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_05dfd35f424da60897dfafc2340e0891__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\35_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_05_gate010_conf030\\annotated\\003_vinbig_05dfd35f424da60897dfafc2340e0891__rep2_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.34935733675956726,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6891258955001831,
+      "bbox_xyxy": [
+        1388.0062255859375,
+        1058.4840087890625,
+        1750.7283935546875,
+        1483.75634765625
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.5692592859268188,
+      "bbox_xyxy": [
+        1558.5447998046875,
+        1059.909423828125,
+        1721.5992431640625,
+        1178.6397705078125
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.4896814823150635,
+      "bbox_xyxy": [
+        948.9083251953125,
+        595.017333984375,
+        1202.2691650390625,
+        950.5797729492188
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.34935733675956726,
+      "bbox_xyxy": [
+        1415.16455078125,
+        1047.603759765625,
+        1745.146484375,
+        1444.3487548828125
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.2719484567642212,
+      "bbox_xyxy": [
+        940.8526611328125,
+        549.7965698242188,
+        1221.6368408203125,
+        973.950439453125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.2155967652797699,
+      "bbox_xyxy": [
+        942.9435424804688,
+        559.5130004882812,
+        1218.9559326171875,
+        962.5682373046875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.21219775080680847,
+      "bbox_xyxy": [
+        935.6492309570312,
+        542.4019775390625,
+        1222.3988037109375,
+        970.6168212890625
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+# GPU0 YOLO refine5突破版: refine链基础上叠加安全特性冲新高
+# refine1-4已验证: freeze+低lr续训从0.456→0.482
+# refine5叠加: dice_loss+progressive_unfreeze+roi_crop+multi_scale(皆不改模型结构)
+# model直指best.pt保证权重正确加载, batch=8保守防CUDA OOM
+
+profile: legacy_default
+task: detect
+mode: train
+model: E:\biyesheji\runs\detect\yolo11l_7class_weakboost_refine3_896_20260520_r12\weights\best.pt
+data: C:\Users\46523\Desktop\datasets\yolo_seven_class_weakboost_v1\data.yaml
+project: E:\biyesheji\runs\detect
+name: yolo11l_7class_896_refine5_20260520_r1
+iteration_label: gpu0_7class_refine5
+
+device: "0"
+workers: 6
+cache: disk
+imgsz: 896
+eval_imgsz: 1152
+batch: 8
+nbs: 48
+epochs: 50
+patience: 16
+save: true
+save_period: 3
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 1.0e-5
+lrf: 0.08
+momentum: 0.937
+weight_decay: 1.5e-3
+warmup_epochs: 1.0
+warmup_momentum: 0.85
+warmup_bias_lr: 0.0005
+
+box: 7.5
+cls: 0.85
+dfl: 1.5
+
+freeze: 5
+progressive_unfreeze_epoch: 10
+progressive_unfreeze_freeze: 0
+close_mosaic: 2
+
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.0
+degrees: 0.0
+translate: 0.010
+scale: 0.050
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.020
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null
+
+to_gray_prob: 0.0
+clahe_prob: 0.04
+brightness_contrast_prob: 0.02
+gamma_prob: 0.020
+gauss_noise_prob: 0.0
+image_compression_prob: 0.0
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+thin_box_enabled: false
+dice_loss_gain: 0.05
+roi_crop: true
+roi_crop_prob: 0.08
+roi_crop_margin: 0.07
+roi_min_area_ratio: 0.24
+
+ciou_top_weight: 1.05
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 12
+smart_early_stop_overfit_patience: 6
+smart_early_stop_metric_delta: 0.0008
+smart_early_stop_val_delta: 0.012
+smart_early_stop_gap_ratio: 1.16
+smart_early_stop_plateau_window: 8
+smart_early_stop_plateau_spread: 0.0012
+smart_early_stop_degrade_patience: 5
+smart_early_stop_metric_drop: 0.0018
+smart_early_stop_zero_metric_epochs: 4
+smart_early_stop_cls_zero_patience: 3
+
+single_cls: false
+val: true
+rect: false
+amp: true
+multi_scale: 0.02
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 83
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+strategy_note: >
+  refine5突破版: refine链成功模式 + 4个安全特性叠加。
+  dice_loss=0.05(边界精修) + progressive_unfreeze(freeze5→ep10解冻) + roi_crop(prob=0.08) + multi_scale=0.02.
+  所有特性皆不改模型结构, 只影响loss/训练策略/数据增强.
+  batch=8保守防CUDA OOM. 从refine3 best.pt(val 0.482)出发, 目标突破0.49.

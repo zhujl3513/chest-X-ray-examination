@@ -1,0 +1,63 @@
+{
+  "index": 89,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006948_002.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\02_E_rf_detr_full14_train_02_gate015_conf035\\annotated\\089_chestx_00006948_002_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6676178574562073,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.700583815574646,
+      "bbox_xyxy": [
+        732.6878051757812,
+        701.9733276367188,
+        864.5266723632812,
+        790.3255615234375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.6676178574562073,
+      "bbox_xyxy": [
+        284.694091796875,
+        276.6162109375,
+        484.2109375,
+        639.0242919921875
+      ]
+    },
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.11552384495735168,
+      "bbox_xyxy": [
+        712.4644775390625,
+        703.4464721679688,
+        850.7672119140625,
+        791.4464721679688
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.05879228189587593,
+      "bbox_xyxy": [
+        699.0508422851562,
+        569.1383666992188,
+        892.54443359375,
+        869.5419311523438
+      ]
+    }
+  ]
+}

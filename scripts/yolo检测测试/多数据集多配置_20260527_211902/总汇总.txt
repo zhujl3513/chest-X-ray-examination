@@ -1,0 +1,34 @@
+YOLO多数据集多配置随机测试总汇总
+============================================================
+输出目录: E:\biyesheji\yolo检测测试\多数据集多配置_20260527_211902
+模型: E:\biyesheji\runs\detect\pipeline_s3_14class_transfer_896_20260522_r12\weights\best.pt
+数据池数量: 5
+配置数量: 10
+总轮数: 50
+每轮随机图片数: 100
+
+数据池:
+- E_rf_detr_full14_train: E:\biyesheji\datasets\rf_detr_full14_recallclean_u7k_large2026_20260428\train (9867 images)
+- Z_CT_pneumonia: Z:\datasets\肺炎CT扫描图像数据集\Pneumonia Balanced CT\Pneumonia (2618 images)
+- Z_CT_normal: Z:\datasets\肺炎CT扫描图像数据集\Pneumonia Balanced CT\Normal (2618 images)
+- E_biyesheji_datasets_prepared_rfdetr_combined_v1_960: E:\biyesheji\datasets\prepared_rfdetr_combined_v1_960 (56902 images)
+- E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train: E:\biyesheji\datasets\prepared_rfdetr_combined_v1_960\train (53336 images)
+
+按配置平均:
+- 07_gate005_conf020: 出框率=47.40%, 平均框/图=1.07, 总框=536
+- 10_no_gate_conf025: 出框率=45.60%, 平均框/图=0.98, 总框=490
+- 05_gate010_conf030: 出框率=41.20%, 平均框/图=0.81, 总框=407
+- 09_no_gate_conf030: 出框率=41.00%, 平均框/图=0.82, 总框=409
+- 04_gate015_conf025: 出框率=40.40%, 平均框/图=0.93, 总框=463
+- 06_gate010_conf025: 出框率=40.00%, 平均框/图=0.86, 总框=428
+- 03_gate015_conf030: 出框率=39.20%, 平均框/图=0.76, 总框=382
+- 02_gate015_conf035: 出框率=39.00%, 平均框/图=0.69, 总框=346
+- 08_no_gate_conf045: 出框率=31.00%, 平均框/图=0.46, 总框=230
+- 01_frontend_default: 出框率=28.20%, 平均框/图=0.47, 总框=234
+
+按数据集平均:
+- E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train: 出框率=66.00%, 平均框/图=1.20, 总框=1199
+- E_rf_detr_full14_train: 出框率=64.40%, 平均框/图=1.54, 总框=1545
+- E_biyesheji_datasets_prepared_rfdetr_combined_v1_960: 出框率=64.00%, 平均框/图=1.16, 总框=1160
+- Z_CT_pneumonia: 出框率=2.10%, 平均框/图=0.02, 总框=21
+- Z_CT_normal: 出框率=0.00%, 平均框/图=0.00, 总框=0

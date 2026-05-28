@@ -1,0 +1,123 @@
+{
+  "index": 79,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_d8220f2e082dae72b6db9b8a86637695__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025\\annotated\\079_vinbig_d8220f2e082dae72b6db9b8a86637695__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 6,
+  "gate_passed": true,
+  "gate_max_confidence": 0.26857051253318787,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.5061947703361511,
+      "bbox_xyxy": [
+        1433.8631591796875,
+        509.7581787109375,
+        1755.734375,
+        828.852783203125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.3936581611633301,
+      "bbox_xyxy": [
+        1491.3740234375,
+        789.7439575195312,
+        1837.8671875,
+        1180.732177734375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.3001212179660797,
+      "bbox_xyxy": [
+        1286.220947265625,
+        800.4893798828125,
+        1837.8468017578125,
+        1196.37109375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.28260087966918945,
+      "bbox_xyxy": [
+        1421.347900390625,
+        510.0110778808594,
+        1758.2314453125,
+        828.8262939453125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.28169170022010803,
+      "bbox_xyxy": [
+        1117.340087890625,
+        1208.427490234375,
+        2153.409423828125,
+        1751.9644775390625
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.2565034031867981,
+      "bbox_xyxy": [
+        1533.025390625,
+        799.1498413085938,
+        1819.172119140625,
+        1122.0428466796875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.26857051253318787,
+      "bbox_xyxy": [
+        1498.5654296875,
+        801.4210815429688,
+        1811.6541748046875,
+        1090.740234375
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.2573060691356659,
+      "bbox_xyxy": [
+        1200.8695068359375,
+        1330.4412841796875,
+        2121.6630859375,
+        1764.66162109375
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.09180551022291183,
+      "bbox_xyxy": [
+        681.889892578125,
+        786.7341918945312,
+        1257.9454345703125,
+        1689.243408203125
+      ]
+    }
+  ]
+}

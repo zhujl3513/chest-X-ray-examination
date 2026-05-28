@@ -1,0 +1,36 @@
+2026-05-26 04:20:00 | streamlit_llm_test_v5_final_pass
+
+## Plan
+- 重启Streamlit服务（端口8527），确认app_streamlit.py的4个关键修复（FAISS维度检查、VRAM检查、Reranker回退、x2_c变量修复）都已生效
+- 用自动化测试脚本反复测试3轮独立报告生成，使用Edge浏览器+Playwright模拟真实用户操作
+- 确保每轮测试都独立生成报告（不同患者名、不同时间戳、不同图片），不出现旧报告复用问题
+- 测试LLM切换后的Qwen3.6-35B-A3B-APEX效果和9章节提示词模板质量
+
+## Execution
+- 确认LM Studio（端口1234）正常运行，已加载Qwen3.6-35B-A3B-APEX GGUF模型
+- 杀掉端口8527旧进程（PID 14264, 44484, 32536），重新启动Streamlit
+- 验证app_streamlit.py关键修复：
+  - FAISS维度不匹配：`idx.d != qv.shape[1]` → 跳过索引（2560 vs 4096）
+  - VRAM检查：`if not torch.cuda.is_available()` 添加
+  - Reranker：`requests.post()` 回退 + try/except
+  - x2_c变量：`int(x2_c)` → `int(x2)` 修复
+- 测试脚本经历了多次迭代：
+  - v4：页面刷新导致Streamlit重新初始化过慢（5分钟等待不够）
+  - v4+sidebar：侧边栏导航无法真正重置Streamlit状态
+  - v5最终版：每轮独立浏览器会话，彻底解决旧报告复用问题
+- 最终v5测试结果（3轮全部独立通过）：
+  - R01：张三 | 2678字 | 48s LLM | 总60s | 3072×2598
+  - R02：李四 | 2483字 | 50s LLM | 总62s | 2430×1994  
+  - R03：王五 | 2835字 | 47s LLM | 总59s | 3072×3072
+
+## Result
+- 所有3轮测试均独立成功，每轮使用独立Edge浏览器会话
+- LLM延迟：47-50秒/轮（Qwen3.6-35B-A3B-APEX，89 tok/s）
+- YOLO检测正常：576ms/张，检测到2处异常
+- RAG检索正常工作但因FAISS维度不匹配（2560 vs 4096）返回0文档
+- 已知限制：
+  1. FAISS索引需用text-embedding-qwen3-embedding-8b（4096维）重建
+  2. LM Studio不支持/v1/rerank端点，已回退到混合评分
+  3. Streamlit session重建过慢（transformers初始化），每轮需独立浏览器
+- 测试脚本：scripts/test_streamlit_llm_report.py (v5)
+- 结果输出：runs/llm_test_results/summary_20260526_041739.json

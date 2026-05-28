@@ -1,0 +1,50 @@
+{
+  "index": 13,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_e8acde7bd3c521671dae97d0a75cdde0.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045\\annotated\\013_vinbig_e8acde7bd3c521671dae97d0a75cdde0_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7980517148971558,
+      "bbox_xyxy": [
+        607.5756225585938,
+        1775.8759765625,
+        1576.4290771484375,
+        2153.790771484375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6823809146881104,
+      "bbox_xyxy": [
+        987.8621215820312,
+        1042.906005859375,
+        1265.1260986328125,
+        1359.5753173828125
+      ]
+    },
+    {
+      "class_id": 2,
+      "class_name": "Calcification",
+      "class_cn": "钙化",
+      "confidence": 0.5119601488113403,
+      "bbox_xyxy": [
+        711.6552734375,
+        694.9053344726562,
+        816.5452880859375,
+        798.1650390625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

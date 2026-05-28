@@ -1,0 +1,1544 @@
+{
+  "run_id": 37,
+  "dataset": "E_rf_full14_train",
+  "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+  "config": {
+    "id": "no_gate_nomask_1024_c055_i085",
+    "imgsz": 1024,
+    "conf": 0.55,
+    "iou": 0.85,
+    "gate": false,
+    "mask": false,
+    "augment": false
+  },
+  "sample_paths": [
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_639b858a-eaf2-4605-9a90-25a07876421e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027093_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_74ed4f73-33e6-4607-8842-57aec6c318c6.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3d963020-db86-43c6-8133-21c69cb65df0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00029464_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7ef47be2-106c-41d5-aa52-7c14a0fb82a1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00025769_001.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3c8cc0d1-be7f-493d-9570-542d851f623b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_776835b8-9137-4b15-abd4-3aebda8793d5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7bfc500f-2f54-42ab-ae52-50be710e1c08.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0324368b-3c2f-464a-8b1a-f72113718c38.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004296_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_719c6eac-44d9-44ae-a090-29e17f9349bf.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2785e983-bdcb-4ece-8dc4-82b14d2d2b85.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_70b0ae1e-ee05-4bdf-a35f-0d7eac98e3cb.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_345d1a85-8d32-4e43-8e9f-dfb0048da3fe.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012515_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00029843_001.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_43ce2bad-194b-4dab-ad49-c38e6d2943b5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_614af470-e19d-4013-baa2-eae7e2b0198a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006851_033.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_244ce2a0-21d8-4f75-a118-dd5a51658bc7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_8142655b-0c33-40c2-a873-e504651431bc.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3a0f9e11-0dee-4e81-96e2-9ce8417270ef.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00013685_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012045_019.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_03a9498c-549d-4e7d-800b-e74797f7f625.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_71069ed0-4e0e-4afd-8fdb-d35863770c87.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_66dd2ba0-b107-4261-8acd-6a6a782f1d5f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_30d3d2f9-4342-4ab4-9032-34d894c2cfbb.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0db8b03b-efb4-4a92-9c82-39a5bfecb689.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_112bf6f9-0ac8-4ca0-a84b-ea29811fd871.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_07c379f0-8ceb-4ba9-84be-cfbb29de8ba5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2cce4f3d-ad2a-4021-b46a-3f34015600e5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3f1d7f08-05a4-4ce7-923e-7b1159c509d8__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_53da51f9-d894-4a24-9d1c-513b6c1433f8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6d13500d-05ee-4f4f-bc08-aeda019858fe.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5cf12272-d4ee-4ac7-a6dc-278500dfd009.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2230de59-e044-4b6d-95c0-1154c0cbb802.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3843220d-8525-4fc7-b39f-2a8b0fb77987.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00002578_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3a9196af-16e0-4a6a-95e4-426614770eb2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_35ffa64a-fc84-4582-95ad-40d4eab93197.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3342938c-21d3-4f72-a0ce-9d930f4b98dc.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_734b9290-8d34-4d42-9d2b-1b3bdb98c373.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006736_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0e0cfa1a-c097-47bb-bf4b-6b9362940705.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_44f10d11-3736-4b77-8212-7fee444f0fc8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3e120bed-fc23-42ac-85e6-59a28a1d215a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_489a175a-4c5c-4b7f-8fdc-cd8514404dbe.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3d384d50-e9c5-41d2-ba41-a5437c5dd15a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6db53e07-4656-47e7-bed7-5782fd117f91.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_71de0642-614b-4043-85ba-79a325c0a4a9.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004893_070.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_02b7b018-0fed-44c2-a9c2-93b2b3952efc.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1fd15b31-7b21-483d-bbef-e9893d6a051b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5bc12970-af13-48bb-bd12-a5cc72fb7154.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0fcd1318-e6ae-4d14-b466-769128285665.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1acc13bc-a199-49bf-8360-c20314fd85fd.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00003394_006.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7bbed221-966f-4365-a673-7b1e485357cd.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3258ba2b-f4fe-45f2-ac47-5d6d1fa5819c.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1563a4ed-d5f5-4e31-8818-c5417109d403.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3b2cd577-6e31-4b41-8349-dacac273aadf.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_717269da-561f-461f-93c5-f5047f91e5b5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3c2270fa-2323-48c2-a341-1ea0d84d7cee.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00010007_168.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_11fcbe52-87f7-4074-85ac-153d5f255e35.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_08295bd5-d317-467a-acbb-ba3ba9218c9f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001320_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_327573f4-41c7-471b-b613-50dbb86a02da.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_20d3f1cf-6f6b-4119-8008-bc5c6e105464__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_15ea3d73-122d-4273-83e0-01f62d801ca7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5f1d47f7-b5e6-45fd-9393-fbfafb495c4f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_664cb381-ccdf-4c19-8a86-a664d402221c.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_718d6d9e-aa8e-46bf-8b5d-1e42e6f398bf.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0821dd8e-16f7-4931-ac86-37a6cb40df84.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00030162_026__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027833_022.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_081a1f56-6c47-4b80-988a-3d357c977d65.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0d4cb628-fdfd-4a4f-838d-9054ed99cc9e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1b7f9ebf-bd1c-4195-9186-d6adb65945ee.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028876_060.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012141_013.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_382db3e8-f756-48c5-8def-e0630634a680.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_42705f2c-8bdc-4a9d-8e13-864b0a89be21.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6a6df4ea-7a2d-4e5d-9092-d8870a19ec86.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00003787_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028625_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_686caa6d-9f3c-4a1c-87fb-84063fe336ed.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_19f688c5-33bc-4fa3-ae34-7cf1fbd06eb5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_76cc4621-8f68-4394-98b4-1677b6314cbf.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_317a2577-b48c-4dac-bd52-31286c7546af.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3f283405-31fa-4865-acbc-0be1e297546d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3f366853-1520-4fcf-a424-f8820a1393df.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2846f61a-9763-4ddc-80a9-a8701c974aa6.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_156634a8-5ca7-4822-92cd-677aedc2247a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_31e4e2fe-9d21-4cf9-ba57-3174ebc32a43.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6fc714df-ff99-419a-9ca6-ab44ee796f13.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_680d309d-3aa5-4883-ae61-1b211286f5a4.jpg"
+  ],
+  "results": [
+    {
+      "image": "rsna_639b858a-eaf2-4605-9a90-25a07876421e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_639b858a-eaf2-4605-9a90-25a07876421e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0312
+    },
+    {
+      "image": "chestx_00027093_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027093_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0363
+    },
+    {
+      "image": "rsna_74ed4f73-33e6-4607-8842-57aec6c318c6.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_74ed4f73-33e6-4607-8842-57aec6c318c6.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0399
+    },
+    {
+      "image": "rsna_3d963020-db86-43c6-8133-21c69cb65df0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3d963020-db86-43c6-8133-21c69cb65df0.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0376
+    },
+    {
+      "image": "chestx_00029464_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00029464_003.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.037
+    },
+    {
+      "image": "rsna_7ef47be2-106c-41d5-aa52-7c14a0fb82a1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7ef47be2-106c-41d5-aa52-7c14a0fb82a1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0385
+    },
+    {
+      "image": "chestx_00025769_001.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00025769_001.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0294
+    },
+    {
+      "image": "rsna_3c8cc0d1-be7f-493d-9570-542d851f623b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3c8cc0d1-be7f-493d-9570-542d851f623b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0378
+    },
+    {
+      "image": "rsna_776835b8-9137-4b15-abd4-3aebda8793d5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_776835b8-9137-4b15-abd4-3aebda8793d5.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.571582,
+          "bbox": [
+            204.33,
+            379.22,
+            402.73,
+            567.84
+          ]
+        }
+      ],
+      "seconds": 0.0386
+    },
+    {
+      "image": "rsna_7bfc500f-2f54-42ab-ae52-50be710e1c08.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7bfc500f-2f54-42ab-ae52-50be710e1c08.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0278
+    },
+    {
+      "image": "rsna_0324368b-3c2f-464a-8b1a-f72113718c38.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0324368b-3c2f-464a-8b1a-f72113718c38.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0374
+    },
+    {
+      "image": "chestx_00004296_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004296_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0315
+    },
+    {
+      "image": "rsna_719c6eac-44d9-44ae-a090-29e17f9349bf.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_719c6eac-44d9-44ae-a090-29e17f9349bf.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.694819,
+          "bbox": [
+            602.64,
+            332.79,
+            880.46,
+            585.69
+          ]
+        }
+      ],
+      "seconds": 0.0383
+    },
+    {
+      "image": "rsna_2785e983-bdcb-4ece-8dc4-82b14d2d2b85.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2785e983-bdcb-4ece-8dc4-82b14d2d2b85.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0371
+    },
+    {
+      "image": "rsna_70b0ae1e-ee05-4bdf-a35f-0d7eac98e3cb.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_70b0ae1e-ee05-4bdf-a35f-0d7eac98e3cb.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0401
+    },
+    {
+      "image": "rsna_345d1a85-8d32-4e43-8e9f-dfb0048da3fe.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_345d1a85-8d32-4e43-8e9f-dfb0048da3fe.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0359
+    },
+    {
+      "image": "chestx_00012515_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012515_002.jpg",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.81345,
+          "bbox": [
+            284.86,
+            634.16,
+            379.68,
+            697.15
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.698079,
+          "bbox": [
+            279.29,
+            631.6,
+            392.85,
+            699.32
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.576718,
+          "bbox": [
+            292.22,
+            637.65,
+            375.36,
+            693.19
+          ]
+        }
+      ],
+      "seconds": 0.0309
+    },
+    {
+      "image": "chestx_00029843_001.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00029843_001.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0379
+    },
+    {
+      "image": "rsna_43ce2bad-194b-4dab-ad49-c38e6d2943b5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_43ce2bad-194b-4dab-ad49-c38e6d2943b5.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0384
+    },
+    {
+      "image": "rsna_614af470-e19d-4013-baa2-eae7e2b0198a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_614af470-e19d-4013-baa2-eae7e2b0198a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0363
+    },
+    {
+      "image": "chestx_00006851_033.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006851_033.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.573587,
+          "bbox": [
+            175.2,
+            624.83,
+            389.11,
+            680.28
+          ]
+        }
+      ],
+      "seconds": 0.0365
+    },
+    {
+      "image": "rsna_244ce2a0-21d8-4f75-a118-dd5a51658bc7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_244ce2a0-21d8-4f75-a118-dd5a51658bc7.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0344
+    },
+    {
+      "image": "rsna_8142655b-0c33-40c2-a873-e504651431bc.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_8142655b-0c33-40c2-a873-e504651431bc.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.038
+    },
+    {
+      "image": "rsna_3a0f9e11-0dee-4e81-96e2-9ce8417270ef.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3a0f9e11-0dee-4e81-96e2-9ce8417270ef.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0366
+    },
+    {
+      "image": "chestx_00013685_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00013685_000.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.836694,
+          "bbox": [
+            253.97,
+            430.0,
+            366.68,
+            485.73
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.77664,
+          "bbox": [
+            257.16,
+            432.39,
+            362.93,
+            481.45
+          ]
+        }
+      ],
+      "seconds": 0.0336
+    },
+    {
+      "image": "chestx_00012045_019.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012045_019.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0285
+    },
+    {
+      "image": "rsna_03a9498c-549d-4e7d-800b-e74797f7f625.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_03a9498c-549d-4e7d-800b-e74797f7f625.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0383
+    },
+    {
+      "image": "rsna_71069ed0-4e0e-4afd-8fdb-d35863770c87.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_71069ed0-4e0e-4afd-8fdb-d35863770c87.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0367
+    },
+    {
+      "image": "rsna_66dd2ba0-b107-4261-8acd-6a6a782f1d5f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_66dd2ba0-b107-4261-8acd-6a6a782f1d5f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "rsna_30d3d2f9-4342-4ab4-9032-34d894c2cfbb.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_30d3d2f9-4342-4ab4-9032-34d894c2cfbb.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0311
+    },
+    {
+      "image": "rsna_0db8b03b-efb4-4a92-9c82-39a5bfecb689.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0db8b03b-efb4-4a92-9c82-39a5bfecb689.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0306
+    },
+    {
+      "image": "rsna_112bf6f9-0ac8-4ca0-a84b-ea29811fd871.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_112bf6f9-0ac8-4ca0-a84b-ea29811fd871.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0399
+    },
+    {
+      "image": "rsna_07c379f0-8ceb-4ba9-84be-cfbb29de8ba5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_07c379f0-8ceb-4ba9-84be-cfbb29de8ba5.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0353
+    },
+    {
+      "image": "rsna_2cce4f3d-ad2a-4021-b46a-3f34015600e5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2cce4f3d-ad2a-4021-b46a-3f34015600e5.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0319
+    },
+    {
+      "image": "rsna_3f1d7f08-05a4-4ce7-923e-7b1159c509d8__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3f1d7f08-05a4-4ce7-923e-7b1159c509d8__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0372
+    },
+    {
+      "image": "rsna_53da51f9-d894-4a24-9d1c-513b6c1433f8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_53da51f9-d894-4a24-9d1c-513b6c1433f8.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0366
+    },
+    {
+      "image": "rsna_6d13500d-05ee-4f4f-bc08-aeda019858fe.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6d13500d-05ee-4f4f-bc08-aeda019858fe.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0311
+    },
+    {
+      "image": "rsna_5cf12272-d4ee-4ac7-a6dc-278500dfd009.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5cf12272-d4ee-4ac7-a6dc-278500dfd009.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0358
+    },
+    {
+      "image": "rsna_2230de59-e044-4b6d-95c0-1154c0cbb802.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2230de59-e044-4b6d-95c0-1154c0cbb802.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0371
+    },
+    {
+      "image": "rsna_3843220d-8525-4fc7-b39f-2a8b0fb77987.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3843220d-8525-4fc7-b39f-2a8b0fb77987.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0355
+    },
+    {
+      "image": "chestx_00002578_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00002578_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.678411,
+          "bbox": [
+            795.78,
+            322.56,
+            872.29,
+            388.09
+          ]
+        }
+      ],
+      "seconds": 0.0398
+    },
+    {
+      "image": "rsna_3a9196af-16e0-4a6a-95e4-426614770eb2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3a9196af-16e0-4a6a-95e4-426614770eb2.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0351
+    },
+    {
+      "image": "rsna_35ffa64a-fc84-4582-95ad-40d4eab93197.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_35ffa64a-fc84-4582-95ad-40d4eab93197.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0353
+    },
+    {
+      "image": "rsna_3342938c-21d3-4f72-a0ce-9d930f4b98dc.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3342938c-21d3-4f72-a0ce-9d930f4b98dc.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0345
+    },
+    {
+      "image": "rsna_734b9290-8d34-4d42-9d2b-1b3bdb98c373.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_734b9290-8d34-4d42-9d2b-1b3bdb98c373.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.616109,
+          "bbox": [
+            227.28,
+            510.57,
+            358.71,
+            705.89
+          ]
+        }
+      ],
+      "seconds": 0.0395
+    },
+    {
+      "image": "chestx_00006736_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006736_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0316
+    },
+    {
+      "image": "rsna_0e0cfa1a-c097-47bb-bf4b-6b9362940705.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0e0cfa1a-c097-47bb-bf4b-6b9362940705.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0284
+    },
+    {
+      "image": "rsna_44f10d11-3736-4b77-8212-7fee444f0fc8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_44f10d11-3736-4b77-8212-7fee444f0fc8.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0307
+    },
+    {
+      "image": "rsna_3e120bed-fc23-42ac-85e6-59a28a1d215a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3e120bed-fc23-42ac-85e6-59a28a1d215a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0373
+    },
+    {
+      "image": "rsna_489a175a-4c5c-4b7f-8fdc-cd8514404dbe.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_489a175a-4c5c-4b7f-8fdc-cd8514404dbe.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0366
+    },
+    {
+      "image": "rsna_3d384d50-e9c5-41d2-ba41-a5437c5dd15a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3d384d50-e9c5-41d2-ba41-a5437c5dd15a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0353
+    },
+    {
+      "image": "rsna_6db53e07-4656-47e7-bed7-5782fd117f91.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6db53e07-4656-47e7-bed7-5782fd117f91.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0389
+    },
+    {
+      "image": "rsna_71de0642-614b-4043-85ba-79a325c0a4a9.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_71de0642-614b-4043-85ba-79a325c0a4a9.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0295
+    },
+    {
+      "image": "chestx_00004893_070.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00004893_070.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0367
+    },
+    {
+      "image": "rsna_02b7b018-0fed-44c2-a9c2-93b2b3952efc.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_02b7b018-0fed-44c2-a9c2-93b2b3952efc.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0363
+    },
+    {
+      "image": "rsna_1fd15b31-7b21-483d-bbef-e9893d6a051b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1fd15b31-7b21-483d-bbef-e9893d6a051b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0373
+    },
+    {
+      "image": "rsna_5bc12970-af13-48bb-bd12-a5cc72fb7154.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5bc12970-af13-48bb-bd12-a5cc72fb7154.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0383
+    },
+    {
+      "image": "rsna_0fcd1318-e6ae-4d14-b466-769128285665.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0fcd1318-e6ae-4d14-b466-769128285665.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0366
+    },
+    {
+      "image": "rsna_1acc13bc-a199-49bf-8360-c20314fd85fd.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1acc13bc-a199-49bf-8360-c20314fd85fd.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.038
+    },
+    {
+      "image": "chestx_00003394_006.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00003394_006.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0357
+    },
+    {
+      "image": "rsna_7bbed221-966f-4365-a673-7b1e485357cd.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7bbed221-966f-4365-a673-7b1e485357cd.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0385
+    },
+    {
+      "image": "rsna_3258ba2b-f4fe-45f2-ac47-5d6d1fa5819c.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3258ba2b-f4fe-45f2-ac47-5d6d1fa5819c.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0314
+    },
+    {
+      "image": "rsna_1563a4ed-d5f5-4e31-8818-c5417109d403.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1563a4ed-d5f5-4e31-8818-c5417109d403.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0291
+    },
+    {
+      "image": "rsna_3b2cd577-6e31-4b41-8349-dacac273aadf.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3b2cd577-6e31-4b41-8349-dacac273aadf.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0349
+    },
+    {
+      "image": "rsna_717269da-561f-461f-93c5-f5047f91e5b5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_717269da-561f-461f-93c5-f5047f91e5b5.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.578699,
+          "bbox": [
+            557.55,
+            222.69,
+            874.43,
+            855.77
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.561868,
+          "bbox": [
+            129.78,
+            190.75,
+            474.69,
+            807.71
+          ]
+        }
+      ],
+      "seconds": 0.0375
+    },
+    {
+      "image": "rsna_3c2270fa-2323-48c2-a341-1ea0d84d7cee.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3c2270fa-2323-48c2-a341-1ea0d84d7cee.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0375
+    },
+    {
+      "image": "chestx_00010007_168.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00010007_168.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.576601,
+          "bbox": [
+            440.89,
+            479.73,
+            898.36,
+            844.17
+          ]
+        }
+      ],
+      "seconds": 0.0361
+    },
+    {
+      "image": "rsna_11fcbe52-87f7-4074-85ac-153d5f255e35.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_11fcbe52-87f7-4074-85ac-153d5f255e35.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.556033,
+          "bbox": [
+            117.8,
+            326.55,
+            383.48,
+            840.59
+          ]
+        }
+      ],
+      "seconds": 0.0373
+    },
+    {
+      "image": "rsna_08295bd5-d317-467a-acbb-ba3ba9218c9f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_08295bd5-d317-467a-acbb-ba3ba9218c9f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0336
+    },
+    {
+      "image": "chestx_00001320_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001320_003.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.031
+    },
+    {
+      "image": "rsna_327573f4-41c7-471b-b613-50dbb86a02da.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_327573f4-41c7-471b-b613-50dbb86a02da.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0359
+    },
+    {
+      "image": "rsna_20d3f1cf-6f6b-4119-8008-bc5c6e105464__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_20d3f1cf-6f6b-4119-8008-bc5c6e105464__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.036
+    },
+    {
+      "image": "rsna_15ea3d73-122d-4273-83e0-01f62d801ca7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_15ea3d73-122d-4273-83e0-01f62d801ca7.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.58613,
+          "bbox": [
+            620.86,
+            416.01,
+            822.81,
+            657.75
+          ]
+        }
+      ],
+      "seconds": 0.0386
+    },
+    {
+      "image": "rsna_5f1d47f7-b5e6-45fd-9393-fbfafb495c4f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5f1d47f7-b5e6-45fd-9393-fbfafb495c4f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0343
+    },
+    {
+      "image": "rsna_664cb381-ccdf-4c19-8a86-a664d402221c.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_664cb381-ccdf-4c19-8a86-a664d402221c.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0284
+    },
+    {
+      "image": "rsna_718d6d9e-aa8e-46bf-8b5d-1e42e6f398bf.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_718d6d9e-aa8e-46bf-8b5d-1e42e6f398bf.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0377
+    },
+    {
+      "image": "rsna_0821dd8e-16f7-4931-ac86-37a6cb40df84.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0821dd8e-16f7-4931-ac86-37a6cb40df84.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.036
+    },
+    {
+      "image": "chestx_00030162_026__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00030162_026__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.862805,
+          "bbox": [
+            533.98,
+            267.88,
+            636.49,
+            343.26
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.823179,
+          "bbox": [
+            542.85,
+            269.1,
+            634.66,
+            338.1
+          ]
+        }
+      ],
+      "seconds": 0.0396
+    },
+    {
+      "image": "chestx_00027833_022.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00027833_022.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.038
+    },
+    {
+      "image": "rsna_081a1f56-6c47-4b80-988a-3d357c977d65.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_081a1f56-6c47-4b80-988a-3d357c977d65.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0365
+    },
+    {
+      "image": "rsna_0d4cb628-fdfd-4a4f-838d-9054ed99cc9e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_0d4cb628-fdfd-4a4f-838d-9054ed99cc9e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.032
+    },
+    {
+      "image": "rsna_1b7f9ebf-bd1c-4195-9186-d6adb65945ee.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1b7f9ebf-bd1c-4195-9186-d6adb65945ee.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0395
+    },
+    {
+      "image": "chestx_00028876_060.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028876_060.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0307
+    },
+    {
+      "image": "chestx_00012141_013.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012141_013.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0321
+    },
+    {
+      "image": "rsna_382db3e8-f756-48c5-8def-e0630634a680.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_382db3e8-f756-48c5-8def-e0630634a680.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0338
+    },
+    {
+      "image": "rsna_42705f2c-8bdc-4a9d-8e13-864b0a89be21.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_42705f2c-8bdc-4a9d-8e13-864b0a89be21.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.61896,
+          "bbox": [
+            559.96,
+            419.23,
+            760.05,
+            674.51
+          ]
+        }
+      ],
+      "seconds": 0.0387
+    },
+    {
+      "image": "rsna_6a6df4ea-7a2d-4e5d-9092-d8870a19ec86.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6a6df4ea-7a2d-4e5d-9092-d8870a19ec86.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0378
+    },
+    {
+      "image": "chestx_00003787_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00003787_003.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.723122,
+          "bbox": [
+            281.91,
+            475.31,
+            467.59,
+            599.75
+          ]
+        }
+      ],
+      "seconds": 0.0374
+    },
+    {
+      "image": "chestx_00028625_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028625_000.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.892739,
+          "bbox": [
+            338.46,
+            454.42,
+            456.26,
+            545.46
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.560926,
+          "bbox": [
+            319.73,
+            460.56,
+            454.68,
+            544.22
+          ]
+        }
+      ],
+      "seconds": 0.0383
+    },
+    {
+      "image": "rsna_686caa6d-9f3c-4a1c-87fb-84063fe336ed.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_686caa6d-9f3c-4a1c-87fb-84063fe336ed.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0366
+    },
+    {
+      "image": "rsna_19f688c5-33bc-4fa3-ae34-7cf1fbd06eb5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_19f688c5-33bc-4fa3-ae34-7cf1fbd06eb5.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0361
+    },
+    {
+      "image": "rsna_76cc4621-8f68-4394-98b4-1677b6314cbf.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_76cc4621-8f68-4394-98b4-1677b6314cbf.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.592495,
+          "bbox": [
+            516.91,
+            160.52,
+            745.84,
+            618.06
+          ]
+        }
+      ],
+      "seconds": 0.0371
+    },
+    {
+      "image": "rsna_317a2577-b48c-4dac-bd52-31286c7546af.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_317a2577-b48c-4dac-bd52-31286c7546af.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0347
+    },
+    {
+      "image": "rsna_3f283405-31fa-4865-acbc-0be1e297546d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3f283405-31fa-4865-acbc-0be1e297546d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0381
+    },
+    {
+      "image": "rsna_3f366853-1520-4fcf-a424-f8820a1393df.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3f366853-1520-4fcf-a424-f8820a1393df.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0375
+    },
+    {
+      "image": "rsna_2846f61a-9763-4ddc-80a9-a8701c974aa6.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2846f61a-9763-4ddc-80a9-a8701c974aa6.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0382
+    },
+    {
+      "image": "rsna_156634a8-5ca7-4822-92cd-677aedc2247a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_156634a8-5ca7-4822-92cd-677aedc2247a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0421
+    },
+    {
+      "image": "rsna_31e4e2fe-9d21-4cf9-ba57-3174ebc32a43.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_31e4e2fe-9d21-4cf9-ba57-3174ebc32a43.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0362
+    },
+    {
+      "image": "rsna_6fc714df-ff99-419a-9ca6-ab44ee796f13.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6fc714df-ff99-419a-9ca6-ab44ee796f13.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0406
+    },
+    {
+      "image": "rsna_680d309d-3aa5-4883-ae61-1b211286f5a4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_680d309d-3aa5-4883-ae61-1b211286f5a4.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0363
+    }
+  ],
+  "summary": {
+    "run_id": 37,
+    "dataset": "E_rf_full14_train",
+    "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+    "dataset_total_images": 2500,
+    "config_id": "no_gate_nomask_1024_c055_i085",
+    "imgsz": 1024,
+    "conf": 0.55,
+    "iou": 0.85,
+    "gate": false,
+    "mask": false,
+    "augment": false,
+    "sample_size": 100,
+    "images_with_boxes": 16,
+    "coverage_percent": 16.0,
+    "missed_images": 84,
+    "total_boxes": 22,
+    "avg_boxes_per_image": 0.22,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 3.588,
+    "fps": 27.868
+  }
+}

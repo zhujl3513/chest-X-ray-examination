@@ -1,0 +1,75 @@
+{
+  "index": 83,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_7fd3b9dfa5050c1f879046960e0cf0d7__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\06_E_rf_detr_full14_train_06_gate010_conf025\\annotated\\083_vinbig_7fd3b9dfa5050c1f879046960e0cf0d7__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.20759646594524384,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.3702627718448639,
+      "bbox_xyxy": [
+        2048.802001953125,
+        2004.7869873046875,
+        2136.5390625,
+        2129.795166015625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.20759646594524384,
+      "bbox_xyxy": [
+        2044.48828125,
+        2010.1351318359375,
+        2147.690185546875,
+        2150.3544921875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.11803027242422104,
+      "bbox_xyxy": [
+        893.751708984375,
+        1617.73779296875,
+        1927.6640625,
+        2165.445556640625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.06233566254377365,
+      "bbox_xyxy": [
+        2038.759765625,
+        1989.6683349609375,
+        2150.246337890625,
+        2156.458740234375
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.060665108263492584,
+      "bbox_xyxy": [
+        1265.2938232421875,
+        763.031494140625,
+        1547.6368408203125,
+        1096.431884765625
+      ]
+    }
+  ]
+}

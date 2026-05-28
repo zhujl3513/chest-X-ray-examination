@@ -39,12 +39,21 @@ def init_database(db_path: str = ""):
             symptom_duration TEXT,
             medical_history TEXT,
             image_path TEXT,
+            original_image_blob BLOB,
+            marked_image_blob BLOB,
+            comparison_image_blob BLOB,
             detection_results TEXT,
             report TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(user_id) REFERENCES users(id)
         )
     ''')
+    for col_name in ("original_image_blob", "marked_image_blob", "comparison_image_blob"):
+        try:
+            cursor.execute(f"ALTER TABLE analysis_records ADD COLUMN {col_name} BLOB")
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc).lower():
+                raise
     
     # 对话历史表
     cursor.execute('''
@@ -62,7 +71,7 @@ def init_database(db_path: str = ""):
     
     conn.commit()
     conn.close()
-    print("✅ 数据库初始化成功！")
+    print("数据库初始化成功！")
 
 
 def hash_password(password: str) -> str:

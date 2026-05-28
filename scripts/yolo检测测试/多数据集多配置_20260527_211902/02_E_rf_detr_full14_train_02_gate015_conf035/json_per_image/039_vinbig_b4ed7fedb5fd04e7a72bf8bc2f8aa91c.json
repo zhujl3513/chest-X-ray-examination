@@ -1,0 +1,87 @@
+{
+  "index": 39,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_b4ed7fedb5fd04e7a72bf8bc2f8aa91c.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\02_E_rf_detr_full14_train_02_gate015_conf035\\annotated\\039_vinbig_b4ed7fedb5fd04e7a72bf8bc2f8aa91c_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": 0.24563170969486237,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.4738864004611969,
+      "bbox_xyxy": [
+        2088.983154296875,
+        715.626708984375,
+        2394.9990234375,
+        1149.861083984375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.3624282479286194,
+      "bbox_xyxy": [
+        1735.2169189453125,
+        922.018310546875,
+        1930.661376953125,
+        1156.709228515625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.24563170969486237,
+      "bbox_xyxy": [
+        1126.052001953125,
+        1397.05126953125,
+        2243.542724609375,
+        1843.1053466796875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.14016249775886536,
+      "bbox_xyxy": [
+        2073.45654296875,
+        764.9961547851562,
+        2396.97265625,
+        1143.921142578125
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.1002846211194992,
+      "bbox_xyxy": [
+        2059.95068359375,
+        752.1148071289062,
+        2408.025634765625,
+        1156.542724609375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.0517590157687664,
+      "bbox_xyxy": [
+        1812.8458251953125,
+        919.3978881835938,
+        1934.1658935546875,
+        1006.161865234375
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3794 @@
+[
+  {
+    "index": 1,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_997230116fa99fe2335a4524899ea08d.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\001_vinbig_997230116fa99fe2335a4524899ea08d_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7494555711746216,
+        "bbox_xyxy": [
+          1282.2216796875,
+          735.7078857421875,
+          1587.3763427734375,
+          1083.89404296875
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7408804297447205,
+        "bbox_xyxy": [
+          884.1076049804688,
+          1344.6922607421875,
+          1975.0196533203125,
+          1809.3466796875
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.373739629983902,
+        "bbox_xyxy": [
+          1847.0714111328125,
+          1272.9305419921875,
+          2048.46533203125,
+          1394.190185546875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 2,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_e6dc5d04-2f76-425f-99d7-cae3aa095122__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\002_rsna_e6dc5d04-2f76-425f-99d7-cae3aa095122__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6252216100692749,
+        "bbox_xyxy": [
+          622.1126098632812,
+          339.7403869628906,
+          723.553466796875,
+          470.09906005859375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6031851768493652,
+        "bbox_xyxy": [
+          250.5210723876953,
+          458.24298095703125,
+          404.6797180175781,
+          606.9222412109375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 3,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_23c9516db65572bae3125bcaead302d3__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\003_vinbig_23c9516db65572bae3125bcaead302d3__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 5,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6860581040382385,
+        "bbox_xyxy": [
+          1383.56494140625,
+          697.3518676757812,
+          1689.3115234375,
+          1046.0257568359375
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.6341155171394348,
+        "bbox_xyxy": [
+          352.2685241699219,
+          1902.814208984375,
+          598.234375,
+          2088.8671875
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.5507017374038696,
+        "bbox_xyxy": [
+          1072.0028076171875,
+          1579.592041015625,
+          2206.424072265625,
+          2012.829833984375
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.5317978262901306,
+        "bbox_xyxy": [
+          541.6945190429688,
+          1058.99658203125,
+          666.9263305664062,
+          1267.3189697265625
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.42417973279953003,
+        "bbox_xyxy": [
+          2062.10498046875,
+          723.7015991210938,
+          2222.109619140625,
+          1052.1295166015625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 4,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1606093b9d036cda7e30316ada6ea2cf__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\004_vinbig_1606093b9d036cda7e30316ada6ea2cf__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6625547409057617,
+        "bbox_xyxy": [
+          1322.26708984375,
+          931.0556640625,
+          1628.7806396484375,
+          1242.0323486328125
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5762916207313538,
+        "bbox_xyxy": [
+          636.31689453125,
+          2076.908935546875,
+          746.39208984375,
+          2178.189208984375
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.499983549118042,
+        "bbox_xyxy": [
+          585.480712890625,
+          1509.8265380859375,
+          659.3970336914062,
+          1586.1279296875
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.45155155658721924,
+        "bbox_xyxy": [
+          702.957275390625,
+          537.3787231445312,
+          1069.8409423828125,
+          651.2579345703125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 5,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_f289d19e4b47b6f38bc2dca65d2d40bd__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\005_vinbig_f289d19e4b47b6f38bc2dca65d2d40bd__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7510849833488464,
+        "bbox_xyxy": [
+          1376.989501953125,
+          940.9868774414062,
+          1736.409423828125,
+          1370.4951171875
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5071773529052734,
+        "bbox_xyxy": [
+          617.9124755859375,
+          1629.5806884765625,
+          712.3161010742188,
+          1709.7152099609375
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.33928290009498596,
+        "bbox_xyxy": [
+          616.8987426757812,
+          1378.0711669921875,
+          737.2435302734375,
+          1493.7784423828125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 6,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7638c224-6103-4774-8254-73f3b394779d.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\006_rsna_7638c224-6103-4774-8254-73f3b394779d_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 7,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_5b19a5a1-d627-495e-80dd-c367f34a448c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\007_rsna_5b19a5a1-d627-495e-80dd-c367f34a448c_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 8,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_7bf14801ba177b4d09cee3dd3e452973.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\008_vinbig_7bf14801ba177b4d09cee3dd3e452973_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.5924184322357178,
+        "bbox_xyxy": [
+          1011.4730224609375,
+          749.0032348632812,
+          1219.0721435546875,
+          982.7673950195312
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 9,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_e1137058-8fbb-4781-8d17-234719c58d10.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\009_rsna_e1137058-8fbb-4781-8d17-234719c58d10_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 10,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001933_000.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\010_chestx_00001933_000_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6443516612052917,
+        "bbox_xyxy": [
+          553.6082763671875,
+          578.3040771484375,
+          736.8931884765625,
+          766.7055053710938
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 11,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_5eaf3a8e7bc9dd931af72662081f009b.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\011_vinbig_5eaf3a8e7bc9dd931af72662081f009b_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7194302082061768,
+        "bbox_xyxy": [
+          1458.8525390625,
+          593.7554321289062,
+          1786.0458984375,
+          916.9906616210938
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.518809974193573,
+        "bbox_xyxy": [
+          2019.537109375,
+          144.3556365966797,
+          2274.794677734375,
+          373.09906005859375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 12,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_c74fe0e5-cb24-45ab-9ffb-35f9b7e0d5e0.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\012_rsna_c74fe0e5-cb24-45ab-9ffb-35f9b7e0d5e0_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5961484909057617,
+        "bbox_xyxy": [
+          193.46438598632812,
+          331.1585388183594,
+          473.09857177734375,
+          848.3939819335938
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.45102137327194214,
+        "bbox_xyxy": [
+          537.6424560546875,
+          208.47335815429688,
+          893.9373779296875,
+          856.7142333984375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 13,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2c68016e-5a63-4430-a834-efe5d43edd0e.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\013_rsna_2c68016e-5a63-4430-a834-efe5d43edd0e_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3475480079650879,
+        "bbox_xyxy": [
+          148.2434844970703,
+          327.7474365234375,
+          413.1736145019531,
+          809.1820068359375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3127562701702118,
+        "bbox_xyxy": [
+          519.98974609375,
+          377.8083801269531,
+          794.264892578125,
+          855.9135131835938
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 14,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_09175449df9374e0f6afe517f7b6249f__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\014_vinbig_09175449df9374e0f6afe517f7b6249f__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 15,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026889_000.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\015_chestx_00026889_000_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.5105328559875488,
+        "bbox_xyxy": [
+          229.77882385253906,
+          393.1689758300781,
+          856.9227294921875,
+          839.5316772460938
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 16,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_edc6ab1b2233143d011edf7706c32b6c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\016_vinbig_edc6ab1b2233143d011edf7706c32b6c_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.745557427406311,
+        "bbox_xyxy": [
+          937.9404907226562,
+          599.7762451171875,
+          1201.7884521484375,
+          871.0693359375
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7346171736717224,
+        "bbox_xyxy": [
+          636.3171997070312,
+          1315.395263671875,
+          1512.394775390625,
+          1588.3623046875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 17,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028285_014.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\017_chestx_00028285_014_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 6,
+        "class_name": "Infiltration",
+        "class_cn": "浸润",
+        "confidence": 0.62959223985672,
+        "bbox_xyxy": [
+          635.990966796875,
+          414.73089599609375,
+          864.761474609375,
+          749.6666259765625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 18,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_73d61528-0457-4796-9ccf-6d23f76bdd73.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\018_rsna_73d61528-0457-4796-9ccf-6d23f76bdd73_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 19,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_d45374a1b323c34b8418b36b819783e3__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\019_vinbig_d45374a1b323c34b8418b36b819783e3__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 5,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7933819890022278,
+        "bbox_xyxy": [
+          1673.0703125,
+          842.63623046875,
+          1932.203857421875,
+          1164.359619140625
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6641772389411926,
+        "bbox_xyxy": [
+          1391.2960205078125,
+          1715.0921630859375,
+          2353.640625,
+          2088.76708984375
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5854170918464661,
+        "bbox_xyxy": [
+          2073.26025390625,
+          1773.6407470703125,
+          2308.5009765625,
+          2053.3623046875
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5242893099784851,
+        "bbox_xyxy": [
+          2085.08203125,
+          1752.287353515625,
+          2550.060302734375,
+          2161.86474609375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.38089048862457275,
+        "bbox_xyxy": [
+          2078.10302734375,
+          1734.814208984375,
+          2562.930419921875,
+          2183.68408203125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 20,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3d384d50-e9c5-41d2-ba41-a5437c5dd15a.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\020_rsna_3d384d50-e9c5-41d2-ba41-a5437c5dd15a_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5075403451919556,
+        "bbox_xyxy": [
+          556.1287231445312,
+          314.70556640625,
+          762.1817626953125,
+          543.392822265625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 21,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_b6e87644b798ae36a29fc57cccf14f8e__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\021_vinbig_b6e87644b798ae36a29fc57cccf14f8e__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.7079849243164062,
+        "bbox_xyxy": [
+          538.2467651367188,
+          388.07330322265625,
+          963.2460327148438,
+          696.1327514648438
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.5522941946983337,
+        "bbox_xyxy": [
+          287.70050048828125,
+          505.99578857421875,
+          451.90704345703125,
+          674.3609619140625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3507780134677887,
+        "bbox_xyxy": [
+          299.718017578125,
+          536.4325561523438,
+          969.99462890625,
+          1473.65087890625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 22,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00013285_026.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\022_chestx_00013285_026_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 23,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_5d839d09ab9417b4ea3e6e92961e0747.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\023_vinbig_5d839d09ab9417b4ea3e6e92961e0747_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7107118368148804,
+        "bbox_xyxy": [
+          1076.9677734375,
+          698.0783081054688,
+          1322.05078125,
+          978.2406616210938
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.47065889835357666,
+        "bbox_xyxy": [
+          759.165283203125,
+          1281.4615478515625,
+          1647.8927001953125,
+          1580.2406005859375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 24,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_492c436c00725c4c909ec6fbc9223b92__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\024_vinbig_492c436c00725c4c909ec6fbc9223b92__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.43805167078971863,
+        "bbox_xyxy": [
+          1291.7303466796875,
+          713.754150390625,
+          1553.3358154296875,
+          1003.0169067382812
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.4229903221130371,
+        "bbox_xyxy": [
+          326.0171813964844,
+          1184.6201171875,
+          657.8631591796875,
+          2199.89599609375
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.3933991491794586,
+        "bbox_xyxy": [
+          1854.973388671875,
+          1299.65771484375,
+          2116.195556640625,
+          1553.301025390625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 25,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_d9e1d3236f81f2cbdbe29bb94b7d45e2.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\025_vinbig_d9e1d3236f81f2cbdbe29bb94b7d45e2_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8625292181968689,
+        "bbox_xyxy": [
+          719.8485107421875,
+          1424.6580810546875,
+          1767.401123046875,
+          1865.977783203125
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7654772400856018,
+        "bbox_xyxy": [
+          1070.4718017578125,
+          771.2675170898438,
+          1352.4449462890625,
+          1102.5743408203125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 26,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1c32170b4af4ce1a3030eb8167753b06__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\026_vinbig_1c32170b4af4ce1a3030eb8167753b06__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.4514389634132385,
+        "bbox_xyxy": [
+          1668.9910888671875,
+          416.91790771484375,
+          1924.822265625,
+          744.984130859375
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.4307229518890381,
+        "bbox_xyxy": [
+          526.476806640625,
+          461.3215637207031,
+          808.59619140625,
+          747.4737548828125
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3140532076358795,
+        "bbox_xyxy": [
+          514.81494140625,
+          440.1708984375,
+          924.5988159179688,
+          788.247314453125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 27,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_2a8be2bd51a3851ed0ce9c84e9a62426__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\027_vinbig_2a8be2bd51a3851ed0ce9c84e9a62426__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.6696178317070007,
+        "bbox_xyxy": [
+          1043.8646240234375,
+          779.3231201171875,
+          1275.4136962890625,
+          1064.034423828125
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.443045437335968,
+        "bbox_xyxy": [
+          1090.69921875,
+          840.0259399414062,
+          1251.910888671875,
+          1052.614990234375
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.43065959215164185,
+        "bbox_xyxy": [
+          708.24609375,
+          1419.2349853515625,
+          1809.523681640625,
+          2160.801025390625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 28,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ad58ac84f676ff6813a5df7a0057829b.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\028_vinbig_ad58ac84f676ff6813a5df7a0057829b_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.709008514881134,
+        "bbox_xyxy": [
+          1042.8245849609375,
+          638.369384765625,
+          1326.453125,
+          988.462890625
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6827823519706726,
+        "bbox_xyxy": [
+          551.041015625,
+          1250.4281005859375,
+          1540.818115234375,
+          1668.9881591796875
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.369856595993042,
+        "bbox_xyxy": [
+          1345.834716796875,
+          1283.4461669921875,
+          1929.06787109375,
+          1780.56591796875
+        ]
+      },
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.3304644525051117,
+        "bbox_xyxy": [
+          1402.6014404296875,
+          1271.79833984375,
+          1924.5169677734375,
+          1746.9793701171875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 29,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_8ed37733-e182-4508-9785-5a546fd41557.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\029_rsna_8ed37733-e182-4508-9785-5a546fd41557_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 30,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_6db88a54762f5e34ce31d2f43deb812d__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\030_vinbig_6db88a54762f5e34ce31d2f43deb812d__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7485877275466919,
+        "bbox_xyxy": [
+          1038.7169189453125,
+          670.2777099609375,
+          1283.2431640625,
+          924.738525390625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 31,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_25c278c9f3eac8a0f53780aa5e615e23.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\031_vinbig_25c278c9f3eac8a0f53780aa5e615e23_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.8215059041976929,
+        "bbox_xyxy": [
+          1011.417724609375,
+          487.5533142089844,
+          1288.673583984375,
+          785.3163452148438
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8016796708106995,
+        "bbox_xyxy": [
+          739.037353515625,
+          1112.0426025390625,
+          1660.623046875,
+          1427.3463134765625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 32,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_3a302fbbbf3364aa1a7731b59e6b98ec__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\032_vinbig_3a302fbbbf3364aa1a7731b59e6b98ec__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 13,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.7562592625617981,
+        "bbox_xyxy": [
+          554.5860595703125,
+          1728.780517578125,
+          784.3779296875,
+          1924.662353515625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.7432569861412048,
+        "bbox_xyxy": [
+          286.88067626953125,
+          1094.005859375,
+          719.0838623046875,
+          1780.1923828125
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.6354721188545227,
+        "bbox_xyxy": [
+          2398.601806640625,
+          2007.8118896484375,
+          2601.43310546875,
+          2207.609619140625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5857098698616028,
+        "bbox_xyxy": [
+          791.7062377929688,
+          814.8200073242188,
+          1224.80859375,
+          1382.644775390625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5736525058746338,
+        "bbox_xyxy": [
+          769.4122314453125,
+          1604.483642578125,
+          913.593505859375,
+          1759.2056884765625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5279390215873718,
+        "bbox_xyxy": [
+          2318.99560546875,
+          2289.3984375,
+          2652.032958984375,
+          2664.95654296875
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5191430449485779,
+        "bbox_xyxy": [
+          2106.9609375,
+          2113.754150390625,
+          2390.130126953125,
+          2371.308349609375
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.42271941900253296,
+        "bbox_xyxy": [
+          1734.184326171875,
+          2331.720703125,
+          2050.16162109375,
+          2650.1357421875
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.39969536662101746,
+        "bbox_xyxy": [
+          1398.958984375,
+          823.9520874023438,
+          1724.0220947265625,
+          1203.5953369140625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.34268718957901,
+        "bbox_xyxy": [
+          377.6229248046875,
+          1894.0557861328125,
+          1050.8978271484375,
+          2480.9853515625
+        ]
+      },
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.3359149992465973,
+        "bbox_xyxy": [
+          197.88258361816406,
+          1767.4344482421875,
+          948.3467407226562,
+          2736.02978515625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.33034375309944153,
+        "bbox_xyxy": [
+          415.70294189453125,
+          1483.8670654296875,
+          512.1224975585938,
+          1591.896484375
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.30031055212020874,
+        "bbox_xyxy": [
+          842.8805541992188,
+          2183.25830078125,
+          1182.5679931640625,
+          2561.720458984375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 33,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_bda266ca-cecd-4d88-a308-0c8a05dd8315.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\033_rsna_bda266ca-cecd-4d88-a308-0c8a05dd8315_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6300416588783264,
+        "bbox_xyxy": [
+          146.946533203125,
+          343.9995422363281,
+          384.6815490722656,
+          761.9683837890625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6084843873977661,
+        "bbox_xyxy": [
+          508.34307861328125,
+          358.8850402832031,
+          776.0420532226562,
+          862.4386596679688
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 34,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_30d24189cf005a9baf02929afd518832__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\034_vinbig_30d24189cf005a9baf02929afd518832__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.34952691197395325,
+        "bbox_xyxy": [
+          722.4296264648438,
+          882.5950317382812,
+          766.2960205078125,
+          927.2158813476562
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 35,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_c319b111-f61f-487e-a02b-444ea13e36ec.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\035_rsna_c319b111-f61f-487e-a02b-444ea13e36ec_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 36,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ec7572df0f93d21860c5dc1147d1393b.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\036_vinbig_ec7572df0f93d21860c5dc1147d1393b_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8322945833206177,
+        "bbox_xyxy": [
+          792.500732421875,
+          1423.3428955078125,
+          1703.0589599609375,
+          1780.491943359375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7880231142044067,
+        "bbox_xyxy": [
+          1102.722412109375,
+          783.7034912109375,
+          1372.2225341796875,
+          1097.939453125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 37,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_862a7784c0c283c84f570d01bc151667.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\037_vinbig_862a7784c0c283c84f570d01bc151667_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7889300584793091,
+        "bbox_xyxy": [
+          665.7874755859375,
+          1257.9892578125,
+          1709.9454345703125,
+          1656.672119140625
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7171550393104553,
+        "bbox_xyxy": [
+          1111.0885009765625,
+          675.7481079101562,
+          1373.1175537109375,
+          986.3047485351562
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 38,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1fec2347206230bc4721f66d8e90971a__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\038_vinbig_1fec2347206230bc4721f66d8e90971a__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 12,
+        "class_name": "Pneumothorax",
+        "class_cn": "气胸",
+        "confidence": 0.9806150794029236,
+        "bbox_xyxy": [
+          241.28289794921875,
+          315.56982421875,
+          1233.6275634765625,
+          2366.402587890625
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.3647072911262512,
+        "bbox_xyxy": [
+          1385.1641845703125,
+          731.884521484375,
+          1639.967529296875,
+          1021.3750610351562
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 39,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026196_001__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\039_chestx_00026196_001__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.7682514786720276,
+        "bbox_xyxy": [
+          393.63165283203125,
+          488.1414794921875,
+          483.0561828613281,
+          570.2283935546875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.30656230449676514,
+        "bbox_xyxy": [
+          295.10784912109375,
+          577.624267578125,
+          478.8224182128906,
+          753.9376220703125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 40,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_a838e79ba2e9716bc790a76f7ae1c94e.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\040_vinbig_a838e79ba2e9716bc790a76f7ae1c94e_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6690307855606079,
+        "bbox_xyxy": [
+          710.9987182617188,
+          1648.881591796875,
+          1749.651611328125,
+          2075.146728515625
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.608877956867218,
+        "bbox_xyxy": [
+          1053.62255859375,
+          925.2061157226562,
+          1328.657470703125,
+          1206.5657958984375
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.33580800890922546,
+        "bbox_xyxy": [
+          553.506591796875,
+          706.14208984375,
+          617.7179565429688,
+          799.0568237304688
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.31179937720298767,
+        "bbox_xyxy": [
+          738.7037963867188,
+          534.1276245117188,
+          934.8533325195312,
+          896.6171875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 41,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_9f99a143df8874d1e5320ebbbae6040c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\041_vinbig_9f99a143df8874d1e5320ebbbae6040c_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 42,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_b37cd57257591d19366e5a6f23ceb8f6.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\042_vinbig_b37cd57257591d19366e5a6f23ceb8f6_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6126661896705627,
+        "bbox_xyxy": [
+          1381.4559326171875,
+          706.7147216796875,
+          1662.9180908203125,
+          1000.5146484375
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.4813688099384308,
+        "bbox_xyxy": [
+          592.0045166015625,
+          795.5751342773438,
+          704.9025268554688,
+          913.4060668945312
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 43,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_320fb85d-09c5-4c0b-be25-91c0086c2c51.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\043_rsna_320fb85d-09c5-4c0b-be25-91c0086c2c51_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 44,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_f8dee4ee7a507e4e1f6a2b951e63f3d0.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\044_vinbig_f8dee4ee7a507e4e1f6a2b951e63f3d0_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7739152908325195,
+        "bbox_xyxy": [
+          1822.748779296875,
+          771.1041259765625,
+          2115.17529296875,
+          1101.521240234375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 45,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ac3e0af6a22d73ed96f05d43037a1e7a__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\045_vinbig_ac3e0af6a22d73ed96f05d43037a1e7a__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 46,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6b0fa27d-7ca7-4b56-92c7-a389988ec660.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\046_rsna_6b0fa27d-7ca7-4b56-92c7-a389988ec660_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 47,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_7b5d44f6dd14787142deafbe64eb3b03__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\047_vinbig_7b5d44f6dd14787142deafbe64eb3b03__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.839911699295044,
+        "bbox_xyxy": [
+          702.8411865234375,
+          1128.6080322265625,
+          1774.9747314453125,
+          1518.14501953125
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6937540769577026,
+        "bbox_xyxy": [
+          1082.7044677734375,
+          555.19677734375,
+          1338.1962890625,
+          813.2975463867188
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.6318824887275696,
+        "bbox_xyxy": [
+          188.6577606201172,
+          1319.667236328125,
+          688.896240234375,
+          1611.6019287109375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 48,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ab9d58c665c19627affd36ec20815090__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\048_vinbig_ab9d58c665c19627affd36ec20815090__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7803381681442261,
+        "bbox_xyxy": [
+          1590.4317626953125,
+          831.218505859375,
+          1898.9150390625,
+          1202.1632080078125
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3853491246700287,
+        "bbox_xyxy": [
+          821.2805786132812,
+          842.8484497070312,
+          965.4998779296875,
+          925.050537109375
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.3375422954559326,
+        "bbox_xyxy": [
+          1122.729248046875,
+          1828.8243408203125,
+          2162.23876953125,
+          2207.586181640625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 49,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_6974b05fb97620ec153a9eb3200db4eb.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\049_vinbig_6974b05fb97620ec153a9eb3200db4eb_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7511714696884155,
+        "bbox_xyxy": [
+          1363.5198974609375,
+          646.5895385742188,
+          1662.837646484375,
+          1015.284912109375
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7378813028335571,
+        "bbox_xyxy": [
+          847.497802734375,
+          1464.435302734375,
+          1943.19775390625,
+          1923.51904296875
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.38058245182037354,
+        "bbox_xyxy": [
+          2039.3209228515625,
+          1847.705810546875,
+          2103.126953125,
+          1921.43798828125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 50,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00008291_009.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\050_chestx_00008291_009_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 51,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_660d934ad8ecf6701af7eb703e1cb4c8.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\051_vinbig_660d934ad8ecf6701af7eb703e1cb4c8_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.8149720430374146,
+        "bbox_xyxy": [
+          1075.4071044921875,
+          608.30078125,
+          1280.0684814453125,
+          838.3781127929688
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7508024573326111,
+        "bbox_xyxy": [
+          821.2918090820312,
+          1234.99658203125,
+          1639.1036376953125,
+          1540.1917724609375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 52,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_6951acfe-67a2-4dcf-a1a7-638dbd3ed528.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\052_rsna_6951acfe-67a2-4dcf-a1a7-638dbd3ed528_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.41494813561439514,
+        "bbox_xyxy": [
+          157.52651977539062,
+          319.39581298828125,
+          423.5699157714844,
+          600.1213989257812
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 53,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_0d03df2e9ed557d0c9edcec777056c1f__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\053_vinbig_0d03df2e9ed557d0c9edcec777056c1f__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 13,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.8489911556243896,
+        "bbox_xyxy": [
+          539.98974609375,
+          1330.7545166015625,
+          704.6710205078125,
+          1492.6485595703125
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.7310547828674316,
+        "bbox_xyxy": [
+          484.1566162109375,
+          1555.087158203125,
+          660.4300537109375,
+          1745.605712890625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.7096638679504395,
+        "bbox_xyxy": [
+          520.0498657226562,
+          1168.1951904296875,
+          693.6912841796875,
+          1325.363525390625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.6170859336853027,
+        "bbox_xyxy": [
+          700.615966796875,
+          1524.9908447265625,
+          889.4812622070312,
+          1690.0859375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6150187849998474,
+        "bbox_xyxy": [
+          1361.72216796875,
+          597.8970336914062,
+          1616.671875,
+          867.8668823242188
+        ]
+      },
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.5578634142875671,
+        "bbox_xyxy": [
+          1532.063720703125,
+          1125.3936767578125,
+          2230.45703125,
+          1837.844482421875
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.4929690659046173,
+        "bbox_xyxy": [
+          621.4228515625,
+          658.8253173828125,
+          683.179931640625,
+          725.9046630859375
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.4585428237915039,
+        "bbox_xyxy": [
+          838.1166381835938,
+          549.5409545898438,
+          944.6224975585938,
+          668.412841796875
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.42769548296928406,
+        "bbox_xyxy": [
+          586.7593994140625,
+          1071.4359130859375,
+          654.2637939453125,
+          1135.6383056640625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.40152350068092346,
+        "bbox_xyxy": [
+          379.232666015625,
+          1706.2437744140625,
+          465.63616943359375,
+          1796.400634765625
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.3901726305484772,
+        "bbox_xyxy": [
+          409.5806884765625,
+          700.4403686523438,
+          1059.61376953125,
+          1787.1441650390625
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3289475739002228,
+        "bbox_xyxy": [
+          1680.1287841796875,
+          1178.7166748046875,
+          2103.802001953125,
+          1368.3670654296875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.311721533536911,
+        "bbox_xyxy": [
+          1612.5443115234375,
+          1106.919189453125,
+          2131.364501953125,
+          1372.003173828125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 54,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_2469a8efd790f12eb9304f5c013a966e.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\054_vinbig_2469a8efd790f12eb9304f5c013a966e_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7563287019729614,
+        "bbox_xyxy": [
+          1343.640869140625,
+          688.1766967773438,
+          1601.6534423828125,
+          956.4674072265625
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6897280812263489,
+        "bbox_xyxy": [
+          906.2098999023438,
+          1359.5340576171875,
+          1902.9722900390625,
+          1665.168212890625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 55,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_eea459fdf4b72989a21ac94125a64f0e__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\055_vinbig_eea459fdf4b72989a21ac94125a64f0e__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.7553418874740601,
+        "bbox_xyxy": [
+          68.3357162475586,
+          1415.013427734375,
+          789.2868041992188,
+          2220.254150390625
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.5846234560012817,
+        "bbox_xyxy": [
+          982.0835571289062,
+          898.7659912109375,
+          1269.101318359375,
+          1221.98193359375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4433843195438385,
+        "bbox_xyxy": [
+          160.56910705566406,
+          1513.0582275390625,
+          636.8381958007812,
+          1747.546142578125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 56,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_1a85266eec98f756269a91a56d5fb1a8__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\056_vinbig_1a85266eec98f756269a91a56d5fb1a8__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7972016930580139,
+        "bbox_xyxy": [
+          890.3599243164062,
+          1648.22216796875,
+          2039.1060791015625,
+          2019.1737060546875
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7571231722831726,
+        "bbox_xyxy": [
+          1296.3070068359375,
+          694.2021484375,
+          1614.4912109375,
+          1079.404541015625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 57,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_382fde0b4f36b498850d79b00cf5593d.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\057_vinbig_382fde0b4f36b498850d79b00cf5593d_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7662637233734131,
+        "bbox_xyxy": [
+          1392.8424072265625,
+          842.8612670898438,
+          1713.352783203125,
+          1215.4251708984375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 58,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_8f66472e-29c1-4dc5-86d7-8e0fa67e9f74.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\058_rsna_8f66472e-29c1-4dc5-86d7-8e0fa67e9f74_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 59,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_8fde7f84-5ddc-4b0d-9eb6-3daa4fcad8af.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\059_rsna_8fde7f84-5ddc-4b0d-9eb6-3daa4fcad8af_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 60,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_49c04987-96af-4edb-b560-53c56a357cac.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\060_rsna_49c04987-96af-4edb-b560-53c56a357cac_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.332467645406723,
+        "bbox_xyxy": [
+          556.9435424804688,
+          450.4969482421875,
+          724.8790893554688,
+          642.2734375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 61,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_67d78accb5656a6e435a912ca941c27e.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\061_vinbig_67d78accb5656a6e435a912ca941c27e_pred.jpg",
+    "has_detection": true,
+    "num_detections": 5,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7355952858924866,
+        "bbox_xyxy": [
+          835.5941772460938,
+          1634.580322265625,
+          2041.876220703125,
+          2160.05224609375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7094614505767822,
+        "bbox_xyxy": [
+          1304.668212890625,
+          818.68115234375,
+          1578.2529296875,
+          1109.0557861328125
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.4643455147743225,
+        "bbox_xyxy": [
+          437.63775634765625,
+          1079.3223876953125,
+          727.670654296875,
+          1248.432373046875
+        ]
+      },
+      {
+        "class_id": 5,
+        "class_name": "ILD",
+        "class_cn": "间质性肺病",
+        "confidence": 0.400308221578598,
+        "bbox_xyxy": [
+          1702.085693359375,
+          1247.1148681640625,
+          2268.118896484375,
+          2146.67626953125
+        ]
+      },
+      {
+        "class_id": 6,
+        "class_name": "Infiltration",
+        "class_cn": "浸润",
+        "confidence": 0.375805139541626,
+        "bbox_xyxy": [
+          407.9317932128906,
+          1507.048583984375,
+          872.712890625,
+          2020.5609130859375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 62,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_98ec15bd4fec7d0222bdaea2bfaf6211.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\062_vinbig_98ec15bd4fec7d0222bdaea2bfaf6211_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 63,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_bd24133a5c72fdd62ad820445627b718__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\063_vinbig_bd24133a5c72fdd62ad820445627b718__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6817164421081543,
+        "bbox_xyxy": [
+          1234.504638671875,
+          564.7914428710938,
+          1465.8729248046875,
+          808.3297729492188
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.6045231819152832,
+        "bbox_xyxy": [
+          1659.2821044921875,
+          998.1708984375,
+          1770.3779296875,
+          1129.5184326171875
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.540730357170105,
+        "bbox_xyxy": [
+          1015.3460083007812,
+          1271.6820068359375,
+          1913.81591796875,
+          1603.5911865234375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 64,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_b76cca59757045fa3cedad238c878354.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\064_vinbig_b76cca59757045fa3cedad238c878354_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3073153793811798,
+        "bbox_xyxy": [
+          988.8226928710938,
+          659.9017333984375,
+          1213.1961669921875,
+          852.4148559570312
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 65,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_59f86f85-1504-41f2-b6e7-51394fd65ca1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\065_rsna_59f86f85-1504-41f2-b6e7-51394fd65ca1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6747239232063293,
+        "bbox_xyxy": [
+          147.4148406982422,
+          477.8040466308594,
+          362.0041198730469,
+          724.7959594726562
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 66,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_19da7247b897983617e17c69636620ad__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\066_vinbig_19da7247b897983617e17c69636620ad__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.5878835320472717,
+        "bbox_xyxy": [
+          371.1793518066406,
+          578.5905151367188,
+          964.1397094726562,
+          1029.4654541015625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 67,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_24e9b243d734e26d9de71aa3e08ef9b0__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\067_vinbig_24e9b243d734e26d9de71aa3e08ef9b0__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.8746894001960754,
+        "bbox_xyxy": [
+          289.5690002441406,
+          409.5334777832031,
+          1165.5845947265625,
+          1907.0472412109375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.5371452569961548,
+        "bbox_xyxy": [
+          1268.0185546875,
+          641.5612182617188,
+          1552.3760986328125,
+          956.2039794921875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.42903873324394226,
+        "bbox_xyxy": [
+          566.819580078125,
+          492.28985595703125,
+          1135.668701171875,
+          1165.7027587890625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 68,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_d3ef9ae515fb3cd3565e2c9875b3e0aa.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\068_vinbig_d3ef9ae515fb3cd3565e2c9875b3e0aa_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.5440856218338013,
+        "bbox_xyxy": [
+          577.93505859375,
+          444.3814697265625,
+          970.7069091796875,
+          848.9395141601562
+        ]
+      },
+      {
+        "class_id": 6,
+        "class_name": "Infiltration",
+        "class_cn": "浸润",
+        "confidence": 0.46039479970932007,
+        "bbox_xyxy": [
+          577.1957397460938,
+          444.5715637207031,
+          976.4822998046875,
+          857.0289306640625
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.4101666212081909,
+        "bbox_xyxy": [
+          1760.1905517578125,
+          1103.072021484375,
+          1946.162841796875,
+          1164.2147216796875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 69,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_cb922a59-f96c-4678-8822-5d9b312c06f8.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\069_rsna_cb922a59-f96c-4678-8822-5d9b312c06f8_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.30394208431243896,
+        "bbox_xyxy": [
+          219.7984619140625,
+          126.2115707397461,
+          520.0713500976562,
+          700.4213256835938
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 70,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_a422ca04-b11f-4995-a7b7-a9f4c0988f30.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\070_rsna_a422ca04-b11f-4995-a7b7-a9f4c0988f30_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.7152919769287109,
+        "bbox_xyxy": [
+          758.1190795898438,
+          387.0112609863281,
+          937.2073974609375,
+          628.7296142578125
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.608039379119873,
+        "bbox_xyxy": [
+          204.47767639160156,
+          302.6278076171875,
+          442.6992492675781,
+          670.703125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 71,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_aa89a83d50a147e44d6dc72893f01fef__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\071_vinbig_aa89a83d50a147e44d6dc72893f01fef__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.5350611805915833,
+        "bbox_xyxy": [
+          1170.42822265625,
+          723.093505859375,
+          1463.44189453125,
+          1073.044189453125
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.3680238723754883,
+        "bbox_xyxy": [
+          582.032470703125,
+          405.682861328125,
+          908.6878051757812,
+          496.4697570800781
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 72,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_a946684583c7bf346b18e1d69d17e9cf.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\072_vinbig_a946684583c7bf346b18e1d69d17e9cf_pred.jpg",
+    "has_detection": true,
+    "num_detections": 6,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6663303375244141,
+        "bbox_xyxy": [
+          1282.045654296875,
+          729.904052734375,
+          1584.6195068359375,
+          1069.4298095703125
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5799371600151062,
+        "bbox_xyxy": [
+          1515.2486572265625,
+          930.6666870117188,
+          1844.05126953125,
+          1394.288818359375
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.4111478328704834,
+        "bbox_xyxy": [
+          581.7456665039062,
+          374.9858703613281,
+          1004.4489135742188,
+          549.107421875
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.39519983530044556,
+        "bbox_xyxy": [
+          541.6070556640625,
+          334.1986389160156,
+          1083.464599609375,
+          585.1952514648438
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.39479827880859375,
+        "bbox_xyxy": [
+          1497.715087890625,
+          424.65020751953125,
+          1808.943115234375,
+          520.4227294921875
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.30234602093696594,
+        "bbox_xyxy": [
+          1518.0333251953125,
+          919.60546875,
+          1836.4019775390625,
+          1386.0118408203125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 73,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_d87954c5-4889-4c82-a110-99fe2aabd598.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\073_rsna_d87954c5-4889-4c82-a110-99fe2aabd598_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.5499182343482971,
+        "bbox_xyxy": [
+          149.7519989013672,
+          174.31390380859375,
+          432.8237609863281,
+          761.9976196289062
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4083870053291321,
+        "bbox_xyxy": [
+          538.418212890625,
+          243.81021118164062,
+          840.5718383789062,
+          735.0507202148438
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 74,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_492c436c00725c4c909ec6fbc9223b92.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\074_vinbig_492c436c00725c4c909ec6fbc9223b92_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.43805167078971863,
+        "bbox_xyxy": [
+          1291.7303466796875,
+          713.754150390625,
+          1553.3358154296875,
+          1003.0169067382812
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.4229903221130371,
+        "bbox_xyxy": [
+          326.0171813964844,
+          1184.6201171875,
+          657.8631591796875,
+          2199.89599609375
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "Calcification",
+        "class_cn": "钙化",
+        "confidence": 0.3933991491794586,
+        "bbox_xyxy": [
+          1854.973388671875,
+          1299.65771484375,
+          2116.195556640625,
+          1553.301025390625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 75,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_569f16cfa1a0c9536565c78b092d098b.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\075_vinbig_569f16cfa1a0c9536565c78b092d098b_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.6062995195388794,
+        "bbox_xyxy": [
+          1506.0770263671875,
+          680.1919555664062,
+          1754.075927734375,
+          817.5336303710938
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3366853594779968,
+        "bbox_xyxy": [
+          1370.875732421875,
+          691.4591674804688,
+          1747.243896484375,
+          969.604248046875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 76,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_f908ceca3f24d487d583b5530b127013.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\076_vinbig_f908ceca3f24d487d583b5530b127013_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8047876358032227,
+        "bbox_xyxy": [
+          1050.1490478515625,
+          1623.34912109375,
+          2065.346923828125,
+          2076.14990234375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7762848138809204,
+        "bbox_xyxy": [
+          1348.7115478515625,
+          809.4047241210938,
+          1809.7724609375,
+          1356.641357421875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 77,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ba4a00ea7764b5ee772792a50531e9e7.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\077_vinbig_ba4a00ea7764b5ee772792a50531e9e7_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6317149996757507,
+        "bbox_xyxy": [
+          1127.6357421875,
+          863.60009765625,
+          1386.60546875,
+          1175.4202880859375
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3493456542491913,
+        "bbox_xyxy": [
+          1519.74365234375,
+          626.4699096679688,
+          1715.4571533203125,
+          875.8256225585938
+        ]
+      },
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.3445373475551605,
+        "bbox_xyxy": [
+          1598.3236083984375,
+          638.0333251953125,
+          1660.2213134765625,
+          701.816650390625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 78,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_1caf3708-4998-4594-bf7f-ea4beb24b6f5__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\078_rsna_1caf3708-4998-4594-bf7f-ea4beb24b6f5__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.6215913891792297,
+        "bbox_xyxy": [
+          726.5034790039062,
+          723.1647338867188,
+          874.836181640625,
+          819.0191040039062
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 79,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_e034d4e19f562e61b29533f222ec9600.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\079_vinbig_e034d4e19f562e61b29533f222ec9600_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7143124938011169,
+        "bbox_xyxy": [
+          1502.5513916015625,
+          1013.60205078125,
+          1808.1982421875,
+          1335.80419921875
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.6561362147331238,
+        "bbox_xyxy": [
+          1080.39306640625,
+          1916.29931640625,
+          2381.868896484375,
+          2461.8662109375
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.3095511794090271,
+        "bbox_xyxy": [
+          1759.6558837890625,
+          556.2059326171875,
+          2219.90234375,
+          693.596435546875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 80,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_64b3e733-0567-4c97-b68c-3760dc45bab6.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\080_rsna_64b3e733-0567-4c97-b68c-3760dc45bab6_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 81,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009863_058.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\081_chestx_00009863_058_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.50705885887146,
+        "bbox_xyxy": [
+          312.34844970703125,
+          374.9634094238281,
+          517.7259521484375,
+          636.823974609375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 82,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7cf4a9ef-0192-432d-bcf4-b4f8ebb3704a.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\082_rsna_7cf4a9ef-0192-432d-bcf4-b4f8ebb3704a_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4572674632072449,
+        "bbox_xyxy": [
+          555.6910400390625,
+          130.19671630859375,
+          917.8492431640625,
+          826.8821411132812
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.34321078658103943,
+        "bbox_xyxy": [
+          179.3213653564453,
+          169.42173767089844,
+          464.01409912109375,
+          771.2221069335938
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.3265951871871948,
+        "bbox_xyxy": [
+          632.766357421875,
+          241.8410186767578,
+          804.5188598632812,
+          401.1030578613281
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 83,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_c2a2ce443b43b82ae5bd29d06716a44e.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\083_vinbig_c2a2ce443b43b82ae5bd29d06716a44e_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.8027726411819458,
+        "bbox_xyxy": [
+          1322.1796875,
+          666.2788696289062,
+          1622.7740478515625,
+          1010.5051879882812
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7767941951751709,
+        "bbox_xyxy": [
+          969.794189453125,
+          1407.130615234375,
+          2024.6844482421875,
+          1772.8380126953125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 84,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3b94276b-4b65-4339-a629-0500f0171c45.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\084_rsna_3b94276b-4b65-4339-a629-0500f0171c45_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 85,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_116c19c289e285a60ab20cf72090c9fa__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\085_vinbig_116c19c289e285a60ab20cf72090c9fa__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7922612428665161,
+        "bbox_xyxy": [
+          1174.5745849609375,
+          780.4116821289062,
+          1538.3621826171875,
+          1206.05224609375
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.41520053148269653,
+        "bbox_xyxy": [
+          857.4668579101562,
+          776.6987915039062,
+          1540.2933349609375,
+          1397.4244384765625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 86,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_b79d126e-d469-4dc1-82e8-b3167e6b52d3.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\086_rsna_b79d126e-d469-4dc1-82e8-b3167e6b52d3_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 87,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_047182a6e86808669f896307dcd550c7__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\087_vinbig_047182a6e86808669f896307dcd550c7__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.6306604743003845,
+        "bbox_xyxy": [
+          1147.4114990234375,
+          565.8088989257812,
+          1384.648681640625,
+          824.2861328125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 88,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_7f487f82-e99b-4765-a7ea-3421e3d6dc9c.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\088_rsna_7f487f82-e99b-4765-a7ea-3421e3d6dc9c_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.33462297916412354,
+        "bbox_xyxy": [
+          295.9443054199219,
+          326.72198486328125,
+          570.3026123046875,
+          962.8804931640625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 89,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ff924bcbd38f123aec723aa7040d7e43__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\089_vinbig_ff924bcbd38f123aec723aa7040d7e43__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.5872077345848083,
+        "bbox_xyxy": [
+          1206.395751953125,
+          809.4580078125,
+          1447.59814453125,
+          1072.4981689453125
+        ]
+      },
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.5080416798591614,
+        "bbox_xyxy": [
+          1878.673828125,
+          2247.818115234375,
+          2052.472412109375,
+          2461.6171875
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3590557277202606,
+        "bbox_xyxy": [
+          513.5645751953125,
+          467.5831604003906,
+          1033.082763671875,
+          1042.8988037109375
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.30746257305145264,
+        "bbox_xyxy": [
+          1529.546630859375,
+          514.679443359375,
+          1931.681396484375,
+          811.2075805664062
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 90,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_d79068eb77a5aa51eb57904fbfce1720.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\090_vinbig_d79068eb77a5aa51eb57904fbfce1720_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 11,
+        "class_name": "Pleural thickening",
+        "class_cn": "胸膜增厚",
+        "confidence": 0.5532375574111938,
+        "bbox_xyxy": [
+          1322.9090576171875,
+          526.3412475585938,
+          1843.4510498046875,
+          739.1700439453125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 91,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_e1c76d9a72b804e14b4f93f3e23f1fa8__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\091_vinbig_e1c76d9a72b804e14b4f93f3e23f1fa8__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.72514408826828,
+        "bbox_xyxy": [
+          1329.965087890625,
+          681.0861206054688,
+          1737.733642578125,
+          1143.08056640625
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.680686891078949,
+        "bbox_xyxy": [
+          795.3385620117188,
+          1733.2554931640625,
+          2130.2568359375,
+          2325.83935546875
+        ]
+      },
+      {
+        "class_id": 9,
+        "class_name": "Other lesion",
+        "class_cn": "其他病变",
+        "confidence": 0.3650555908679962,
+        "bbox_xyxy": [
+          376.7277526855469,
+          1641.5511474609375,
+          461.7548522949219,
+          1708.4820556640625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 92,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_4b6420b930df7a0b2b4d64fb1be5a796.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\092_vinbig_4b6420b930df7a0b2b4d64fb1be5a796_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.8458324074745178,
+        "bbox_xyxy": [
+          720.9563598632812,
+          1399.8289794921875,
+          1643.0294189453125,
+          1772.489013671875
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7735801935195923,
+        "bbox_xyxy": [
+          1072.5926513671875,
+          852.506591796875,
+          1301.794921875,
+          1111.4954833984375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 93,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_9390e4ee9fcf6bdba3b1f03d40bfd4d1__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\093_vinbig_9390e4ee9fcf6bdba3b1f03d40bfd4d1__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 10,
+        "class_name": "Pleural effusion",
+        "class_cn": "胸腔积液",
+        "confidence": 0.7782310247421265,
+        "bbox_xyxy": [
+          1333.6715087890625,
+          1285.146240234375,
+          1972.95263671875,
+          2227.646484375
+        ]
+      },
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4687402844429016,
+        "bbox_xyxy": [
+          735.6273193359375,
+          1639.88525390625,
+          1089.3123779296875,
+          2076.49365234375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 94,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_67cfebc952a1751733ad336895f0d73c__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\094_vinbig_67cfebc952a1751733ad336895f0d73c__rep1_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 8,
+        "class_name": "Nodule/Mass",
+        "class_cn": "结节/肿块",
+        "confidence": 0.5601203441619873,
+        "bbox_xyxy": [
+          755.7125854492188,
+          1013.5516967773438,
+          851.9962768554688,
+          1095.7386474609375
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 95,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_c4ac5bf6-b3be-4acb-b8c8-a3d9d2a99647.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\095_rsna_c4ac5bf6-b3be-4acb-b8c8-a3d9d2a99647_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 7,
+        "class_name": "Lung Opacity",
+        "class_cn": "肺阴影",
+        "confidence": 0.4116440713405609,
+        "bbox_xyxy": [
+          210.93026733398438,
+          379.0792541503906,
+          374.6072998046875,
+          669.606201171875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 96,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_c996a67b615c29ae24418c918bd44c69.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\096_vinbig_c996a67b615c29ae24418c918bd44c69_pred.jpg",
+    "has_detection": true,
+    "num_detections": 3,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7073920369148254,
+        "bbox_xyxy": [
+          1210.05322265625,
+          811.7196655273438,
+          1509.3787841796875,
+          1130.354736328125
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3988417088985443,
+        "bbox_xyxy": [
+          287.4485168457031,
+          1992.806884765625,
+          439.5989990234375,
+          2111.383056640625
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.3043246865272522,
+        "bbox_xyxy": [
+          473.269775390625,
+          506.0162048339844,
+          784.0091552734375,
+          886.4991455078125
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 97,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_02d9d0c89022adc381c23e72add7c389.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\097_vinbig_02d9d0c89022adc381c23e72add7c389_pred.jpg",
+    "has_detection": true,
+    "num_detections": 2,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7204189896583557,
+        "bbox_xyxy": [
+          1081.8897705078125,
+          868.445068359375,
+          1349.964111328125,
+          1174.8582763671875
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.4241674244403839,
+        "bbox_xyxy": [
+          755.8615112304688,
+          1578.4847412109375,
+          1737.504638671875,
+          1893.0750732421875
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 98,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_a18d88dbf60435ac196dbcdc512115c7.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\098_vinbig_a18d88dbf60435ac196dbcdc512115c7_pred.jpg",
+    "has_detection": true,
+    "num_detections": 4,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.791740357875824,
+        "bbox_xyxy": [
+          1319.2930908203125,
+          653.21240234375,
+          1637.460693359375,
+          1029.54443359375
+        ]
+      },
+      {
+        "class_id": 3,
+        "class_name": "Cardiomegaly",
+        "class_cn": "心脏增大",
+        "confidence": 0.7560561895370483,
+        "bbox_xyxy": [
+          916.899658203125,
+          1404.4600830078125,
+          1981.536865234375,
+          1786.7315673828125
+        ]
+      },
+      {
+        "class_id": 13,
+        "class_name": "Pulmonary fibrosis",
+        "class_cn": "肺纤维化",
+        "confidence": 0.5065473318099976,
+        "bbox_xyxy": [
+          459.8004150390625,
+          848.3096313476562,
+          686.3175048828125,
+          976.7862548828125
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.5026809573173523,
+        "bbox_xyxy": [
+          979.6265258789062,
+          641.9965209960938,
+          1628.826171875,
+          1249.74462890625
+        ]
+      }
+    ],
+    "gate_detections": []
+  },
+  {
+    "index": 99,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_2c9a388f-0042-4b88-b52b-ea0b21fb7960__rep1.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\099_rsna_2c9a388f-0042-4b88-b52b-ea0b21fb7960__rep1_pred.jpg",
+    "has_detection": false,
+    "num_detections": 0,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "detailed_conf_no_boxes",
+    "detections": [],
+    "gate_detections": []
+  },
+  {
+    "index": 100,
+    "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_5578d9ba48381064e92e7c9198e1f1b4.jpg",
+    "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\09_E_rf_detr_full14_train_09_no_gate_conf030\\annotated\\100_vinbig_5578d9ba48381064e92e7c9198e1f1b4_pred.jpg",
+    "has_detection": true,
+    "num_detections": 1,
+    "gate_passed": true,
+    "gate_max_confidence": null,
+    "gate_num_hints": null,
+    "no_box_reason": "",
+    "detections": [
+      {
+        "class_id": 0,
+        "class_name": "Aortic enlargement",
+        "class_cn": "主动脉增宽",
+        "confidence": 0.7523052096366882,
+        "bbox_xyxy": [
+          1418.499267578125,
+          782.91845703125,
+          1888.7978515625,
+          1346.507568359375
+        ]
+      }
+    ],
+    "gate_detections": []
+  }
+]

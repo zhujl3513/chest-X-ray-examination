@@ -1,0 +1,38 @@
+# 2026-05-28 | super_detailed_defense_doc_v4_final
+
+## Plan
+- 在v3.0基础上，额外整合Z:\runs\detect（6个7类weakboost实验）和D:\runs（667个完整训练实验）的训练结果
+- 探索Z:\runs\detect的全部6个实验目录，读取evaluation_summary.json和results.csv获取关键指标
+- 探索D:\runs的完整目录结构（detect 441个 + detect_rf_detr 198个 + detect_rtdetr 19个 + classify 3个）
+- 读取D:\runs\detect中关键历史最优实验的evaluation_summary.json（subset_continue140/reboost/yolo26s/large_roi等）
+- 整合所有训练结果形成完整的实验演进历史和性能排行榜
+- 更新.md文档头部为v4.0，追加第七部分（全部训练实验与结果汇总）
+- 生成.txt版本并git推送
+
+## Execution
+- 探索Z:\runs\detect：6个目录，全部为20260518-0519的7类weakboost实验
+- 探索D:\runs：顶层7个目录（detect 441/detect_rf_detr 198/detect_rtdetr 19/classify 3/mlflow/runs/classify缓存），共661个训练子目录
+- 读取Z盘6个实验的evaluation_summary.json + results.csv：
+  - weakboost_refine: test=0.27381 (Z盘最优)
+  - weakboost_perclass_refine: test=0.24566
+  - refine_v3: test=0.20159 (test>val，反向泛化)
+  - refine_v2: test=0.16486
+  - weakboost_scratch + weakboost_from_scratch: 均崩溃(mAP≈0)
+- 读取D盘历史最优evaluation_summary.json：
+  - subset_continue140_gpu0_r1: test=0.19944 ★全项目14类最强★
+  - yolo26s_decoupled_simam_r3: test=0.16480
+  - large_roi_1280_live3: test=0.15423
+  - reboost系列18个实验: test集中在0.1545-0.1569
+- 使用SearchReplace更新文档头部（v3.0→v4.0）并追加第七部分（约320行）
+- 第七部分包含：存储位置总览+D盘目录结构图+每条训练线完整演进历史（6阶段）+RF-DETR/RT-DETR/分类线+全项目性能排行榜（14类Top10+7类Top5+stable Top3）+全景统计+5条经验教训
+- 生成.txt版本：1889行，57483字符
+- git commit 636a883 + push成功
+
+## Result
+- 最终版v4.0文档：docs/毕业设计答辩完整讲解稿_超级详细版.md (.txt)
+- 7大部分完整覆盖：数据集→论文→项目目录→代码详解→论文深度解读→答辩指南→训练实验结果
+- 训练实验总览：667个实验(447 YOLO + 198 RF-DETR + 19 RT-DETR + 3 分类)，50天(04.02-05.21)
+- 14类最强：subset_continue140 test=0.19944
+- 7类最强：weakboost_refine test=0.27381
+- 关键发现：reboost从test=0.199退化到0.156(-21%)、weakboost不能从头训练、RF-DETR最高0.196不如YOLO
+- 已推送远端

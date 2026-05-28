@@ -1,0 +1,62 @@
+{
+  "index": 35,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\rsna_3cdd4c46-2476-4203-9161-1bdfd56c4278.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\01_E_rf_detr_full14_train_01_frontend_default\\annotated\\035_rsna_3cdd4c46-2476-4203-9161-1bdfd56c4278_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.4457434415817261,
+  "gate_num_hints": 4,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.4457434415817261,
+      "bbox_xyxy": [
+        630.7929077148438,
+        354.3833923339844,
+        898.9111328125,
+        651.4622192382812
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.11281593143939972,
+      "bbox_xyxy": [
+        668.5745239257812,
+        397.53253173828125,
+        886.2188110351562,
+        530.3490600585938
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.08309116959571838,
+      "bbox_xyxy": [
+        190.39126586914062,
+        475.2816162109375,
+        452.39300537109375,
+        639.2872314453125
+      ]
+    },
+    {
+      "class_id": 12,
+      "class_name": "Pneumothorax",
+      "class_cn": "气胸",
+      "confidence": 0.05142274498939514,
+      "bbox_xyxy": [
+        121.9620590209961,
+        51.326942443847656,
+        511.8133544921875,
+        726.7874145507812
+      ]
+    }
+  ]
+}

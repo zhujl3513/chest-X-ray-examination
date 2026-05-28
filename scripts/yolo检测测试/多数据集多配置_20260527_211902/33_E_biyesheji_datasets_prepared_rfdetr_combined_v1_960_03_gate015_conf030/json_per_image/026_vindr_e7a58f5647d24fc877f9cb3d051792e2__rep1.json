@@ -1,0 +1,75 @@
+{
+  "index": 26,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vindr_e7a58f5647d24fc877f9cb3d051792e2__rep1.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\33_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_03_gate015_conf030\\annotated\\026_vindr_e7a58f5647d24fc877f9cb3d051792e2__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.16924987733364105,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.40996935963630676,
+      "bbox_xyxy": [
+        466.4895935058594,
+        724.3626708984375,
+        896.0,
+        895.8349609375
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.38654565811157227,
+      "bbox_xyxy": [
+        76.82659912109375,
+        469.18829345703125,
+        379.37799072265625,
+        893.6173706054688
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.3836860656738281,
+      "bbox_xyxy": [
+        3.9753570556640625,
+        455.78271484375,
+        210.1727752685547,
+        895.9600830078125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.16924987733364105,
+      "bbox_xyxy": [
+        367.51763916015625,
+        667.6749267578125,
+        894.7631225585938,
+        895.8106689453125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.06288748979568481,
+      "bbox_xyxy": [
+        692.942626953125,
+        348.220703125,
+        895.783447265625,
+        893.9908447265625
+      ]
+    }
+  ]
+}

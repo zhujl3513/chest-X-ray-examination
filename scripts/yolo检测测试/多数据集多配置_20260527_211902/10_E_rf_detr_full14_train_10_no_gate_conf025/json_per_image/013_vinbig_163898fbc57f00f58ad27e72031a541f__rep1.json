@@ -1,0 +1,50 @@
+{
+  "index": 13,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_163898fbc57f00f58ad27e72031a541f__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\10_E_rf_detr_full14_train_10_no_gate_conf025\\annotated\\013_vinbig_163898fbc57f00f58ad27e72031a541f__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.5274629592895508,
+      "bbox_xyxy": [
+        1544.77880859375,
+        787.1859741210938,
+        1722.1649169921875,
+        884.7472534179688
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.5164132714271545,
+      "bbox_xyxy": [
+        1538.286376953125,
+        1423.1962890625,
+        1672.865478515625,
+        1585.1763916015625
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.2652316987514496,
+      "bbox_xyxy": [
+        703.0595703125,
+        365.5193786621094,
+        883.2119140625,
+        431.0013732910156
+      ]
+    }
+  ],
+  "gate_detections": []
+}

@@ -1,0 +1,2296 @@
+{
+  "run_id": 26,
+  "dataset": "E_pneumonia_weaksmall",
+  "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15",
+  "config": {
+    "id": "no_gate_nomask_1024_c045_i060_tta",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": false,
+    "mask": false,
+    "augment": true
+  },
+  "sample_paths": [
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_c4135c9dce53b084dd7423af76626eb8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_7e27268a3207b3c92b29380778076742.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1bf08f3b-a273-4f51-bafa-b55ada2c23b5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_ad310f52-5ed7-46a5-a083-3ffd1bc4bb71.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00029391_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00012175_008.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_3517d4f2-175a-4ec4-a274-eda1d8189299.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_04f9bcc7-8886-4e1a-a938-122d3a065e12.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_969a6f6bc674aeec4a1c55671e2d2db2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_8933f5b721da3ab96e2a6b7efa61fc24.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_7a1d72be9ef473df66d225c53e61f77e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_f89cdd03-5ea2-4e80-98fb-1d2e57686638.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_3156adea-d1f0-4a8e-9dfd-fc1d9bf5fc1f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_8b78523f-8061-41b9-9be6-cd64fef9f2d2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_c241425c-418c-4958-8a18-c3425fe03f03.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_16ff6076-49e4-4e35-9ecc-2fd80c9d0508.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_09afc58a-053c-420e-b379-e331aec15a7f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_567358b2e1e997095234eec3706cee27.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_27feebaa-f4dc-4c68-9348-f0ff35134e43.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_da31f911-ffdc-4348-90a5-cbdccd644e67.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_15df7a1f-a2a4-4d5e-8771-3280fa1184c3.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_9822d3f2c751dcc995ea4d827e63aed9.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_525b1b6250d8959a4cdbff2c432c91bd.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_58d71b03-41d0-4009-aa4f-e192589dd41e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_3fcd92fe8e56a1867bb6c72d87a3025d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_14b2868e-e0fc-40f2-a54e-609bf24da493.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_7b3e4cf6-f37e-4e95-a6c8-3901352dbd15.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_92e9e7ccc49692f0c6fa6917d7289f6f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_c6ce00a54e01d4fde617260a33c33394.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00027577_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_c1827af71217e9e543d3fe31e92da292.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_f58e50c4d7e818b02f28e52fd6f2a9f2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_00a05408-8291-4231-886e-13763e103161.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_b5822471fa3aef526081f6a64d7bec2f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_07db76e6cc063ce8bb90de18216e8ccf.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00026338_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_31cb3893-373f-4126-8654-48ee8898b85d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\chestx_00003948_001.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_9fd4b2e7-d443-417a-8436-b5921152ddd7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_1e74323d-d449-4a93-aad8-2df912970b1c.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00012741_004.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_22c13a41-b046-441e-adbf-ed77104b6249.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_810a3894117aa4dc8d1cd1d22aa7e9de.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_ad9b415c-e277-4e69-a35c-8d41cdef93b3.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_37f025d9-05c0-4e27-9a75-2e6a2085fa30.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_8622dd9ca5c02271e81ebc135a602520.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_37054193bd4e6a2f3ca764088913b0f0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1004476c-1b00-4ccd-9c72-193b6a048e15.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_477b167a-6a23-4fa4-bdd7-ed33c6ea7daa.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_5a9d8bb5-5b81-4bd7-941b-d658e4ecfc87.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_308cf5b6-fcaf-4673-bc75-737b8d67b889.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_0cac94e3-15f2-4657-beae-b508b5e0d176.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_bc2e0835298890d24f1bea40167610b0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_6bcef263-5b41-4aa0-8be7-42234e96aea4.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1b0b9b81-dc8b-4b22-aaea-1a985009a522.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_27aa487816d03c38072f5a199f4da68a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_41c5cb4a-4ebf-4774-b088-c14ea99f734d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_183c08d2-a4e6-4e2e-80b4-a547d6f0ed5c.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_14646970-7b11-438a-bde4-eb21606dd259.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_b5b4468f-e5e2-48a5-aa42-e08547be1172.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_d9d272d8282ba9ce1ce1065f45cd0456.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_129a1e7753432edd052a2cdbfbaee00e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_400a53d8-22e5-40d1-a846-be334bc5c363.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_3ca6661a-ffbd-4d4d-b49b-c96cfd218307.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_27205fb6-5f28-4fc5-a9d8-c6748b97f4f7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\chestx_00009403_006.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1738d7da-d93e-4f81-aefd-a1adb148664d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_b8e90cc60a6ebf150fe7fbfbdfea59eb.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_15d9403c-bf5b-41be-add6-a5c2a9e16d35.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_27e78c565f5a4be36b65db6e1632beb8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_23aa3daa-1283-4144-9299-6e4ffab7a8f4.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00009166_004.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_678219cc34c08e4b184dbe73ef52a680.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_d42e863faa84f0d9e5a7b38777878b04.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_5b453624-5786-4722-9dc4-526884147006.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_a5a68ae68617df1b6362ed51973e1338.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1f89239e-8271-4c33-abbc-7c018723b4c4.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_ef9fb572-2914-4d16-982a-59eb99f5567b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_19e52ebffd475ed05b3da85179bf33e8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_13df80547c48fd7d14d22e9322f4a17d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_91560db4325bf6045259caf6e908ba1f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00009779_001.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_7494b723-ecdd-4aa6-8e80-833e43943d7b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00005532_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_a7adf94f-aac5-4d65-a860-1b54596bcb51.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00029464_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_a4e7b487-c516-4e48-a31e-8b21e0a18117.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_24b3c4ccc0e19044935c8f40ab37fc18.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_103451bb-1f8c-4209-abce-0be7e9a6c8fb.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_7c142fbc-8cd2-4b09-a687-c0253a2a3b06.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00004344_022.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_232f6bcd-2006-459a-9b30-b51beea28044.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_0afeabf5-d5a3-454f-a50d-887f0d21106c.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_cd42d4220f19d14291f1cf7c2a194f07.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_604e0958-831f-40cd-87ff-08fe60c9890d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_37f70220-545f-4f86-bace-61f4bf052e6e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00009229_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_f560fc1c-ec3a-409c-a035-344bff1bbc06.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00029807_003.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg"
+  ],
+  "results": [
+    {
+      "image": "vinbig_c4135c9dce53b084dd7423af76626eb8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_c4135c9dce53b084dd7423af76626eb8.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2089
+    },
+    {
+      "image": "vinbig_7e27268a3207b3c92b29380778076742.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_7e27268a3207b3c92b29380778076742.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1227
+    },
+    {
+      "image": "rsna_1bf08f3b-a273-4f51-bafa-b55ada2c23b5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1bf08f3b-a273-4f51-bafa-b55ada2c23b5.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.594354,
+          "bbox": [
+            252.42,
+            187.78,
+            492.46,
+            716.15
+          ]
+        }
+      ],
+      "seconds": 0.0981
+    },
+    {
+      "image": "rsna_ad310f52-5ed7-46a5-a083-3ffd1bc4bb71.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_ad310f52-5ed7-46a5-a083-3ffd1bc4bb71.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.632427,
+          "bbox": [
+            522.51,
+            235.57,
+            776.4,
+            714.93
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.570997,
+          "bbox": [
+            167.62,
+            252.51,
+            404.77,
+            722.32
+          ]
+        }
+      ],
+      "seconds": 0.0949
+    },
+    {
+      "image": "chestx_00029391_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00029391_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.700961,
+          "bbox": [
+            337.25,
+            378.6,
+            802.71,
+            753.19
+          ]
+        }
+      ],
+      "seconds": 0.082
+    },
+    {
+      "image": "chestx_00012175_008.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00012175_008.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0643
+    },
+    {
+      "image": "rsna_3517d4f2-175a-4ec4-a274-eda1d8189299.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_3517d4f2-175a-4ec4-a274-eda1d8189299.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0665
+    },
+    {
+      "image": "rsna_04f9bcc7-8886-4e1a-a938-122d3a065e12.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_04f9bcc7-8886-4e1a-a938-122d3a065e12.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0664
+    },
+    {
+      "image": "vinbig_969a6f6bc674aeec4a1c55671e2d2db2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_969a6f6bc674aeec4a1c55671e2d2db2.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.61618,
+          "bbox": [
+            884.22,
+            1564.49,
+            2023.0,
+            2015.68
+          ]
+        }
+      ],
+      "seconds": 0.1862
+    },
+    {
+      "image": "vinbig_8933f5b721da3ab96e2a6b7efa61fc24.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_8933f5b721da3ab96e2a6b7efa61fc24.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.677886,
+          "bbox": [
+            1207.23,
+            843.03,
+            1513.96,
+            1216.3
+          ]
+        }
+      ],
+      "seconds": 0.1121
+    },
+    {
+      "image": "vinbig_7a1d72be9ef473df66d225c53e61f77e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_7a1d72be9ef473df66d225c53e61f77e.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.757407,
+          "bbox": [
+            1632.62,
+            839.05,
+            1944.23,
+            1234.82
+          ]
+        }
+      ],
+      "seconds": 0.122
+    },
+    {
+      "image": "rsna_f89cdd03-5ea2-4e80-98fb-1d2e57686638.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_f89cdd03-5ea2-4e80-98fb-1d2e57686638.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0671
+    },
+    {
+      "image": "rsna_3156adea-d1f0-4a8e-9dfd-fc1d9bf5fc1f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_3156adea-d1f0-4a8e-9dfd-fc1d9bf5fc1f.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.477216,
+          "bbox": [
+            129.56,
+            256.49,
+            343.95,
+            605.79
+          ]
+        }
+      ],
+      "seconds": 0.066
+    },
+    {
+      "image": "rsna_8b78523f-8061-41b9-9be6-cd64fef9f2d2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_8b78523f-8061-41b9-9be6-cd64fef9f2d2.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.60843,
+          "bbox": [
+            199.51,
+            215.7,
+            446.69,
+            639.42
+          ]
+        }
+      ],
+      "seconds": 0.0733
+    },
+    {
+      "image": "rsna_c241425c-418c-4958-8a18-c3425fe03f03.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_c241425c-418c-4958-8a18-c3425fe03f03.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0638
+    },
+    {
+      "image": "rsna_16ff6076-49e4-4e35-9ecc-2fd80c9d0508.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_16ff6076-49e4-4e35-9ecc-2fd80c9d0508.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0909
+    },
+    {
+      "image": "rsna_09afc58a-053c-420e-b379-e331aec15a7f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_09afc58a-053c-420e-b379-e331aec15a7f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0771
+    },
+    {
+      "image": "vinbig_567358b2e1e997095234eec3706cee27.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_567358b2e1e997095234eec3706cee27.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1989
+    },
+    {
+      "image": "rsna_27feebaa-f4dc-4c68-9348-f0ff35134e43.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_27feebaa-f4dc-4c68-9348-f0ff35134e43.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0679
+    },
+    {
+      "image": "rsna_da31f911-ffdc-4348-90a5-cbdccd644e67.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_da31f911-ffdc-4348-90a5-cbdccd644e67.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.486129,
+          "bbox": [
+            607.97,
+            189.72,
+            929.94,
+            725.27
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.462414,
+          "bbox": [
+            239.73,
+            200.29,
+            496.77,
+            662.17
+          ]
+        }
+      ],
+      "seconds": 0.0665
+    },
+    {
+      "image": "rsna_15df7a1f-a2a4-4d5e-8771-3280fa1184c3.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_15df7a1f-a2a4-4d5e-8771-3280fa1184c3.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.479711,
+          "bbox": [
+            118.68,
+            192.08,
+            431.02,
+            884.53
+          ]
+        }
+      ],
+      "seconds": 0.0689
+    },
+    {
+      "image": "vinbig_9822d3f2c751dcc995ea4d827e63aed9.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_9822d3f2c751dcc995ea4d827e63aed9.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.718022,
+          "bbox": [
+            1697.39,
+            1050.16,
+            2036.12,
+            1401.8
+          ]
+        }
+      ],
+      "seconds": 0.1944
+    },
+    {
+      "image": "vinbig_525b1b6250d8959a4cdbff2c432c91bd.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_525b1b6250d8959a4cdbff2c432c91bd.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1085
+    },
+    {
+      "image": "rsna_58d71b03-41d0-4009-aa4f-e192589dd41e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_58d71b03-41d0-4009-aa4f-e192589dd41e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0844
+    },
+    {
+      "image": "vinbig_3fcd92fe8e56a1867bb6c72d87a3025d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_3fcd92fe8e56a1867bb6c72d87a3025d.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.809042,
+          "bbox": [
+            875.75,
+            1753.61,
+            1916.56,
+            2092.25
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.7861,
+          "bbox": [
+            1197.38,
+            1092.27,
+            1605.95,
+            1552.89
+          ]
+        }
+      ],
+      "seconds": 0.1813
+    },
+    {
+      "image": "rsna_14b2868e-e0fc-40f2-a54e-609bf24da493.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_14b2868e-e0fc-40f2-a54e-609bf24da493.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0675
+    },
+    {
+      "image": "rsna_7b3e4cf6-f37e-4e95-a6c8-3901352dbd15.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_7b3e4cf6-f37e-4e95-a6c8-3901352dbd15.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0651
+    },
+    {
+      "image": "vinbig_92e9e7ccc49692f0c6fa6917d7289f6f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_92e9e7ccc49692f0c6fa6917d7289f6f.jpg",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 11,
+          "class": "Pleural thickening",
+          "class_cn": "胸膜增厚",
+          "confidence": 0.52924,
+          "bbox": [
+            1328.58,
+            310.38,
+            2039.67,
+            800.1
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.500696,
+          "bbox": [
+            363.21,
+            452.42,
+            991.74,
+            1178.61
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 6,
+          "class": "Infiltration",
+          "class_cn": "浸润",
+          "confidence": 0.486975,
+          "bbox": [
+            351.52,
+            440.25,
+            1019.69,
+            1138.39
+          ]
+        }
+      ],
+      "seconds": 0.1399
+    },
+    {
+      "image": "vinbig_c6ce00a54e01d4fde617260a33c33394.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_c6ce00a54e01d4fde617260a33c33394.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1014
+    },
+    {
+      "image": "chestx_00027577_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00027577_003.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0669
+    },
+    {
+      "image": "vinbig_c1827af71217e9e543d3fe31e92da292.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_c1827af71217e9e543d3fe31e92da292.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0866
+    },
+    {
+      "image": "vinbig_f58e50c4d7e818b02f28e52fd6f2a9f2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_f58e50c4d7e818b02f28e52fd6f2a9f2.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.860895,
+          "bbox": [
+            675.42,
+            1236.93,
+            1681.57,
+            1590.92
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.764991,
+          "bbox": [
+            967.48,
+            610.21,
+            1238.49,
+            926.07
+          ]
+        }
+      ],
+      "seconds": 0.0896
+    },
+    {
+      "image": "rsna_00a05408-8291-4231-886e-13763e103161.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_00a05408-8291-4231-886e-13763e103161.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.554114,
+          "bbox": [
+            118.47,
+            179.95,
+            365.91,
+            557.56
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.502709,
+          "bbox": [
+            502.93,
+            189.11,
+            663.38,
+            441.22
+          ]
+        }
+      ],
+      "seconds": 0.0679
+    },
+    {
+      "image": "vinbig_b5822471fa3aef526081f6a64d7bec2f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_b5822471fa3aef526081f6a64d7bec2f.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.720504,
+          "bbox": [
+            1492.26,
+            903.14,
+            1837.41,
+            1336.12
+          ]
+        }
+      ],
+      "seconds": 0.1258
+    },
+    {
+      "image": "vinbig_07db76e6cc063ce8bb90de18216e8ccf.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_07db76e6cc063ce8bb90de18216e8ccf.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.80609,
+          "bbox": [
+            1055.98,
+            782.4,
+            1315.71,
+            1079.41
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.469329,
+          "bbox": [
+            676.2,
+            1691.51,
+            1552.94,
+            2069.7
+          ]
+        }
+      ],
+      "seconds": 0.1062
+    },
+    {
+      "image": "chestx_00026338_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00026338_003.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.697365,
+          "bbox": [
+            341.6,
+            324.23,
+            808.69,
+            707.88
+          ]
+        }
+      ],
+      "seconds": 0.0655
+    },
+    {
+      "image": "rsna_31cb3893-373f-4126-8654-48ee8898b85d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_31cb3893-373f-4126-8654-48ee8898b85d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0922
+    },
+    {
+      "image": "chestx_00003948_001.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\chestx_00003948_001.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.875235,
+          "bbox": [
+            281.78,
+            302.73,
+            383.88,
+            430.36
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.471847,
+          "bbox": [
+            356.19,
+            297.09,
+            450.96,
+            400.57
+          ]
+        }
+      ],
+      "seconds": 0.0832
+    },
+    {
+      "image": "rsna_9fd4b2e7-d443-417a-8436-b5921152ddd7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_9fd4b2e7-d443-417a-8436-b5921152ddd7.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.526373,
+          "bbox": [
+            268.0,
+            409.69,
+            497.05,
+            732.39
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.484121,
+          "bbox": [
+            278.7,
+            542.07,
+            428.35,
+            695.08
+          ]
+        }
+      ],
+      "seconds": 0.0601
+    },
+    {
+      "image": "rsna_1e74323d-d449-4a93-aad8-2df912970b1c.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_1e74323d-d449-4a93-aad8-2df912970b1c.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0591
+    },
+    {
+      "image": "chestx_00012741_004.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00012741_004.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.548056,
+          "bbox": [
+            428.18,
+            437.55,
+            899.0,
+            822.72
+          ]
+        }
+      ],
+      "seconds": 0.0681
+    },
+    {
+      "image": "rsna_22c13a41-b046-441e-adbf-ed77104b6249.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_22c13a41-b046-441e-adbf-ed77104b6249.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.642754,
+          "bbox": [
+            253.59,
+            530.95,
+            394.67,
+            628.39
+          ]
+        }
+      ],
+      "seconds": 0.0681
+    },
+    {
+      "image": "vinbig_810a3894117aa4dc8d1cd1d22aa7e9de.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_810a3894117aa4dc8d1cd1d22aa7e9de.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1649
+    },
+    {
+      "image": "rsna_ad9b415c-e277-4e69-a35c-8d41cdef93b3.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_ad9b415c-e277-4e69-a35c-8d41cdef93b3.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0676
+    },
+    {
+      "image": "rsna_37f025d9-05c0-4e27-9a75-2e6a2085fa30.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_37f025d9-05c0-4e27-9a75-2e6a2085fa30.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0597
+    },
+    {
+      "image": "vinbig_8622dd9ca5c02271e81ebc135a602520.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_8622dd9ca5c02271e81ebc135a602520.jpg",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 6,
+          "class": "Infiltration",
+          "class_cn": "浸润",
+          "confidence": 0.663363,
+          "bbox": [
+            1222.24,
+            455.17,
+            1644.64,
+            1033.5
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.628753,
+          "bbox": [
+            1237.77,
+            444.71,
+            1643.9,
+            1022.1
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.616897,
+          "bbox": [
+            422.78,
+            338.86,
+            860.25,
+            993.3
+          ]
+        }
+      ],
+      "seconds": 0.1078
+    },
+    {
+      "image": "vinbig_37054193bd4e6a2f3ca764088913b0f0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_37054193bd4e6a2f3ca764088913b0f0.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.498386,
+          "bbox": [
+            825.17,
+            795.55,
+            1413.0,
+            1181.62
+          ]
+        }
+      ],
+      "seconds": 0.1229
+    },
+    {
+      "image": "rsna_1004476c-1b00-4ccd-9c72-193b6a048e15.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1004476c-1b00-4ccd-9c72-193b6a048e15.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0671
+    },
+    {
+      "image": "rsna_477b167a-6a23-4fa4-bdd7-ed33c6ea7daa.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_477b167a-6a23-4fa4-bdd7-ed33c6ea7daa.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.615773,
+          "bbox": [
+            596.69,
+            443.53,
+            838.94,
+            713.48
+          ]
+        }
+      ],
+      "seconds": 0.0669
+    },
+    {
+      "image": "rsna_5a9d8bb5-5b81-4bd7-941b-d658e4ecfc87.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_5a9d8bb5-5b81-4bd7-941b-d658e4ecfc87.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.672965,
+          "bbox": [
+            215.14,
+            405.48,
+            747.58,
+            816.48
+          ]
+        }
+      ],
+      "seconds": 0.0684
+    },
+    {
+      "image": "rsna_308cf5b6-fcaf-4673-bc75-737b8d67b889.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_308cf5b6-fcaf-4673-bc75-737b8d67b889.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.649402,
+          "bbox": [
+            173.58,
+            294.64,
+            453.95,
+            687.72
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.583382,
+          "bbox": [
+            603.92,
+            391.54,
+            828.48,
+            786.0
+          ]
+        }
+      ],
+      "seconds": 0.0655
+    },
+    {
+      "image": "rsna_0cac94e3-15f2-4657-beae-b508b5e0d176.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_0cac94e3-15f2-4657-beae-b508b5e0d176.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0571
+    },
+    {
+      "image": "vinbig_bc2e0835298890d24f1bea40167610b0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_bc2e0835298890d24f1bea40167610b0.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1251
+    },
+    {
+      "image": "rsna_6bcef263-5b41-4aa0-8be7-42234e96aea4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_6bcef263-5b41-4aa0-8be7-42234e96aea4.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0644
+    },
+    {
+      "image": "rsna_1b0b9b81-dc8b-4b22-aaea-1a985009a522.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1b0b9b81-dc8b-4b22-aaea-1a985009a522.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0703
+    },
+    {
+      "image": "vinbig_27aa487816d03c38072f5a199f4da68a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_27aa487816d03c38072f5a199f4da68a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0944
+    },
+    {
+      "image": "rsna_41c5cb4a-4ebf-4774-b088-c14ea99f734d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_41c5cb4a-4ebf-4774-b088-c14ea99f734d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.067
+    },
+    {
+      "image": "rsna_183c08d2-a4e6-4e2e-80b4-a547d6f0ed5c.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_183c08d2-a4e6-4e2e-80b4-a547d6f0ed5c.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.073
+    },
+    {
+      "image": "rsna_14646970-7b11-438a-bde4-eb21606dd259.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_14646970-7b11-438a-bde4-eb21606dd259.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0728
+    },
+    {
+      "image": "rsna_b5b4468f-e5e2-48a5-aa42-e08547be1172.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_b5b4468f-e5e2-48a5-aa42-e08547be1172.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.567519,
+          "bbox": [
+            344.72,
+            451.66,
+            526.67,
+            654.79
+          ]
+        }
+      ],
+      "seconds": 0.0573
+    },
+    {
+      "image": "vinbig_d9d272d8282ba9ce1ce1065f45cd0456.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_d9d272d8282ba9ce1ce1065f45cd0456.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 6,
+          "class": "Infiltration",
+          "class_cn": "浸润",
+          "confidence": 0.687928,
+          "bbox": [
+            1774.99,
+            452.54,
+            2334.63,
+            1056.49
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.641343,
+          "bbox": [
+            1780.13,
+            457.27,
+            2338.87,
+            1066.03
+          ]
+        }
+      ],
+      "seconds": 0.1262
+    },
+    {
+      "image": "vinbig_129a1e7753432edd052a2cdbfbaee00e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_129a1e7753432edd052a2cdbfbaee00e.jpg",
+      "boxes": 4,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.602557,
+          "bbox": [
+            1375.16,
+            838.81,
+            1750.43,
+            1229.46
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 5,
+          "class": "ILD",
+          "class_cn": "间质性肺病",
+          "confidence": 0.574931,
+          "bbox": [
+            356.15,
+            661.19,
+            1215.35,
+            2078.34
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.540489,
+          "bbox": [
+            1123.21,
+            1644.48,
+            2329.71,
+            2074.95
+          ]
+        },
+        {
+          "id": 4,
+          "class_id": 5,
+          "class": "ILD",
+          "class_cn": "间质性肺病",
+          "confidence": 0.522859,
+          "bbox": [
+            1674.38,
+            574.67,
+            2422.41,
+            2038.01
+          ]
+        }
+      ],
+      "seconds": 0.1192
+    },
+    {
+      "image": "rsna_400a53d8-22e5-40d1-a846-be334bc5c363.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_400a53d8-22e5-40d1-a846-be334bc5c363.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0601
+    },
+    {
+      "image": "rsna_3ca6661a-ffbd-4d4d-b49b-c96cfd218307.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_3ca6661a-ffbd-4d4d-b49b-c96cfd218307.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0643
+    },
+    {
+      "image": "rsna_27205fb6-5f28-4fc5-a9d8-c6748b97f4f7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_27205fb6-5f28-4fc5-a9d8-c6748b97f4f7.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.519695,
+          "bbox": [
+            145.12,
+            187.26,
+            420.93,
+            790.48
+          ]
+        }
+      ],
+      "seconds": 0.0749
+    },
+    {
+      "image": "chestx_00009403_006.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\chestx_00009403_006.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 8,
+          "class": "Nodule/Mass",
+          "class_cn": "结节/肿块",
+          "confidence": 0.470365,
+          "bbox": [
+            768.61,
+            417.32,
+            818.66,
+            463.95
+          ]
+        }
+      ],
+      "seconds": 0.0672
+    },
+    {
+      "image": "rsna_1738d7da-d93e-4f81-aefd-a1adb148664d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1738d7da-d93e-4f81-aefd-a1adb148664d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0663
+    },
+    {
+      "image": "vinbig_b8e90cc60a6ebf150fe7fbfbdfea59eb.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_b8e90cc60a6ebf150fe7fbfbdfea59eb.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1059
+    },
+    {
+      "image": "rsna_15d9403c-bf5b-41be-add6-a5c2a9e16d35.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_15d9403c-bf5b-41be-add6-a5c2a9e16d35.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.575721,
+          "bbox": [
+            550.06,
+            265.31,
+            743.03,
+            489.48
+          ]
+        }
+      ],
+      "seconds": 0.0707
+    },
+    {
+      "image": "vinbig_27e78c565f5a4be36b65db6e1632beb8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_27e78c565f5a4be36b65db6e1632beb8.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1001
+    },
+    {
+      "image": "rsna_23aa3daa-1283-4144-9299-6e4ffab7a8f4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_23aa3daa-1283-4144-9299-6e4ffab7a8f4.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0657
+    },
+    {
+      "image": "chestx_00009166_004.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00009166_004.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0648
+    },
+    {
+      "image": "vinbig_678219cc34c08e4b184dbe73ef52a680.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_678219cc34c08e4b184dbe73ef52a680.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.685781,
+          "bbox": [
+            709.47,
+            1114.43,
+            2180.69,
+            1693.55
+          ]
+        }
+      ],
+      "seconds": 0.1104
+    },
+    {
+      "image": "vinbig_d42e863faa84f0d9e5a7b38777878b04.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_d42e863faa84f0d9e5a7b38777878b04.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1252
+    },
+    {
+      "image": "rsna_5b453624-5786-4722-9dc4-526884147006.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_5b453624-5786-4722-9dc4-526884147006.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.670938,
+          "bbox": [
+            215.86,
+            193.21,
+            393.04,
+            494.97
+          ]
+        }
+      ],
+      "seconds": 0.0672
+    },
+    {
+      "image": "vinbig_a5a68ae68617df1b6362ed51973e1338.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_a5a68ae68617df1b6362ed51973e1338.jpg",
+      "boxes": 3,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.824069,
+          "bbox": [
+            831.23,
+            1404.41,
+            2168.87,
+            2024.67
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.699057,
+          "bbox": [
+            1281.81,
+            675.94,
+            1562.19,
+            968.54
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 13,
+          "class": "Pulmonary fibrosis",
+          "class_cn": "肺纤维化",
+          "confidence": 0.490454,
+          "bbox": [
+            1962.79,
+            1373.12,
+            2184.8,
+            1456.02
+          ]
+        }
+      ],
+      "seconds": 0.123
+    },
+    {
+      "image": "rsna_1f89239e-8271-4c33-abbc-7c018723b4c4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_1f89239e-8271-4c33-abbc-7c018723b4c4.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.707701,
+          "bbox": [
+            275.99,
+            311.95,
+            439.15,
+            426.38
+          ]
+        }
+      ],
+      "seconds": 0.0761
+    },
+    {
+      "image": "rsna_ef9fb572-2914-4d16-982a-59eb99f5567b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_ef9fb572-2914-4d16-982a-59eb99f5567b.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.618998,
+          "bbox": [
+            278.0,
+            246.42,
+            445.78,
+            488.1
+          ]
+        }
+      ],
+      "seconds": 0.0661
+    },
+    {
+      "image": "vinbig_19e52ebffd475ed05b3da85179bf33e8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_19e52ebffd475ed05b3da85179bf33e8.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.695482,
+          "bbox": [
+            838.5,
+            1528.37,
+            1878.4,
+            1948.55
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.694953,
+          "bbox": [
+            1186.43,
+            797.13,
+            1463.97,
+            1123.46
+          ]
+        }
+      ],
+      "seconds": 0.111
+    },
+    {
+      "image": "vinbig_13df80547c48fd7d14d22e9322f4a17d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_13df80547c48fd7d14d22e9322f4a17d.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.677228,
+          "bbox": [
+            1170.05,
+            1021.41,
+            1412.59,
+            1281.82
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.587222,
+          "bbox": [
+            826.71,
+            1751.76,
+            1767.98,
+            2100.93
+          ]
+        }
+      ],
+      "seconds": 0.1094
+    },
+    {
+      "image": "vinbig_91560db4325bf6045259caf6e908ba1f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_91560db4325bf6045259caf6e908ba1f.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.7328,
+          "bbox": [
+            1100.55,
+            756.91,
+            1343.5,
+            1022.1
+          ]
+        }
+      ],
+      "seconds": 0.0947
+    },
+    {
+      "image": "chestx_00009779_001.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00009779_001.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.762608,
+          "bbox": [
+            710.72,
+            488.82,
+            875.38,
+            566.9
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.454805,
+          "bbox": [
+            721.3,
+            493.36,
+            836.41,
+            554.54
+          ]
+        }
+      ],
+      "seconds": 0.069
+    },
+    {
+      "image": "rsna_7494b723-ecdd-4aa6-8e80-833e43943d7b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_7494b723-ecdd-4aa6-8e80-833e43943d7b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0679
+    },
+    {
+      "image": "chestx_00005532_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00005532_000.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.601658,
+          "bbox": [
+            371.25,
+            273.77,
+            868.41,
+            649.49
+          ]
+        }
+      ],
+      "seconds": 0.0667
+    },
+    {
+      "image": "rsna_a7adf94f-aac5-4d65-a860-1b54596bcb51.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_a7adf94f-aac5-4d65-a860-1b54596bcb51.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0631
+    },
+    {
+      "image": "chestx_00029464_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00029464_003.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.630435,
+          "bbox": [
+            238.85,
+            360.94,
+            408.2,
+            500.67
+          ]
+        }
+      ],
+      "seconds": 0.0734
+    },
+    {
+      "image": "rsna_a4e7b487-c516-4e48-a31e-8b21e0a18117.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_a4e7b487-c516-4e48-a31e-8b21e0a18117.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0633
+    },
+    {
+      "image": "vinbig_24b3c4ccc0e19044935c8f40ab37fc18.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_24b3c4ccc0e19044935c8f40ab37fc18.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.688902,
+          "bbox": [
+            1315.93,
+            742.07,
+            1691.39,
+            1175.19
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.5271,
+          "bbox": [
+            973.82,
+            1348.43,
+            1890.34,
+            1794.61
+          ]
+        }
+      ],
+      "seconds": 0.1076
+    },
+    {
+      "image": "rsna_103451bb-1f8c-4209-abce-0be7e9a6c8fb.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_103451bb-1f8c-4209-abce-0be7e9a6c8fb.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0669
+    },
+    {
+      "image": "rsna_7c142fbc-8cd2-4b09-a687-c0253a2a3b06.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_7c142fbc-8cd2-4b09-a687-c0253a2a3b06.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.458989,
+          "bbox": [
+            287.65,
+            551.25,
+            397.28,
+            637.51
+          ]
+        }
+      ],
+      "seconds": 0.0879
+    },
+    {
+      "image": "chestx_00004344_022.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00004344_022.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.68857,
+          "bbox": [
+            392.14,
+            497.81,
+            848.54,
+            885.42
+          ]
+        }
+      ],
+      "seconds": 0.0674
+    },
+    {
+      "image": "rsna_232f6bcd-2006-459a-9b30-b51beea28044.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_232f6bcd-2006-459a-9b30-b51beea28044.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.611313,
+          "bbox": [
+            544.13,
+            318.54,
+            835.99,
+            624.4
+          ]
+        }
+      ],
+      "seconds": 0.0712
+    },
+    {
+      "image": "rsna_0afeabf5-d5a3-454f-a50d-887f0d21106c.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\rsna_0afeabf5-d5a3-454f-a50d-887f0d21106c.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.451822,
+          "bbox": [
+            601.84,
+            376.26,
+            848.44,
+            698.67
+          ]
+        }
+      ],
+      "seconds": 0.071
+    },
+    {
+      "image": "vinbig_cd42d4220f19d14291f1cf7c2a194f07.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\vinbig_cd42d4220f19d14291f1cf7c2a194f07.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.821117,
+          "bbox": [
+            947.52,
+            1464.02,
+            2087.72,
+            2018.27
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.761875,
+          "bbox": [
+            1372.65,
+            573.59,
+            1658.76,
+            917.01
+          ]
+        }
+      ],
+      "seconds": 0.0991
+    },
+    {
+      "image": "rsna_604e0958-831f-40cd-87ff-08fe60c9890d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_604e0958-831f-40cd-87ff-08fe60c9890d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0648
+    },
+    {
+      "image": "rsna_37f70220-545f-4f86-bace-61f4bf052e6e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_37f70220-545f-4f86-bace-61f4bf052e6e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0686
+    },
+    {
+      "image": "chestx_00009229_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00009229_003.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 1,
+          "class": "Atelectasis",
+          "class_cn": "肺不张",
+          "confidence": 0.567161,
+          "bbox": [
+            201.69,
+            566.8,
+            349.26,
+            678.89
+          ]
+        }
+      ],
+      "seconds": 0.0657
+    },
+    {
+      "image": "rsna_f560fc1c-ec3a-409c-a035-344bff1bbc06.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_f560fc1c-ec3a-409c-a035-344bff1bbc06.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0667
+    },
+    {
+      "image": "chestx_00029807_003.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\train\\chestx_00029807_003.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 12,
+          "class": "Pneumothorax",
+          "class_cn": "气胸",
+          "confidence": 0.821964,
+          "bbox": [
+            160.38,
+            73.67,
+            522.3,
+            402.43
+          ]
+        }
+      ],
+      "seconds": 0.0717
+    },
+    {
+      "image": "rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15\\test\\rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.551131,
+          "bbox": [
+            701.71,
+            447.18,
+            899.13,
+            695.04
+          ]
+        }
+      ],
+      "seconds": 0.0662
+    }
+  ],
+  "summary": {
+    "run_id": 26,
+    "dataset": "E_pneumonia_weaksmall",
+    "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15",
+    "dataset_total_images": 2500,
+    "config_id": "no_gate_nomask_1024_c045_i060_tta",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.6,
+    "gate": false,
+    "mask": false,
+    "augment": true,
+    "sample_size": 100,
+    "images_with_boxes": 53,
+    "coverage_percent": 53.0,
+    "missed_images": 47,
+    "total_boxes": 77,
+    "avg_boxes_per_image": 0.77,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 9.1,
+    "fps": 10.989
+  }
+}

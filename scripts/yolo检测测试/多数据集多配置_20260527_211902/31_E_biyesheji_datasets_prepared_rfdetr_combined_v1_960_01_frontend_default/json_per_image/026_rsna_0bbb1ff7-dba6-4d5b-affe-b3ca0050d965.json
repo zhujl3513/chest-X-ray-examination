@@ -1,0 +1,87 @@
+{
+  "index": 26,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_0bbb1ff7-dba6-4d5b-affe-b3ca0050d965.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\31_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_01_frontend_default\\annotated\\026_rsna_0bbb1ff7-dba6-4d5b-affe-b3ca0050d965_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.2891887426376343,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.7353774309158325,
+      "bbox_xyxy": [
+        64.2931137084961,
+        442.1610107421875,
+        299.3750915527344,
+        703.3997802734375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.2891887426376343,
+      "bbox_xyxy": [
+        50.92156219482422,
+        436.6061096191406,
+        296.25677490234375,
+        701.707763671875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.12033580243587494,
+      "bbox_xyxy": [
+        2.0894253253936768,
+        384.3321838378906,
+        344.6719970703125,
+        1017.9492797851562
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.09472193568944931,
+      "bbox_xyxy": [
+        18.955078125,
+        228.47976684570312,
+        343.75518798828125,
+        720.7734985351562
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.08803169429302216,
+      "bbox_xyxy": [
+        12.442697525024414,
+        411.5621337890625,
+        318.175537109375,
+        822.5453491210938
+      ]
+    },
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.07335533201694489,
+      "bbox_xyxy": [
+        1.4210031032562256,
+        443.5406799316406,
+        385.5231628417969,
+        1017.873046875
+      ]
+    }
+  ]
+}

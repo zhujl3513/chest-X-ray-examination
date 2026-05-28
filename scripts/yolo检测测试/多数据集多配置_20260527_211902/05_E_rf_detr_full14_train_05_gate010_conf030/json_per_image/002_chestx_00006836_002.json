@@ -1,0 +1,63 @@
+{
+  "index": 2,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006836_002.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\05_E_rf_detr_full14_train_05_gate010_conf030\\annotated\\002_chestx_00006836_002_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.1959926187992096,
+  "gate_num_hints": 3,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.49586689472198486,
+      "bbox_xyxy": [
+        587.6644897460938,
+        527.958740234375,
+        807.8109741210938,
+        696.6367797851562
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.1959926187992096,
+      "bbox_xyxy": [
+        304.3692321777344,
+        442.0078430175781,
+        465.77130126953125,
+        600.8072509765625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.11515823751688004,
+      "bbox_xyxy": [
+        595.0881958007812,
+        453.72637939453125,
+        774.038818359375,
+        656.7200927734375
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.09192263334989548,
+      "bbox_xyxy": [
+        317.73968505859375,
+        444.2632751464844,
+        805.672607421875,
+        648.6954956054688
+      ]
+    }
+  ]
+}

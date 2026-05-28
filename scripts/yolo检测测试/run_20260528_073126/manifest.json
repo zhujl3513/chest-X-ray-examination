@@ -1,0 +1,238 @@
+{
+  "created_at": "20260528_073126",
+  "model": "E:\\biyesheji\\runs\\detect\\pipeline_s3_14class_transfer_896_20260522_r12\\weights\\best.pt",
+  "device": "cuda:0",
+  "sample_size": 100,
+  "runs": 50,
+  "seed": 20260528,
+  "datasets": [
+    {
+      "name": "E_rf_full14_train",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train",
+      "images": 2500
+    },
+    {
+      "name": "E_rf_full14_all",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428",
+      "images": 2500
+    },
+    {
+      "name": "E_yolo_anomaly_v1",
+      "path": "E:\\biyesheji\\datasets\\yolo_anomaly_dataset_v1",
+      "images": 2500
+    },
+    {
+      "name": "E_pneumonia_weaksmall",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_pneupos_weaksmall1024_20260429_from_r14best_r15",
+      "images": 2500
+    },
+    {
+      "name": "E_text_classification_yolo",
+      "path": "E:\\biyesheji\\datasets\\text_classification_yolo",
+      "images": 2500
+    },
+    {
+      "name": "Z_chestxray14",
+      "path": "Z:\\datasets\\ChestX-ray14",
+      "images": 2500
+    },
+    {
+      "name": "Z_chest_xray",
+      "path": "Z:\\datasets\\chest_xray",
+      "images": 2500
+    },
+    {
+      "name": "Z_covid_pneumonia_normal",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset",
+      "images": 2500
+    },
+    {
+      "name": "Z_xiongbu_split",
+      "path": "Z:\\datasets\\xiongbu_image_split",
+      "images": 2500
+    }
+  ],
+  "configs": [
+    {
+      "id": "site_same_gate_mask_896_c045_i060",
+      "imgsz": 896,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": true,
+      "mask": true,
+      "augment": false,
+      "description": "same as Streamlit frontend"
+    },
+    {
+      "id": "no_gate_mask_896_c045_i060",
+      "imgsz": 896,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_896_c045_i060",
+      "imgsz": 896,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "site_gate_nomask_896_c045_i060",
+      "imgsz": 896,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": true,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_1024_c045_i060",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_1024_c045_i060",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_1280_c045_i060",
+      "imgsz": 1280,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_1280_c045_i060",
+      "imgsz": 1280,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_1024_c045_i085",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.85,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_1024_c045_i085",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.85,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_896_c055_i060",
+      "imgsz": 896,
+      "conf": 0.55,
+      "iou": 0.6,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_896_c055_i060",
+      "imgsz": 896,
+      "conf": 0.55,
+      "iou": 0.6,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_1024_c055_i085",
+      "imgsz": 1024,
+      "conf": 0.55,
+      "iou": 0.85,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_1024_c055_i085",
+      "imgsz": 1024,
+      "conf": 0.55,
+      "iou": 0.85,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_896_c045_i045",
+      "imgsz": 896,
+      "conf": 0.45,
+      "iou": 0.45,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_896_c045_i045",
+      "imgsz": 896,
+      "conf": 0.45,
+      "iou": 0.45,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_1024_c045_i045",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.45,
+      "gate": false,
+      "mask": true,
+      "augment": false
+    },
+    {
+      "id": "no_gate_nomask_1024_c045_i045",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.45,
+      "gate": false,
+      "mask": false,
+      "augment": false
+    },
+    {
+      "id": "no_gate_mask_1024_c045_i060_tta",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": true,
+      "augment": true
+    },
+    {
+      "id": "no_gate_nomask_1024_c045_i060_tta",
+      "imgsz": 1024,
+      "conf": 0.45,
+      "iou": 0.6,
+      "gate": false,
+      "mask": false,
+      "augment": true
+    }
+  ]
+}

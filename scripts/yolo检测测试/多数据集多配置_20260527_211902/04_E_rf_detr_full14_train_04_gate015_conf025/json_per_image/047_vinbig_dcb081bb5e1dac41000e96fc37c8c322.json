@@ -1,0 +1,51 @@
+{
+  "index": 47,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_dcb081bb5e1dac41000e96fc37c8c322.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025\\annotated\\047_vinbig_dcb081bb5e1dac41000e96fc37c8c322_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5967861413955688,
+  "gate_num_hints": 2,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.7682144641876221,
+      "bbox_xyxy": [
+        162.5532684326172,
+        173.4512176513672,
+        1123.94580078125,
+        2034.825439453125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 10,
+      "class_name": "Pleural effusion",
+      "class_cn": "胸腔积液",
+      "confidence": 0.5967861413955688,
+      "bbox_xyxy": [
+        208.57284545898438,
+        172.56129455566406,
+        1116.211669921875,
+        1965.7581787109375
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.14930841326713562,
+      "bbox_xyxy": [
+        1005.9818115234375,
+        1035.9931640625,
+        2053.434326171875,
+        1685.473388671875
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "index": 26,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\vinbig_872fcda56bcda425012eef3cbf6ebf95.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\35_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_05_gate010_conf030\\annotated\\026_vinbig_872fcda56bcda425012eef3cbf6ebf95_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.524000346660614,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7633729577064514,
+      "bbox_xyxy": [
+        1399.7989501953125,
+        1071.140625,
+        1706.9774169921875,
+        1379.6072998046875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7608925700187683,
+      "bbox_xyxy": [
+        941.7152099609375,
+        2001.6917724609375,
+        1997.1416015625,
+        2537.086669921875
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.3648526966571808,
+      "bbox_xyxy": [
+        1537.6988525390625,
+        691.745361328125,
+        1812.087646484375,
+        1108.0927734375
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.524000346660614,
+      "bbox_xyxy": [
+        1398.1280517578125,
+        1063.8294677734375,
+        1709.4219970703125,
+        1382.0440673828125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.393303781747818,
+      "bbox_xyxy": [
+        926.7960815429688,
+        1923.392333984375,
+        2010.539306640625,
+        2521.385986328125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.12603622674942017,
+      "bbox_xyxy": [
+        1197.11962890625,
+        17.86455726623535,
+        1912.784423828125,
+        1279.9920654296875
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.08386766910552979,
+      "bbox_xyxy": [
+        1454.5311279296875,
+        683.55810546875,
+        1826.2724609375,
+        1093.936279296875
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.05302255600690842,
+      "bbox_xyxy": [
+        1627.55712890625,
+        331.4404602050781,
+        1698.4735107421875,
+        408.6681823730469
+      ]
+    }
+  ]
+}

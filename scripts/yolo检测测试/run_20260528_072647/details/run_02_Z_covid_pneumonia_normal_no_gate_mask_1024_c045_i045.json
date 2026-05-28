@@ -1,0 +1,138 @@
+{
+  "run_id": 2,
+  "dataset": "Z_covid_pneumonia_normal",
+  "dataset_path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset",
+  "config": {
+    "id": "no_gate_mask_1024_c045_i045",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.45,
+    "gate": false,
+    "mask": true,
+    "augment": false
+  },
+  "sample_paths": [
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1043.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1021.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1109.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1228.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1198.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1235.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1082.png",
+    "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1167.png"
+  ],
+  "results": [
+    {
+      "image": "COVID_1043.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1043.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0942
+    },
+    {
+      "image": "COVID_1021.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1021.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0507
+    },
+    {
+      "image": "COVID_1109.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1109.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0426
+    },
+    {
+      "image": "COVID_1228.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1228.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0396
+    },
+    {
+      "image": "COVID_1198.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1198.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0442
+    },
+    {
+      "image": "COVID_1235.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1235.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0438
+    },
+    {
+      "image": "COVID_1082.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1082.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0393
+    },
+    {
+      "image": "COVID_1167.png",
+      "path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset\\COVID\\COVID_1167.png",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0455
+    }
+  ],
+  "summary": {
+    "run_id": 2,
+    "dataset": "Z_covid_pneumonia_normal",
+    "dataset_path": "Z:\\datasets\\Covid19-Pneumonia-Normal Chest X-Ray Images Dataset",
+    "dataset_total_images": 300,
+    "config_id": "no_gate_mask_1024_c045_i045",
+    "imgsz": 1024,
+    "conf": 0.45,
+    "iou": 0.45,
+    "gate": false,
+    "mask": true,
+    "augment": false,
+    "sample_size": 8,
+    "images_with_boxes": 0,
+    "coverage_percent": 0.0,
+    "missed_images": 8,
+    "total_boxes": 0,
+    "avg_boxes_per_image": 0.0,
+    "gate_skipped": 0,
+    "removed_outside_body": 0,
+    "errors": 0,
+    "seconds": 0.4,
+    "fps": 20.007
+  }
+}

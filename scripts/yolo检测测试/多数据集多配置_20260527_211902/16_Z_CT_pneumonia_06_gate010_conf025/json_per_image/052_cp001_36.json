@@ -1,0 +1,39 @@
+{
+  "index": 52,
+  "image_path": "Z:\\datasets\\肺炎CT扫描图像数据集\\Pneumonia Balanced CT\\Pneumonia\\cp001_36.png",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\16_Z_CT_pneumonia_06_gate010_conf025\\annotated\\052_cp001_36_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "gate_passed": true,
+  "gate_max_confidence": 0.138841912150383,
+  "gate_num_hints": 1,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.406301349401474,
+      "bbox_xyxy": [
+        285.7242736816406,
+        179.97056579589844,
+        477.4676513671875,
+        398.3906555175781
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.138841912150383,
+      "bbox_xyxy": [
+        280.4676513671875,
+        162.7458953857422,
+        488.7308349609375,
+        414.4703674316406
+      ]
+    }
+  ]
+}

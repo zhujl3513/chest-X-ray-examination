@@ -1,0 +1,159 @@
+{
+  "index": 29,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_2b24fc9d451749e2edfc5ff60be60192__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025\\annotated\\029_vinbig_2b24fc9d451749e2edfc5ff60be60192__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.6332215666770935,
+  "gate_num_hints": 9,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7901575565338135,
+      "bbox_xyxy": [
+        1018.9379272460938,
+        1343.8131103515625,
+        2147.269775390625,
+        1796.4298095703125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5413825511932373,
+      "bbox_xyxy": [
+        1365.5062255859375,
+        799.1572265625,
+        1707.4254150390625,
+        1187.5343017578125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.3050209879875183,
+      "bbox_xyxy": [
+        964.3225708007812,
+        816.4577026367188,
+        1270.9425048828125,
+        1470.9530029296875
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.6332215666770935,
+      "bbox_xyxy": [
+        961.8584594726562,
+        1309.995849609375,
+        2135.704833984375,
+        1796.24267578125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.25705066323280334,
+      "bbox_xyxy": [
+        493.17095947265625,
+        845.14404296875,
+        1181.357666015625,
+        1514.9267578125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.1859864592552185,
+      "bbox_xyxy": [
+        391.0634460449219,
+        1479.7869873046875,
+        1156.4202880859375,
+        2073.70654296875
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.11086979508399963,
+      "bbox_xyxy": [
+        958.4063110351562,
+        798.8001708984375,
+        1272.150390625,
+        1515.9906005859375
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.10879460722208023,
+      "bbox_xyxy": [
+        866.5169677734375,
+        745.0693969726562,
+        1211.96044921875,
+        863.0748291015625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.09401952475309372,
+      "bbox_xyxy": [
+        1429.593017578125,
+        829.138671875,
+        1766.794189453125,
+        1161.5439453125
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.07744458317756653,
+      "bbox_xyxy": [
+        421.82122802734375,
+        1451.739501953125,
+        1047.5362548828125,
+        1874.923583984375
+      ]
+    },
+    {
+      "class_id": 11,
+      "class_name": "Pleural thickening",
+      "class_cn": "胸膜增厚",
+      "confidence": 0.0650305226445198,
+      "bbox_xyxy": [
+        804.5558471679688,
+        714.2621459960938,
+        1229.7178955078125,
+        889.1611938476562
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.062198180705308914,
+      "bbox_xyxy": [
+        432.78314208984375,
+        1451.3359375,
+        1019.9277954101562,
+        1714.6207275390625
+      ]
+    }
+  ]
+}

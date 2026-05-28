@@ -1,0 +1,183 @@
+{
+  "index": 54,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_bbac60d6c7695f5eeccb56cb56336f6d__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\04_E_rf_detr_full14_train_04_gate015_conf025\\annotated\\054_vinbig_bbac60d6c7695f5eeccb56cb56336f6d__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.4953366816043854,
+  "gate_num_hints": 11,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6001688838005066,
+      "bbox_xyxy": [
+        1381.1866455078125,
+        529.5317993164062,
+        1641.7843017578125,
+        858.1390991210938
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.47103554010391235,
+      "bbox_xyxy": [
+        1037.920166015625,
+        1260.231689453125,
+        1908.096435546875,
+        1581.4840087890625
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.31027480959892273,
+      "bbox_xyxy": [
+        2087.546630859375,
+        1534.271240234375,
+        2132.976806640625,
+        1581.447265625
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.4953366816043854,
+      "bbox_xyxy": [
+        1362.7056884765625,
+        519.6383056640625,
+        1652.0196533203125,
+        925.2710571289062
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.4281002879142761,
+      "bbox_xyxy": [
+        1052.9798583984375,
+        1203.0633544921875,
+        1932.234130859375,
+        1588.5206298828125
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.11571302264928818,
+      "bbox_xyxy": [
+        973.3831176757812,
+        686.1234741210938,
+        1248.578125,
+        1188.53759765625
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.11562532186508179,
+      "bbox_xyxy": [
+        1418.93798828125,
+        532.784912109375,
+        1642.4642333984375,
+        843.07275390625
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.0960669293999672,
+      "bbox_xyxy": [
+        583.7059326171875,
+        429.45849609375,
+        1129.7821044921875,
+        1050.386962890625
+      ]
+    },
+    {
+      "class_id": 9,
+      "class_name": "Other lesion",
+      "class_cn": "其他病变",
+      "confidence": 0.09411338716745377,
+      "bbox_xyxy": [
+        969.0601196289062,
+        728.590576171875,
+        1221.2371826171875,
+        1175.689208984375
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.07860024273395538,
+      "bbox_xyxy": [
+        2066.86181640625,
+        1526.7845458984375,
+        2123.0693359375,
+        1583.303466796875
+      ]
+    },
+    {
+      "class_id": 5,
+      "class_name": "ILD",
+      "class_cn": "间质性肺病",
+      "confidence": 0.07367914915084839,
+      "bbox_xyxy": [
+        557.6028442382812,
+        554.6968383789062,
+        1101.4398193359375,
+        1548.1529541015625
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.07072555273771286,
+      "bbox_xyxy": [
+        607.0707397460938,
+        407.2967224121094,
+        1115.978271484375,
+        1053.1055908203125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.05967952683568001,
+      "bbox_xyxy": [
+        1049.1695556640625,
+        514.9243774414062,
+        1621.0347900390625,
+        1128.8095703125
+      ]
+    },
+    {
+      "class_id": 13,
+      "class_name": "Pulmonary fibrosis",
+      "class_cn": "肺纤维化",
+      "confidence": 0.050109196454286575,
+      "bbox_xyxy": [
+        656.86181640625,
+        534.3777465820312,
+        1015.2592163085938,
+        1007.1388549804688
+      ]
+    }
+  ]
+}

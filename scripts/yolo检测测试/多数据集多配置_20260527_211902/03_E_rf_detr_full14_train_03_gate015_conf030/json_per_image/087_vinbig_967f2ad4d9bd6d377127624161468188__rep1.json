@@ -1,0 +1,99 @@
+{
+  "index": 87,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_967f2ad4d9bd6d377127624161468188__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\03_E_rf_detr_full14_train_03_gate015_conf030\\annotated\\087_vinbig_967f2ad4d9bd6d377127624161468188__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 3,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5899516940116882,
+  "gate_num_hints": 4,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7745215892791748,
+      "bbox_xyxy": [
+        1658.0303955078125,
+        625.2477416992188,
+        1918.5096435546875,
+        907.7312622070312
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.7531799674034119,
+      "bbox_xyxy": [
+        1325.47265625,
+        1325.9080810546875,
+        2297.26416015625,
+        1642.9512939453125
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.7492812871932983,
+      "bbox_xyxy": [
+        1891.6666259765625,
+        817.9714965820312,
+        2270.5439453125,
+        1249.2374267578125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5899516940116882,
+      "bbox_xyxy": [
+        1646.4600830078125,
+        625.136962890625,
+        1928.07763671875,
+        942.68701171875
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.5841750502586365,
+      "bbox_xyxy": [
+        1329.9503173828125,
+        1304.78076171875,
+        2302.31103515625,
+        1679.172607421875
+      ]
+    },
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.48428481817245483,
+      "bbox_xyxy": [
+        1874.6258544921875,
+        819.2412719726562,
+        2270.378173828125,
+        1240.80322265625
+      ]
+    },
+    {
+      "class_id": 4,
+      "class_name": "Consolidation",
+      "class_cn": "肺实变",
+      "confidence": 0.07375488430261612,
+      "bbox_xyxy": [
+        1879.2945556640625,
+        833.954833984375,
+        2262.409423828125,
+        1247.5845947265625
+      ]
+    }
+  ]
+}

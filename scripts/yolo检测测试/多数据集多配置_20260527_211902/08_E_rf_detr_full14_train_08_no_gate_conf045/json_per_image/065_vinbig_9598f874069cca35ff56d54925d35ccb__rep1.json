@@ -1,0 +1,38 @@
+{
+  "index": 65,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_9598f874069cca35ff56d54925d35ccb__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\08_E_rf_detr_full14_train_08_no_gate_conf045\\annotated\\065_vinbig_9598f874069cca35ff56d54925d35ccb__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 2,
+  "gate_passed": true,
+  "gate_max_confidence": null,
+  "gate_num_hints": null,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 8,
+      "class_name": "Nodule/Mass",
+      "class_cn": "结节/肿块",
+      "confidence": 0.8131309151649475,
+      "bbox_xyxy": [
+        1467.384521484375,
+        1598.75830078125,
+        1698.4886474609375,
+        1805.125
+      ]
+    },
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.7393366098403931,
+      "bbox_xyxy": [
+        976.0878295898438,
+        709.5185546875,
+        1200.720947265625,
+        925.49853515625
+      ]
+    }
+  ],
+  "gate_detections": []
+}

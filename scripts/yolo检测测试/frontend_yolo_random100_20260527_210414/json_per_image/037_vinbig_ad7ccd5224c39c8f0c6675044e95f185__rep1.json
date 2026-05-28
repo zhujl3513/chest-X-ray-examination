@@ -1,0 +1,88 @@
+{
+  "index": 37,
+  "image_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\vinbig_ad7ccd5224c39c8f0c6675044e95f185__rep1.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\frontend_yolo_random100_20260527_210414\\annotated\\037_vinbig_ad7ccd5224c39c8f0c6675044e95f185__rep1_pred.jpg",
+  "has_detection": true,
+  "num_detections": 1,
+  "cascade_enabled": true,
+  "gate_passed": true,
+  "gate_max_confidence": 0.5035185813903809,
+  "gate_num_hints": 5,
+  "no_box_reason": "",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.6441328525543213,
+      "bbox_xyxy": [
+        1045.26904296875,
+        1209.927490234375,
+        1301.5313720703125,
+        1480.2392578125
+      ]
+    }
+  ],
+  "gate_detections": [
+    {
+      "class_id": 0,
+      "class_name": "Aortic enlargement",
+      "class_cn": "主动脉增宽",
+      "confidence": 0.5035185813903809,
+      "bbox_xyxy": [
+        1026.0560302734375,
+        1207.1798095703125,
+        1304.3187255859375,
+        1541.833251953125
+      ]
+    },
+    {
+      "class_id": 3,
+      "class_name": "Cardiomegaly",
+      "class_cn": "心脏增大",
+      "confidence": 0.3391505777835846,
+      "bbox_xyxy": [
+        774.2547607421875,
+        1965.0655517578125,
+        1633.0712890625,
+        2387.254150390625
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.20998473465442657,
+      "bbox_xyxy": [
+        1357.8414306640625,
+        1502.4697265625,
+        1881.5855712890625,
+        2401.7421875
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.09523386508226395,
+      "bbox_xyxy": [
+        1392.7353515625,
+        1567.769287109375,
+        1827.6326904296875,
+        2306.517578125
+      ]
+    },
+    {
+      "class_id": 6,
+      "class_name": "Infiltration",
+      "class_cn": "浸润",
+      "confidence": 0.08459169417619705,
+      "bbox_xyxy": [
+        1279.1724853515625,
+        1450.732666015625,
+        1878.094482421875,
+        2356.615966796875
+      ]
+    }
+  ]
+}

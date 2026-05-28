@@ -14,7 +14,24 @@ DB_PATH = str(_PROJECT_ROOT / "sqlite" / "pneumonia_db.sqlite")
 def get_connection():
     """获取数据库连接"""
     Path(DB_PATH).parent.mkdir(exist_ok=True, parents=True)
-    return sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH)
+    _ensure_analysis_image_columns(conn)
+    return conn
+
+
+def _ensure_analysis_image_columns(conn: sqlite3.Connection) -> None:
+    """Keep existing databases compatible with image BLOB history downloads."""
+    try:
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA table_info(analysis_records)")
+        existing = {row[1] for row in cursor.fetchall()}
+        for col_name in ("original_image_blob", "marked_image_blob", "comparison_image_blob"):
+            if col_name not in existing:
+                cursor.execute(f"ALTER TABLE analysis_records ADD COLUMN {col_name} BLOB")
+        conn.commit()
+    except sqlite3.OperationalError:
+        # The table may not exist yet; database_init creates it before normal use.
+        pass
 
 
 def register_user(username: str, email: str, password: str) -> tuple[bool, str]:
@@ -67,7 +84,10 @@ def save_analysis_record(
     medical_history: str,
     image_path: str,
     detection_results: list,
-    report: str
+    report: str,
+    original_image_blob: bytes | None = None,
+    marked_image_blob: bytes | None = None,
+    comparison_image_blob: bytes | None = None,
 ) -> int:
     """保存分析记录，返回记录ID"""
     try:
@@ -80,21 +100,45 @@ def save_analysis_record(
             INSERT INTO analysis_records (
                 user_id, patient_name, patient_age, patient_gender,
                 symptoms, symptom_duration, medical_history,
-                image_path, detection_results, report
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                image_path, original_image_blob, marked_image_blob,
+                comparison_image_blob, detection_results, report
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             user_id, patient_name, patient_age, patient_gender,
             symptoms, symptom_duration, medical_history,
-            image_path, results_json, report
+            image_path, original_image_blob, marked_image_blob,
+            comparison_image_blob, results_json, report
         ))
         
-        record_id = cursor.lastrowid
+        record_id = int(cursor.lastrowid or -1)
         conn.commit()
         conn.close()
         return record_id
     except Exception as e:
         print(f"保存记录失败：{e}")
         return -1
+
+
+def update_analysis_report(record_id: int, user_id: int, report: str) -> bool:
+    """后台报告生成完成后回写报告正文。"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            '''
+            UPDATE analysis_records
+            SET report = ?
+            WHERE id = ? AND user_id = ?
+            ''',
+            (report, record_id, user_id),
+        )
+        changed = cursor.rowcount > 0
+        conn.commit()
+        conn.close()
+        return changed
+    except Exception as e:
+        print(f"更新报告失败：{e}")
+        return False
 
 
 def get_user_records(user_id: int, limit: int = 50) -> list[dict]:
@@ -139,7 +183,8 @@ def get_record_detail(record_id: int, user_id: int) -> Optional[dict]:
         cursor.execute('''
             SELECT patient_name, patient_age, patient_gender,
                    symptoms, symptom_duration, medical_history,
-                   image_path, detection_results, report,
+                   image_path, original_image_blob, marked_image_blob,
+                   comparison_image_blob, detection_results, report,
                    created_at
             FROM analysis_records
             WHERE id = ? AND user_id = ?
@@ -157,14 +202,40 @@ def get_record_detail(record_id: int, user_id: int) -> Optional[dict]:
                 "symptom_duration": row[4],
                 "medical_history": row[5],
                 "image_path": row[6],
-                "detection_results": json.loads(row[7]) if row[7] else [],
-                "report": row[8],
-                "created_at": row[9]
+                "original_image_blob": row[7],
+                "marked_image_blob": row[8],
+                "comparison_image_blob": row[9],
+                "detection_results": json.loads(row[10]) if row[10] else [],
+                "report": row[11],
+                "created_at": row[12]
             }
         return None
     except Exception as e:
         print(f"获取详情失败：{e}")
         return None
+
+
+def delete_analysis_record(record_id: int, user_id: int) -> tuple[bool, str]:
+    """删除当前用户的一条分析记录，并同步删除关联聊天记录。"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM chat_histories WHERE record_id = ? AND user_id = ?",
+            (record_id, user_id),
+        )
+        cursor.execute(
+            "DELETE FROM analysis_records WHERE id = ? AND user_id = ?",
+            (record_id, user_id),
+        )
+        deleted = cursor.rowcount
+        conn.commit()
+        conn.close()
+        if deleted:
+            return True, "删除成功"
+        return False, "记录不存在或无权限删除"
+    except Exception as e:
+        return False, f"删除失败：{str(e)}"
 
 
 def save_chat_history(
@@ -183,7 +254,7 @@ def save_chat_history(
             VALUES (?, ?, ?, ?)
         ''', (user_id, record_id, role, content))
         
-        chat_id = cursor.lastrowid
+        chat_id = int(cursor.lastrowid or -1)
         conn.commit()
         conn.close()
         return chat_id

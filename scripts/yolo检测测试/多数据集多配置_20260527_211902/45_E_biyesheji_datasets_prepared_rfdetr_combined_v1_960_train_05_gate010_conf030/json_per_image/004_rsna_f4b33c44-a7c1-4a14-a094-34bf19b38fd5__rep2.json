@@ -1,0 +1,38 @@
+{
+  "index": 4,
+  "image_path": "E:\\biyesheji\\datasets\\prepared_rfdetr_combined_v1_960\\train\\rsna_f4b33c44-a7c1-4a14-a094-34bf19b38fd5__rep2.jpg",
+  "annotated_path": "E:\\biyesheji\\yolo检测测试\\多数据集多配置_20260527_211902\\45_E_biyesheji_datasets_prepared_rfdetr_combined_v1_960_train_05_gate010_conf030\\annotated\\004_rsna_f4b33c44-a7c1-4a14-a094-34bf19b38fd5__rep2_pred.jpg",
+  "has_detection": false,
+  "num_detections": 0,
+  "gate_passed": true,
+  "gate_max_confidence": 0.10567019134759903,
+  "gate_num_hints": 2,
+  "no_box_reason": "detailed_conf_no_boxes",
+  "detections": [],
+  "gate_detections": [
+    {
+      "class_id": 1,
+      "class_name": "Atelectasis",
+      "class_cn": "肺不张",
+      "confidence": 0.10567019134759903,
+      "bbox_xyxy": [
+        614.3090209960938,
+        591.5549926757812,
+        777.5623779296875,
+        794.6039428710938
+      ]
+    },
+    {
+      "class_id": 7,
+      "class_name": "Lung Opacity",
+      "class_cn": "肺阴影",
+      "confidence": 0.10233107954263687,
+      "bbox_xyxy": [
+        614.998779296875,
+        591.3055419921875,
+        827.0426025390625,
+        817.7293701171875
+      ]
+    }
+  ]
+}

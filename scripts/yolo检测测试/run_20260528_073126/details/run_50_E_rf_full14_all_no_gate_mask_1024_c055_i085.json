@@ -1,0 +1,1612 @@
+{
+  "run_id": 50,
+  "dataset": "E_rf_full14_all",
+  "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428",
+  "config": {
+    "id": "no_gate_mask_1024_c055_i085",
+    "imgsz": 1024,
+    "conf": 0.55,
+    "iou": 0.85,
+    "gate": false,
+    "mask": true,
+    "augment": false
+  },
+  "sample_paths": [
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_697c98dcc1457ad774db7b42a4e1e8b4.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_424c14b6f0a526ca2e8b4e9be9f70e03__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6ed32587-0518-4b4b-95e6-a4b0651b1a6d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3fdcd01b-1029-40c9-be8a-a72876d0323b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_22c457789adf47032b18437119ddb469.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_00aecb01-a116-45a2-956c-08d2fa55433f__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b76341f1-7b72-4c86-aed2-9967a0b3c729.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_90b2b94e-efa8-4ff7-98e1-86ea3e33b575.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2f9c1b97-74a7-4781-bad3-c46cc08c69c8.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b7837ea29dd8bd1386f09cc1474320f0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000072_000__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_75be37d48999ddb3d534c634fd87deb4.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006948_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006851_033.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_3d267fca7c94f3426d1fc31b62efae19.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_9bfebbd8-d79d-4a61-9403-d33d3406fce7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_48a92383d627a10126b46b6bfae2bdb5.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_424aaa0a-b9a0-4766-a8dc-46ff4a5422db.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_80caa435b6ab5edaff4a0a758ffaec6e__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_32c41ed0-6704-465c-94d3-3073b9b4415e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8f2dd210a995d677029f2c3d285ff80e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026911_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026753_008.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_166ec2a0d12a881a828e8094bd8a278d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b6158255-d002-48a7-a283-af4ad2d8874a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001075_024.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ebf2bdff-9e1a-4365-9010-738d58b62944.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_8c6af598-175a-497b-8938-02c432afd70d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00011514_015.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_074db6a4ab3aebd54fa0f628eb0e9b0e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f09f740821c6160878d713149db4adf6__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b15b9b1b0af05f9ebdf361407582a541.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_7400568c-7ce2-4545-9400-909c2876bcc2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f0c719e77a94983d22ad4a1e96e37f34.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_27d43d8a-ffe0-41b6-a96a-3182901c1fe7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1e332eeb-da57-4857-8457-b8fc76941749.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8ac12a69ad57ca73535e04b6cfba5edb__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b7667cf1-104d-4413-93bc-49b1e9613e4b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028208_005.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_e24b6a01-19a2-4b29-a2fa-780e09347e2a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_dd5877f4-0c0f-40a7-b38e-48571110c728.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_952b065c0aac9ab20a9bcc051987a00f__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_046ad82db74a4155eaff3586b0d1e068__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_9e6b3b14058606fadddc95950f8b8e3b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_2f35a721ceb1f89cbbd33ade57b32f4e__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5227d616111561c6fa23dbc07cf46929.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028383_002.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b04f96a2-e122-43e7-93d6-f82ca84f6706.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b35dfbda-395c-4c9d-befb-331f6ac3da84.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_e4f130d7-0a85-4d4d-a989-936db8cbf598.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_87a3d945-d417-45a8-9f57-08cdb83e4e8b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_78d2518f-eeb8-4234-ab5a-6f41e02b5692.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3134ae04-5935-4337-9a7d-f190f118091b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_0f938aa7-9459-4c95-9b99-d0bf94cc789e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_14fbd0bf63f33188f29e54275fb7cafb__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00008365_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_55bf665e-e53b-4320-baa7-4fdaa54447db.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_fb31baa6cb3084cb283c11ee81c32f22__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5e7edf8a5f636b67a2a854b284360cfa.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00002395_007.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_84293339bfff0b76aadb731526ac3dd2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_fee46e386a84e134836e01d0b9a38154.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_43239708-0f20-410f-bd75-5c6d555bad79.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_9addd7f0-dd54-47db-b70e-bc9baffe2b14.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0059d21bef1793fa9522e4ec8cae1a1a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_a4b41309551add1836dd1f0e96e7c594__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f62e254cf73362e117599c99791f706f__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f8e34b28f4fa0c030e1d55b1190990f1__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_a2c7baa7-e6f5-4409-bf23-d96c54d6843b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_c723c6ffb2f746dff02c9538c6c593f4.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000661_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_34bdf073a7e41d1f1ad96d7f6bbb8e57.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_6d08a56a5d1e0918469413c81abc33bc__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2af2646f-3cc0-4ef2-a9e4-0beea36f335a__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8015e5edbf16541fef78e6f8859764e4__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_32652bc7-21e2-4aa4-ae0c-461950e4c131.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_67cbbbc94027667fe9fe8fe6ea07f9a2.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f9ed3bb4d581e085c189f563936b147d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5e81bf594edfd5481fc4a2fe942bb0a6__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1be3fba5-6b8b-47b4-aa7b-9d0d08d42f1f.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_d02e780f-2033-4dbc-a98b-94c1ef4e96cd.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_30c105116d347c2f1107e206362dd949__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_dab8bef96e96c74e44e44b513760086b.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_e0020913cd1889e9ee9a5196f24af33a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6eb8ad82-c8a2-42dd-9d02-f11c8544d7a7.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3a0fb504-c7fe-4f7e-9bf1-98560c74614d.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00002106_000__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4f81a1d0-73de-4203-aa75-b324441e9fca.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00030634_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_01b0510a8d3b0860429536653db5eb21.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0cb91b8fe14a6d51725371b1956750a0.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_224a5abded897e363278c10344aecc90.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000032_037.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_87ddbd40-b218-4bfd-9a82-2ea252e08c1e.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0a8b7a6bc6b604bd67eff9d5258b959a.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012834_008.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009705_000.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_01b0510a8d3b0860429536653db5eb21__rep1.jpg",
+    "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ac470a45-9da7-4880-b42f-399235ec80d6.jpg"
+  ],
+  "results": [
+    {
+      "image": "rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4a3b9bb7-f250-48f3-9ad2-a67999f53431.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0538
+    },
+    {
+      "image": "vinbig_697c98dcc1457ad774db7b42a4e1e8b4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_697c98dcc1457ad774db7b42a4e1e8b4.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2512
+    },
+    {
+      "image": "vinbig_424c14b6f0a526ca2e8b4e9be9f70e03__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_424c14b6f0a526ca2e8b4e9be9f70e03__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2033
+    },
+    {
+      "image": "rsna_6ed32587-0518-4b4b-95e6-a4b0651b1a6d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6ed32587-0518-4b4b-95e6-a4b0651b1a6d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.06
+    },
+    {
+      "image": "rsna_3fdcd01b-1029-40c9-be8a-a72876d0323b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3fdcd01b-1029-40c9-be8a-a72876d0323b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0612
+    },
+    {
+      "image": "vinbig_22c457789adf47032b18437119ddb469.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_22c457789adf47032b18437119ddb469.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.18
+    },
+    {
+      "image": "rsna_00aecb01-a116-45a2-956c-08d2fa55433f__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_00aecb01-a116-45a2-956c-08d2fa55433f__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0582
+    },
+    {
+      "image": "rsna_b76341f1-7b72-4c86-aed2-9967a0b3c729.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b76341f1-7b72-4c86-aed2-9967a0b3c729.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0602
+    },
+    {
+      "image": "rsna_90b2b94e-efa8-4ff7-98e1-86ea3e33b575.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_90b2b94e-efa8-4ff7-98e1-86ea3e33b575.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0588
+    },
+    {
+      "image": "rsna_2f9c1b97-74a7-4781-bad3-c46cc08c69c8.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2f9c1b97-74a7-4781-bad3-c46cc08c69c8.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0574
+    },
+    {
+      "image": "vinbig_b7837ea29dd8bd1386f09cc1474320f0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b7837ea29dd8bd1386f09cc1474320f0.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2203
+    },
+    {
+      "image": "chestx_00000072_000__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000072_000__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0549
+    },
+    {
+      "image": "vinbig_75be37d48999ddb3d534c634fd87deb4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_75be37d48999ddb3d534c634fd87deb4.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2455
+    },
+    {
+      "image": "chestx_00006948_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006948_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.059
+    },
+    {
+      "image": "chestx_00006851_033.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00006851_033.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.053
+    },
+    {
+      "image": "vinbig_3d267fca7c94f3426d1fc31b62efae19.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_3d267fca7c94f3426d1fc31b62efae19.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2273
+    },
+    {
+      "image": "rsna_9bfebbd8-d79d-4a61-9403-d33d3406fce7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_9bfebbd8-d79d-4a61-9403-d33d3406fce7.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 7,
+          "class": "Lung Opacity",
+          "class_cn": "肺阴影",
+          "confidence": 0.643521,
+          "bbox": [
+            273.54,
+            516.51,
+            506.81,
+            869.92
+          ]
+        }
+      ],
+      "seconds": 0.0893
+    },
+    {
+      "image": "vinbig_48a92383d627a10126b46b6bfae2bdb5.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_48a92383d627a10126b46b6bfae2bdb5.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.710177,
+          "bbox": [
+            1155.07,
+            710.31,
+            1449.45,
+            1091.64
+          ]
+        }
+      ],
+      "seconds": 0.327
+    },
+    {
+      "image": "rsna_424aaa0a-b9a0-4766-a8dc-46ff4a5422db.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_424aaa0a-b9a0-4766-a8dc-46ff4a5422db.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0751
+    },
+    {
+      "image": "vinbig_80caa435b6ab5edaff4a0a758ffaec6e__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_80caa435b6ab5edaff4a0a758ffaec6e__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.562669,
+          "bbox": [
+            978.53,
+            1712.89,
+            3001.0,
+            3103.62
+          ]
+        }
+      ],
+      "seconds": 0.484
+    },
+    {
+      "image": "rsna_32c41ed0-6704-465c-94d3-3073b9b4415e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_32c41ed0-6704-465c-94d3-3073b9b4415e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0751
+    },
+    {
+      "image": "vinbig_8f2dd210a995d677029f2c3d285ff80e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8f2dd210a995d677029f2c3d285ff80e.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.576833,
+          "bbox": [
+            1280.84,
+            670.99,
+            1631.18,
+            1052.77
+          ]
+        }
+      ],
+      "seconds": 0.4647
+    },
+    {
+      "image": "chestx_00026911_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026911_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0791
+    },
+    {
+      "image": "chestx_00026753_008.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00026753_008.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 3,
+      "detections": [],
+      "seconds": 0.0897
+    },
+    {
+      "image": "vinbig_166ec2a0d12a881a828e8094bd8a278d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_166ec2a0d12a881a828e8094bd8a278d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2157
+    },
+    {
+      "image": "rsna_b6158255-d002-48a7-a283-af4ad2d8874a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b6158255-d002-48a7-a283-af4ad2d8874a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0801
+    },
+    {
+      "image": "chestx_00001075_024.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00001075_024.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0841
+    },
+    {
+      "image": "rsna_ebf2bdff-9e1a-4365-9010-738d58b62944.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ebf2bdff-9e1a-4365-9010-738d58b62944.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0743
+    },
+    {
+      "image": "rsna_8c6af598-175a-497b-8938-02c432afd70d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_8c6af598-175a-497b-8938-02c432afd70d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0755
+    },
+    {
+      "image": "chestx_00011514_015.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00011514_015.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0746
+    },
+    {
+      "image": "vinbig_074db6a4ab3aebd54fa0f628eb0e9b0e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_074db6a4ab3aebd54fa0f628eb0e9b0e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1805
+    },
+    {
+      "image": "vinbig_f09f740821c6160878d713149db4adf6__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f09f740821c6160878d713149db4adf6__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2272
+    },
+    {
+      "image": "vinbig_b15b9b1b0af05f9ebdf361407582a541.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_b15b9b1b0af05f9ebdf361407582a541.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1849
+    },
+    {
+      "image": "rsna_7400568c-7ce2-4545-9400-909c2876bcc2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_7400568c-7ce2-4545-9400-909c2876bcc2.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0765
+    },
+    {
+      "image": "vinbig_f0c719e77a94983d22ad4a1e96e37f34.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f0c719e77a94983d22ad4a1e96e37f34.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.585454,
+          "bbox": [
+            1505.18,
+            867.12,
+            1824.1,
+            1215.57
+          ]
+        }
+      ],
+      "seconds": 0.443
+    },
+    {
+      "image": "rsna_27d43d8a-ffe0-41b6-a96a-3182901c1fe7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_27d43d8a-ffe0-41b6-a96a-3182901c1fe7.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0784
+    },
+    {
+      "image": "rsna_1e332eeb-da57-4857-8457-b8fc76941749.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1e332eeb-da57-4857-8457-b8fc76941749.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0717
+    },
+    {
+      "image": "vinbig_8ac12a69ad57ca73535e04b6cfba5edb__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8ac12a69ad57ca73535e04b6cfba5edb__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.291
+    },
+    {
+      "image": "rsna_b7667cf1-104d-4413-93bc-49b1e9613e4b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b7667cf1-104d-4413-93bc-49b1e9613e4b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0747
+    },
+    {
+      "image": "chestx_00028208_005.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028208_005.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0771
+    },
+    {
+      "image": "rsna_e24b6a01-19a2-4b29-a2fa-780e09347e2a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_e24b6a01-19a2-4b29-a2fa-780e09347e2a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0763
+    },
+    {
+      "image": "rsna_dd5877f4-0c0f-40a7-b38e-48571110c728.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_dd5877f4-0c0f-40a7-b38e-48571110c728.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0777
+    },
+    {
+      "image": "vinbig_952b065c0aac9ab20a9bcc051987a00f__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_952b065c0aac9ab20a9bcc051987a00f__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.650055,
+          "bbox": [
+            1130.4,
+            734.86,
+            1409.27,
+            1052.62
+          ]
+        }
+      ],
+      "seconds": 0.3314
+    },
+    {
+      "image": "vinbig_046ad82db74a4155eaff3586b0d1e068__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_046ad82db74a4155eaff3586b0d1e068__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2665
+    },
+    {
+      "image": "vinbig_9e6b3b14058606fadddc95950f8b8e3b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_9e6b3b14058606fadddc95950f8b8e3b.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.562218,
+          "bbox": [
+            1303.02,
+            1820.53,
+            2381.0,
+            2292.0
+          ]
+        }
+      ],
+      "seconds": 0.3064
+    },
+    {
+      "image": "vinbig_2f35a721ceb1f89cbbd33ade57b32f4e__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_2f35a721ceb1f89cbbd33ade57b32f4e__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.304
+    },
+    {
+      "image": "vinbig_5227d616111561c6fa23dbc07cf46929.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5227d616111561c6fa23dbc07cf46929.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.696192,
+          "bbox": [
+            1433.23,
+            2352.32,
+            2720.0,
+            2796.0
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.573682,
+          "bbox": [
+            1443.49,
+            2254.15,
+            2720.0,
+            2796.0
+          ]
+        }
+      ],
+      "seconds": 0.3654
+    },
+    {
+      "image": "chestx_00028383_002.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00028383_002.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.069
+    },
+    {
+      "image": "rsna_b04f96a2-e122-43e7-93d6-f82ca84f6706.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b04f96a2-e122-43e7-93d6-f82ca84f6706.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0752
+    },
+    {
+      "image": "rsna_b35dfbda-395c-4c9d-befb-331f6ac3da84.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_b35dfbda-395c-4c9d-befb-331f6ac3da84.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0717
+    },
+    {
+      "image": "rsna_e4f130d7-0a85-4d4d-a989-936db8cbf598.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_e4f130d7-0a85-4d4d-a989-936db8cbf598.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0793
+    },
+    {
+      "image": "rsna_87a3d945-d417-45a8-9f57-08cdb83e4e8b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_87a3d945-d417-45a8-9f57-08cdb83e4e8b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0801
+    },
+    {
+      "image": "rsna_78d2518f-eeb8-4234-ab5a-6f41e02b5692.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_78d2518f-eeb8-4234-ab5a-6f41e02b5692.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0647
+    },
+    {
+      "image": "rsna_3134ae04-5935-4337-9a7d-f190f118091b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3134ae04-5935-4337-9a7d-f190f118091b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0711
+    },
+    {
+      "image": "rsna_0f938aa7-9459-4c95-9b99-d0bf94cc789e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_0f938aa7-9459-4c95-9b99-d0bf94cc789e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.075
+    },
+    {
+      "image": "vinbig_14fbd0bf63f33188f29e54275fb7cafb__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_14fbd0bf63f33188f29e54275fb7cafb__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1937
+    },
+    {
+      "image": "chestx_00008365_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00008365_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0693
+    },
+    {
+      "image": "rsna_55bf665e-e53b-4320-baa7-4fdaa54447db.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_55bf665e-e53b-4320-baa7-4fdaa54447db.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0746
+    },
+    {
+      "image": "vinbig_fb31baa6cb3084cb283c11ee81c32f22__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_fb31baa6cb3084cb283c11ee81c32f22__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.3265
+    },
+    {
+      "image": "vinbig_5e7edf8a5f636b67a2a854b284360cfa.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5e7edf8a5f636b67a2a854b284360cfa.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2624
+    },
+    {
+      "image": "chestx_00002395_007.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00002395_007.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0663
+    },
+    {
+      "image": "vinbig_84293339bfff0b76aadb731526ac3dd2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_84293339bfff0b76aadb731526ac3dd2.jpg",
+      "boxes": 4,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.799687,
+          "bbox": [
+            869.07,
+            1689.29,
+            2732.0,
+            3070.59
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.639988,
+          "bbox": [
+            796.53,
+            2367.5,
+            2560.84,
+            3072.0
+          ]
+        },
+        {
+          "id": 3,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.602755,
+          "bbox": [
+            757.62,
+            2153.59,
+            2667.93,
+            3069.97
+          ]
+        },
+        {
+          "id": 4,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.567333,
+          "bbox": [
+            792.1,
+            1860.6,
+            2701.18,
+            3068.32
+          ]
+        }
+      ],
+      "seconds": 0.4294
+    },
+    {
+      "image": "vinbig_fee46e386a84e134836e01d0b9a38154.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_fee46e386a84e134836e01d0b9a38154.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.815334,
+          "bbox": [
+            1218.61,
+            2489.07,
+            2540.0,
+            3072.0
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.579476,
+          "bbox": [
+            1225.18,
+            2390.65,
+            2540.0,
+            3072.0
+          ]
+        }
+      ],
+      "seconds": 0.4024
+    },
+    {
+      "image": "rsna_43239708-0f20-410f-bd75-5c6d555bad79.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_43239708-0f20-410f-bd75-5c6d555bad79.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0802
+    },
+    {
+      "image": "rsna_9addd7f0-dd54-47db-b70e-bc9baffe2b14.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_9addd7f0-dd54-47db-b70e-bc9baffe2b14.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.08
+    },
+    {
+      "image": "vinbig_0059d21bef1793fa9522e4ec8cae1a1a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0059d21bef1793fa9522e4ec8cae1a1a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.256
+    },
+    {
+      "image": "vinbig_a4b41309551add1836dd1f0e96e7c594__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_a4b41309551add1836dd1f0e96e7c594__rep1.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.677339,
+          "bbox": [
+            1078.0,
+            812.13,
+            1375.67,
+            1171.42
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 4,
+          "class": "Consolidation",
+          "class_cn": "肺实变",
+          "confidence": 0.632985,
+          "bbox": [
+            195.39,
+            935.7,
+            561.4,
+            1302.47
+          ]
+        }
+      ],
+      "seconds": 0.3427
+    },
+    {
+      "image": "vinbig_f62e254cf73362e117599c99791f706f__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f62e254cf73362e117599c99791f706f__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2874
+    },
+    {
+      "image": "vinbig_f8e34b28f4fa0c030e1d55b1190990f1__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f8e34b28f4fa0c030e1d55b1190990f1__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.708786,
+          "bbox": [
+            1211.24,
+            938.7,
+            1518.49,
+            1293.83
+          ]
+        }
+      ],
+      "seconds": 0.3458
+    },
+    {
+      "image": "rsna_a2c7baa7-e6f5-4409-bf23-d96c54d6843b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_a2c7baa7-e6f5-4409-bf23-d96c54d6843b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0935
+    },
+    {
+      "image": "vinbig_c723c6ffb2f746dff02c9538c6c593f4.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_c723c6ffb2f746dff02c9538c6c593f4.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2482
+    },
+    {
+      "image": "chestx_00000661_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000661_000.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.629088,
+          "bbox": [
+            510.35,
+            755.72,
+            1022.5,
+            1024.0
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.622576,
+          "bbox": [
+            506.27,
+            805.9,
+            1023.69,
+            1024.0
+          ]
+        }
+      ],
+      "seconds": 0.1013
+    },
+    {
+      "image": "vinbig_34bdf073a7e41d1f1ad96d7f6bbb8e57.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_34bdf073a7e41d1f1ad96d7f6bbb8e57.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2085
+    },
+    {
+      "image": "vinbig_6d08a56a5d1e0918469413c81abc33bc__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_6d08a56a5d1e0918469413c81abc33bc__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.664274,
+          "bbox": [
+            1148.07,
+            915.56,
+            1553.34,
+            1414.67
+          ]
+        }
+      ],
+      "seconds": 0.3609
+    },
+    {
+      "image": "rsna_2af2646f-3cc0-4ef2-a9e4-0beea36f335a__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_2af2646f-3cc0-4ef2-a9e4-0beea36f335a__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0903
+    },
+    {
+      "image": "vinbig_8015e5edbf16541fef78e6f8859764e4__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_8015e5edbf16541fef78e6f8859764e4__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2621
+    },
+    {
+      "image": "rsna_32652bc7-21e2-4aa4-ae0c-461950e4c131.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_32652bc7-21e2-4aa4-ae0c-461950e4c131.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0987
+    },
+    {
+      "image": "vinbig_67cbbbc94027667fe9fe8fe6ea07f9a2.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_67cbbbc94027667fe9fe8fe6ea07f9a2.jpg",
+      "boxes": 2,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.671443,
+          "bbox": [
+            1109.08,
+            929.56,
+            1424.87,
+            1293.4
+          ]
+        },
+        {
+          "id": 2,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.550541,
+          "bbox": [
+            1041.49,
+            2394.28,
+            2304.0,
+            2880.0
+          ]
+        }
+      ],
+      "seconds": 0.3555
+    },
+    {
+      "image": "vinbig_f9ed3bb4d581e085c189f563936b147d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_f9ed3bb4d581e085c189f563936b147d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.253
+    },
+    {
+      "image": "vinbig_5e81bf594edfd5481fc4a2fe942bb0a6__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_5e81bf594edfd5481fc4a2fe942bb0a6__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 3,
+          "class": "Cardiomegaly",
+          "class_cn": "心脏增大",
+          "confidence": 0.61111,
+          "bbox": [
+            1369.61,
+            2085.14,
+            2615.0,
+            2704.0
+          ]
+        }
+      ],
+      "seconds": 0.3877
+    },
+    {
+      "image": "rsna_1be3fba5-6b8b-47b4-aa7b-9d0d08d42f1f.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_1be3fba5-6b8b-47b4-aa7b-9d0d08d42f1f.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1111
+    },
+    {
+      "image": "rsna_d02e780f-2033-4dbc-a98b-94c1ef4e96cd.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_d02e780f-2033-4dbc-a98b-94c1ef4e96cd.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1059
+    },
+    {
+      "image": "vinbig_30c105116d347c2f1107e206362dd949__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_30c105116d347c2f1107e206362dd949__rep1.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2965
+    },
+    {
+      "image": "vinbig_dab8bef96e96c74e44e44b513760086b.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_dab8bef96e96c74e44e44b513760086b.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.3147
+    },
+    {
+      "image": "vinbig_e0020913cd1889e9ee9a5196f24af33a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_e0020913cd1889e9ee9a5196f24af33a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2834
+    },
+    {
+      "image": "rsna_6eb8ad82-c8a2-42dd-9d02-f11c8544d7a7.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_6eb8ad82-c8a2-42dd-9d02-f11c8544d7a7.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1196
+    },
+    {
+      "image": "rsna_3a0fb504-c7fe-4f7e-9bf1-98560c74614d.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_3a0fb504-c7fe-4f7e-9bf1-98560c74614d.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.1043
+    },
+    {
+      "image": "chestx_00002106_000__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00002106_000__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 10,
+          "class": "Pleural effusion",
+          "class_cn": "胸腔积液",
+          "confidence": 0.612863,
+          "bbox": [
+            311.98,
+            585.11,
+            918.9,
+            1023.48
+          ]
+        }
+      ],
+      "seconds": 0.1156
+    },
+    {
+      "image": "rsna_4f81a1d0-73de-4203-aa75-b324441e9fca.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_4f81a1d0-73de-4203-aa75-b324441e9fca.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0829
+    },
+    {
+      "image": "chestx_00030634_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\chestx_00030634_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.086
+    },
+    {
+      "image": "vinbig_01b0510a8d3b0860429536653db5eb21.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_01b0510a8d3b0860429536653db5eb21.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.59084,
+          "bbox": [
+            1167.22,
+            712.83,
+            1406.54,
+            981.34
+          ]
+        }
+      ],
+      "seconds": 0.3461
+    },
+    {
+      "image": "vinbig_0cb91b8fe14a6d51725371b1956750a0.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0cb91b8fe14a6d51725371b1956750a0.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.3147
+    },
+    {
+      "image": "vinbig_224a5abded897e363278c10344aecc90.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_224a5abded897e363278c10344aecc90.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.2721
+    },
+    {
+      "image": "chestx_00000032_037.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00000032_037.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0813
+    },
+    {
+      "image": "rsna_87ddbd40-b218-4bfd-9a82-2ea252e08c1e.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_87ddbd40-b218-4bfd-9a82-2ea252e08c1e.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0816
+    },
+    {
+      "image": "vinbig_0a8b7a6bc6b604bd67eff9d5258b959a.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_0a8b7a6bc6b604bd67eff9d5258b959a.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.313
+    },
+    {
+      "image": "chestx_00012834_008.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00012834_008.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0814
+    },
+    {
+      "image": "chestx_00009705_000.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\train\\chestx_00009705_000.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0797
+    },
+    {
+      "image": "vinbig_01b0510a8d3b0860429536653db5eb21__rep1.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\vinbig_01b0510a8d3b0860429536653db5eb21__rep1.jpg",
+      "boxes": 1,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [
+        {
+          "id": 1,
+          "class_id": 0,
+          "class": "Aortic enlargement",
+          "class_cn": "主动脉增宽",
+          "confidence": 0.59084,
+          "bbox": [
+            1167.22,
+            712.83,
+            1406.54,
+            981.34
+          ]
+        }
+      ],
+      "seconds": 0.3193
+    },
+    {
+      "image": "rsna_ac470a45-9da7-4880-b42f-399235ec80d6.jpg",
+      "path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428\\test\\rsna_ac470a45-9da7-4880-b42f-399235ec80d6.jpg",
+      "boxes": 0,
+      "gate_passed": true,
+      "gate_max_conf": null,
+      "gate_count": null,
+      "removed_outside_body": 0,
+      "detections": [],
+      "seconds": 0.0795
+    }
+  ],
+  "summary": {
+    "run_id": 50,
+    "dataset": "E_rf_full14_all",
+    "dataset_path": "E:\\biyesheji\\datasets\\rf_detr_full14_recallclean_u7k_large2026_20260428",
+    "dataset_total_images": 2500,
+    "config_id": "no_gate_mask_1024_c055_i085",
+    "imgsz": 1024,
+    "conf": 0.55,
+    "iou": 0.85,
+    "gate": false,
+    "mask": true,
+    "augment": false,
+    "sample_size": 100,
+    "images_with_boxes": 19,
+    "coverage_percent": 19.0,
+    "missed_images": 81,
+    "total_boxes": 27,
+    "avg_boxes_per_image": 0.27,
+    "gate_skipped": 0,
+    "removed_outside_body": 3,
+    "errors": 0,
+    "seconds": 17.541,
+    "fps": 5.701
+  }
+}
