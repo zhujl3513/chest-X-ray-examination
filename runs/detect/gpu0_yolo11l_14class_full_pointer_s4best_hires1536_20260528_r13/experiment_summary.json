@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260528_160949",
+  "config_hash": "9fbac0c1cd",
+  "run_name": "gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r13",
+  "iteration_label": "gpu0_14class_full_pointer_s4best_hires1536",
+  "parent_run_name": null,
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\yolo_combined_14class_pointer_20260526\\data_14class_pointer.yaml",
+  "metric": 0.15860145029330242,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.16088917048009466,
+      "results_dict": {
+        "metrics/precision(B)": 0.3830064315399497,
+        "metrics/recall(B)": 0.37365821356287027,
+        "metrics/mAP50(B)": 0.33375716458380156,
+        "metrics/mAP50-95(B)": 0.16088917048009466,
+        "fitness": 0.16088917048009466
+      }
+    },
+    "test": {
+      "metric": 0.1678188318672192,
+      "results_dict": {
+        "metrics/precision(B)": 0.4318393984233805,
+        "metrics/recall(B)": 0.36439705026673835,
+        "metrics/mAP50(B)": 0.3533668757843647,
+        "metrics/mAP50-95(B)": 0.1678188318672192,
+        "fitness": 0.1678188318672192
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r13\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r13\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r13\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r13\\results_all_metrics.png"
+  ]
+}
