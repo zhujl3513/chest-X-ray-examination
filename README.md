@@ -203,7 +203,7 @@ Mamba+Transformer双路融合检测架构，包含：
 
 ## 作者
 
-朱俊霖
+junlin
 
 ## 许可证
 
