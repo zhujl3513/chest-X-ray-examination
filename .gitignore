@@ -4,6 +4,38 @@
 !README.md
 !requirements.txt
 !记忆.md
+!.trae/
+!.trae/rules/
+!.trae/rules/*.txt
+
+# ============================================================
+# ★ 永久排除目录/文件 (禁止推送到gitee/GitHub)
+# ============================================================
+datasets/
+models/*.pt
+models/*.pth
+models/*.safetensors
+models/*.onnx
+models/*.weights
+models/*.bin
+postgres/
+runs/**/*.pt
+runs/**/*.pth
+runs/**/*.safetensors
+runs/**/*.onnx
+runs/**/*.weights
+runs/**/*.bin
+runs/**/weights/
+runs/**/best.pt
+runs/**/last.pt
+scripts/yolo检测测试/
+venv/
+论文pdf/
+lwdetr_dinov2_small_o365_checkpoint.pth
+yolo11l.pt
+yolo11n.pt
+resume_backups/
+# ============================================================
 
 # 核心训练/推理脚本
 !train_yolo_detection_v1.py
@@ -41,12 +73,12 @@
 !docs/**/*.mmd
 !docs/**/*.tsx
 
-# 模型权重（仅目录结构，不传大文件）
-# ★ 规则: 禁止上传超过15MB的文件到git, 所有模型权重不上传
+# 模型权重（仅保留目录结构标记，不传权重文件）
+# ★ 禁止上传任何模型权重(.pt/.pth/.safetensors/.onnx)到git
 !models/
 !models/.gitkeep
 
-# runs目录（仅轻量元数据）
+# runs目录（仅保留轻量训练结果元数据，禁止上传权重）
 !runs/
 !runs/data_prep/
 !runs/data_prep/**/
@@ -63,3 +95,16 @@
 !runs/classify/**/experiment_summary.json
 !runs/classify/**/history.csv
 !runs/classify/**/label_metrics.json
+# runs/detect: 仅允许训练结果元数据
+!runs/detect/
+!runs/detect/**/
+!runs/detect/**/args.yaml
+!runs/detect/**/results.csv
+!runs/detect/**/experiment_manifest.json
+!runs/detect/**/experiment_summary.json
+!runs/detect/**/evaluation_summary.json
+!runs/detect/**/per_class_metrics.json
+!runs/detect/**/roc_auc_report.json
+!runs/detect/**/Plots/
+!runs/detect/**/Plots/*.png
+!runs/detect/**/Plots/*.jpg
