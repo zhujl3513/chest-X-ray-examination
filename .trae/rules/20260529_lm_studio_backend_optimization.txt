@@ -1,0 +1,54 @@
+20260529 LM Studio后端优化 — VLM→LLM管道集成完成
+
+## Plan
+1. 完善lm_manager.py LMPipeline类，实现VLM优先→LLM的流水线
+2. 在app_streamlit.py集成LMPipeline，YOLO检测→VLM视觉分析→LLM报告生成
+3. 为VLM编写详细中文提示词（覆盖全部解剖区域、YOLO验证、结构化输出）
+4. 测试3轮自动加载卸载流程
+5. git备份推送
+
+## Execution
+
+### lm_manager.py 核心改造
+- LOAD_TIMEOUT: 300→600秒（35B模型加载极慢）
+- IDLE_UNLOAD_SECONDS: 30→1800秒（LLM不闲时卸载）
+- 新增_probe_model_responsive()推理探测，作为状态API的fallback（状态API可能在模型加载期间不更新）
+- load_model()每30秒后开始用推理探测验证模型是否真正就绪
+- llm_generate_report()不再调度闲时卸载（LLM保持加载状态）
+- VLM的_ensure_vlm_loaded()会自动先卸载LLM腾显存
+
+### app_streamlit.py 集成改动
+- 顶部导入from scripts.utils.lm_manager import LMPipeline, activity_touch
+- 新增_USE_VLM_PIPELINE = True开关和_get_pipeline()单例
+- 新增_generate_llm_report_with_vlm()函数（约70行）：
+  - 转换原始图片为base64
+  - 调用pipeline.run_full_pipeline()执行VLM→LLM全流程
+  - VLM失败时自动回退到直接LLM
+- 新增_encode_image_to_base64_for_vlm()图片编码函数
+- generate_medical_report()增加original_image参数，有图片时走VLM管道
+- _start_report_generation_job()增加original_image参数，在线程中传递
+- 调用点(原3037行)job_args增加img_rgb_np（原始RGB图片）
+
+### 3轮加载卸载测试结果
+- VLM(4B): 每次6.1秒加载完成 ✅ 自动加载卸载完美
+- LLM(35B): 300秒超时，状态API始终显示not-loaded
+  - 经推理探测确认：模型确实未加载（返回"Model is unloaded"）
+  - 原因：35B模型从冷启动加载需要5-10+分钟
+- 用户实际只预加载了VLM+Reranker（LLM并未预加载）
+
+### VLM提示词 (lm_manager.py _build_vlm_prompt)
+- 角色：20年临床经验放射科医师
+- 任务：评估图像质量→逐一检查肺野/肺门/心脏纵隔/胸膜胸壁/骨骼/膈肌/软组织→验证YOLO检出→标注额外发现
+- 输出结构：图像质量评估→分区视觉观察→YOLO检出验证(✅/⚠️/❌)→额外发现→综合印象
+- 约束：严禁编造、未见异常写"未见明显异常"、不做诊断
+
+### LLM提示词
+- 原有9章结构完整保留，未被修改
+- 通过_build_llm_prompt_with_vlm()融合VLM分析结果
+
+## Result
+- VLM动态加载卸载完美运行（6秒加载，3秒卸载）
+- LLM加载极慢（5-10分钟），策略改为"加载后保持、VLM需要时才卸载"
+- app_streamlit.py集成完成，编译通过
+- VLM→LLM管道已就绪，等待用户手动加载35B LLM后进行端到端测试
+- 待用户确认LLM加载完成后进行端到端测试（YOLO→VLM→LLM完整流程）

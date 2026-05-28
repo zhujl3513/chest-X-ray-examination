@@ -24,6 +24,41 @@ import numpy as np
 import cv2
 import torch, re, pickle as pkl, gc
 from PIL import Image, ImageDraw, ImageFont
+from scripts.utils.lm_manager import LMPipeline, activity_touch
+
+
+def _patch_streamlit_upload_diagnostics():
+    if os.environ.get("BIYESHEJI_UPLOAD_DIAG", "").strip() != "1":
+        return
+    try:
+        from streamlit.web.server.upload_file_request_handler import UploadFileRequestHandler
+    except Exception:
+        return
+    if getattr(UploadFileRequestHandler, "_biyesheji_upload_diag", False):
+        return
+    original_send_error = UploadFileRequestHandler.send_error
+
+    def _send_error_with_log(self, status_code=500, **kwargs):
+        try:
+            print(
+                "[UploadDiag] "
+                f"status={status_code}, reason={kwargs.get('reason')}, "
+                f"method={getattr(self.request, 'method', '')}, "
+                f"uri={getattr(self.request, 'uri', '')}, "
+                f"origin={self.request.headers.get('Origin')}, "
+                f"content_type={self.request.headers.get('Content-Type')}, "
+                f"content_length={self.request.headers.get('Content-Length')}",
+                flush=True,
+            )
+        except Exception:
+            pass
+        return original_send_error(self, status_code, **kwargs)
+
+    UploadFileRequestHandler.send_error = _send_error_with_log
+    UploadFileRequestHandler._biyesheji_upload_diag = True
+
+
+_patch_streamlit_upload_diagnostics()
 
 _MODEL_ROOT = Path("E:/")
 _LM_STUDIO_BASE_URL = "http://localhost:1234/v1"
@@ -35,6 +70,14 @@ _LM_STUDIO_EXPERT_COUNT = 8
 _LM_STUDIO_TIMEOUT = 1200
 _LM_STUDIO_EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
 _LM_STUDIO_RERANKER_MODEL = "qwen3-reranker-8b"
+_USE_VLM_PIPELINE = True
+_pipeline = None
+
+def _get_pipeline():
+    global _pipeline
+    if _pipeline is None:
+        _pipeline = LMPipeline()
+    return _pipeline
 
 def _has_faiss_kb(path: Path) -> bool:
     return (path / "index.faiss").exists() and (path / "chunks.pkl").exists()
@@ -76,6 +119,7 @@ _ENABLE_THINKING = True
 import sys as _sys_module
 import threading as _threading_module
 import concurrent.futures as _futures_module
+import queue as _queue_module
 _S3_R12_MODEL = _PROJECT_ROOT / "runs/detect/pipeline_s3_14class_transfer_896_20260522_r12/weights/best.pt"
 _LLM_DISEASE_KB = {
     "气胸": {"category":"胸膜病变","imaging_terms":"肺纹理消失、脏层胸膜线可见、肺组织向肺门压缩","clinical_significance":"可导致呼吸衰竭，张力性气胸危及生命","common_causes":["自发性气胸","外伤","COPD","医源性"],"red_flags":["张力性气胸为急症需立即处理"],"differential_diagnoses":[{"condition":"肺大疱","probability":"中","rationale":"需鉴别薄壁含气囊腔"}],"recommendations":["立即评估压缩程度","观察或胸腔闭式引流","胸部CT进一步明确"],"treatment_guidelines":["轻度(<20%)观察","中度需穿刺抽气","重度行胸腔闭式引流"]},
@@ -120,22 +164,47 @@ def _lm_studio_embed(texts, model=None):
     return np.array([r.embedding for r in resp.data], dtype="float32")
 
 def _lm_studio_rerank(query, documents, model=None):
-    """通过LM Studio API获取rerank分数（LM Studio不支持/rerank端点，使用chat完成API替代）"""
-    import requests as _requests
+    """通过LM Studio chat completions API实现rerank评分
+    
+    LM Studio没有原生/v1/rerank端点，所以用chat接口让reranker模型
+    对每个文档打分(0-1)来实现精排。
+    """
+    from openai import OpenAI
     m = model or _LM_STUDIO_RERANKER_MODEL
     try:
-        resp = _requests.post(
-            f"{_LM_STUDIO_BASE_URL}/rerank",
-            json={"model": m, "query": query, "documents": documents},
-            headers={"Authorization": f"Bearer {_LM_STUDIO_API_KEY}"},
-            timeout=60
-        )
-        results = resp.json().get("results", [])
-        if results:
-            return [r.get("relevance_score", 0.0) for r in results]
-    except Exception:
-        pass
-    print("[RAG] LM Studio /v1/rerank端点不可用，已跳过Reranker精排，使用混合评分排序", flush=True)
+        client = OpenAI(base_url=_LM_STUDIO_BASE_URL, api_key=_LM_STUDIO_API_KEY, timeout=90)
+        # 批量构建评分请求：让模型对每个文档与query的相关性打分
+        scores = []
+        batch_prompt = "你是一个文档相关性评分器。给定一个查询和一个文档片段，请只输出一个0到1之间的小数，表示文档与查询的相关程度。1表示完全相关，0表示完全不相关。只输出数字，不要其他文字。"
+        import concurrent.futures
+        import re as _re_rerank
+
+        def _score_doc(doc_text):
+            try:
+                resp = client.chat.completions.create(
+                    model=m,
+                    messages=[
+                        {"role": "system", "content": batch_prompt},
+                        {"role": "user", "content": f"查询：{query}\n\n文档：{doc_text[:300]}"}
+                    ],
+                    max_tokens=8,
+                    temperature=0.0,
+                )
+                raw = resp.choices[0].message.content.strip()
+                nums = _re_rerank.findall(r'[\d.]+', raw)
+                score = float(nums[0]) if nums else 0.0
+                return min(max(score, 0.0), 1.0)
+            except Exception:
+                return 0.0
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(documents)) as executor:
+            scores = list(executor.map(_score_doc, documents))
+        if len(scores) == len(documents):
+            print(f"[RAG] Reranker精排完成: {len(scores)}篇文档, 最高分={max(scores):.3f}", flush=True)
+            return scores
+    except Exception as exc:
+        print(f"[RAG] LM Studio Reranker不可用: {exc}", flush=True)
+    print("[RAG] Reranker不可用，已跳过精排，使用混合评分排序", flush=True)
     return []
 
 def _free_embedding():
@@ -208,8 +277,29 @@ def _do_rag_retrieval(detections):
     print(f"[RAG] 知识库加载总耗时: {t2-t1:.1f}s", flush=True)
     _sys_module.stdout.flush()
 
+    disease_aliases = {
+        "气胸": "pneumothorax pleural line collapsed lung",
+        "肺不张": "atelectasis volume loss mediastinal shift",
+        "钙化": "calcification calcified pulmonary nodule",
+        "心影增大": "cardiomegaly cardiothoracic ratio enlarged heart",
+        "心脏增大": "cardiomegaly cardiothoracic ratio enlarged heart",
+        "肺实变": "consolidation pneumonia air bronchogram",
+        "间质性肺病": "interstitial lung disease ILD reticular opacity",
+        "浸润": "infiltration infiltrate pneumonia opacity",
+        "肺阴影": "lung opacity pulmonary opacity chest radiograph",
+        "肺部高密度影": "lung opacity pulmonary opacity chest radiograph",
+        "结节/肿块": "nodule mass pulmonary nodule lung cancer",
+        "其他病灶": "other lesion abnormality chest x-ray",
+        "胸腔积液": "pleural effusion costophrenic angle blunting",
+        "胸膜增厚": "pleural thickening pleural disease",
+        "肺纤维化": "pulmonary fibrosis reticular opacity honeycombing",
+        "正常胸部": "normal chest x-ray radiology report",
+    }
     det_cns = [d.get("class_cn", "") for d in detections[:5]] or ["正常胸部"]
-    queries = [f"胸部X线 {cn} 诊断 影像学特征 临床管理" for cn in det_cns if cn]
+    queries = [
+        f"胸部X线 {cn} {disease_aliases.get(cn, '')} diagnosis imaging findings radiology report"
+        for cn in det_cns if cn
+    ]
     all_docs = []
     seen_texts = set()
     for q in queries:
@@ -229,9 +319,6 @@ def _do_rag_retrieval(detections):
                     rt = ch["text"].strip().replace('\n', ' ').replace('\t', ' ')
                     rt = re.sub(r'\s+', ' ', rt)[:1500]
                     if len(rt) < 30:
-                        continue
-                    cn_chars = sum(1 for c in rt if '\u4e00' <= c <= '\u9fff')
-                    if len(rt) > 50 and cn_chars < 10:
                         continue
                     tkey = rt[:120]
                     if tkey in seen_texts:
@@ -257,9 +344,12 @@ def _do_rag_retrieval(detections):
             doc_texts = [d["text"] for d in all_docs]
             query = "胸部X线影像学发现 临床诊断 治疗"
             scores = _lm_studio_rerank(query, doc_texts)
-            for d, s in zip(all_docs, scores):
-                d["rerank_score"] = s
-            all_docs.sort(key=lambda x: x.get("rerank_score", 0), reverse=True)
+            if len(scores) == len(all_docs):
+                for d, s in zip(all_docs, scores):
+                    d["rerank_score"] = s
+                all_docs.sort(key=lambda x: x.get("rerank_score", x.get("hybrid_score", 0)), reverse=True)
+            else:
+                all_docs.sort(key=lambda x: x.get("hybrid_score", x["score"]), reverse=True)
             t6 = _time_module.time()
             print(f"[RAG] Reranker精排耗时: {t6-t5:.1f}s", flush=True)
             _sys_module.stdout.flush()
@@ -276,7 +366,7 @@ def _do_rag_retrieval(detections):
         if k not in seen:
             seen.add(k)
             unique.append(d)
-    result = unique[:6]
+    result = unique[:8]
     print(f"[RAG] 检索完成, 总耗时: {_time_module.time()-t0:.1f}s, 最终文档数: {len(result)}", flush=True)
     _sys_module.stdout.flush()
     return result
@@ -340,7 +430,7 @@ def _build_full_prompt(detections, patient_info, image_shape):
     rag_ctx = "（未检索到相关文献）"
     if rag_docs:
         rag_ctx = "### 检索文献\n\n"
-        for i, d in enumerate(rag_docs[:3]):
+        for i, d in enumerate(rag_docs[:5]):
             rs = d.get('rerank_score', d.get('hybrid_score', d.get('score', 0)))
             rag_ctx += f"{i+1}. [得分={rs:.3f}] {d['text'][:300]}\n\n"
     else:
@@ -424,75 +514,57 @@ def _build_full_prompt(detections, patient_info, image_shape):
 
     return prompt, sorted_dets, rag_docs
 
-def _build_fallback_report(sorted_dets, patient_info, image_shape):
-    img_w, img_h = image_shape[:2] if image_shape else (0, 0)
-    now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    lines = ["# 医学影像AI辅助分析报告", ""]
-    lines.append(f"**报告时间：** {now_str} | **图像分辨率：** {img_w}×{img_h}像素")
-    lines.append("**⚠️ LLM超时/异常，以下为系统自动生成的简易模板报告**")
-    lines.append("")
-    lines.append("## 一、基础检查信息")
-    name = patient_info.get('name', '患者')
-    lines.append(f"患者：{name}，年龄：{patient_info.get('age','未提供')}，性别：{patient_info.get('gender','未提供')}")
-    lines.append(f"主诉：{patient_info.get('symptoms','未提供')}，持续时间：{patient_info.get('symptom_duration','未提供')}，既往病史：{patient_info.get('medical_history','未提供')}")
-    lines.append(f"检测信息：共检出异常{len(sorted_dets)}处")
-    if sorted_dets:
-        lines.append("")
-        lines.append("| 序号 | 病变类型 | 置信度 | 位置 | 面积(px²) | 坐标 |")
-        lines.append("|------|----------|--------|------|-----------|------|")
-        for i, d in enumerate(sorted_dets):
-            cn = d.get("class_cn", d.get("class", "未知"))
-            cf = d.get("confidence", 0)
-            bb = d.get("bbox", [0,0,0,0])
-            pa = (bb[2]-bb[0])*(bb[3]-bb[1])
-            lines.append(f"| {i+1} | {cn} | {cf*100:.1f}% | ({bb[0]},{bb[1]})→({bb[2]},{bb[3]}) | {int(pa)} | ({bb[0]},{bb[1]},{bb[2]},{bb[3]}) |")
-        lines.append("")
-    lines.append("## 二、影像学发现")
-    if sorted_dets:
-        lines.append(f"AI检测系统共检出 **{len(sorted_dets)}** 处异常发现：")
-        lines.append("")
-        for i, d in enumerate(sorted_dets):
-            cn = d.get("class_cn", "")
-            kb = _LLM_DISEASE_KB.get(cn, {})
-            if kb:
-                lines.append(f"**{i+1}. {cn}**")
-                lines.append(f"- 影像特征: {kb.get('imaging_terms','')}")
-                lines.append(f"- 临床意义: {kb.get('clinical_significance','')}")
-                lines.append(f"- 建议: {'; '.join(kb.get('recommendations',[])[:3])}")
-                lines.append("")
-    else:
-        lines.append("本次胸部X线检查 **未检出明显异常病变**。")
-        lines.append("")
-        lines.append("### 阴性所见：")
-        lines.append("1. 肺野透亮度正常，肺纹理分布未见异常，未见明确实变或结节")
-        lines.append("2. 心影大小形态在正常范围，纵隔宽度正常")
-        lines.append("3. 双侧肋膈角锐利，胸膜线光滑，未见胸腔积液")
-        lines.append("4. 骨骼结构完整，未见明确骨质破坏或骨折")
-        lines.append("")
-    lines.append("## 三、影像诊断印象")
-    if sorted_dets:
-        for i, d in enumerate(sorted_dets):
-            cn = d.get("class_cn", "未知")
-            lines.append(f"{i+1}. {cn}（详见上述描述）")
-    else:
-        lines.append("1. 本次胸部X线检查未见明确活动性病变")
-        lines.append("2. 建议结合临床症状及实验室检查综合判断")
-    lines.append("")
-    lines.append("## 四、临床建议")
-    lines.append("1. 请结合临床症状及实验室检查进一步评估")
-    lines.append("2. 如有持续症状，建议胸部CT进一步明确")
-    lines.append("3. 建议定期随访观察")
-    lines.append("")
-    lines.append("## 五、总结")
-    if sorted_dets:
-        cn_list = '、'.join([d.get('class_cn','') for d in sorted_dets[:3]])
-        lines.append(f"{name}胸部X线检查检出{cn_list}等异常。建议结合临床进一步评估，必要时行胸部CT检查。")
-    else:
-        lines.append(f"{name}的胸部X线检查未见明确活动性异常表现，建议结合临床症状综合判断，如有持续不适建议随访复查。")
-    lines.append("")
-    lines.append("---")
-    lines.append("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。")
-    return "\n".join(lines)
+_NON_LLM_REPORT_MARKERS = (
+    "LLM超时/异常",
+    "系统自动生成的简易模板报告",
+    "检测结果优先摘要",
+    "报告生成中，检测结果已优先完成",
+    "完整报告正在后台生成",
+    "当前展示快速摘要",
+)
+
+
+def _sanitize_llm_report_text(report_text):
+    text = str(report_text or "").strip()
+    if not text:
+        return ""
+    if any(marker in text for marker in _NON_LLM_REPORT_MARKERS):
+        return ""
+    return text
+
+
+def _sync_report_jobs_to_results():
+    batch_results = st.session_state.get("batch_results") or []
+    changed = False
+    for result in batch_results:
+        if result.get("report_status") in ("done", "error"):
+            continue
+        job_state = _get_report_job_state(result.get("report_job_key"))
+        if not job_state:
+            continue
+        status = job_state.get("status")
+        if status == "done" and job_state.get("report"):
+            result["medical_report"] = job_state["report"]
+            result["report_status"] = "done"
+            changed = True
+        elif status == "error":
+            result["medical_report"] = None
+            result["report_status"] = "error"
+            changed = True
+    if batch_results:
+        all_done = all((r.get("report_status") in ("done", "error")) for r in batch_results)
+        if st.session_state.get("reports_pending") and all_done:
+            st.session_state.reports_pending = False
+            changed = True
+    return changed
+
+
+@st.fragment(run_every=2.5)
+def _report_auto_refresh_fragment():
+    if not st.session_state.get("reports_pending"):
+        return
+    if _sync_report_jobs_to_results():
+        st.rerun()
 
 def _generate_llm_report(detections, patient_info, image_shape):
     t0 = _time_module.time()
@@ -526,10 +598,9 @@ def _generate_llm_report(detections, patient_info, image_shape):
         print(f"[LM Studio] 生成完成: {out_tokens}tok/{gen_time:.1f}s={tok_per_sec:.1f}tok/s (prompt_tokens={prompt_tokens})", flush=True)
         _sys_module.stdout.flush()
     except Exception as e:
-        print(f"[LM Studio] API调用失败，使用回退报告: {e}", flush=True)
+        print(f"[LM Studio] API调用失败，未生成医学报告: {e}", flush=True)
         _sys_module.stdout.flush()
-        fallback = _build_fallback_report(sorted_dets, patient_info, image_shape)
-        return fallback, sorted_dets, rag_docs, "", _LM_STUDIO_MAX_TOKENS
+        raise
 
     thinking = ""
     rr = raw_out
@@ -567,6 +638,74 @@ def _generate_llm_report(detections, patient_info, image_shape):
     return cleaned, sorted_dets, rag_docs, thinking, _LM_STUDIO_MAX_TOKENS
 
 
+def _generate_llm_report_with_vlm(detections, patient_info, image_shape, original_image_np):
+    t0 = _time_module.time()
+    print(f"[VLM Pipeline] 开始VLM→LLM报告生成", flush=True)
+    _sys_module.stdout.flush()
+
+    if original_image_np is None:
+        print(f"[VLM Pipeline] 无原始图片，回退到直接LLM", flush=True)
+        return _generate_llm_report(detections, patient_info, image_shape)
+
+    img_base64 = _encode_image_to_base64_for_vlm(original_image_np)
+
+    pipeline = _get_pipeline()
+    try:
+        result = pipeline.run_full_pipeline(
+            image_base64=img_base64,
+            detections=detections,
+            patient_info=patient_info,
+            image_shape=image_shape,
+        )
+        report = result.get("report", "").strip()
+        vlm_analysis = result.get("vlm_analysis", "")
+        vlm_thinking = result.get("vlm_thinking", "")
+        llm_thinking = result.get("llm_thinking", "")
+        sorted_dets = result.get("sorted_dets", detections)
+        rag_docs = result.get("rag_docs", [])
+
+        cleaned = report.replace('\r\n', '\n').replace('\r', '\n').strip()
+        mark = re.search(r'\[输出完毕\]', cleaned)
+        if mark:
+            cleaned = cleaned[:mark.start()]
+        for pfx in [r'^(好的[，,]?\s*)?(以下是[^\n]*\n)', r'^(好的[，,]?\s*)?(这是[^\n]*\n)']:
+            cleaned = re.sub(pfx, '', cleaned)
+        cleaned = cleaned.strip()
+
+        if vlm_analysis and vlm_analysis != "（VLM视觉分析未完成，以下报告仅基于YOLO检测结果）":
+            print(f"[VLM Pipeline] 完成: 报告={len(cleaned)}chars, VLM分析={len(vlm_analysis)}chars, 总耗时={_time_module.time()-t0:.1f}s", flush=True)
+        else:
+            print(f"[VLM Pipeline] VLM未产出分析，LLM直接生成。总耗时={_time_module.time()-t0:.1f}s", flush=True)
+        _sys_module.stdout.flush()
+
+        thinking = vlm_thinking or llm_thinking or ""
+        return cleaned, sorted_dets, rag_docs, thinking, 80000
+
+    except Exception as e:
+        print(f"[VLM Pipeline] 失败: {e}，回退到直接LLM", flush=True)
+        _sys_module.stdout.flush()
+        return _generate_llm_report(detections, patient_info, image_shape)
+
+
+def _encode_image_to_base64_for_vlm(image_np):
+    if image_np.max() <= 1.0:
+        image_np = (image_np * 255).astype(np.uint8)
+    if len(image_np.shape) == 3 and image_np.shape[2] == 3:
+        pass
+    elif len(image_np.shape) == 3 and image_np.shape[2] == 4:
+        image_np = image_np[:, :, :3]
+    elif len(image_np.shape) == 2:
+        image_np = cv2.cvtColor(image_np, cv2.COLOR_GRAY2RGB)
+    success, buffer = cv2.imencode('.png', cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR))
+    if not success:
+        pil_img = Image.fromarray(image_np.astype(np.uint8))
+        buf = io.BytesIO()
+        pil_img.save(buf, format='PNG')
+        buf.seek(0)
+        return base64.b64encode(buf.read()).decode('utf-8')
+    return base64.b64encode(buffer.tobytes()).decode('utf-8')
+
+
 def _generate_llm_chat_response(user_input: str, chat_history: list) -> str:
     """使用同一个LM Studio LLM生成医学咨询回复，失败时回退到本地规则。"""
     from openai import OpenAI
@@ -580,7 +719,7 @@ def _generate_llm_chat_response(user_input: str, chat_history: list) -> str:
     recent_report = ""
     if st.session_state.get("batch_results"):
         for result in reversed(st.session_state.batch_results):
-            report = str(result.get("medical_report") or "").strip()
+            report = _sanitize_llm_report_text(result.get("medical_report"))
             if report:
                 recent_report = report[:2500]
                 break
@@ -633,7 +772,7 @@ def _generate_llm_chat_response(user_input: str, chat_history: list) -> str:
 st.set_page_config(
     page_title="胸部肺炎病灶X线AI辅助诊断系统",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 st.markdown("""
@@ -641,14 +780,24 @@ st.markdown("""
 html, body, [class*="css"] {
     font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
 }
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+}
 .stApp {
-    background: #f5f7fb;
+    background:
+        radial-gradient(circle at 12% 8%, rgba(90, 151, 230, 0.18), transparent 26%),
+        linear-gradient(135deg, #f7fbff 0%, #eef4fb 48%, #f8fbff 100%);
     color: #1d2733;
 }
 .block-container {
     max-width: 1480px;
-    padding-top: 1.2rem;
+    padding-top: 0.15rem;
     padding-bottom: 2.2rem;
+}
+.stMainBlockContainer {
+    padding-top: 0.15rem !important;
 }
 .main-header {
     font-size: 1.62rem;
@@ -658,10 +807,12 @@ html, body, [class*="css"] {
     letter-spacing: 0;
     text-align: left;
     padding: 1.0rem 1.1rem;
-    border: 1px solid #d7e0eb;
+    border: 1px solid rgba(215, 224, 235, 0.72);
     border-left: 5px solid #2673b8;
     border-radius: 8px;
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
     margin: 0 0 1.1rem 0;
     box-shadow: 0 8px 24px rgba(38, 80, 120, 0.08);
 }
@@ -669,6 +820,7 @@ html, body, [class*="css"] {
     font-size: 0.96rem;
     color: #5e6b7a;
     margin: -0.45rem 0 1rem 0.2rem;
+    display: none;
 }
 .chat-message {
     padding: 0.85rem 0.95rem;
@@ -686,17 +838,32 @@ html, body, [class*="css"] {
     border-left: 4px solid #1fa98b;
 }
 .result-card {
-    background-color: #ffffff;
-    border: 1px solid #d7e0eb;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(215, 224, 235, 0.74);
     border-radius: 8px;
     padding: 1rem;
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
     box-shadow: 0 6px 18px rgba(25, 45, 70, 0.06);
     margin: 0.5rem 0;
 }
+[data-testid="stAppViewContainer"] {
+    background: transparent;
+    padding-top: 0 !important;
+}
+[data-testid="stAppViewContainer"] > .main,
+section.main,
+section.main > div,
+div[data-testid="stMain"] {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
 [data-testid="stSidebar"] {
     min-width: 250px !important;
-    background: #111827;
-    border-right: 1px solid #1f2937;
+    background: rgba(17, 24, 39, 0.88);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border-right: 1px solid rgba(31, 41, 55, 0.8);
 }
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
@@ -714,26 +881,68 @@ html, body, [class*="css"] {
 [data-testid="stSidebar"] [role="radiogroup"] label:hover {
     background: rgba(255,255,255,0.08);
 }
+[data-testid="stSidebarCollapseButton"] {
+    z-index: 1000000 !important;
+    pointer-events: auto !important;
+}
+[data-testid="stSidebarCollapseButton"] * {
+    pointer-events: auto !important;
+}
+[data-testid="stSidebar"][aria-expanded="false"] + div,
+section[data-testid="stSidebar"][aria-expanded="false"] + div {
+    margin-left: 0 !important;
+    width: 100% !important;
+}
+[data-testid="collapsedControl"] {
+    left: 0.35rem !important;
+    top: 0.45rem !important;
+    z-index: 999999 !important;
+}
 [data-testid="collapsedControl"] button {
-    background: #ffffff !important;
-    border: 1px solid #d7e0eb !important;
+    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid rgba(215, 224, 235, 0.86) !important;
     border-radius: 0 8px 8px 0 !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 4px 12px rgba(25, 45, 70, 0.12);
 }
+header[data-testid="stHeader"],
+[data-testid="stHeader"],
 .stApp > header {
     display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    background: transparent !important;
+}
+div[data-testid="stToolbar"],
+div[data-testid="stDecoration"],
+div[data-testid="stStatusWidget"],
+div[data-testid="stHeaderActionElements"],
+#MainMenu,
+footer {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-color: #d7e0eb !important;
+    border-color: rgba(215, 224, 235, 0.76) !important;
     border-radius: 8px !important;
     box-shadow: 0 6px 18px rgba(25, 45, 70, 0.05);
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
 }
 div[data-testid="stMetric"] {
-    background: #ffffff;
-    border: 1px solid #d7e0eb;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(215, 224, 235, 0.76);
     border-radius: 8px;
     padding: 0.8rem 0.9rem;
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
     box-shadow: 0 5px 14px rgba(25, 45, 70, 0.05);
 }
 div[data-testid="stMetricLabel"] p {
@@ -762,10 +971,12 @@ div[data-testid="stMetricValue"] {
     color: #ffffff !important;
 }
 [data-testid="stFileUploader"] {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.74);
     border: 1px dashed #9fb5cc;
     border-radius: 8px;
     padding: 0.7rem;
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
 [data-testid="stFileUploader"] section {
     border: 0 !important;
@@ -791,9 +1002,378 @@ div[data-testid="stMetricValue"] {
     border-radius: 8px;
     border: 1px solid #d7e0eb;
 }
+.login-shell {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0 1.2rem;
+}
+.login-panel {
+    width: min(980px, 100%);
+    margin: 0 auto 0.6rem;
+    padding: 1.25rem;
+    border: 1px solid rgba(215, 224, 235, 0.78);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    box-shadow: 0 18px 44px rgba(37, 72, 112, 0.12);
+}
+.login-brand {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0.85rem;
+    align-items: center;
+    margin-bottom: 0.95rem;
+}
+.login-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #1f6fce, #2ab3a6);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 12px 24px rgba(31, 111, 206, 0.22);
+}
+.login-title {
+    font-size: 1.45rem;
+    line-height: 1.25;
+    font-weight: 760;
+    color: #142033;
+}
+.login-subtitle {
+    font-size: 0.92rem;
+    color: #5d6a78;
+    margin-top: 0.25rem;
+}
+.history-detail-card,
+.history-record-card {
+    border: 1px solid rgba(215, 224, 235, 0.78);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 10px 26px rgba(25, 45, 70, 0.08);
+}
+.history-detail-card {
+    padding: 1rem;
+    margin: 0.25rem 0 1rem;
+    max-height: min(72vh, 760px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+.history-record-card {
+    padding: 0.82rem 0.9rem;
+    margin: 0.45rem 0;
+}
+.history-title-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+}
+.history-title-line strong {
+    font-size: 1.02rem;
+    color: #162033;
+}
+.history-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.65rem;
+    padding: 0.18rem 0.55rem;
+    margin: 0.12rem 0.16rem 0.12rem 0;
+    border-radius: 999px;
+    background: rgba(47, 128, 237, 0.09);
+    border: 1px solid rgba(47, 128, 237, 0.16);
+    color: #1d4f86;
+    font-size: 0.84rem;
+}
+.history-report-preview {
+    max-height: min(38vh, 360px);
+    overflow: auto;
+    padding: 0.85rem;
+    border: 1px solid rgba(215, 224, 235, 0.7);
+    border-radius: 8px;
+    background: rgba(248, 251, 254, 0.82);
+}
+div[data-testid="stDialog"] div[role="dialog"],
+div[role="dialog"] {
+    width: min(94vw, 1040px) !important;
+    max-width: 94vw !important;
+    max-height: 88vh !important;
+}
+div[role="dialog"] > div {
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+}
+.history-actions {
+    margin-top: 0.65rem;
+}
+.custom-nav-card {
+    position: sticky;
+    top: 0.25rem;
+    z-index: 2147483000;
+    padding: 0.9rem;
+    border: 1px solid rgba(215, 224, 235, 0.78);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 10px 26px rgba(25, 45, 70, 0.08);
+}
+.custom-nav-title {
+    color: #142033;
+    font-size: 1.18rem;
+    font-weight: 760;
+    line-height: 1.2;
+}
+.custom-nav-caption {
+    color: #5e6b7a;
+    font-size: 0.84rem;
+    margin-top: 0.22rem;
+    margin-bottom: 0.75rem;
+}
+.custom-nav-user {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 1.7rem;
+    padding: 0.2rem 0.58rem;
+    margin: 0.2rem 0 0.8rem;
+    border-radius: 999px;
+    color: #1d4f86;
+    background: rgba(47, 128, 237, 0.09);
+    border: 1px solid rgba(47, 128, 237, 0.16);
+    font-size: 0.84rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.custom-nav-divider {
+    height: 1px;
+    background: rgba(215, 224, 235, 0.86);
+    margin: 0.7rem 0;
+}
+.custom-nav-collapsed {
+    margin: 0 0 0.85rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid rgba(215, 224, 235, 0.78);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 8px 22px rgba(25, 45, 70, 0.07);
+}
+.custom-nav-rail {
+    position: sticky;
+    top: 0.25rem;
+    z-index: 2147483000;
+    min-height: calc(100vh - 5.2rem);
+    width: 62px;
+    min-width: 62px;
+    max-width: 62px;
+    padding: 0.7rem 0.45rem;
+    border: 1px solid rgba(215, 224, 235, 0.78);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 8px 22px rgba(25, 45, 70, 0.07);
+}
+.collapsed-nav-action {
+    position: sticky;
+    top: 0.25rem;
+    z-index: 2147483640;
+    width: 62px;
+    min-width: 62px;
+    max-width: 62px;
+    margin-bottom: 0.45rem;
+}
+.collapsed-nav-action + div .stButton > button,
+div[data-testid="column"]:has(.custom-nav-rail) .stButton > button {
+    width: 62px !important;
+    min-width: 62px !important;
+    max-width: 62px !important;
+    min-height: 2.45rem !important;
+    padding: 0 !important;
+    font-size: 0.82rem !important;
+    border-radius: 8px !important;
+    position: relative !important;
+    z-index: 2147483640 !important;
+    pointer-events: auto !important;
+}
+.custom-nav-rail-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    margin: 0.7rem auto 0;
+    color: #5e6b7a;
+    font-size: 0.74rem;
+    letter-spacing: 0;
+    line-height: 1.1;
+}
+.custom-nav-current {
+    color: #172033;
+    font-size: 0.95rem;
+    font-weight: 650;
+    padding-top: 0.55rem;
+}
+div[data-testid="column"]:has(.custom-nav-card),
+div[data-testid="column"]:has(.custom-nav-rail) {
+    position: relative !important;
+    z-index: 2147483000 !important;
+}
+div[data-testid="column"]:has(.custom-nav-rail) {
+    flex: 0 0 70px !important;
+    width: 70px !important;
+    min-width: 70px !important;
+    max-width: 70px !important;
+}
+div[data-testid="column"]:has(.custom-nav-rail) + div[data-testid="column"] {
+    flex: 1 1 calc(100% - 82px) !important;
+    width: calc(100% - 82px) !important;
+    max-width: calc(100% - 82px) !important;
+}
+div[data-testid="column"]:has(.custom-nav-card) {
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    min-width: 240px !important;
+    max-width: 280px !important;
+}
+div[data-testid="column"]:has(.custom-nav-card) + div[data-testid="column"] {
+    flex: 1 1 calc(100% - 280px) !important;
+    width: calc(100% - 280px) !important;
+    max-width: calc(100% - 280px) !important;
+}
 hr {
     margin: 1rem 0;
     border-color: #d7e0eb;
+}
+@media (max-width: 768px) {
+    .block-container {
+        padding-left: 0.7rem !important;
+        padding-right: 0.7rem !important;
+        padding-top: 0.1rem !important;
+    }
+    .main-header {
+        font-size: 1.2rem;
+        padding: 0.78rem 0.82rem;
+        margin-bottom: 0.78rem;
+    }
+    .sub-header {
+        font-size: 0.86rem;
+        margin: -0.35rem 0 0.75rem 0.05rem;
+        display: none;
+    }
+    [data-testid="stSidebar"] {
+        min-width: min(82vw, 300px) !important;
+        max-width: min(82vw, 300px) !important;
+    }
+    [data-testid="collapsedControl"] {
+        left: 0.25rem !important;
+        top: 0.25rem !important;
+    }
+    [data-testid="stHorizontalBlock"] {
+        gap: 0.5rem;
+        flex-direction: column !important;
+    }
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        width: 100% !important;
+        min-width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+    .login-shell {
+        min-height: auto;
+        align-items: flex-start;
+        padding-top: 0.1rem;
+    }
+    .login-panel {
+        padding: 0.9rem;
+        margin-top: 0;
+    }
+    .login-brand {
+        grid-template-columns: 40px 1fr;
+        gap: 0.7rem;
+    }
+    .login-logo {
+        width: 40px;
+        height: 40px;
+    }
+    .login-title {
+        font-size: 1.12rem;
+    }
+    .login-subtitle {
+        font-size: 0.82rem;
+    }
+    .history-title-line {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+    .history-report-preview {
+        max-height: 34vh;
+    }
+    .history-detail-card {
+        max-height: 70vh;
+        padding: 0.8rem;
+    }
+    div[role="dialog"] {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        max-height: 90vh !important;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.25rem;
+    }
+    .stButton > button,
+    .stDownloadButton > button {
+        min-height: 2.35rem;
+        font-size: 0.9rem;
+    }
+    .custom-nav-card {
+        position: static;
+        padding: 0.75rem;
+        margin-bottom: 0.85rem;
+        z-index: 2147483000;
+    }
+    .custom-nav-collapsed {
+        padding: 0.55rem;
+    }
+    .custom-nav-rail {
+        position: static;
+        min-height: auto;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        padding: 0.55rem;
+        margin-bottom: 0.75rem;
+        z-index: 2147483000;
+    }
+    .collapsed-nav-action {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        margin-bottom: 0.55rem;
+    }
+    .collapsed-nav-action + div .stButton > button,
+    div[data-testid="column"]:has(.custom-nav-rail) .stButton > button {
+        width: 100% !important;
+        max-width: none !important;
+    }
+    .custom-nav-rail-label {
+        writing-mode: horizontal-tb;
+        margin: 0.35rem 0 0;
+        text-align: center;
+    }
+    .custom-nav-current {
+        padding-top: 0;
+        font-size: 0.88rem;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -839,7 +1419,7 @@ def _lazy_import(module_path: str, names: list[str]):
 
 def _get_db_ops():
     return _lazy_import("scripts.utils.db_operations", [
-        "register_user", "login_user", "save_analysis_record",
+        "register_user", "login_user", "save_analysis_record", "update_analysis_report",
         "get_user_records", "get_record_detail", "delete_analysis_record",
         "save_chat_history", "get_chat_history"
     ])
@@ -1276,6 +1856,18 @@ def _load_yolo_model_cached():
             device = "cpu"
             print(f"[Model] CUDA不可用，使用CPU", flush=True)
         model.to(device)
+        # ===== GPU Warmup: 强制完成CUDA内核编译，避免首次推理延迟 =====
+        if device != "cpu":
+            try:
+                _warmup_t0 = _time_module.time()
+                _dummy = torch.zeros(1, 3, 448, 448, device=device)
+                _ = model(_dummy, verbose=False, device=device)
+                del _dummy
+                torch.cuda.empty_cache()
+                _warmup_vram = torch.cuda.memory_allocated(gpu_id) / 1e9
+                print(f"[Model] CUDA warmup完成: {_time_module.time()-_warmup_t0:.2f}s, VRAM={_warmup_vram:.2f}GB", flush=True)
+            except Exception as warmup_exc:
+                print(f"[Model] CUDA warmup失败(将回退CPU推理): {warmup_exc}", flush=True)
         return model, None
     except Exception as e:
         import traceback
@@ -1503,8 +2095,76 @@ def draw_detections_on_image(image, results, conf_threshold=0.25):
     return image, detections
 
 
-def generate_medical_report(detections, patient_info, image_shape):
+def generate_medical_report(detections, patient_info, image_shape, original_image=None):
+    if _USE_VLM_PIPELINE and original_image is not None:
+        return _generate_llm_report_with_vlm(detections, patient_info, image_shape, original_image)[0]
     return _generate_llm_report(detections, patient_info, image_shape)[0]
+
+
+_REPORT_JOB_STATE = {}
+_REPORT_JOB_LOCK = _threading_module.Lock()
+
+
+def _start_report_generation_job(job_key, record_id, user_id, detections, patient_info, image_shape, original_image=None):
+    if not job_key:
+        return
+    detections = list(detections or [])
+    patient_info = dict(patient_info or {})
+    with _REPORT_JOB_LOCK:
+        current = _REPORT_JOB_STATE.get(job_key)
+        if current and current.get("status") in ("pending", "done"):
+            return
+        _REPORT_JOB_STATE[job_key] = {
+            "status": "pending",
+            "report": None,
+            "error": None,
+            "started_at": _time_module.time(),
+            "record_id": record_id,
+        }
+
+    def _worker():
+        t0 = _time_module.time()
+        try:
+            print(f"[ReportAsync] 后台报告开始: key={job_key}, record_id={record_id}", flush=True)
+            report = generate_medical_report(detections, patient_info, image_shape, original_image)
+            if record_id and int(record_id) > 0 and user_id:
+                try:
+                    db = _get_db_ops()
+                    db["update_analysis_report"](int(record_id), int(user_id), report)
+                except Exception as exc:
+                    print(f"[ReportAsync] DB报告回写失败: {exc}", flush=True)
+            with _REPORT_JOB_LOCK:
+                _REPORT_JOB_STATE[job_key] = {
+                    "status": "done",
+                    "report": report,
+                    "error": None,
+                    "started_at": _REPORT_JOB_STATE.get(job_key, {}).get("started_at", t0),
+                    "finished_at": _time_module.time(),
+                    "record_id": record_id,
+                }
+            print(f"[ReportAsync] 后台报告完成: key={job_key}, 耗时={_time_module.time()-t0:.1f}s", flush=True)
+        except Exception as exc:
+            with _REPORT_JOB_LOCK:
+                _REPORT_JOB_STATE[job_key] = {
+                    "status": "error",
+                    "report": None,
+                    "error": str(exc),
+                    "started_at": _REPORT_JOB_STATE.get(job_key, {}).get("started_at", t0),
+                    "finished_at": _time_module.time(),
+                    "record_id": record_id,
+                }
+            print(f"[ReportAsync] 后台报告失败: key={job_key}, error={exc}", flush=True)
+
+    thread = _threading_module.Thread(target=_worker, name=f"report-job-{job_key}", daemon=True)
+    thread.start()
+
+
+def _get_report_job_state(job_key):
+    if not job_key:
+        return None
+    with _REPORT_JOB_LOCK:
+        state = _REPORT_JOB_STATE.get(job_key)
+        return dict(state) if state else None
 
 
 def display_medical_report(detections, patient_info, image_shape, medical_report=None):
@@ -1515,8 +2175,6 @@ def display_medical_report(detections, patient_info, image_shape, medical_report
         st.markdown(medical_report)
         st.divider()
         st.warning("**免责声明**：本报告由AI辅助诊断系统自动生成，仅供临床医生参考，不能替代专业医生的最终诊断。所有临床决策应由具备执业资格的医师根据完整临床资料综合判断。如有不适，请及时就医。")
-    else:
-        st.error("LLM报告生成失败，请检查GPU资源并重试。")
 
 
 def _show_detection_summary_table(detections):
@@ -1792,20 +2450,314 @@ def marked_image_to_bytes(marked_image):
     return buffer.getvalue()
 
 
+_MODEL_PRELOAD_STATE = {
+    "started": False,
+    "done": False,
+    "thread": None,
+    "model": None,
+    "status": "模型未加载",
+}
+_MODEL_PRELOAD_LOCK = _threading_module.Lock()
+_SERVICE_WARMUP_STATE = {
+    "started": False,
+    "done": False,
+    "status": {},
+}
+_SERVICE_WARMUP_LOCK = _threading_module.Lock()
+
+
+def _preload_yolo_model_background():
+    with _MODEL_PRELOAD_LOCK:
+        if _MODEL_PRELOAD_STATE["started"]:
+            return
+        _MODEL_PRELOAD_STATE["started"] = True
+        _MODEL_PRELOAD_STATE["done"] = False
+
+    def _worker():
+        model, status = _load_yolo_model_cached()
+        with _MODEL_PRELOAD_LOCK:
+            _MODEL_PRELOAD_STATE["model"] = model
+            _MODEL_PRELOAD_STATE["status"] = status
+            _MODEL_PRELOAD_STATE["done"] = True
+        print("[Model] 后台预加载完成" if model is not None else f"[Model] 后台预加载失败: {status}", flush=True)
+
+    thread = _threading_module.Thread(target=_worker, name="yolo-preload", daemon=True)
+    with _MODEL_PRELOAD_LOCK:
+        _MODEL_PRELOAD_STATE["thread"] = thread
+    try:
+        from streamlit.runtime.scriptrunner import add_script_run_ctx
+        add_script_run_ctx(thread)
+    except Exception:
+        pass
+    thread.start()
+
+
+def _preload_services_background():
+    with _SERVICE_WARMUP_LOCK:
+        if _SERVICE_WARMUP_STATE["started"]:
+            return
+        _SERVICE_WARMUP_STATE["started"] = True
+
+    def _worker():
+        status = {"db": False, "lm_studio": False, "kb_ready": bool(_KB_PATHS)}
+        try:
+            _get_db_ops()
+            status["db"] = True
+        except Exception as exc:
+            status["db_error"] = str(exc)
+        try:
+            status["lm_studio"] = _check_lm_studio()
+        except Exception as exc:
+            status["lm_studio_error"] = str(exc)
+        with _SERVICE_WARMUP_LOCK:
+            _SERVICE_WARMUP_STATE["status"] = status
+            _SERVICE_WARMUP_STATE["done"] = True
+        print(f"[Service] 后台服务预热完成: {status}", flush=True)
+
+    thread = _threading_module.Thread(target=_worker, name="service-warmup", daemon=True)
+    thread.start()
+
+
+def _sync_preloaded_yolo_to_session():
+    if st.session_state.get("yolo_model") is not None:
+        return
+    with _MODEL_PRELOAD_LOCK:
+        if _MODEL_PRELOAD_STATE.get("model") is not None:
+            st.session_state.yolo_model = _MODEL_PRELOAD_STATE["model"]
+            st.session_state.yolo_status = _MODEL_PRELOAD_STATE["status"]
+
+
+def _ensure_yolo_model_for_analysis():
+    _sync_preloaded_yolo_to_session()
+    model = st.session_state.get("yolo_model")
+    if model is not None:
+        return model
+    
+    model, status = _load_yolo_model_cached()
+    st.session_state.yolo_model = model
+    st.session_state.yolo_status = status
+    if model is None:
+        st.error(status or "检测模型加载失败")
+    return model
+
+
+def _image_to_rgb_array(image_obj):
+    if image_obj is None:
+        return None
+    if isinstance(image_obj, Image.Image):
+        arr = np.array(image_obj.convert("RGB"))
+    else:
+        arr = np.asarray(image_obj)
+        if arr.ndim == 2:
+            arr = cv2.cvtColor(arr, cv2.COLOR_GRAY2RGB)
+        elif arr.ndim == 3 and arr.shape[2] >= 3:
+            arr = arr[:, :, :3]
+    return arr.astype(np.uint8, copy=False)
+
+
+def _make_comparison_image_bytes(original_image, marked_image):
+    orig_rgb = _image_to_rgb_array(original_image)
+    marked_rgb = _image_to_rgb_array(marked_image)
+    if orig_rgb is None or marked_rgb is None:
+        return None
+    if original_image is not None and not isinstance(original_image, Image.Image):
+        # Runtime detection stores original images in BGR OpenCV format.
+        orig_rgb = cv2.cvtColor(np.asarray(original_image), cv2.COLOR_BGR2RGB)
+    h = max(orig_rgb.shape[0], marked_rgb.shape[0])
+    w = orig_rgb.shape[1] + marked_rgb.shape[1]
+    comp = np.zeros((h, w, 3), dtype=np.uint8)
+    comp[:orig_rgb.shape[0], :orig_rgb.shape[1]] = orig_rgb
+    comp[:marked_rgb.shape[0], orig_rgb.shape[1]:orig_rgb.shape[1] + marked_rgb.shape[1]] = marked_rgb
+    return marked_image_to_bytes(Image.fromarray(comp))
+
+
+def _image_bytes_for_db(image_obj):
+    try:
+        return marked_image_to_bytes(image_obj)
+    except Exception as exc:
+        print(f"[History] 图片转码入库失败: {exc}", flush=True)
+        return None
+
+
+def _uploaded_file_to_session_item(uploaded_file):
+    try:
+        name = getattr(uploaded_file, "name", "uploaded_image.jpg")
+        file_type = getattr(uploaded_file, "type", "image/jpeg")
+        if hasattr(uploaded_file, "getvalue"):
+            data = uploaded_file.getvalue()
+        else:
+            pos = uploaded_file.tell() if hasattr(uploaded_file, "tell") else None
+            data = uploaded_file.read()
+            if pos is not None and hasattr(uploaded_file, "seek"):
+                uploaded_file.seek(pos)
+        if not data:
+            return None
+        return {"name": name, "type": file_type, "size": len(data), "data": bytes(data)}
+    except Exception as exc:
+        print(f"[Upload] 缓存上传文件失败: {exc}", flush=True)
+        return None
+
+
+def _cache_uploaded_files_to_session(uploaded_files):
+    items = []
+    for uploaded_file in list(uploaded_files or []):
+        item = _uploaded_file_to_session_item(uploaded_file)
+        if item:
+            items.append(item)
+    if items:
+        st.session_state.saved_uploaded_files = items
+        print(f"[Upload] 缓存{len(items)}文件二进制到session", flush=True)
+    return _restore_uploaded_files_from_session(items)
+
+
+def _restore_uploaded_files_from_session(items=None):
+    restored = []
+    for item in list(items if items is not None else st.session_state.get("saved_uploaded_files", [])):
+        try:
+            if isinstance(item, dict) and item.get("data"):
+                bio = io.BytesIO(item["data"])
+                bio.name = item.get("name", "uploaded_image.jpg")
+                bio.type = item.get("type", "image/jpeg")
+                bio.size = item.get("size", len(item["data"]))
+                restored.append(bio)
+            elif hasattr(item, "read"):
+                restored.append(item)
+        except Exception as exc:
+            print(f"[Upload] 恢复上传缓存失败: {exc}", flush=True)
+    return restored
+
+
+def _rewind_uploaded_file(uploaded_file):
+    try:
+        if hasattr(uploaded_file, "seek"):
+            uploaded_file.seek(0)
+    except Exception:
+        pass
+
+
+def _draw_detection_dicts_on_pil(image, detections, conf_threshold=0.0):
+    canvas = image.convert("RGB").copy() if isinstance(image, Image.Image) else Image.fromarray(_image_to_rgb_array(image)).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.truetype("arial.ttf", 16)
+        font_small = ImageFont.truetype("arial.ttf", 12)
+    except Exception:
+        font = ImageFont.load_default()
+        font_small = ImageFont.load_default()
+    color_map = {
+        "Aortic enlargement": "#ff4444", "Atelectasis": "#ff8800", "Calcification": "#ffff00",
+        "Cardiomegaly": "#ff00ff", "Consolidation": "#ff9966", "ILD": "#00ff88",
+        "Infiltration": "#88ff00", "Lung Opacity": "#ff6600", "Nodule/Mass": "#ffcc00",
+        "Other lesion": "#888888", "Pleural effusion": "#00ffff", "Pleural thickening": "#0088ff",
+        "Pneumothorax": "#ff0000", "Pulmonary fibrosis": "#cc44ff",
+        "default": "#00aa66"
+    }
+    w, h = canvas.size
+    for idx, det in enumerate(detections or []):
+        try:
+            conf = float(det.get("confidence", 0) or 0)
+            if conf < conf_threshold:
+                continue
+            bbox = det.get("bbox", [0, 0, 0, 0])
+            if isinstance(bbox, str):
+                bbox = json.loads(bbox)
+            x1, y1, x2, y2 = [int(float(v)) for v in bbox[:4]]
+            x1, x2 = max(0, min(x1, w - 1)), max(0, min(x2, w - 1))
+            y1, y2 = max(0, min(y1, h - 1)), max(0, min(y2, h - 1))
+            if x2 <= x1 or y2 <= y1:
+                continue
+            class_name = det.get("class") or det.get("class_name") or det.get("name") or "Unknown"
+            class_cn = det.get("class_cn") or DISEASE_CN.get(class_name, class_name)
+            color = color_map.get(class_name, color_map["default"])
+            draw.rectangle([x1, y1, x2, y2], outline=color, width=3)
+            label = f"{class_cn} {conf:.2f}"
+            label_y = max(0, y1 - 22)
+            text_bbox = draw.textbbox((x1, label_y), label, font=font)
+            draw.rectangle(text_bbox, fill=color)
+            draw.text((x1 + 5, label_y + 2), label, fill="white", font=font)
+            draw.ellipse([x1, y1, min(x1 + 25, w - 1), min(y1 + 25, h - 1)], fill=color)
+            draw.text((x1 + 8, y1 + 3), str(det.get("id", idx + 1)), fill="white", font=font_small)
+        except Exception:
+            continue
+    return canvas
+
+
+def _save_analysis_original_image(img_bgr, uploaded_name, idx):
+    try:
+        out_dir = _PROJECT_ROOT / "runs" / "streamlit_uploads"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        stem = Path(uploaded_name or f"image_{idx}").stem
+        stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", stem).strip("._") or f"image_{idx}"
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        out_path = out_dir / f"{timestamp}_{idx}_{stem}.jpg"
+        cv2.imwrite(str(out_path), img_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        return str(out_path)
+    except Exception as exc:
+        print(f"[History] 保存原始影像失败: {exc}", flush=True)
+        return ""
+
+
+def _history_image_download_bytes(detail, kind):
+    blob_key = {
+        "original": "original_image_blob",
+        "marked": "marked_image_blob",
+        "comparison": "comparison_image_blob",
+    }.get(kind)
+    if blob_key:
+        blob = detail.get(blob_key)
+        if blob:
+            return bytes(blob)
+    image_path = str(detail.get("image_path") or "").strip()
+    if image_path:
+        candidates = [Path(image_path)]
+        if not Path(image_path).is_absolute():
+            candidates.extend([
+                _PROJECT_ROOT / image_path,
+                _PROJECT_ROOT / "runs" / "streamlit_uploads" / image_path,
+                _PROJECT_ROOT / "runs" / "uploads" / image_path,
+            ])
+        for path in candidates:
+            if path.exists() and path.is_file():
+                try:
+                    image = Image.open(path).convert("RGB")
+                    if kind == "marked":
+                        dets = detail.get("detection_results", []) or []
+                        marked = _draw_detection_dicts_on_pil(image, dets)
+                        return marked_image_to_bytes(marked)
+                    if kind == "comparison":
+                        dets = detail.get("detection_results", []) or []
+                        marked = _draw_detection_dicts_on_pil(image, dets)
+                        return _make_comparison_image_bytes(image, marked)
+                except Exception:
+                    continue
+    return None
+
+
 init_app()
 
 
 def login_page():
-    st.markdown("<h2 class='main-header'>胸部X线AI辅助诊断系统</h2>", unsafe_allow_html=True)
-    st.markdown("<div class='sub-header'>登录后可上传影像、生成结构化报告并查看历史分析记录</div>", unsafe_allow_html=True)
-    col1, col2, col3 = st.columns([1, 2, 1])
+    st.markdown("<div class='login-shell'>", unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1.05, 1.25, 1.05])
     with col2:
-        username = st.text_input("用户名", placeholder="请输入用户名", key="login_username")
-        password = st.text_input("密码", placeholder="请输入密码", type="password", key="login_password")
-        login_btn = st.button("登录", use_container_width=True, key="login_btn")
-        st.divider()
-        st.write("还没有账号？")
-        register_btn = st.button("去注册", use_container_width=True, key="goto_register")
+        with st.container(border=True):
+            st.markdown(
+                """
+                <div class="login-brand">
+                    <div class="login-logo">CXR</div>
+                    <div>
+                        <div class="login-title">胸部X线AI辅助诊断系统</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            username = st.text_input("用户名", placeholder="请输入用户名", key="login_username")
+            password = st.text_input("密码", placeholder="请输入密码", type="password", key="login_password")
+            login_btn = st.button("登录", use_container_width=True, key="login_btn")
+            st.divider()
+            st.caption("还没有账号？")
+            register_btn = st.button("去注册", use_container_width=True, key="goto_register")
         if login_btn:
             if username and password:
                 db = _get_db_ops()
@@ -1822,21 +2774,34 @@ def login_page():
         if register_btn:
             st.session_state.show_register = True
             st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def register_page():
-    st.markdown("<h2 class='main-header'>创建系统账号</h2>", unsafe_allow_html=True)
-    st.markdown("<div class='sub-header'>账号用于保存患者分析历史和报告导出记录</div>", unsafe_allow_html=True)
-    col1, col2, col3 = st.columns([1, 2, 1])
+    st.markdown("<div class='login-shell'>", unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1.05, 1.25, 1.05])
     with col2:
-        username = st.text_input("用户名", placeholder="请输入用户名", key="reg_username")
-        email = st.text_input("邮箱", placeholder="请输入邮箱", key="reg_email")
-        password = st.text_input("密码", placeholder="请输入密码", type="password", key="reg_password")
-        confirm = st.text_input("确认密码", placeholder="请再次输入密码", type="password", key="reg_confirm")
-        register_btn = st.button("注册", use_container_width=True, key="register_btn")
-        st.divider()
-        st.write("已有账号？")
-        login_btn = st.button("去登录", use_container_width=True, key="goto_login")
+        with st.container(border=True):
+            st.markdown(
+                """
+                <div class="login-brand">
+                    <div class="login-logo">CXR</div>
+                    <div>
+                        <div class="login-title">创建系统账号</div>
+                        <div class="login-subtitle">账号用于保存患者分析历史和报告导出记录</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            username = st.text_input("用户名", placeholder="请输入用户名", key="reg_username")
+            email = st.text_input("邮箱", placeholder="请输入邮箱", key="reg_email")
+            password = st.text_input("密码", placeholder="请输入密码", type="password", key="reg_password")
+            confirm = st.text_input("确认密码", placeholder="请再次输入密码", type="password", key="reg_confirm")
+            register_btn = st.button("注册", use_container_width=True, key="register_btn")
+            st.divider()
+            st.caption("已有账号？")
+            login_btn = st.button("去登录", use_container_width=True, key="goto_login")
         if register_btn:
             if not (username and email and password and confirm):
                 st.error("请填写所有字段")
@@ -1854,6 +2819,7 @@ def register_page():
         if login_btn:
             st.session_state.show_register = False
             st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def main_app():
@@ -1879,9 +2845,28 @@ def main_app():
         about_page()
 
 
+def _init_services_background():
+    import faiss
+    import pickle as pkl
+    global _saved_kb_cache
+    if _saved_kb_cache is None:
+        _saved_kb_cache = {}
+    for kb_path in _KB_PATHS:
+        idx_f = str(kb_path / "index.faiss")
+        chk_f = str(kb_path / "chunks.pkl")
+        if os.path.exists(idx_f) and os.path.exists(chk_f):
+            cache_key = f"{idx_f}|{chk_f}"
+            if cache_key not in _saved_kb_cache:
+                try:
+                    loaded_idx = faiss.read_index(idx_f)
+                    loaded_chunks = pkl.load(open(chk_f, 'rb'))
+                    _saved_kb_cache[cache_key] = (loaded_idx, loaded_chunks)
+                except Exception as e:
+                    print(f"[Init] Failed to load KB {idx_f}: {e}")
+
 def analysis_page():
     st.markdown('<h2 class="main-header">胸部X线病灶检测与报告生成</h2>', unsafe_allow_html=True)
-    st.markdown("<div class='sub-header'>上传胸片后执行14类病灶检测，并结合本地LLM/RAG生成结构化医学参考报告</div>", unsafe_allow_html=True)
+    _sync_preloaded_yolo_to_session()
     if "current_record_id" not in st.session_state:
         st.session_state.current_record_id = None
     if "batch_results" not in st.session_state:
@@ -1892,51 +2877,42 @@ def analysis_page():
         st.session_state.yolo_model = None
         st.session_state.yolo_status = "模型未加载"
     if "conf_threshold" not in st.session_state:
-        st.session_state.conf_threshold = 0.25
+        st.session_state.conf_threshold = 0.45
     if "iou_threshold" not in st.session_state:
-        st.session_state.iou_threshold = 0.55
+        st.session_state.iou_threshold = 0.60
     if "cascade_mode" not in st.session_state:
-        st.session_state.cascade_mode = True
+        st.session_state.cascade_mode = False
+    if "use_lung_mask" not in st.session_state:
+        st.session_state.use_lung_mask = False
+    if "detect_imgsz" not in st.session_state:
+        st.session_state.detect_imgsz = 1024
+    if "detect_augment" not in st.session_state:
+        st.session_state.detect_augment = True
     if "cascade_gate_info" not in st.session_state:
         st.session_state.cascade_gate_info = None
 
     def _save_uploaded_to_session():
         uf = st.session_state.get("file_uploader_widget", None)
         if uf:
-            st.session_state.saved_uploaded_files = list(uf)
-            print(f"[Upload] 缓存{len(uf)}文件到session", flush=True)
+            _cache_uploaded_files_to_session(uf)
 
     col1, col2 = st.columns([1, 1])
     with col1:
         st.markdown("### 📤 批量上传医学影像")
         st.markdown("支持 JPG、PNG 格式的胸部X线片，可多选上传")
-        if st.session_state.yolo_model is None:
-            with st.spinner("🔧 正在自动加载检测模型..."):
-                try:
-                    m, s = _load_yolo_model_cached()
-                    if m is not None:
-                        st.session_state.yolo_model = m
-                        st.session_state.yolo_status = s
-                        st.rerun()
-                    else:
-                        st.error(s or "模型加载失败，请检查模型文件路径")
-                        if st.button("🔄 重试加载模型"):
-                            st.rerun()
-                except Exception as e:
-                    st.error(f"检测模型加载失败: {e}")
-                    if st.button("🔄 重试加载模型"):
-                        st.rerun()
-        else:
-            st.success("✅ 检测模型已就绪")
         uploaded_files = st.file_uploader("选择图片文件", type=["jpg", "jpeg", "png"],
                                          accept_multiple_files=True, key="file_uploader_widget",
-                                         on_change=_save_uploaded_to_session,
-                                         help="请上传清晰的胸部X线影像，支持Ctrl或Shift多选")
+                                          on_change=_save_uploaded_to_session,
+                                          help="请上传清晰的胸部X线影像，支持Ctrl或Shift多选")
+        session_uploaded_files = st.session_state.get("saved_uploaded_files", [])
         if uploaded_files:
-            st.session_state.saved_uploaded_files = uploaded_files
-        if not uploaded_files and st.session_state.saved_uploaded_files:
-            uploaded_files = st.session_state.saved_uploaded_files
+            uploaded_files = _cache_uploaded_files_to_session(uploaded_files)
+        elif session_uploaded_files:
+            uploaded_files = _restore_uploaded_files_from_session(session_uploaded_files)
             st.info(f"已恢复之前上传的 {len(uploaded_files)} 张图片。如需更换，请重新上传。")
+        else:
+            uploaded_files = []
+
         if uploaded_files:
             num_files = len(uploaded_files)
             st.success(f"已选择 {num_files} 张图片")
@@ -1948,61 +2924,101 @@ def analysis_page():
                     for j in range(cols_per_row):
                         idx = i + j
                         if idx < min(num_files, 9):
+                            _rewind_uploaded_file(uploaded_files[idx])
                             img = Image.open(uploaded_files[idx])
                             img_rgb = convert_to_8bit_rgb(img)
+                            _rewind_uploaded_file(uploaded_files[idx])
                             with cols[j]:
                                 st.image(img_rgb, caption=f"图片 {idx+1}", use_container_width=True)
                 if num_files > 9:
                     st.info(f"还有 {num_files-9} 张图片未显示预览")
+        else:
+            st.info("请先选择胸部X线图片，选择后可直接填写下方患者信息。")
 
-            st.markdown("### 📝 患者信息（批量共用）")
-            with st.form("patient_form"):
-                name_col, age_col = st.columns(2)
-                with name_col:
-                    patient_name = st.text_input("姓名或前缀", placeholder="请输入患者姓名或前缀")
-                with age_col:
-                    patient_age = st.text_input("年龄", placeholder="请输入年龄")
-                gender = st.radio("性别", ["男", "女"], horizontal=True, index=0)
-                symptoms = st.text_area("主要症状", placeholder="如：发热、咳嗽等", height=80)
-                duration = st.text_input("症状持续", placeholder="如：3天")
-                history = st.text_area("既往病史", placeholder="如：糖尿病等", height=60)
-                submit = st.form_submit_button("🔬 开始批量AI分析", width='stretch')
-                if submit:
-                    print(f"[Form] 提交触发, uploaded_files数量: {len(uploaded_files) if uploaded_files else 0}, saved: {len(st.session_state.saved_uploaded_files)}", flush=True)
-                    model = st.session_state.get("yolo_model")
+        st.markdown("### 📝 患者信息")
+        with st.form("patient_form"):
+            name_col, age_col = st.columns(2)
+            with name_col:
+                patient_name = st.text_input("姓名", placeholder="请输入患者姓名")
+            with age_col:
+                patient_age = st.text_input("年龄", placeholder="请输入年龄")
+            gender = st.radio("性别", ["男", "女"], horizontal=True, index=0)
+            symptoms = st.text_area("主要症状", placeholder="如：发热、咳嗽等", height=80)
+            duration = st.text_input("症状持续", placeholder="如：3天")
+            history = st.text_area("既往病史", placeholder="如：糖尿病等", height=60)
+            submit = st.form_submit_button("🔬 开始批量AI分析", width='stretch')
+            if submit:
+                widget_files = st.session_state.get("file_uploader_widget", None)
+                if widget_files:
+                    active_uploaded_files = _cache_uploaded_files_to_session(widget_files)
+                elif uploaded_files:
+                    active_uploaded_files = _restore_uploaded_files_from_session(st.session_state.get("saved_uploaded_files", [])) or list(uploaded_files)
+                else:
+                    active_uploaded_files = _restore_uploaded_files_from_session()
+                num_files = len(active_uploaded_files)
+                print(f"[Form] 提交触发, active数量: {num_files}, saved: {len(st.session_state.saved_uploaded_files)}", flush=True)
+                if not active_uploaded_files:
+                    st.error("未读取到已上传图片，请等待上传完成或重新选择图片。")
+                    print("[Form] 未读取到上传图片，跳过检测", flush=True)
+                else:
+                    _cache_uploaded_files_to_session(active_uploaded_files)
+                    active_uploaded_files = _restore_uploaded_files_from_session()
+                    model = _ensure_yolo_model_for_analysis()
                     print(f"[DEBUG] yolo_model is None: {model is None}, saved_uploaded_files: {len(st.session_state.get('saved_uploaded_files', []))}", flush=True)
                     if model is None:
-                        st.error("请先加载检测模型！")
+                        st.error("检测模型加载失败，请检查模型文件路径或GPU资源。")
                         print(f"[DEBUG] 模型为None，跳过YOLO检测", flush=True)
                     else:
+                        yolo_batch_t0 = _time_module.time()
                         print(f"[DEBUG] 开始YOLO检测, num_files={num_files}", flush=True)
                         db = _get_db_ops()
                         print(f"[DEBUG] _get_db_ops完成", flush=True)
                         with st.spinner(f"YOLO检测中 {num_files} 张图片..."):
                             results_list = []
                             cascade_mode_active = st.session_state.get("cascade_mode", False)
-                            for idx, uploaded_file in enumerate(uploaded_files):
+                            user_id_for_record = st.session_state.get("user_id")
+                            report_jobs_to_start = []
+                            for idx, uploaded_file in enumerate(active_uploaded_files):
                                 try:
+                                    image_t0 = _time_module.time()
+                                    _rewind_uploaded_file(uploaded_file)
                                     image = Image.open(uploaded_file)
                                     img_rgb = convert_to_8bit_rgb(image)
+                                    _rewind_uploaded_file(uploaded_file)
                                     img_rgb_np = np.array(img_rgb)
                                     img = cv2.cvtColor(img_rgb_np, cv2.COLOR_RGB2BGR)
 
-                                    body_mask = _lung_segmentation_mask(img)
-                                    img_masked = img.copy()
-                                    img_masked[body_mask == 0] = 0
-                                    mask_nonzero = np.count_nonzero(img_masked) / img_masked.size
-                                    if mask_nonzero < 0.05:
-                                        img_for_detect = img
-                                    else:
-                                        img_for_detect = img_masked
+                                    mask_t0 = _time_module.time()
+                                    body_mask = None
+                                    img_for_detect = img
+                                    if st.session_state.get("use_lung_mask", False):
+                                        body_mask = _lung_segmentation_mask(img)
+                                        img_masked = img.copy()
+                                        img_masked[body_mask == 0] = 0
+                                        mask_nonzero = np.count_nonzero(img_masked) / img_masked.size
+                                        if mask_nonzero >= 0.05:
+                                            img_for_detect = img_masked
+                                    print(
+                                        f"[Perf] {uploaded_file.name}: decode={mask_t0-image_t0:.3f}s, "
+                                        f"mask={_time_module.time()-mask_t0:.3f}s",
+                                        flush=True,
+                                    )
 
                                     # ===== 级联推理架构 =====
                                     gate_passed = True
                                     gate_info = None
                                     if cascade_mode_active:
                                         # Stage 1: 二分类门控 - 快速粗扫判断是否异常
-                                        gate_results = model(img_for_detect, conf=0.05, iou=0.6, imgsz=448, verbose=False)
+                                        gate_t0 = _time_module.time()
+                                        gate_results = model(
+                                            img_for_detect,
+                                            conf=0.12,
+                                            iou=0.6,
+                                            imgsz=448,
+                                            max_det=50,
+                                            verbose=False,
+                                            device=_YOLO_DEVICE,
+                                        )
                                         gate_dets = []
                                         for r in gate_results:
                                             if r.boxes is not None:
@@ -2018,27 +3034,76 @@ def analysis_page():
                                             "num_hints": len(gate_dets),
                                             "decision": "🔴 异常 → 触发详细检测" if gate_passed else "🟢 正常 → 跳过详细检测"
                                         }
-                                        print(f"[Cascade] Gate: passed={gate_passed}, max_conf={max_gate_conf:.4f}, hints={len(gate_dets)}", flush=True)
+                                        print(
+                                            f"[Cascade] Gate: passed={gate_passed}, max_conf={max_gate_conf:.4f}, "
+                                            f"hints={len(gate_dets)}, time={_time_module.time()-gate_t0:.3f}s",
+                                            flush=True,
+                                        )
                                     
                                     # Stage 2: 详细检测 (级联模式下只有门控通过才执行)
                                     if gate_passed:
-                                        results = model(img_for_detect, conf=st.session_state.conf_threshold, iou=st.session_state.iou_threshold, imgsz=896)
+                                        detect_t0 = _time_module.time()
+                                        results = model(
+                                            img_for_detect,
+                                            conf=st.session_state.conf_threshold,
+                                            iou=st.session_state.iou_threshold,
+                                            imgsz=int(st.session_state.get("detect_imgsz", 1024)),
+                                            max_det=100,
+                                            verbose=False,
+                                            device=_YOLO_DEVICE,
+                                            augment=bool(st.session_state.get("detect_augment", True)),
+                                        )
                                         marked_img, dets = draw_detections_on_image(img_rgb, results)
+                                        detect_time = _time_module.time() - detect_t0
                                     else:
                                         dets = []
                                         marked_img = img_rgb_np.copy()
+                                        detect_time = 0.0
 
-                                    print(f"[YOLO] 检测结果数: {len(dets)}, 图片: {uploaded_file.name}", flush=True)
+                                    print(
+                                        f"[YOLO] 检测结果数: {len(dets)}, 图片: {uploaded_file.name}, "
+                                        f"detect={detect_time:.3f}s, total={_time_module.time()-image_t0:.3f}s",
+                                        flush=True,
+                                    )
 
                                     if body_mask is not None:
                                         dets, removed = _filter_detections_outside_body(dets, body_mask)
                                         if removed > 0:
                                             st.toast(f"已过滤 {removed} 个体外假阳性检测框", icon="🔍")
 
-                                    current_patient_name = f"{patient_name}_{idx+1}" if patient_name and num_files > 1 else (patient_name or f"患者_{idx+1}")
+                                    current_patient_name = patient_name or "未命名患者"
                                     patient_info = {'name':current_patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history}
-                                    results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':None,'patient_info':patient_info,'record_id':None,'image_path':f"upload_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}.jpg",
-                                        'cascade_gate_info': gate_info})
+                                    saved_image_path = _save_analysis_original_image(img, uploaded_file.name, idx)
+                                    original_blob = _image_bytes_for_db(img_rgb)
+                                    marked_blob = _image_bytes_for_db(marked_img)
+                                    comparison_blob = _make_comparison_image_bytes(img, marked_img)
+                                    img_shape = img.shape if hasattr(img, "shape") else (512, 512, 3)
+                                    try:
+                                        record_id = db["save_analysis_record"](
+                                            user_id_for_record,
+                                            patient_info.get('name', ''),
+                                            patient_info.get('age', ''),
+                                            patient_info.get('gender', ''),
+                                            patient_info.get('symptoms', ''),
+                                            patient_info.get('symptom_duration', ''),
+                                            patient_info.get('medical_history', ''),
+                                            saved_image_path,
+                                            dets,
+                                            "",
+                                            original_blob,
+                                            marked_blob,
+                                            comparison_blob,
+                                        )
+                                    except Exception as db_exc:
+                                        print(f"[DB] 检测记录保存失败: {db_exc}", flush=True)
+                                        record_id = -1
+                                    job_key = f"report-{user_id_for_record}-{record_id}-{idx}-{int(_time_module.time()*1000)}"
+                                    report_jobs_to_start.append((job_key, record_id, user_id_for_record, dets, patient_info, img_shape, img_rgb_np))
+                                    results_list.append({'idx':idx,'file_name':uploaded_file.name,'original_image':img,'marked_image':marked_img,'detection_results':dets,'medical_report':None,'patient_info':patient_info,'record_id':None,'image_path':saved_image_path,
+                                        'original_image_blob': original_blob, 'marked_image_blob': marked_blob,
+                                        'comparison_image_blob': comparison_blob, 'cascade_gate_info': gate_info,
+                                        'record_id': record_id,
+                                        'report_job_key': job_key, 'report_status': 'pending'})
                                 except Exception as e2:
                                     print(f"[Form] 图片处理失败: {e2}", flush=True)
                                     continue
@@ -2046,7 +3111,9 @@ def analysis_page():
                             st.session_state.cascade_gate_info = results_list[0].get('cascade_gate_info') if results_list else None
                             st.session_state.reports_pending = True
                             st.session_state.last_patient_info = {'name':patient_name,'age':patient_age,'gender':gender,'symptoms':symptoms,'symptom_duration':duration,'medical_history':history,'num_files':num_files}
-                            st.success(f"✅ YOLO检测完成！共分析 {len(results_list)} 张图片")
+                            print(f"[YOLO] 批量检测完成: {len(results_list)}张, 总耗时={_time_module.time()-yolo_batch_t0:.3f}s", flush=True)
+                            for job_args in report_jobs_to_start:
+                                _start_report_generation_job(*job_args)
                             st.rerun()
 
     with col2:
@@ -2070,7 +3137,7 @@ def analysis_page():
                     with res_col2:
                         if dets:
                             st.metric("最高置信度", f"{max(d['confidence'] for d in dets)*100:.1f}%")
-                if current_result['marked_image']:
+                if current_result.get('marked_image') is not None:
                     img_mode = st.radio("影像显示", ["标注图", "原图", "对比"], horizontal=True, key="img_mode")
                     if img_mode == "标注图":
                         st.image(current_result['marked_image'], caption="AI标注后的影像", use_container_width=True)
@@ -2090,87 +3157,58 @@ def analysis_page():
                 if current_result['original_image'] is not None and hasattr(current_result['original_image'], 'shape'):
                     img_shape = current_result['original_image'].shape
 
-                if st.session_state.get('reports_pending') and not current_result.get('medical_report'):
-                    print(f"[DEBUG] 进入LLM生成, reports_pending=True, detections={len(current_result.get('detection_results', []))}", flush=True)
-                    with st.spinner("🧠 正在使用大语言模型(Qwen3.6-35B-A3B-APEX via LM Studio)生成医学报告..."):
-                        dets = current_result['detection_results']
-                        patient_info = current_result['patient_info']
-                        print(f"[DEBUG] 调用generate_medical_report...", flush=True)
-                        report = generate_medical_report(dets, patient_info, img_shape)
-                        print(f"[DEBUG] generate_medical_report完成, report长度={len(report) if report else 0}", flush=True)
-                        current_result['medical_report'] = report
-                        db = _get_db_ops()
-                        try:
-                            record_id = db["save_analysis_record"](
-                                st.session_state.user_id,
-                                patient_info.get('name', ''),
-                                patient_info.get('age', ''),
-                                patient_info.get('gender', ''),
-                                patient_info.get('symptoms', ''),
-                                patient_info.get('symptom_duration', ''),
-                                patient_info.get('medical_history', ''),
-                                current_result.get('image_path', ''),
-                                dets, report
-                            )
-                            current_result['record_id'] = record_id
-                        except Exception:
-                            pass
-                    if num_results == 1:
-                        st.session_state.reports_pending = False
-                    else:
-                        all_done = all(r.get('medical_report') is not None for r in batch_results)
-                        if all_done:
-                            st.session_state.reports_pending = False
-                    try:
-                        torch.cuda.empty_cache()
-                        gc.collect()
-                        if torch.cuda.is_available():
-                            torch.cuda.synchronize()
-                    except Exception:
-                        pass
-                    st.rerun()
+                _sync_report_jobs_to_results()
+                if current_result.get('report_status') == "pending":
+                    _report_auto_refresh_fragment()
+                elif current_result.get('report_status') == "error":
+                    job_state = _get_report_job_state(current_result.get('report_job_key')) or {}
+                    err = (job_state or {}).get("error")
+                    st.warning(f"医学报告生成失败，未生成报告文件。{err or ''}")
 
                 display_medical_report(current_result['detection_results'], current_result['patient_info'], img_shape, current_result.get('medical_report'))
+                
                 patient_info_for_name = {'name': current_result['patient_info'].get('name', '未命名')}
-                st.markdown("### 📥 下载报告")
-                try:
-                    import reportlab
-                    has_reportlab = True
-                except ImportError:
-                    has_reportlab = False
+                report_text = _sanitize_llm_report_text(current_result.get('medical_report'))
+                st.markdown("### 📥 下载")
                 dl_cols = st.columns(4)
                 with dl_cols[0]:
-                    _comp_bytes = None
-                    try:
-                        if current_result.get('original_image') is not None and current_result.get('marked_image') is not None:
-                            orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
-                            _marked = current_result['marked_image']
-                            if isinstance(_marked, Image.Image):
-                                marked_rgb = np.array(_marked)
-                            else:
-                                marked_rgb = _marked.copy()
-                            h = max(orig_rgb.shape[0], marked_rgb.shape[0])
-                            w = orig_rgb.shape[1] + marked_rgb.shape[1]
-                            comp = np.zeros((h, w, 3), dtype=np.uint8)
-                            comp[:orig_rgb.shape[0], :orig_rgb.shape[1]] = orig_rgb
-                            comp[:marked_rgb.shape[0], orig_rgb.shape[1]:orig_rgb.shape[1]+marked_rgb.shape[1]] = marked_rgb
-                            comp_pil = Image.fromarray(comp)
-                            buf = io.BytesIO()
-                            comp_pil.save(buf, format='JPEG', quality=90)
-                            _comp_bytes = buf.getvalue()
-                    except Exception:
+                    if report_text:
                         _comp_bytes = None
+                        try:
+                            if current_result.get('original_image') is not None and current_result.get('marked_image') is not None:
+                                orig_rgb = cv2.cvtColor(current_result['original_image'], cv2.COLOR_BGR2RGB)
+                                _marked = current_result['marked_image']
+                                if isinstance(_marked, Image.Image):
+                                    marked_rgb = np.array(_marked)
+                                else:
+                                    marked_rgb = _marked.copy()
+                                h = max(orig_rgb.shape[0], marked_rgb.shape[0])
+                                w = orig_rgb.shape[1] + marked_rgb.shape[1]
+                                comp = np.zeros((h, w, 3), dtype=np.uint8)
+                                comp[:orig_rgb.shape[0], :orig_rgb.shape[1]] = orig_rgb
+                                comp[:marked_rgb.shape[0], orig_rgb.shape[1]:orig_rgb.shape[1]+marked_rgb.shape[1]] = marked_rgb
+                                comp_pil = Image.fromarray(comp)
+                                buf = io.BytesIO()
+                                comp_pil.save(buf, format='JPEG', quality=90)
+                                _comp_bytes = buf.getvalue()
+                        except Exception:
+                            _comp_bytes = None
 
-                    pdf_data = report_to_pdf(current_result['medical_report'], patient_info_for_name, comparison_image_bytes=_comp_bytes)
-                    if isinstance(pdf_data, bytes):
-                        st.download_button("📑 PDF", data=pdf_data,
-                            file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="application/pdf", use_container_width=True)
+                        pdf_data = report_to_pdf(report_text, patient_info_for_name, comparison_image_bytes=_comp_bytes)
+                        if isinstance(pdf_data, bytes):
+                            st.download_button("📑 PDF", data=pdf_data,
+                                file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="application/pdf", use_container_width=True)
+                        else:
+                            st.download_button("📑 PDF", data=report_text,
+                                file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="text/plain", use_container_width=True, disabled=True)
                     else:
-                        st.download_button("📑 PDF", data=current_result['medical_report'],
-                            file_name=f"{generate_report_filename(patient_info_for_name)}_report.pdf", mime="text/plain", use_container_width=True, disabled=True)
+                        st.download_button("📑 PDF", data=b"", file_name="report.pdf", mime="application/pdf", use_container_width=True, disabled=True)
                 with dl_cols[1]:
-                    st.download_button("📝 MD", data=current_result['medical_report'],
-                        file_name=f"{generate_report_filename(patient_info_for_name)}_report.md", mime="text/markdown", use_container_width=True)
+                    if report_text:
+                        st.download_button("📝 MD", data=report_text,
+                            file_name=f"{generate_report_filename(patient_info_for_name)}_report.md", mime="text/markdown", use_container_width=True)
+                    else:
+                        st.download_button("📝 MD", data="", file_name="report.md", mime="text/markdown", use_container_width=True, disabled=True)
                 with dl_cols[2]:
                     if current_result['marked_image'] is not None:
                         img_bytes = marked_image_to_bytes(current_result['marked_image'])
@@ -2206,7 +3244,6 @@ def _history_close_callback():
 
 def history_page():
     st.markdown("<h2 class='main-header'>历史分析记录</h2>", unsafe_allow_html=True)
-    st.markdown("<div class='sub-header'>按时间查看已保存的检测结果、患者信息和导出报告</div>", unsafe_allow_html=True)
     db = _get_db_ops()
     if "delete_confirm_id" not in st.session_state:
         st.session_state.delete_confirm_id = None
@@ -2320,6 +3357,194 @@ def history_page():
                 pass
 
 
+def _history_close_callback():
+    st.session_state.view_record_id = None
+
+
+def _render_history_detail_card(detail, record_id):
+    dets = detail.get('detection_results', [])
+    report_text = _sanitize_llm_report_text(detail.get('report', ''))
+    max_conf = max((float(d.get("confidence", 0) or 0) for d in dets), default=0.0)
+    patient_info_for_name = {'name': detail.get('patient_name', '未命名')}
+    symptoms = detail.get('symptoms') or '未填写'
+    duration = detail.get('symptom_duration') or '未填写'
+    medical_history = detail.get('medical_history') or '未填写'
+    close_col1, close_col2 = st.columns([5, 1])
+    with close_col2:
+        st.button("关闭详情", key="close_detail_head", on_click=_history_close_callback, use_container_width=True)
+    st.markdown(
+        f"""
+        <div class="history-detail-card">
+            <div class="history-title-line">
+                <strong>记录详情 #{record_id}</strong>
+                <span class="history-pill">{detail.get('created_at', '未知时间')}</span>
+            </div>
+            <span class="history-pill">患者：{detail.get('patient_name', '未知')}</span>
+            <span class="history-pill">年龄：{detail.get('patient_age', '未知')}</span>
+            <span class="history-pill">性别：{detail.get('patient_gender', '未知')}</span>
+            <span class="history-pill">检出：{len(dets)} 处</span>
+            <span class="history-pill">最高置信度：{max_conf * 100:.1f}%</span>
+            <div style="margin-top:.65rem;color:#4d5b6b;font-size:.92rem;">
+                <b>症状：</b>{symptoms}<br>
+                <b>持续时间：</b>{duration}<br>
+                <b>既往病史：</b>{medical_history}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if dets:
+        det_table = []
+        for i, d in enumerate(dets):
+            cn = d.get("class_cn", d.get("class", ""))
+            conf = float(d.get("confidence", 0) or 0)
+            bbox = d.get("bbox", [0, 0, 0, 0])
+            det_table.append({
+                "序号": i + 1,
+                "病变类型": cn,
+                "置信度": f"{conf * 100:.1f}%",
+                "位置": f"({bbox[0]},{bbox[1]})-({bbox[2]},{bbox[3]})",
+            })
+        st.dataframe(det_table, use_container_width=True, hide_index=True)
+    else:
+        st.info("未检测到明显病变")
+
+    st.markdown("#### 分析报告")
+    with st.container(border=True):
+        st.markdown("<div class='history-report-preview'>", unsafe_allow_html=True)
+        st.markdown(report_text or "无报告内容")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    h_dl_col1, h_dl_col2, h_dl_col3, h_dl_col4 = st.columns([1, 1, 1, 1])
+    with h_dl_col1:
+        st.download_button(
+            "Markdown",
+            data=report_text,
+            file_name=f"{generate_report_filename(patient_info_for_name)}.md",
+            mime="text/markdown",
+            use_container_width=True,
+            disabled=not bool(report_text),
+        )
+    with h_dl_col2:
+        if report_text:
+            try:
+                comparison_bytes = _history_image_download_bytes(detail, "comparison")
+                pdf_bytes = report_to_pdf(report_text, patient_info_for_name, comparison_bytes)
+                st.download_button(
+                    "PDF报告",
+                    data=pdf_bytes,
+                    file_name=f"{generate_report_filename(patient_info_for_name)}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True,
+                    disabled=not isinstance(pdf_bytes, bytes),
+                )
+            except Exception:
+                st.download_button(
+                    "PDF报告",
+                    data="",
+                    file_name=f"{generate_report_filename(patient_info_for_name)}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True,
+                    disabled=True,
+                )
+        else:
+            st.download_button("PDF报告", data="", file_name="empty.pdf", mime="application/pdf", use_container_width=True, disabled=True)
+    with h_dl_col3:
+        marked_bytes = _history_image_download_bytes(detail, "marked")
+        st.download_button(
+            "标注图",
+            data=marked_bytes or b"",
+            file_name=f"{generate_report_filename(patient_info_for_name)}_标注图.jpg",
+            mime="image/jpeg",
+            use_container_width=True,
+            disabled=marked_bytes is None,
+        )
+    with h_dl_col4:
+        comparison_bytes = _history_image_download_bytes(detail, "comparison")
+        st.download_button(
+            "对比图",
+            data=comparison_bytes or b"",
+            file_name=f"{generate_report_filename(patient_info_for_name)}_对比图.jpg",
+            mime="image/jpeg",
+            use_container_width=True,
+            disabled=comparison_bytes is None,
+        )
+    close_col = st.columns([3, 1])[1]
+    with close_col:
+        st.button("关闭详情", key="close_detail_top", on_click=_history_close_callback, use_container_width=True)
+
+
+def _render_history_detail_popup(detail, record_id):
+    st.markdown(f"### 患者详情 #{record_id}")
+    _render_history_detail_card(detail, record_id)
+
+
+def history_page():
+    st.markdown("<h2 class='main-header'>历史分析记录</h2>", unsafe_allow_html=True)
+    db = _get_db_ops()
+    if "delete_confirm_id" not in st.session_state:
+        st.session_state.delete_confirm_id = None
+    if "view_record_id" not in st.session_state:
+        st.session_state.view_record_id = None
+    records = db["get_user_records"](st.session_state.user_id, limit=100)
+    if not records:
+        st.info("暂无历史记录")
+        return
+
+    selected_id = st.session_state.get("view_record_id")
+    if selected_id is not None:
+        detail = db["get_record_detail"](selected_id, st.session_state.user_id)
+        if detail:
+            _render_history_detail_popup(detail, selected_id)
+        else:
+            st.warning("记录详情不存在或无权限查看")
+            st.session_state.view_record_id = None
+
+    st.caption(f"共 {len(records)} 条记录")
+    for rec in records:
+        with st.container(border=True):
+            is_selected = st.session_state.get("view_record_id") == rec['id']
+            c1, c2, c3, c4 = st.columns([2.3, 1.8, 0.9, 0.85])
+            with c1:
+                selected_mark = " · 当前查看" if is_selected else ""
+                st.markdown(f"**患者：** {rec['patient_name']}{selected_mark}")
+                st.caption(f"症状：{rec['symptoms'] or '未填写'}")
+            with c2:
+                st.markdown(f"**年龄：** {rec['patient_age'] or '未知'}")
+                st.caption(f"日期：{rec['created_at']}")
+            with c3:
+                st.button(
+                    "查看",
+                    key=f"view_card_{rec['id']}",
+                    on_click=_history_view_callback,
+                    args=(rec['id'],),
+                    use_container_width=True,
+                    type="primary" if is_selected else "secondary",
+                )
+            with c4:
+                if st.session_state.delete_confirm_id == rec['id']:
+                    if st.button("确认删除", key=f"confirm_card_del_{rec['id']}", type="primary", use_container_width=True):
+                        try:
+                            ok, msg = db["delete_analysis_record"](rec['id'], st.session_state.user_id)
+                            if ok:
+                                st.success(f"已删除记录 {rec['id']}")
+                                if st.session_state.get("view_record_id") == rec['id']:
+                                    st.session_state.view_record_id = None
+                            else:
+                                st.error(msg)
+                        except Exception:
+                            st.error("删除失败")
+                        st.session_state.delete_confirm_id = None
+                        st.rerun()
+                    if st.button("取消", key=f"cancel_card_del_{rec['id']}", use_container_width=True):
+                        st.session_state.delete_confirm_id = None
+                        st.rerun()
+                else:
+                    if st.button("删除", key=f"del_card_{rec['id']}", help="删除此记录", use_container_width=True):
+                        st.session_state.delete_confirm_id = rec['id']
+                        st.rerun()
+
+
 _MEDICAL_KNOWLEDGE = {
     "气胸": {"desc": "气胸是指气体进入胸膜腔造成积气状态", "症状": "突发胸痛、呼吸困难、干咳", "治疗": "少量可保守观察，大量需胸腔闭式引流", "严重程度": "急症，需及时处理"},
     "肺不张": {"desc": "肺不张是肺叶或肺段含气量减少导致的萎陷", "症状": "胸闷、气短、咳嗽", "治疗": "抗感染、支气管镜吸痰、物理治疗", "严重程度": "中等，需查明病因"},
@@ -2392,7 +3617,6 @@ def _generate_medical_chat_response(user_input: str, chat_history: list) -> str:
 
 def chat_page():
     st.markdown("<h2 class='main-header'>医学知识咨询</h2>", unsafe_allow_html=True)
-    st.caption(f"基于 {_LM_STUDIO_MODEL} 的胸部影像医学咨询（LM Studio 本地调用）")
     if st.session_state.get("batch_results"):
         recent_dets = []
         for r in st.session_state.batch_results:
@@ -2439,7 +3663,6 @@ def chat_page():
 
 def about_page():
     st.markdown("<h2 class='main-header'>系统说明</h2>", unsafe_allow_html=True)
-    st.markdown("<div class='sub-header'>基于YOLO检测、FAISS知识检索和本地大语言模型的胸部X线辅助分析原型系统</div>", unsafe_allow_html=True)
     st.markdown("---")
     st.markdown("### 📌 系统简介")
     st.markdown(
@@ -2517,6 +3740,107 @@ def about_page():
         st.markdown(f"- YOLO11-L (目标检测)\n- {_LM_STUDIO_MODEL} (医学报告/AI咨询)\n- {_LM_STUDIO_EMBEDDING_MODEL} (知识库嵌入)\n- {_LM_STUDIO_RERANKER_MODEL} (文献重排，可用时启用)\n> 以上语言模型均通过LM Studio API统一调用")
     st.markdown("---")
     st.caption("📌 本系统为毕业设计项目，仅供学术研究与演示，不能替代专业医疗诊断。")
+
+
+_NAV_PAGES = {
+    "analysis": "影像分析",
+    "history": "历史记录",
+    "chat": "AI咨询",
+    "about": "关于系统",
+}
+
+
+def _set_nav_page(page_key: str):
+    if page_key in _NAV_PAGES:
+        st.session_state.current_page = page_key
+        if page_key != "history":
+            st.session_state.view_record_id = None
+            st.session_state.delete_confirm_id = None
+
+
+def _set_nav_collapsed(value: bool):
+    st.session_state.nav_collapsed = value
+
+
+def _logout_current_user():
+    st.session_state.logged_in = False
+    st.session_state.user_id = None
+    st.session_state.username = None
+    st.session_state.current_page = "analysis"
+    st.session_state.nav_collapsed = True
+
+
+def _render_nav_controls(prefix: str):
+    page_key = st.session_state.get("current_page", "analysis")
+    for key, label in _NAV_PAGES.items():
+        st.button(
+            label,
+            key=f"{prefix}_nav_{key}",
+            on_click=_set_nav_page,
+            args=(key,),
+            type="primary" if key == page_key else "secondary",
+            use_container_width=True,
+        )
+
+
+def _render_expanded_nav():
+    st.markdown(
+        f"""
+        <div class="custom-nav-card">
+            <div class="custom-nav-title">CXR AI</div>
+            <div class="custom-nav-caption">胸部X线辅助诊断工作台</div>
+            <div class="custom-nav-user">当前用户：{st.session_state.username}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    _render_nav_controls("expanded")
+    st.markdown("<div class='custom-nav-divider'></div>", unsafe_allow_html=True)
+    st.button("收起菜单", key="nav_collapse", on_click=_set_nav_collapsed, args=(True,), use_container_width=True)
+    st.button("退出登录", key="nav_logout", on_click=_logout_current_user, use_container_width=True)
+
+
+def _render_collapsed_nav():
+    label = _NAV_PAGES.get(st.session_state.get("current_page", "analysis"), "影像分析")
+    st.markdown("<div class='collapsed-nav-action'>", unsafe_allow_html=True)
+    st.button("展开", key="nav_expand", on_click=_set_nav_collapsed, args=(False,), use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='custom-nav-rail'><div class='custom-nav-rail-label'>{label}</div></div>", unsafe_allow_html=True)
+
+
+def _render_current_page():
+    page_key = st.session_state.get("current_page", "analysis")
+    if page_key != "history":
+        st.session_state.view_record_id = None
+        st.session_state.delete_confirm_id = None
+    if page_key == "history":
+        history_page()
+    elif page_key == "chat":
+        chat_page()
+    elif page_key == "about":
+        about_page()
+    else:
+        analysis_page()
+
+
+def main_app():
+    if "current_page" not in st.session_state:
+        st.session_state.current_page = "analysis"
+    if "nav_collapsed" not in st.session_state:
+        st.session_state.nav_collapsed = False
+    if st.session_state.nav_collapsed:
+        nav_col, content_col = st.columns([0.045, 0.955], gap="small")
+        with nav_col:
+            _render_collapsed_nav()
+        with content_col:
+            _render_current_page()
+        return
+
+    nav_col, content_col = st.columns([0.18, 0.82], gap="medium")
+    with nav_col:
+        _render_expanded_nav()
+    with content_col:
+        _render_current_page()
 
 
 def main():
