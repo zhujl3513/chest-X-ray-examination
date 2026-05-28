@@ -21,17 +21,17 @@ name: gpu0_yolo11l_14class_full_pointer_s4best_hires1536_20260528_r1
 iteration_label: gpu0_14class_full_pointer_s4best_hires1536
 
 device: "0"
-workers: 6
+workers: 8
 cache: disk
 imgsz: 1536
 eval_imgsz: 1536
-batch: 1
-eval_batch: 1
+batch: 4
+eval_batch: 2
 nbs: 32
 epochs: 70
 patience: 14
 save: true
-save_period: 2
+save_period: 1
 plots: true
 save_json: true
 exist_ok: false
