@@ -1,0 +1,173 @@
+# ============================================================
+# YOLO11L 14-class fast micro-refine from current best (GPU0)
+#
+# Parent:
+#   gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12
+#   val mAP50-95=0.21196, test mAP50-95=0.19533
+#
+# Why:
+#   1024 domain/patch and 1536 high-res runs both regressed early. This config
+#   intentionally changes fewer variables: keep 960 resolution, remove numeric
+#   multi-scale, use very low LR, preserve the stable loss/class weighting, and
+#   add only light small-lesion/contrast robustness.
+# ============================================================
+profile: legacy_default
+task: detect
+mode: train
+
+model: E:\biyesheji\runs\detect\gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12\weights\best.pt
+data: E:\biyesheji\configs\data_splits\yolo_combined_14class_pointer_20260526\data_14class_pointer.yaml
+project: E:\biyesheji\runs\detect
+name: gpu0_yolo11l_14class_full_pointer_s4best_fast_micro_refine_960_20260528_r1
+iteration_label: gpu0_14class_full_pointer_s4best_fast_micro_refine_960
+
+device: "0"
+workers: 8
+cache: disk
+imgsz: 960
+eval_imgsz: 960
+batch: 8
+nbs: 48
+epochs: 50
+patience: 10
+save: true
+save_period: 1
+plots: true
+save_json: true
+exist_ok: false
+
+optimizer: AdamW
+cos_lr: true
+lr0: 4.0e-6
+lrf: 0.080
+momentum: 0.937
+weight_decay: 8.0e-4
+warmup_epochs: 1.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.001
+
+box: 9.0
+cls: 0.76
+dfl: 1.62
+
+freeze: 10
+progressive_unfreeze_epoch: 16
+progressive_unfreeze_freeze: 6
+close_mosaic: 8
+
+hsv_h: 0.006
+hsv_s: 0.18
+hsv_v: 0.10
+degrees: 0.8
+translate: 0.025
+scale: 0.16
+shear: 0.15
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.12
+bgr: 0.0
+mosaic: 0.08
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.002
+erasing: 0.04
+auto_augment: null
+
+to_gray_prob: 0.006
+clahe_prob: 0.10
+brightness_contrast_prob: 0.040
+gamma_prob: 0.030
+gauss_noise_prob: 0.010
+image_compression_prob: 0.006
+
+roi_crop: true
+roi_crop_prob: 0.42
+roi_crop_margin: 0.045
+roi_min_area_ratio: 0.12
+
+patch_crop: true
+patch_crop_prob: 0.04
+patch_crop_min_scale: 0.56
+patch_crop_max_scale: 0.82
+patch_crop_jitter: 0.04
+patch_crop_focus_small: true
+
+focal_gamma: 0.0
+focal_alpha: 0.25
+cls_loss_mode: "standard"
+cls_pos_weight: 1.0
+cls_neg_weight: 1.0
+
+# Keep close to the proven stable run. Only small bumps for difficult classes.
+cls_per_class_weights: "0.75,2.55,1.70,0.85,2.15,1.60,1.32,0.45,1.10,1.12,1.08,0.78,3.55,0.78"
+
+thin_box_enabled: false
+dice_loss_gain: 0.018
+multi_scale: 0.0
+
+ciou_top_weight: 1.04
+ciou_bottom_weight: 1.0
+ciou_left_weight: 1.0
+ciou_right_weight: 1.0
+
+smart_early_stop: true
+smart_early_stop_min_epochs: 8
+smart_early_stop_overfit_patience: 6
+smart_early_stop_metric_delta: 0.00020
+smart_early_stop_val_delta: 0.008
+smart_early_stop_gap_ratio: 1.26
+smart_early_stop_plateau_window: 6
+smart_early_stop_plateau_spread: 0.0010
+smart_early_stop_degrade_patience: 3
+smart_early_stop_metric_drop: 0.0018
+smart_early_stop_post_unfreeze_grace: 6
+smart_early_stop_min_gain_after_unfreeze: 0.0005
+smart_early_stop_precision_delta: 0.010
+smart_early_stop_recall_delta: 0.010
+smart_early_stop_hard_patience: 0
+smart_early_stop_plateau_patience: 0
+smart_early_stop_loss_patience: 4
+smart_early_stop_val_box_delta: 0.0010
+smart_early_stop_val_cls_delta: 0.00003
+smart_early_stop_val_dfl_delta: 0.0010
+smart_early_stop_aux_cls_delta: 0.0007
+smart_early_stop_raw_bce_delta: 0.025
+smart_early_stop_metric_floor: 0.204
+smart_early_stop_map50_floor: 0.382
+smart_early_stop_precision_floor: 0.405
+smart_early_stop_recall_floor: 0.400
+smart_early_stop_floor_patience: 3
+smart_early_stop_min_acceptable_metric: 0.198
+smart_early_stop_catastrophic_epochs: 4
+smart_early_stop_map50_delta: 0.0005
+smart_early_stop_map50_drop: 0.0012
+smart_early_stop_zero_metric_epochs: 3
+smart_early_stop_cls_zero_patience: 5
+
+single_cls: false
+val: true
+rect: false
+amp: true
+prefetch_factor: 4
+pin_memory: true
+persistent_workers: true
+ram_cache_max_workers: 1
+deterministic: false
+seed: 63
+gpu_memory_fraction: 0.92
+
+final_eval: true
+final_eval_splits:
+  - val
+  - test
+eval_conf: 0.001
+eval_iou: 0.6
+eval_tta: false
+
+parent_checkpoint: E:\biyesheji\runs\detect\gpu0_yolo11l_14class_full_pointer_s4best_960_20260526_r12\weights\best.pt
+
+strategy_note: >
+  Fast conservative micro-refinement from current best. Use this as the main
+  next iteration because recent high-resolution/domain-heavy configs regressed.
+  If the first 3-5 epochs stay below 0.204 mAP50-95, stop and try the no-aug
+  validation-focused refine instead.
