@@ -1,0 +1,43 @@
+{
+  "mode": "detection_train",
+  "completed_at": "20260529_010821",
+  "config_hash": "21374cb427",
+  "run_name": "gpu0_yolo11l_14class_full_pointer_ultrafine_testhold_960_20260529_r1",
+  "save_dir": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_ultrafine_testhold_960_20260529_r12",
+  "iteration_label": "gpu0_14class_full_pointer_ultrafine_testhold_960",
+  "parent_run_name": null,
+  "parent_checkpoint": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_plateaubest_ultrafine_960_20260528_r12\\weights\\best.pt",
+  "profile": "legacy_default",
+  "model_source": "model",
+  "resolved_model": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_plateaubest_ultrafine_960_20260528_r12\\weights\\best.pt",
+  "data": "E:\\biyesheji\\configs\\data_splits\\yolo_combined_14class_pointer_20260526\\data_14class_pointer.yaml",
+  "metric": 0.21124231278826766,
+  "evaluation_summary": {
+    "val": {
+      "metric": 0.21579152331487342,
+      "results_dict": {
+        "metrics/precision(B)": 0.44654156612797175,
+        "metrics/recall(B)": 0.44091678985044874,
+        "metrics/mAP50(B)": 0.4112684139488035,
+        "metrics/mAP50-95(B)": 0.21579152331487342,
+        "fitness": 0.21579152331487342
+      }
+    },
+    "test": {
+      "metric": 0.20300163631018633,
+      "results_dict": {
+        "metrics/precision(B)": 0.45339729581102023,
+        "metrics/recall(B)": 0.4179835153156823,
+        "metrics/mAP50(B)": 0.4042569261085425,
+        "metrics/mAP50-95(B)": 0.20300163631018633,
+        "fitness": 0.20300163631018633
+      }
+    }
+  },
+  "best_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_ultrafine_testhold_960_20260529_r12\\weights\\best.pt",
+  "last_path": "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_ultrafine_testhold_960_20260529_r12\\weights\\last.pt",
+  "result_plot_paths": [
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_ultrafine_testhold_960_20260529_r12\\results.png",
+    "E:\\biyesheji\\runs\\detect\\gpu0_yolo11l_14class_full_pointer_ultrafine_testhold_960_20260529_r12\\results_all_metrics.png"
+  ]
+}
