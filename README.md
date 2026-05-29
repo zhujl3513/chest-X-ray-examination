@@ -116,7 +116,6 @@ biyesheji/
 └── .trae/rules/                            # 会话记录与操作日志
 ```
 
-> 注意: `datasets/`, `models/`, `runs/`, `docs/`, `venv/`, `论文pdf/`, `resume_backups/` 等大型/隐私目录已通过 `.gitignore` 排除，不会推送到远程仓库。
 
 ## 核心模块
 
@@ -163,7 +162,6 @@ $env:PYTHONPATH="E:\biyesheji\ultralytics"
 `.gitignore` 采用白名单模式，默认屏蔽全部，仅放行代码/配置/轻量元数据：
 - **排除**: 数据集/模型权重/文档/图片/视频/训练权重/runs大文件/隐私文档
 - **仅放行**: `.py`脚本、`.yaml`配置、训练结果 `.csv`/`.yaml`、会话记录 `.txt`
-- 文件名含 "毕业""设计""论文" 的 `*毕业*`/`*设计*`/`*论文*` 一律屏蔽
 
 ## 免责声明
 
